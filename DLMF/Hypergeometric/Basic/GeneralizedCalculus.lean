@@ -299,7 +299,6 @@ theorem regularized1F2_one_inhomogeneous_ode (b c z : ℂ) :
       Complex.one_div_Gamma_eq_self_mul_one_div_Gamma_add_one (c-1)]
     simp only [sub_add_cancel]
     ring
-  change z^2*deriv (deriv F) z+(b+c-1)*z*deriv F z+((b-1)*(c-1)-z)*F z = _
   rw [← hc0]
   simp only [eulerTheta, hD.deriv] at he
   linear_combination he

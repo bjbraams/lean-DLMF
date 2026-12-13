@@ -381,14 +381,11 @@ theorem diagonalCoeff_lt_six {n : ℕ} (hn : n < 6) :
   let P : ℂ := Real.sqrt π
   have hS : S ≠ 0 := ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (by norm_num)).ne'
   have hS2 : S ^ 2 = 2 := by
-    change (↑(Real.sqrt 2) : ℂ) ^ 2 = 2
     rw [← ofReal_pow, Real.sq_sqrt (by norm_num)]
     norm_num
   have hSP : S * P = (Real.sqrt (2 * π) : ℂ) := by
-    change (Real.sqrt 2 : ℂ) * (Real.sqrt π : ℂ) = _
     rw [← ofReal_mul, Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
   have hSP' : P / S = (Real.sqrt (π / 2) : ℂ) := by
-    change (Real.sqrt π : ℂ) / (Real.sqrt 2 : ℂ) = _
     rw [← ofReal_div, Real.sqrt_div Real.pi_pos.le]
   have hG0 : Gamma (1 / 2) = P := by
     rw [Gamma_one_half_eq, ← show (↑((1 / 2 : ℝ)) : ℂ) = 1 / 2 by norm_num,
@@ -419,7 +416,6 @@ theorem diagonalCoeff_lt_six {n : ℕ} (hn : n < 6) :
   · norm_num [diagonalPower, hG4, ← hSP]
     rw [show S ^ 4 = S ^ 2 * S ^ 2 by ring, hS2]
     field_simp [hS]
-    change 3 * P * (2 : ℂ) ^ 2 * 576 = 4 * S * 864 * S * P
     linear_combination (-3456 * P) * hS2
   · norm_num [diagonalPower, hG5]
     rw [show S ^ 5 = S ^ 2 * S ^ 2 * S by ring, hS2, mul_div_cancel_right₀ _ hS]

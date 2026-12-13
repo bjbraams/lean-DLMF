@@ -301,11 +301,9 @@ theorem iteratedDeriv_erf_hermite (n : ℕ) (z : ℂ) :
 theorem hasDerivAt_faddeevaW (z : ℂ) :
     HasDerivAt faddeevaW (-2*z*faddeevaW z+2*I/Real.sqrt π) z := by
   have hE : HasDerivAt erfc (-(2/Real.sqrt π*exp (-(-I*z)^2))) (-I*z) := by
-    change HasDerivAt (fun w => 1-erf w) _ _
     exact (hasDerivAt_erf (-I*z)).const_sub 1
   have hC := hE.comp z ((hasDerivAt_id z).const_mul (-I))
   have h := (((hasDerivAt_pow 2 z).neg).cexp).mul hC
-  change HasDerivAt (fun w => exp (-w^2)*erfc (-I*w)) _ z
   refine h.congr_deriv ?_
   simp only [Pi.neg_apply, Function.comp_apply, faddeevaW]
   have he : exp (-z^2)*exp (-(-I*z)^2)=1 := by

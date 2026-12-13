@@ -80,7 +80,6 @@ theorem exp_mem_slitOne {w : ℂ} (hw : 0 < w.re ∧ w.re < 1) :
       omega
     have hc : Real.cos (2 * π * w.re) = -1 := by
       rw [← hk, hk1]; norm_num
-    change (exp (2 * π * I * w)).re < 1
     rw [exp_re, harg, hc]
     linarith [Real.exp_pos (2 * π * I * w).re]
 

@@ -344,7 +344,6 @@ theorem VerticalBeta.fourier_inner {b z : ℂ} (hb : 1 < b.re) (hz : 0 < z.re) {
   have hab : |(-1 / (2 * π))⁻¹| = 2 * π := by
     rw [inv_div, abs_div, abs_neg, abs_one, div_one, abs_of_pos (by positivity)]
   rw [hab, ← hG] at hcv
-  change ∫ ξ, G ξ = _ at hinv
   rw [hinv, Complex.real_smul] at hcv
   have hΓ : Complex.Gamma b ≠ 0 := Complex.Gamma_ne_zero_of_re_pos (by linarith)
   rw [← mul_right_inj' hΓ, hcv]

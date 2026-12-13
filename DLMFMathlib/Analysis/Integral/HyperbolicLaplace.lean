@@ -80,7 +80,6 @@ theorem hasDerivAt_hyperbolicLaplaceMoment {w : ℝ → ℂ} (hw : Continuous w)
   have hBound : ∀ᵐ t : ℝ ∂volume.restrict (Ioi 0), ∀ z ∈ {z : ℂ | c < z.re},
       ‖F' z t‖ ≤ ((k + 1).factorial : ℝ) * (2 / c) ^ (k + 1) * ‖w t‖ :=
     ae_of_all _ fun t z hz => by
-      change c < z.re at hz
       simpa only [F', norm_neg] using norm_hyperbolicLaplaceIntegrand_le (k + 1) hc hz.le t
   have hDeriv : ∀ᵐ t : ℝ ∂volume.restrict (Ioi 0), ∀ z ∈ {z : ℂ | c < z.re},
       HasDerivAt (fun z => F z t) (F' z t) z := by

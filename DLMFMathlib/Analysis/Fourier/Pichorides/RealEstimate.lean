@@ -219,8 +219,6 @@ private lemma lowP_subharmonicOn_max_shifted {F : ℂ → ℂ} {s : Set ℂ} {p 
   · have hn : F₁ x ≠ 0 := by
       intro h₁
       have he : F₂ x = -((2 * ε : ℝ) : ℂ) := by
-        change F x + (ε : ℂ) = 0 at h₁
-        change F x - (ε : ℂ) = _
         push_cast
         linear_combination h₁
       rw [h₁, pichoridesMinorant_zero hp, he] at h
@@ -232,8 +230,6 @@ private lemma lowP_subharmonicOn_max_shifted {F : ℂ → ℂ} {s : Set ℂ} {p 
   · have hn : F₂ x ≠ 0 := by
       intro h₂
       have he : F₁ x = ((2 * ε : ℝ) : ℂ) := by
-        change F x - (ε : ℂ) = 0 at h₂
-        change F x + (ε : ℂ) = _
         push_cast
         linear_combination h₂
       rw [h₂, pichoridesMinorant_zero hp, he] at h
@@ -561,7 +557,6 @@ private lemma exists_halfPlaneCauchy_decay {f : ℝ → ℝ} (hf : Integrable f)
     calc ‖halfPlaneCauchy f (z + (y : ℂ) * I)‖ ≤ M / y := H
       _ ≤ C / (2 * L) := by
         rw [div_le_div_iff₀ hy (by positivity)]
-        change M * (2 * L) ≤ ((2 + 2 * L / y) * M) * y
         rw [mul_right_comm (2 + 2 * L / y) M y, add_mul, div_mul_cancel₀ _ hy.ne']
         nlinarith [mul_nonneg hy.le hM]
       _ ≤ C / max 1 ‖z‖ := div_le_div_of_nonneg_left (by dsimp [C]; positivity)

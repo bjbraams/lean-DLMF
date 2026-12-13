@@ -1099,7 +1099,6 @@ private lemma exists_fourierEndpoint_split {q : ℝ → ℂ} {B : ℝ} (hB : 0 <
   have hρ : 0 < ρ := div_pos (lt_min hB zero_lt_one) (by norm_num)
   let χ : ContDiffBump (0 : ℝ) := ⟨ρ, 2 * ρ, hρ, by linarith⟩
   have hχ : χ.rOut < min B 1 := by
-    change 2 * ρ < min B 1
     rw [show min B 1 = ρ * 3 by dsimp [ρ]; ring]
     linarith
   have hχ0 (t : ℝ) (ht : χ.rOut ≤ t) : χ t = 0 := by
@@ -1247,7 +1246,6 @@ theorem isBigO_fourierIntegral_sub_endpoint_expansions {q : ℝ → ℂ} {B : �
       (iteratedDeriv_eventuallyEq_nhdsGT hR₀ j).symm
     have he : iteratedDeriv j (0 : ℝ → ℂ) = fun _ => 0 := by
       funext t
-      change iteratedDeriv j (fun _ : ℝ => (0 : ℂ)) t = 0
       simp
     rw [he]
     exact tendsto_const_nhds

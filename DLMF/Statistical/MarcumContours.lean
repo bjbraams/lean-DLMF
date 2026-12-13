@@ -111,7 +111,6 @@ private theorem continuous_marcumVerticalKernel {μ x y c : ℝ} (hc : 0 < c) (h
 private theorem norm_marcumLine_exp_le {x y c : ℝ} (hc : 0 < c) (t : ℝ) :
     ‖exp ((x : ℂ) / marcumLine c t + y * marcumLine c t)‖ ≤ Real.exp (|x| / c + y * c) := by
   let s := marcumLine c t
-  change ‖exp ((x : ℂ) / s + y * s)‖ ≤ Real.exp (|x| / c + y * c)
   have hRe : ((x : ℂ) / s).re ≤ |x| / c := by
     refine ((le_abs_self _).trans (abs_re_le_norm _)).trans ?_
     rw [norm_div, norm_real, Real.norm_eq_abs]
@@ -469,7 +468,6 @@ private theorem norm_marcumContour_horizontal_le {μ x y c d u t : ℝ}
       (mul_le_mul_of_nonneg_left hu.2 hy)
   have hP : ‖s‖ ^ (-μ) ≤ |t| ^ (-μ) :=
     Real.rpow_le_rpow_of_nonpos ht hS (neg_nonpos.mpr hμ.le)
-  change ‖marcumContourNumerator μ x y s / (s - 1)‖ ≤ _
   rw [marcumContourNumerator, norm_div, norm_neg, norm_mul, norm_marcumLine_cpow_neg (μ := μ) hu₀ t]
   calc
     _ ≤ Real.exp (|x| / c + y * d) * |t| ^ (-μ) / |t| := by
@@ -549,7 +547,6 @@ theorem marcumQ_eq_vertical_integral {μ x y c : ℝ} (hμ : 0 < μ)
         unfold A
         ring
       _ = _ := by rw [H, div_self (mul_ne_zero two_ne_zero hπ), mul_one]
-  change (marcumQ μ x y : ℂ) = A * L
   rw [hQ, hP]
   linear_combination A * hShift - hE
 

@@ -567,7 +567,6 @@ theorem Real.integral_log_jacobiDnOfParameter (hk0 : 0 < k) (hk1 : k < 1) :
   rw [intervalIntegral.integral_sub intervalIntegrable_const (hc.intervalIntegrable 0 K),
     intervalIntegral.integral_const] at he
   simp only [sub_zero, smul_eq_mul] at he
-  change _ = 1 / 2 * K * Real.log (√(1 - k ^ 2))
   linarith
 
 open Complex MeasureTheory DLMF.Theta DLMF.EllipticIntegrals in
@@ -692,7 +691,6 @@ private lemma integral_log_jacobiSnOfParameter_completeEllipticKOfParameter (hk0
     exact intervalIntegral.integral_congr fun x _ => hrefl x
   refine ⟨h1, ?_⟩
   rw [hsym] at hsplit
-  change ∫ t in (0 : ℝ)..K, g t = _
   linarith
 
 /-- DLMF 22.14.16: `∫₀^K ln sn(t,k) dt = -π K'(k)/4 - K(k) ln(k)/2`, `0 < k < 1`, with

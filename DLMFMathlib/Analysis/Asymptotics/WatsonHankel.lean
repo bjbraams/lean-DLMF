@@ -907,6 +907,69 @@ private theorem hankelLaplaceTransform_sub_sum {ρ : ℝ} (hρ : 0 < ρ) {Q : �
   rw [← Finset.sum_div, Finset.sum_add_distrib, ← Finset.mul_sum]
   ring
 
+/-- On the Hankel loop `w = log r + iθ` with `r > 0` and `|θ| ≤ π`, the power
+`exp ((α - 1) w)` is bounded by `exp (|Im α| π) r^(Re α - 1)`. -/
+private theorem norm_hankelPower_log_add_mul_I_le {r θ : ℝ} (hr : 0 < r) (hθ : |θ| ≤ π)
+    (α : ℂ) :
+    ‖hankelPower α ((Real.log r : ℂ) + θ * I)‖ ≤ Real.exp (|α.im| * π) * r ^ (α.re - 1) := by
+  have hθ' : -(α.im * θ) ≤ |α.im| * π :=
+    (neg_le_abs _).trans (by rw [abs_mul]; exact mul_le_mul_of_nonneg_left hθ (abs_nonneg _))
+  rw [hankelPower, norm_exp, show ((α - 1) * ((Real.log r : ℂ) + (θ : ℂ) * I)).re =
+      -(α.im * θ) + Real.log r * (α.re - 1) by
+    simp [mul_re, add_re, add_im, mul_im, sub_re, sub_im]; ring,
+    Real.exp_add, ← Real.rpow_def_of_pos hr]
+  exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr hθ') (Real.rpow_nonneg hr.le _)
+
+/-- Subtracting finitely many Hankel powers `∑ aₙ exp ((eₙ - 1) w)` from the integrand keeps an
+improper Laplace primitive of the bank difference, whose limit loses the corresponding tails
+`∑ aₙ hankelPowerTail ρ eₙ z`. -/
+private theorem exists_improperLaplacePrimitive_sub_sum {ρ : ℝ} (hρ : 0 < ρ) {Q : ℂ → ℂ}
+    {a e : ℕ → ℂ} {N : ℕ} {S : Finset ℝ} {z T : ℂ} {P : ℝ → ℂ} (hz : 0 < z.re)
+    (hP : IsImproperLaplacePrimitive
+      (fun t => Q ((Real.log (ρ + t) : ℂ) - π * I) - Q ((Real.log (ρ + t) : ℂ) + π * I)) z S P)
+    (hLim : Tendsto P atTop (𝓝 T)) :
+    ∃ P' : ℝ → ℂ, IsImproperLaplacePrimitive
+      (fun t => (Q ((Real.log (ρ + t) : ℂ) - π * I) - ∑ n ∈ Finset.range N,
+          a n * hankelPower (e n) ((Real.log (ρ + t) : ℂ) - π * I)) -
+        (Q ((Real.log (ρ + t) : ℂ) + π * I) - ∑ n ∈ Finset.range N,
+          a n * hankelPower (e n) ((Real.log (ρ + t) : ℂ) + π * I))) z S P' ∧
+      Tendsto P' atTop
+        (𝓝 (T - ∑ n ∈ Finset.range N, a n * hankelPowerTail ρ (e n) z)) := by
+  choose U hU hLimU using fun j => exists_improperLaplace_hankelPower hρ hz (e j) S
+  refine ⟨fun t => P t - ∑ n ∈ Finset.range N, a n * U n t, ⟨?_, ?_, ?_⟩, ?_⟩
+  · exact hP.continuousOn.sub (continuousOn_finsetSum _ fun n _ =>
+      continuousOn_const.mul (hU n).continuousOn)
+  · have hU₀ (n : ℕ) : U n 0 = 0 := (hU n).2.1
+    simp only [hP.2.1, hU₀, mul_zero, Finset.sum_const_zero, sub_zero]
+  · intro t ht hs
+    let L := (Real.log (ρ + t) : ℂ) - π * I
+    let R := (Real.log (ρ + t) : ℂ) + π * I
+    let E := exp (-z * t)
+    have H := (hP.hasDerivAt ht hs).sub (HasDerivAt.fun_sum (u := Finset.range N)
+      (fun n _ => ((hU n).hasDerivAt ht hs).const_mul (a n)))
+    change HasDerivAt (fun t => P t - ∑ n ∈ Finset.range N, a n * U n t) _ t at H
+    convert H using 1
+    -- unfold the integrand at `t` into the bank values `L`, `R` and the factor `E`
+    change E * ((Q L - ∑ n ∈ Finset.range N, a n * hankelPower (e n) L) -
+        (Q R - ∑ n ∈ Finset.range N, a n * hankelPower (e n) R)) =
+      E * (Q L - Q R) - ∑ n ∈ Finset.range N, a n * (E *
+        (hankelPower (e n) L - hankelPower (e n) R))
+    simp only [mul_sub, Finset.mul_sum, Finset.sum_sub_distrib]
+    have hsum (w : ℂ) : (∑ n ∈ Finset.range N, a n * (E * hankelPower (e n) w)) =
+        ∑ n ∈ Finset.range N, E * (a n * hankelPower (e n) w) :=
+      Finset.sum_congr rfl fun n _ => by ring
+    rw [hsum L, hsum R]
+    ring
+  · exact hLim.sub (tendsto_finsetSum _ fun j _ => (hLimU j).const_mul (a j))
+
+/-- A point with `|arg z| ≤ φ ≤ π` satisfies `cos φ · ‖z‖ ≤ Re z`. -/
+theorem cos_mul_norm_le_re_of_abs_arg_le {z : ℂ} {φ : ℝ} (hφ : φ ≤ π) (hz : |z.arg| ≤ φ) :
+    Real.cos φ * ‖z‖ ≤ z.re := by
+  rw [← Complex.norm_mul_cos_arg z, mul_comm (Real.cos φ)]
+  refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
+  have H := Real.cos_le_cos_of_nonneg_of_le_pi (abs_nonneg z.arg) hφ hz
+  rwa [Real.cos_abs] at H
+
 end Complex
 
 namespace Asymptotics
@@ -937,23 +1000,14 @@ theorem watson_lemma_hankel {Q : ℂ → ℂ} {a : ℕ → ℂ} {lam : ℂ}
       (fun (n : ℕ) (z : ℂ) => z ^ (-((n : ℂ) + lam) / mu))
       (fun n => a n / Gamma (1 - ((n : ℂ) + lam) / mu))
       (hankelLaplaceTransform Q ρ T) := by
-  clear _hmu
   intro N
   let e (n : ℕ) : ℂ := ((n : ℂ) + lam) / mu
   let κ := Real.cos (π / 2 - δ)
   have hκ : 0 < κ := Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩
   let l := comap (fun z : ℂ => ‖z‖) atTop ⊓ 𝓟 {z : ℂ | |z.arg| ≤ π / 2 - δ}
   let l' := comap (fun z : ℂ => ‖z‖) atTop ⊓ 𝓟 {z : ℂ | κ * ‖z‖ ≤ z.re}
-  have hl : l ≤ l' := by
-    apply inf_le_inf_left
-    apply principal_mono.mpr
-    intro z hz
-    change κ * ‖z‖ ≤ z.re
-    rw [← Complex.norm_mul_cos_arg z, mul_comm κ]
-    apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
-    have H := Real.cos_le_cos_of_nonneg_of_le_pi (abs_nonneg z.arg)
-      (by linarith [Real.pi_pos] : π / 2 - δ ≤ π) hz
-    rwa [Real.cos_abs] at H
+  have hl : l ≤ l' := inf_le_inf_left _ (principal_mono.mpr fun z hz =>
+    cos_mul_norm_le_re_of_abs_arg_le (by linarith [Real.pi_pos]) hz)
   -- Subtract the finitely many exact Hankel moments before estimating the remainder.
   let QN (w : ℂ) := Q w - ∑ n ∈ Finset.range N, a n * hankelPower (e n) w
   let TN (z : ℂ) := T z - ∑ n ∈ Finset.range N, a n * hankelPowerTail ρ (e n) z
@@ -980,51 +1034,10 @@ theorem watson_lemma_hankel {Q : ℂ → ℂ} {a : ℕ → ℂ} {lam : ℂ}
     intro r hr θ hθ
     have hrε : r < ε := hr.2.trans_lt ((min_le_right ρ (ε / 2)).trans_lt (by linarith [hε₀]))
     have hh := hsmall ⟨hr.1, hrε⟩ (r, θ) rfl hθ
-    have hnorm : ‖hankelPower (e N) ((Real.log r : ℂ) + θ * I)‖ ≤
-        Real.exp (|(e N).im| * π) * r ^ ((e N).re - 1) := by
-      have hθ' : -((e N).im * θ) ≤ |(e N).im| * π :=
-        (neg_le_abs _).trans (by rw [abs_mul]; exact mul_le_mul_of_nonneg_left hθ (abs_nonneg _))
-      rw [hankelPower, norm_exp, show ((e N - 1) * ((Real.log r : ℂ) + (θ : ℂ) * I)).re =
-          -((e N).im * θ) + Real.log r * ((e N).re - 1) by
-        simp [mul_re, add_re, add_im, mul_im, sub_re, sub_im]; ring,
-        Real.exp_add, ← Real.rpow_def_of_pos hr.1]
-      exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr hθ') (Real.rpow_nonneg hr.1.le _)
+    have hnorm := norm_hankelPower_log_add_mul_I_le hr.1 hθ (e N)
     exact hh.trans ((mul_le_mul_of_nonneg_right (le_max_left C 0) (norm_nonneg _)).trans
       ((mul_le_mul_of_nonneg_left hnorm (le_max_right C 0)).trans_eq (mul_assoc _ _ _).symm))
   let c' := max c 0
-  have hPN : ∀ z : ℂ, c' < z.re → ∃ P' : ℝ → ℂ,
-      IsImproperLaplacePrimitive
-        (fun t => QN ((Real.log (ρ + t) : ℂ) - π * I) -
-          QN ((Real.log (ρ + t) : ℂ) + π * I)) z S P' ∧
-        Tendsto P' atTop (𝓝 (TN z)) := by
-    intro z hz
-    have hzr : 0 < z.re := (le_max_right c 0).trans_lt hz
-    obtain ⟨hP, hLim⟩ := hT z ((le_max_left c 0).trans_lt hz)
-    choose U hU hLimU using fun j => exists_improperLaplace_hankelPower hρ hzr (e j) S
-    refine ⟨fun t => P z t - ∑ n ∈ Finset.range N, a n * U n t, ⟨?_, ?_, ?_⟩, ?_⟩
-    · exact hP.continuousOn.sub (continuousOn_finsetSum _ fun n _ =>
-        continuousOn_const.mul (hU n).continuousOn)
-    · have hU₀ (n : ℕ) : U n 0 = 0 := (hU n).2.1
-      simp only [hP.2.1, hU₀, mul_zero, Finset.sum_const_zero, sub_zero]
-    · intro t ht hs
-      let L := (Real.log (ρ + t) : ℂ) - π * I
-      let R := (Real.log (ρ + t) : ℂ) + π * I
-      let E := exp (-z * t)
-      have H := (hP.hasDerivAt ht hs).sub (HasDerivAt.fun_sum (u := Finset.range N)
-        (fun n _ => ((hU n).hasDerivAt ht hs).const_mul (a n)))
-      change HasDerivAt (fun t => P z t - ∑ n ∈ Finset.range N, a n * U n t) _ t at H
-      convert H using 1
-      change E * (QN L - QN R) =
-        E * (Q L - Q R) - ∑ n ∈ Finset.range N, a n * (E *
-          (hankelPower (e n) L - hankelPower (e n) R))
-      dsimp only [QN]
-      simp only [mul_sub, Finset.mul_sum, Finset.sum_sub_distrib]
-      have hsum (w : ℂ) : (∑ n ∈ Finset.range N, a n * (E * hankelPower (e n) w)) =
-          ∑ n ∈ Finset.range N, E * (a n * hankelPower (e n) w) :=
-        Finset.sum_congr rfl fun n _ => by ring
-      rw [hsum L, hsum R]
-      ring
-    · exact hLim.sub (tendsto_finsetSum _ fun j _ => (hLimU j).const_mul (a j))
   have hPN' : ∀ z : ℂ, ∃ P' : ℝ → ℂ, c' < z.re →
       IsImproperLaplacePrimitive
         (fun t => QN ((Real.log (ρ + t) : ℂ) - π * I) -
@@ -1032,7 +1045,9 @@ theorem watson_lemma_hankel {Q : ℂ → ℂ} {a : ℕ → ℂ} {lam : ℂ}
         Tendsto P' atTop (𝓝 (TN z)) := by
     intro z
     by_cases hz : c' < z.re
-    · obtain ⟨P', hP', hL'⟩ := hPN z hz
+    · obtain ⟨hP, hLim⟩ := hT z ((le_max_left c 0).trans_lt hz)
+      obtain ⟨P', hP', hL'⟩ :=
+        exists_improperLaplacePrimitive_sub_sum hρ ((le_max_right c 0).trans_lt hz) hP hLim
       exact ⟨P', fun _ => ⟨hP', hL'⟩⟩
     · exact ⟨0, fun h => (hz h).elim⟩
   choose PN hPN_all using hPN'
@@ -1043,19 +1058,9 @@ theorem watson_lemma_hankel {Q : ℂ → ℂ} {a : ℕ → ℂ} {lam : ℂ}
   have hpositiveNorm : ∀ᶠ z : ℂ in l', 0 < ‖z‖ :=
     (show ∀ᶠ z : ℂ in comap (fun z : ℂ => ‖z‖) atTop, 0 < ‖z‖ from
       mem_comap.mpr ⟨Ioi (0 : ℝ), eventually_gt_atTop 0, Subset.rfl⟩).filter_mono inf_le_left
-  have hNormScale : (fun z : ℂ => ‖z‖ ^ (-(e N).re)) =O[l]
-      (fun z => z ^ (-e N)) := by
-    refine IsBigO.of_bound (Real.exp (π * |(e N).im|)) ?_
-    filter_upwards [hpositiveNorm.filter_mono hl] with z hz
-    rw [Complex.norm_cpow_of_ne_zero (norm_pos_iff.mp hz), Complex.neg_re, Complex.neg_im,
-      Real.norm_of_nonneg (Real.rpow_nonneg hz.le _)]
-    have hh : z.arg * -(e N).im ≤ π * |(e N).im| :=
-      (le_abs_self (z.arg * -(e N).im)).trans
-      (by rw [abs_mul, abs_neg]; exact mul_le_mul_of_nonneg_right (abs_arg_le_pi z) (abs_nonneg _))
-    rw [← mul_div_assoc]
-    refine (le_div_iff₀ (Real.exp_pos _)).mpr ?_
-    rw [mul_comm (Real.exp (π * |(e N).im|))]
-    exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hh) (Real.rpow_nonneg hz.le _)
+  have hNormScale : (fun z : ℂ => ‖z‖ ^ (-(e N).re)) =O[l] (fun z => z ^ (-e N)) := by
+    simpa only [neg_re] using (isTheta_cpow_const_rpow (f := fun z : ℂ => z) (b := -e N)
+      fun _ _ => (hpositiveNorm.filter_mono hl).mono fun z hz => norm_pos_iff.mp hz).symm.isBigO
   have hF : (fun z => hankelLaplaceTransform Q ρ T z -
       ∑ n ∈ Finset.range N, a n * (z ^ (-e n) / Gamma (1 - e n))) =ᶠ[l]
       hankelLaplaceTransform QN ρ TN := by
@@ -1069,6 +1074,7 @@ theorem watson_lemma_hankel {Q : ℂ → ℂ} {a : ℕ → ℂ} {lam : ℂ}
   have hFinal := (hResult'.trans hNormScale).congr' hF.symm EventuallyEq.rfl
   have he (n : ℕ) : -e n = -((n : ℂ) + lam) / mu := by simp only [e, neg_div]
   simp_rw [he] at hFinal
+  -- fold the sector filter of the goal into `l`, as in `hFinal`
   change _ =O[l] _
   simpa only [e, smul_eq_mul, div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc] using hFinal
 

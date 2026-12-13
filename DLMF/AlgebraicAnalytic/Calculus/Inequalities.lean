@@ -185,7 +185,6 @@ theorem integral_mul_eq_Lp_mul_Lq_iff {f g : ℝ → ℝ} {s : Set ℝ} {p q : �
     (by rw [he]; exact hfg.div_const _)
     (integral_normalized_rpow hpq.pos hf0 hSp) (integral_normalized_rpow hpq.symm.pos hg0 hTp)
   rw [he, integral_div, div_eq_one_iff_eq (mul_pos hA hB).ne'] at hnorm
-  change _ = A * B ↔ _
   rw [hnorm]
   simp_rw [Real.div_rpow (hf0 _) hA.le, Real.div_rpow (hg0 _) hB.le, hAp, hBq]
   exact div_integral_eq_iff_proportional hSz hTz rfl rfl
@@ -737,7 +736,6 @@ theorem powerMean_le_powerMean {n : ℕ} (w a : Fin n → ℝ) (hw : ∀ j, 0 < 
   have hJ := powerMean_jensen_comparison w a hw hw1 ha hr hs hrs
   change (if 0 < s then S ^ (s / r) ≤ T else T ≤ S ^ (s / r)) ∧
     (S ^ (s / r) = T ↔ ∀ i j, a i = a j) at hJ
-  change P ≤ Q ∧ (P = Q ↔ ∀ i j, a i = a j)
   have heq : P = Q ↔ S ^ (s / r) = T := by
     rw [← Real.rpow_left_inj hP.le hQ.le hs, hPs, hQs]
   refine ⟨?_, heq.trans hJ.2⟩
@@ -853,7 +851,6 @@ theorem exp_integral_log_lt_integral {f : ℝ → ℝ} (hf0 : ∀ x ∈ Icc (0 :
     filter_upwards [hc, he] with x hx hex
     exact hex.symm.trans (congrArg Real.exp hx)
   · simp only [average_eq_integral] at hlt
-    change Real.exp (∫ x, Real.log (f x) ∂μ) < ∫ x, Real.exp (Real.log (f x)) ∂μ at hlt
     rw [integral_congr_ae he] at hlt
     simpa only [μ, intervalIntegral.integral_of_le zero_le_one,
       ← integral_Icc_eq_integral_Ioc] using hlt

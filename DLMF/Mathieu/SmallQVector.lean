@@ -378,7 +378,6 @@ private lemma tendsto_tsum_mul_ratio_one {A : ℝ → ℕ → ℂ} {n : ℕ} {u 
       hasSum_sum_of_ne_finset_zero fun i hi => by
         simp only [hδ, Finset.mem_singleton] at hi ⊢; simp only [hi, ↓reduceIte, zero_mul]
     simpa [hδ, hun] using this
-  show ∑' i, (α q i - δ q i) * u i + 1 = ∑' i, u i * α q i
   rw [← (h1.hasSum.add hδs).tsum_eq]
   congr 1; ext i; ring
 

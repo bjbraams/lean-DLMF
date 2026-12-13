@@ -195,7 +195,6 @@ theorem norm_symmetricEllipticRJ_sub_quadratic_tail_le {x y z p : ℝ}
     Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hnonneg, hRF, norm_mul,
     show ‖(1 / 2 : ℂ)‖ = (1 / 2 : ℝ) by norm_num [norm_div],
     Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hFpos]
-  change (3 / 2 : ℝ) * _ ≤ (3 / x) * ((1 / 2) * _)
   calc _ ≤ (3 / 2 : ℝ) * ((1 / x) * ∫ t in Ioi (0 : ℝ), f t) :=
       mul_le_mul_of_nonneg_left hupper (by norm_num)
     _ = _ := by ring

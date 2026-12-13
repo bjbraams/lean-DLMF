@@ -698,8 +698,6 @@ theorem hydrogenRadial_not_complete (ℓ : ℕ) :
     have he : (∫ r, inner ℝ (v i r) (v j r) ∂μ) = ∫ r, radial i r * radial j r ∂μ := by
       refine integral_congr_ae ?_
       filter_upwards [(hRadial i).coeFn_toLp, (hRadial j).coeFn_toLp] with r hi hj
-      change v i r = radial i r at hi
-      change v j r = radial j r at hj
       rw [hi, hj, RCLike.inner_apply]
       simp [mul_comm]
     rw [he]
@@ -738,7 +736,6 @@ theorem hydrogenRadial_not_complete (ℓ : ℕ) :
       have hAEc := ae_all_iff.2 fun k => Lp.coeFn_smul (c k) (v k)
       filter_upwards [Lp.coeFn_fun_finsetSum (Finset.range N) (fun k => c k • v k), hAEv, hAEc]
         with r hS hr hsmul
-      change S N r = _ at hS
       rw [hS]
       apply Finset.sum_congr rfl
       intro k _
@@ -800,7 +797,6 @@ theorem hydrogenRadial_not_complete (ℓ : ℕ) :
   have he : (∫ r, inner ℝ (v k r) (g r) ∂μ) = ∫ r, radial k r * g r ∂μ := by
     refine integral_congr_ae ?_
     filter_upwards [(hRadial k).coeFn_toLp] with r hr
-    change v k r = radial k r at hr
     rw [hr, RCLike.inner_apply]
     simp [mul_comm]
   rwa [he] at h

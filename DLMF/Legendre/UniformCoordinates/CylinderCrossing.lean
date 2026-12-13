@@ -408,7 +408,6 @@ private theorem origin_values {c : ℝ} (hc : 0 ≤ c) :
     positivity
   · have h := congrArg Complex.re (parabolicCylinderU_neg_zero hc)
     simp only [Complex.ofReal_re] at h
-    change (parabolicCylinderU ((-c:ℝ):ℂ) ((0:ℝ):ℂ)).re = _
     rw [Complex.ofReal_zero, h, hK]; ring
   · have h := congrArg Complex.re (parabolicCylinderUBar_neg_zero hc)
     rw [← Complex.ofReal_zero, parabolicCylinderUBar_neg_eq c 0, Complex.ofReal_re,

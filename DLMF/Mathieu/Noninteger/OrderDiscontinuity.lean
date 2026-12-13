@@ -98,7 +98,6 @@ private theorem false_of_shared_mathieu_multiplier {a q ν : ℂ} (hq : q ≠ 0)
   obtain ⟨c, hc⟩ := IsFloquetSolution.unique hq (⟨hw, hwne, hI⟩ : IsFloquetSolution a q ν _)
     (⟨hv, hvne, hII⟩ : IsFloquetSolution a q ν _)
   have he := congrFun hc 0
-  change mathieuWII a q 0 = c * mathieuWI a q 0 at he
   rw [hw0, hv0, mul_one] at he
   have hz : mathieuWII a q = 0 := by simpa only [← he, zero_mul, Pi.zero_def] using hc
   exact hvne hz

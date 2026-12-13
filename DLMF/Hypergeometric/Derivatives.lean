@@ -142,7 +142,6 @@ theorem iterate_mulDerivMul
       rw [ih hw hs]
       ring
     rw [Function.iterate_succ_apply', mulDerivMul_eq_mul, heq.deriv_eq, deriv_const_mul_field]
-    change z * (pochhammer a n * deriv (fun w => w * (w ^ (a + n - 1) * ₂F₁ (a + n) b c w)) z) = _
     calc
       _ = pochhammer a n * mulDerivMul (fun w => w ^ (a + n - 1) * ₂F₁ (a + n) b c w) z := by
         rw [mulDerivMul_eq_mul]; ring

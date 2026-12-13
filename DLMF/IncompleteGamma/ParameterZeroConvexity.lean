@@ -104,7 +104,6 @@ private theorem parameterZeroPotential_eq {x a : ℝ} (hx : 0 < x)
         ring
       _ = _ := by
         rw [hi]
-        change _ + exp (X - A * Real.log x) * (X * exp (A * Real.log x - X) * ↑J) - 1 = _
         rw [show exp (X - A * Real.log x) * (X * exp (A * Real.log x - X) * ↑J) =
           X * ↑J * (exp (X - A * Real.log x) * exp (A * Real.log x - X)) by ring, hprod, mul_one]
   have hcast : -A * Gamma A * exp X * τ =

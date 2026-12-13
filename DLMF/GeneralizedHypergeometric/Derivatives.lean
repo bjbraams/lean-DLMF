@@ -765,7 +765,6 @@ theorem generalizedIteratedDeriv_id_mul (f : ℂ → ℂ) (n : ℕ) {z : ℂ} (h
     intro i hi hnot
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hnot
     simp [F, iteratedDeriv_fun_id, hnot.1, hnot.2]
-  change (∑ i ∈ range (n + 1 + 1), F i) = _
   rw [← hs]
   simp [F, iteratedDeriv_fun_id]
 

@@ -1138,6 +1138,200 @@ theorem triangle_conditions_of_tetrahedron {X : Type*} [PseudoMetricSpace X] {A 
   refine ⟨⟨abs_le.mpr ⟨?_, ?_⟩, ?_⟩, ⟨abs_le.mpr ⟨?_, ?_⟩, ?_⟩, ⟨abs_le.mpr ⟨?_, ?_⟩, ?_⟩,
     ⟨abs_le.mpr ⟨?_, ?_⟩, ?_⟩⟩ <;> linarith
 
+/-- Racah's sum 34.4.2 for the `6j` symbol, cut off between `s = A₁ = j₁ + j₂ + j₃` and
+`s = A₁ + r₂ = j₁ + j₃ + l₁ + l₃` and reflected about `A₁ + r₂`. -/
+private lemma sum_range_racahTerm6j_eq_reflect {j₁ j₂ j₃ l₁ l₂ l₃ : ℚ} {A1 r2 u1 : ℕ}
+    (hA1q : (A1 : ℚ) = j₁ + j₂ + j₃) (hr2 : l₁ - j₂ + l₃ = r2) (hu1 : l₁ + l₂ - j₃ = u1) :
+    ∑ s ∈ range (A1 + u1 + 1), racahTerm6j j₁ j₂ j₃ l₁ l₂ l₃ s =
+      ∑ k ∈ range (r2 + 1), racahTerm6j j₁ j₂ j₃ l₁ l₂ l₃ (A1 + r2 - k) := by
+  have hz1 : ∀ s : ℕ, A1 + u1 < s → racahTerm6j j₁ j₂ j₃ l₁ l₂ l₃ s = 0 := by
+    intro s hs
+    have : ((A1 + u1 : ℕ) : ℚ) < s := by exact_mod_cast hs
+    push_cast at this
+    unfold racahTerm6j
+    rw [ratInvFactorial_of_neg (x := j₁ + j₂ + l₁ + l₂ - s) (by linarith)]
+    ring
+  have hz2 : ∀ s : ℕ, A1 + r2 < s → racahTerm6j j₁ j₂ j₃ l₁ l₂ l₃ s = 0 := by
+    intro s hs
+    have : ((A1 + r2 : ℕ) : ℚ) < s := by exact_mod_cast hs
+    push_cast at this
+    unfold racahTerm6j
+    rw [ratInvFactorial_of_neg (x := j₃ + j₁ + l₃ + l₁ - s) (by linarith)]
+    ring
+  have hz3 : ∀ s : ℕ, s < A1 → racahTerm6j j₁ j₂ j₃ l₁ l₂ l₃ s = 0 := by
+    intro s hs
+    have : (s : ℚ) < ((A1 : ℕ) : ℚ) := by exact_mod_cast hs
+    unfold racahTerm6j
+    rw [ratInvFactorial_of_neg (x := s - j₁ - j₂ - j₃) (by linarith)]
+    ring
+  rw [Finset.sum_subset (s₂ := range (A1 + u1 + A1 + r2 + 1)) (range_subset_range.2 (by omega))
+      (fun s _ hs => hz1 s (by simp only [mem_range, not_lt] at hs; omega)),
+    ← Finset.sum_subset (s₁ := range (A1 + r2 + 1)) (s₂ := range (A1 + u1 + A1 + r2 + 1))
+      (range_subset_range.2 (by omega))
+      (fun s _ hs => hz2 s (by simp only [mem_range, not_lt] at hs; omega)),
+    ← Finset.sum_range_reflect]
+  refine (Finset.sum_subset (range_subset_range.2 (by omega)) fun k hk hk' => ?_).symm
+  simp only [mem_range, not_lt] at hk hk'
+  exact hz3 _ (by omega)
+
+open DLMF.Hypergeometric in
+/-- The reflected Racah sum of the `6j` symbol as a cleared terminating `₄F₃(1)`. -/
+private lemma ofReal_sum_racahTerm6j_reflect_eq_cleared {j₁ j₂ j₃ l₁ l₂ l₃ : ℚ}
+    {A1 p2 q2 q3 r2 u1 u2 : ℕ} (hA1q : (A1 : ℚ) = j₁ + j₂ + j₃) (hp2 : j₁ - j₂ + j₃ = p2)
+    (hq2 : j₁ - l₂ + l₃ = q2) (hq3 : -j₁ + l₂ + l₃ = q3) (hr2 : l₁ - j₂ + l₃ = r2)
+    (hu1 : l₁ + l₂ - j₃ = u1) (hu2 : l₁ - l₂ + j₃ = u2) :
+    ((∑ k ∈ range (r2 + 1), racahTerm6j j₁ j₂ j₃ l₁ l₂ l₃ (A1 + r2 - k) : ℝ) : ℂ) =
+      (-1) ^ A1 * (A1 + 1).factorial / (r2.factorial * u2.factorial * p2.factorial *
+        q2.factorial * u1.factorial * q3.factorial) *
+      generalizedClearedFiniteHG r2 {-(r2 : ℂ), -(p2 : ℂ), -(u2 : ℂ), -(q2 : ℂ)}
+        {-((A1 : ℂ) + r2 + 1), (u1 : ℂ) - r2 + 1, (q3 : ℂ) - r2 + 1} := by
+  rw [← sum_reflected_racahTerm6j_eq_cleared, Complex.ofReal_sum]
+  refine sum_congr rfl fun k hk => ?_
+  have hk' : k ≤ r2 := Nat.lt_succ_iff.mp (mem_range.mp hk)
+  unfold racahTerm6j
+  have hs : ((A1 + r2 - k : ℕ) : ℚ) = A1 + r2 - k := by
+    rw [Nat.cast_sub (by omega)]; push_cast; ring
+  rw [hs, show A1 + r2 - k + 1 = A1 + r2 + 1 - k by omega,
+    show (A1 : ℚ) + r2 - k - j₁ - j₂ - j₃ = (r2 : ℚ) - k by linarith,
+    show (A1 : ℚ) + r2 - k - j₁ - l₂ - l₃ = (u2 : ℚ) - k by linarith,
+    show (A1 : ℚ) + r2 - k - l₁ - j₂ - l₃ = (p2 : ℚ) - k by linarith,
+    show (A1 : ℚ) + r2 - k - l₁ - l₂ - j₃ = (q2 : ℚ) - k by linarith,
+    show j₁ + j₂ + l₁ + l₂ - ((A1 : ℚ) + r2 - k) = (((u1 : ℤ) - r2 : ℤ) : ℚ) + k by
+      push_cast; linarith,
+    show j₂ + j₃ + l₂ + l₃ - ((A1 : ℚ) + r2 - k) = (((q3 : ℤ) - r2 : ℤ) : ℚ) + k by
+      push_cast; linarith,
+    show j₃ + j₁ + l₃ + l₁ - ((A1 : ℚ) + r2 - k) = (k : ℚ) by linarith]
+  push_cast
+  ring
+
+open DLMF.Hypergeometric in
+/-- Whipple's transformation carries the cleared series of the `6j` symbol to the truncated
+`₄F₃(1)` of 34.4.3. -/
+private lemma generalizedClearedFiniteHG_racah6j_eq_truncated {A1 p2 q1 q2 q3 r2 u1 u2 u3 : ℕ}
+    (hbal : (-(p2 : ℂ)) + -u2 + -q2 - r2 + 1 =
+      -((A1 : ℂ) + r2 + 1) + (u1 - r2 + 1) + (q3 - r2 + 1))
+    (e1 : p2 + u1 = r2 + q1) (e2 : p2 + q3 = r2 + u3) :
+    generalizedClearedFiniteHG r2 {-(r2 : ℂ), -(p2 : ℂ), -(u2 : ℂ), -(q2 : ℂ)}
+        {-((A1 : ℂ) + r2 + 1), (u1 : ℂ) - r2 + 1, (q3 : ℂ) - r2 + 1} =
+      (-1) ^ r2 * ((A1 + r2 + 1).descFactorial r2 : ℂ) * ((-1) ^ r2 *
+        ((p2 + u1).descFactorial r2 : ℂ) * ((-1) ^ r2 * ((p2 + q3).descFactorial r2 : ℂ))) *
+        generalizedHypergeometricTruncated r2 (-(r2 : ℂ) ::ₘ -(p2 : ℂ) ::ₘ
+          (-((A1 : ℂ) + r2 + 1) - -(u2 : ℂ)) ::ₘ {-((A1 : ℂ) + r2 + 1) - -(q2 : ℂ)})
+          (-((A1 : ℂ) + r2 + 1) ::ₘ (-(p2 : ℂ) - ((u1 : ℂ) - r2 + 1) - r2 + 1) ::ₘ
+            {-(p2 : ℂ) - ((q3 : ℂ) - r2 + 1) - r2 + 1}) 1 := by
+  have P1 : pochhammer (-((A1 : ℂ) + r2 + 1)) r2 = (-1) ^ r2 * (A1 + r2 + 1).descFactorial r2 := by
+    rw [show -((A1 : ℂ) + r2 + 1) = -((A1 + r2 + 1 : ℕ) : ℂ) by push_cast; ring,
+      pochhammer_neg_coe_nat]
+  have P2 : pochhammer (-(p2 : ℂ) - ((u1 : ℂ) - r2 + 1) - r2 + 1) r2 =
+      (-1) ^ r2 * (p2 + u1).descFactorial r2 := by
+    rw [show -(p2 : ℂ) - ((u1 : ℂ) - r2 + 1) - r2 + 1 = -((p2 + u1 : ℕ) : ℂ) by push_cast; ring,
+      pochhammer_neg_coe_nat]
+  have P3 : pochhammer (-(p2 : ℂ) - ((q3 : ℂ) - r2 + 1) - r2 + 1) r2 =
+      (-1) ^ r2 * (p2 + q3).descFactorial r2 := by
+    rw [show -(p2 : ℂ) - ((q3 : ℂ) - r2 + 1) - r2 + 1 = -((p2 + q3 : ℕ) : ℂ) by push_cast; ring,
+      pochhammer_neg_coe_nat]
+  have hne : ∀ {K : ℕ}, r2 ≤ K → (-1 : ℂ) ^ r2 * (K.descFactorial r2 : ℂ) ≠ 0 := fun hK =>
+    mul_ne_zero (pow_ne_zero _ (by norm_num))
+      (by exact_mod_cast (Nat.descFactorial_pos.mpr hK).ne')
+  have hW := generalizedClearedFiniteHG_eq_mul (n := r2)
+    {-(r2 : ℂ), -(p2 : ℂ), -((A1 : ℂ) + r2 + 1) - -(u2 : ℂ), -((A1 : ℂ) + r2 + 1) - -(q2 : ℂ)}
+    {-((A1 : ℂ) + r2 + 1), -(p2 : ℂ) - ((u1 : ℂ) - r2 + 1) - r2 + 1,
+      -(p2 : ℂ) - ((q3 : ℂ) - r2 + 1) - r2 + 1} (by
+        simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton]
+        rintro y (rfl | rfl | rfl)
+        · rw [P1]; exact hne (by omega)
+        · rw [P2]; exact hne (by omega)
+        · rw [P3]; exact hne (by omega))
+  simp only [pochhammerProduct, Multiset.insert_eq_cons, Multiset.map_cons, Multiset.map_singleton,
+    Multiset.prod_cons, Multiset.prod_singleton, P1, P2, P3] at hW
+  rw [generalizedClearedFiniteHG_whipple r2 (-(p2 : ℂ)) (-(u2 : ℂ)) (-(q2 : ℂ))
+    (-((A1 : ℂ) + r2 + 1)) ((u1 : ℂ) - r2 + 1) ((q3 : ℂ) - r2 + 1) hbal]
+  simp only [Multiset.insert_eq_cons]
+  rw [hW]
+
+open DLMF.Hypergeometric in
+/-- The truncated `₄F₃(1)` of 34.4.3 does not change when the truncation `min p₂ r₂` is
+replaced by `r₂`. -/
+private lemma generalizedHypergeometricTruncated_racah6j_min {A1 p2 q2 q3 r2 u1 u2 : ℕ} :
+    generalizedHypergeometricTruncated (min p2 r2) (-(r2 : ℂ) ::ₘ -(p2 : ℂ) ::ₘ
+      (-((A1 : ℂ) + r2 + 1) - -(u2 : ℂ)) ::ₘ {-((A1 : ℂ) + r2 + 1) - -(q2 : ℂ)})
+      (-((A1 : ℂ) + r2 + 1) ::ₘ (-(p2 : ℂ) - ((u1 : ℂ) - r2 + 1) - r2 + 1) ::ₘ
+        {-(p2 : ℂ) - ((q3 : ℂ) - r2 + 1) - r2 + 1}) 1 =
+      generalizedHypergeometricTruncated r2 (-(r2 : ℂ) ::ₘ -(p2 : ℂ) ::ₘ
+      (-((A1 : ℂ) + r2 + 1) - -(u2 : ℂ)) ::ₘ {-((A1 : ℂ) + r2 + 1) - -(q2 : ℂ)})
+      (-((A1 : ℂ) + r2 + 1) ::ₘ (-(p2 : ℂ) - ((u1 : ℂ) - r2 + 1) - r2 + 1) ::ₘ
+        {-(p2 : ℂ) - ((q3 : ℂ) - r2 + 1) - r2 + 1}) 1 := by
+  rcases le_total p2 r2 with hle | hle
+  · rw [min_eq_left hle,
+        generalizedHypergeometricTruncated_eq_of_neg_natCast_mem _ _ (N := p2) (by simp) hle]
+  · rw [min_eq_right hle]
+
+/-- The real prefactors of Racah's sum 34.4.2 and of the `₄F₃` form 34.4.3 agree. -/
+private lemma racah6j_prefactor_eq {j₁ j₂ j₃ l₁ l₂ l₃ : ℚ} {A1 p2 q1 q2 q3 r2 u1 u2 u3 : ℕ}
+    (hA1q : (A1 : ℚ) = j₁ + j₂ + j₃) (hp2 : j₁ - j₂ + j₃ = p2) (hq1 : j₁ + l₂ - l₃ = q1)
+    (hq2 : j₁ - l₂ + l₃ = q2) (hq3 : -j₁ + l₂ + l₃ = q3) (hr2 : l₁ - j₂ + l₃ = r2)
+    (hu1 : l₁ + l₂ - j₃ = u1) (hu2 : l₁ - l₂ + j₃ = u2) (hu3 : -l₁ + l₂ + j₃ = u3)
+    (e1 : p2 + u1 = r2 + q1) (e2 : p2 + q3 = r2 + u3) :
+    triangleDelta j₁ j₂ j₃ * triangleDelta j₁ l₂ l₃ * triangleDelta l₁ j₂ l₃ *
+      triangleDelta l₁ l₂ j₃ * ((-1) ^ A1 * (A1 + 1).factorial / (r2.factorial * u2.factorial *
+        p2.factorial * q2.factorial * u1.factorial * q3.factorial) *
+        ((-1) ^ r2 * (A1 + r2 + 1).descFactorial r2 * ((-1) ^ r2 * (p2 + u1).descFactorial r2 *
+          ((-1) ^ r2 * (p2 + q3).descFactorial r2)))) =
+      signPow (j₁ + j₃ + l₁ + l₃) * triangleDelta j₁ j₂ j₃ * triangleDelta j₂ l₁ l₃ *
+          ratFactorial (j₁ - j₂ + l₁ + l₂) * ratFactorial (-j₂ + j₃ + l₂ + l₃) *
+          ratFactorial (j₁ + j₃ + l₁ + l₃ + 1) /
+          (triangleDelta j₁ l₂ l₃ * triangleDelta j₃ l₁ l₂ * ratFactorial (j₁ - j₂ + j₃) *
+            ratFactorial (-j₂ + l₁ + l₃) * ratFactorial (j₁ + l₂ + l₃ + 1) *
+                ratFactorial (j₃ + l₁ + l₂ + 1)) := by
+  have d1 : ((A1 + r2 + 1).descFactorial r2 : ℝ) * (A1 + 1).factorial =
+      (A1 + r2 + 1).factorial := by
+    have := Nat.factorial_mul_descFactorial (n := A1 + r2 + 1) (k := r2) (by omega)
+    rw [show A1 + r2 + 1 - r2 = A1 + 1 by omega] at this
+    exact_mod_cast (by linarith : (A1 + r2 + 1).descFactorial r2 * (A1 + 1).factorial =
+      (A1 + r2 + 1).factorial)
+  have d2 : ((p2 + u1).descFactorial r2 : ℝ) * q1.factorial = (p2 + u1).factorial := by
+    have := Nat.factorial_mul_descFactorial (n := p2 + u1) (k := r2) (by omega)
+    rw [show p2 + u1 - r2 = q1 by omega] at this
+    exact_mod_cast (by linarith : (p2 + u1).descFactorial r2 * q1.factorial =
+      (p2 + u1).factorial)
+  have d3 : ((p2 + q3).descFactorial r2 : ℝ) * u3.factorial = (p2 + q3).factorial := by
+    have := Nat.factorial_mul_descFactorial (n := p2 + q3) (k := r2) (by omega)
+    rw [show p2 + q3 - r2 = u3 by omega] at this
+    exact_mod_cast (by linarith : (p2 + q3).descFactorial r2 * u3.factorial =
+      (p2 + q3).factorial)
+  have hΔ2 : triangleDelta j₁ l₂ l₃ ^ 2 = (q1.factorial : ℝ) * q2.factorial * q3.factorial /
+      (q1 + q2 + q3 + 1).factorial := by
+    unfold triangleDelta
+    rw [ratFactorial_of_eq hq1, ratFactorial_of_eq hq2, ratFactorial_of_eq hq3,
+      ratFactorial_of_eq (x := j₁ + l₂ + l₃ + 1) (n := q1 + q2 + q3 + 1) (by push_cast; linarith),
+      Real.sq_sqrt (by positivity)]
+  have hΔ4 : triangleDelta l₁ l₂ j₃ ^ 2 = (u1.factorial : ℝ) * u2.factorial * u3.factorial /
+      (u1 + u2 + u3 + 1).factorial := by
+    unfold triangleDelta
+    rw [ratFactorial_of_eq hu1, ratFactorial_of_eq hu2, ratFactorial_of_eq hu3,
+      ratFactorial_of_eq (x := l₁ + l₂ + j₃ + 1) (n := u1 + u2 + u3 + 1) (by push_cast; linarith),
+      Real.sq_sqrt (by positivity)]
+  have hΔ2' : triangleDelta j₁ l₂ l₃ ≠ 0 := by
+    have hpos : 0 < triangleDelta j₁ l₂ l₃ ^ 2 := by rw [hΔ2]; positivity
+    exact fun h0 => by simp [h0] at hpos
+  have hΔ4' : triangleDelta l₁ l₂ j₃ ≠ 0 := by
+    have hpos : 0 < triangleDelta l₁ l₂ j₃ ^ 2 := by rw [hΔ4]; positivity
+    exact fun h0 => by simp [h0] at hpos
+  rw [triangleDelta_comm12 j₂ l₁ l₃, show triangleDelta j₃ l₁ l₂ = triangleDelta l₁ l₂ j₃ by
+      rw [triangleDelta_comm12, triangleDelta_comm23],
+    signPow_of_eq (n := ((A1 + r2 : ℕ) : ℤ)) (by push_cast; linarith), zpow_natCast,
+    ratFactorial_of_eq (x := j₁ - j₂ + l₁ + l₂) (n := p2 + u1) (by push_cast; linarith),
+    ratFactorial_of_eq (x := -j₂ + j₃ + l₂ + l₃) (n := p2 + q3) (by push_cast; linarith),
+    ratFactorial_of_eq (x := j₁ + j₃ + l₁ + l₃ + 1) (n := A1 + r2 + 1) (by push_cast; linarith),
+    ratFactorial_of_eq hp2, ratFactorial_of_eq (x := -j₂ + l₁ + l₃) (n := r2) (by linarith),
+    ratFactorial_of_eq (x := j₁ + l₂ + l₃ + 1) (n := q1 + q2 + q3 + 1) (by push_cast; linarith),
+    ratFactorial_of_eq (x := j₃ + l₁ + l₂ + 1) (n := u1 + u2 + u3 + 1) (by push_cast; linarith),
+    ← d1, ← d2, ← d3]
+  have hs : ((-1 : ℝ) ^ r2) ^ 2 = 1 := by rw [← pow_mul, pow_mul']; norm_num
+  field_simp
+  rw [hΔ2, hΔ4, pow_add, show ((-1 : ℝ) ^ r2) ^ 3 = (-1) ^ r2 by rw [pow_succ, hs, one_mul]]
+  field_simp
+
 open DLMF.Hypergeometric in
 /-- DLMF 34.4.3: the `6j` symbol as a terminating `₄F₃` of unit argument,
 `(-1)^{j₁+j₃+l₁+l₃} Δ(j₁j₂j₃)Δ(j₂l₁l₃)(j₁-j₂+l₁+l₂)!(-j₂+j₃+l₂+l₃)!(j₁+j₃+l₁+l₃+1)!`
@@ -1174,90 +1368,11 @@ theorem wigner6j_eq_hyp4F3 {j₁ j₂ j₃ l₁ l₂ l₃ : ℚ} (h : IsAdmissib
     exact_mod_cast this
   obtain ⟨A1, hA1⟩ : ∃ A1, A1 = p1 + p2 + p3 := ⟨_, rfl⟩
   have hA1q : (A1 : ℚ) = j₁ + j₂ + j₃ := by rw [hA1]; push_cast; linarith
-  have hz1 : ∀ s : ℕ, A1 + u1 < s → racahTerm6j j₁ j₂ j₃ l₁ l₂ l₃ s = 0 := by
-    intro s hs
-    have : ((A1 + u1 : ℕ) : ℚ) < s := by exact_mod_cast hs
-    push_cast at this
-    unfold racahTerm6j
-    rw [ratInvFactorial_of_neg (x := j₁ + j₂ + l₁ + l₂ - s) (by linarith)]
-    ring
-  have hz2 : ∀ s : ℕ, A1 + r2 < s → racahTerm6j j₁ j₂ j₃ l₁ l₂ l₃ s = 0 := by
-    intro s hs
-    have : ((A1 + r2 : ℕ) : ℚ) < s := by exact_mod_cast hs
-    push_cast at this
-    unfold racahTerm6j
-    rw [ratInvFactorial_of_neg (x := j₃ + j₁ + l₃ + l₁ - s) (by linarith)]
-    ring
-  have hz3 : ∀ s : ℕ, s < A1 → racahTerm6j j₁ j₂ j₃ l₁ l₂ l₃ s = 0 := by
-    intro s hs
-    have : (s : ℚ) < ((A1 : ℕ) : ℚ) := by exact_mod_cast hs
-    unfold racahTerm6j
-    rw [ratInvFactorial_of_neg (x := s - j₁ - j₂ - j₃) (by linarith)]
-    ring
-  have hsum : ∑ s ∈ range (A1 + u1 + 1), racahTerm6j j₁ j₂ j₃ l₁ l₂ l₃ s =
-      ∑ k ∈ range (r2 + 1), racahTerm6j j₁ j₂ j₃ l₁ l₂ l₃ (A1 + r2 - k) := by
-    rw [Finset.sum_subset (s₂ := range (A1 + u1 + A1 + r2 + 1)) (range_subset_range.2 (by omega))
-        (fun s _ hs => hz1 s (by simp only [mem_range, not_lt] at hs; omega)),
-      ← Finset.sum_subset (s₁ := range (A1 + r2 + 1)) (s₂ := range (A1 + u1 + A1 + r2 + 1))
-        (range_subset_range.2 (by omega))
-        (fun s _ hs => hz2 s (by simp only [mem_range, not_lt] at hs; omega)),
-      ← Finset.sum_range_reflect]
-    refine (Finset.sum_subset (range_subset_range.2 (by omega)) fun k hk hk' => ?_).symm
-    simp only [mem_range, not_lt] at hk hk'
-    exact hz3 _ (by omega)
-  have hS : ((∑ k ∈ range (r2 + 1), racahTerm6j j₁ j₂ j₃ l₁ l₂ l₃ (A1 + r2 - k) : ℝ) : ℂ) =
-      (-1) ^ A1 * (A1 + 1).factorial / (r2.factorial * u2.factorial * p2.factorial *
-        q2.factorial * u1.factorial * q3.factorial) *
-      generalizedClearedFiniteHG r2 {-(r2 : ℂ), -(p2 : ℂ), -(u2 : ℂ), -(q2 : ℂ)}
-        {-((A1 : ℂ) + r2 + 1), (u1 : ℂ) - r2 + 1, (q3 : ℂ) - r2 + 1} := by
-    rw [← sum_reflected_racahTerm6j_eq_cleared, Complex.ofReal_sum]
-    refine sum_congr rfl fun k hk => ?_
-    have hk' : k ≤ r2 := Nat.lt_succ_iff.mp (mem_range.mp hk)
-    unfold racahTerm6j
-    have hs : ((A1 + r2 - k : ℕ) : ℚ) = A1 + r2 - k := by
-      rw [Nat.cast_sub (by omega)]; push_cast; ring
-    rw [hs, show A1 + r2 - k + 1 = A1 + r2 + 1 - k by omega,
-      show (A1 : ℚ) + r2 - k - j₁ - j₂ - j₃ = (r2 : ℚ) - k by linarith,
-      show (A1 : ℚ) + r2 - k - j₁ - l₂ - l₃ = (u2 : ℚ) - k by linarith,
-      show (A1 : ℚ) + r2 - k - l₁ - j₂ - l₃ = (p2 : ℚ) - k by linarith,
-      show (A1 : ℚ) + r2 - k - l₁ - l₂ - j₃ = (q2 : ℚ) - k by linarith,
-      show j₁ + j₂ + l₁ + l₂ - ((A1 : ℚ) + r2 - k) = (((u1 : ℤ) - r2 : ℤ) : ℚ) + k by
-        push_cast; linarith,
-      show j₂ + j₃ + l₂ + l₃ - ((A1 : ℚ) + r2 - k) = (((q3 : ℤ) - r2 : ℤ) : ℚ) + k by
-        push_cast; linarith,
-      show j₃ + j₁ + l₃ + l₁ - ((A1 : ℚ) + r2 - k) = (k : ℚ) by linarith]
-    push_cast
-    ring
-  have hWh := generalizedClearedFiniteHG_whipple r2 (-(p2 : ℂ)) (-(u2 : ℂ)) (-(q2 : ℂ))
-    (-((A1 : ℂ) + r2 + 1)) ((u1 : ℂ) - r2 + 1) ((q3 : ℂ) - r2 + 1) (by
-      have : (-(p2 : ℚ)) + -u2 + -q2 - r2 + 1 = -((A1 : ℚ) + r2 + 1) + (u1 - r2 + 1) +
-          (q3 - r2 + 1) := by linarith
-      exact_mod_cast this)
-  have P1 : pochhammer (-((A1 : ℂ) + r2 + 1)) r2 = (-1) ^ r2 * (A1 + r2 + 1).descFactorial r2 := by
-    rw [show -((A1 : ℂ) + r2 + 1) = -((A1 + r2 + 1 : ℕ) : ℂ) by push_cast; ring,
-      pochhammer_neg_coe_nat]
-  have P2 : pochhammer (-(p2 : ℂ) - ((u1 : ℂ) - r2 + 1) - r2 + 1) r2 =
-      (-1) ^ r2 * (p2 + u1).descFactorial r2 := by
-    rw [show -(p2 : ℂ) - ((u1 : ℂ) - r2 + 1) - r2 + 1 = -((p2 + u1 : ℕ) : ℂ) by push_cast; ring,
-      pochhammer_neg_coe_nat]
-  have P3 : pochhammer (-(p2 : ℂ) - ((q3 : ℂ) - r2 + 1) - r2 + 1) r2 =
-      (-1) ^ r2 * (p2 + q3).descFactorial r2 := by
-    rw [show -(p2 : ℂ) - ((q3 : ℂ) - r2 + 1) - r2 + 1 = -((p2 + q3 : ℕ) : ℂ) by push_cast; ring,
-      pochhammer_neg_coe_nat]
-  have hne : ∀ {K : ℕ}, r2 ≤ K → (-1 : ℂ) ^ r2 * (K.descFactorial r2 : ℂ) ≠ 0 := fun hK =>
-    mul_ne_zero (pow_ne_zero _ (by norm_num))
-      (by exact_mod_cast (Nat.descFactorial_pos.mpr hK).ne')
-  have hW := generalizedClearedFiniteHG_eq_mul (n := r2)
-    {-(r2 : ℂ), -(p2 : ℂ), -((A1 : ℂ) + r2 + 1) - -(u2 : ℂ), -((A1 : ℂ) + r2 + 1) - -(q2 : ℂ)}
-    {-((A1 : ℂ) + r2 + 1), -(p2 : ℂ) - ((u1 : ℂ) - r2 + 1) - r2 + 1,
-      -(p2 : ℂ) - ((q3 : ℂ) - r2 + 1) - r2 + 1} (by
-        simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton]
-        rintro y (rfl | rfl | rfl)
-        · rw [P1]; exact hne (by omega)
-        · rw [P2]; exact hne (by omega)
-        · rw [P3]; exact hne (by omega))
-  simp only [pochhammerProduct, Multiset.insert_eq_cons, Multiset.map_cons, Multiset.map_singleton,
-    Multiset.prod_cons, Multiset.prod_singleton, P1, P2, P3] at hW
+  have hbal : (-(p2 : ℂ)) + -u2 + -q2 - r2 + 1 =
+      -((A1 : ℂ) + r2 + 1) + (u1 - r2 + 1) + (q3 - r2 + 1) := by
+    have : (-(p2 : ℚ)) + -u2 + -q2 - r2 + 1 = -((A1 : ℚ) + r2 + 1) + (u1 - r2 + 1) +
+        (q3 - r2 + 1) := by linarith
+    exact_mod_cast this
   have hf0 : ⌊j₁ + j₂ + l₁ + l₂⌋.toNat = A1 + u1 := by
     rw [show j₁ + j₂ + l₁ + l₂ = ((A1 + u1 : ℕ) : ℚ) by push_cast; linarith, Int.floor_natCast,
       Int.toNat_natCast]
@@ -1285,85 +1400,14 @@ theorem wigner6j_eq_hyp4F3 {j₁ j₂ j₃ l₁ l₂ l₃ : ℚ} (h : IsAdmissib
   rw [hf1, hf2, c1, c2, c3, c4, c5, c6, c7]
   rw [Multiset.pair_comm (-(p2 : ℂ) - ((q3 : ℂ) - r2 + 1) - r2 + 1) (-((A1 : ℂ) + r2 + 1))]
   simp only [Multiset.insert_eq_cons]
-  rw [Multiset.cons_swap (-(p2 : ℂ)), Multiset.cons_swap _ (-((A1 : ℂ) + r2 + 1))]
-  have hmin : generalizedHypergeometricTruncated (min p2 r2) (-(r2 : ℂ) ::ₘ -(p2 : ℂ) ::ₘ
-      (-((A1 : ℂ) + r2 + 1) - -(u2 : ℂ)) ::ₘ {-((A1 : ℂ) + r2 + 1) - -(q2 : ℂ)})
-      (-((A1 : ℂ) + r2 + 1) ::ₘ (-(p2 : ℂ) - ((u1 : ℂ) - r2 + 1) - r2 + 1) ::ₘ
-        {-(p2 : ℂ) - ((q3 : ℂ) - r2 + 1) - r2 + 1}) 1 =
-      generalizedHypergeometricTruncated r2 (-(r2 : ℂ) ::ₘ -(p2 : ℂ) ::ₘ
-      (-((A1 : ℂ) + r2 + 1) - -(u2 : ℂ)) ::ₘ {-((A1 : ℂ) + r2 + 1) - -(q2 : ℂ)})
-      (-((A1 : ℂ) + r2 + 1) ::ₘ (-(p2 : ℂ) - ((u1 : ℂ) - r2 + 1) - r2 + 1) ::ₘ
-        {-(p2 : ℂ) - ((q3 : ℂ) - r2 + 1) - r2 + 1}) 1 := by
-    rcases le_total p2 r2 with hle | hle
-    · rw [min_eq_left hle,
-          generalizedHypergeometricTruncated_eq_of_neg_natCast_mem _ _ (N := p2) (by simp) hle]
-    · rw [min_eq_right hle]
-  rw [hmin]
+  rw [Multiset.cons_swap (-(p2 : ℂ)), Multiset.cons_swap _ (-((A1 : ℂ) + r2 + 1)),
+    generalizedHypergeometricTruncated_racah6j_min]
   unfold wigner6j
   simp only [h, ↓reduceIte]
-  rw [hf0, hsum, Complex.ofReal_mul, hS, hWh]
-  simp only [Multiset.insert_eq_cons]
-  rw [hW]
-  have d1 : ((A1 + r2 + 1).descFactorial r2 : ℝ) * (A1 + 1).factorial =
-      (A1 + r2 + 1).factorial := by
-    have := Nat.factorial_mul_descFactorial (n := A1 + r2 + 1) (k := r2) (by omega)
-    rw [show A1 + r2 + 1 - r2 = A1 + 1 by omega] at this
-    exact_mod_cast (by linarith : (A1 + r2 + 1).descFactorial r2 * (A1 + 1).factorial =
-      (A1 + r2 + 1).factorial)
-  have d2 : ((p2 + u1).descFactorial r2 : ℝ) * q1.factorial = (p2 + u1).factorial := by
-    have := Nat.factorial_mul_descFactorial (n := p2 + u1) (k := r2) (by omega)
-    rw [show p2 + u1 - r2 = q1 by omega] at this
-    exact_mod_cast (by linarith : (p2 + u1).descFactorial r2 * q1.factorial =
-      (p2 + u1).factorial)
-  have d3 : ((p2 + q3).descFactorial r2 : ℝ) * u3.factorial = (p2 + q3).factorial := by
-    have := Nat.factorial_mul_descFactorial (n := p2 + q3) (k := r2) (by omega)
-    rw [show p2 + q3 - r2 = u3 by omega] at this
-    exact_mod_cast (by linarith : (p2 + q3).descFactorial r2 * u3.factorial =
-      (p2 + q3).factorial)
-  have hΔ2 : triangleDelta j₁ l₂ l₃ ^ 2 = (q1.factorial : ℝ) * q2.factorial * q3.factorial /
-      (q1 + q2 + q3 + 1).factorial := by
-    unfold triangleDelta
-    rw [ratFactorial_of_eq hq1, ratFactorial_of_eq hq2, ratFactorial_of_eq hq3,
-      ratFactorial_of_eq (x := j₁ + l₂ + l₃ + 1) (n := q1 + q2 + q3 + 1) (by push_cast; linarith),
-      Real.sq_sqrt (by positivity)]
-  have hΔ4 : triangleDelta l₁ l₂ j₃ ^ 2 = (u1.factorial : ℝ) * u2.factorial * u3.factorial /
-      (u1 + u2 + u3 + 1).factorial := by
-    unfold triangleDelta
-    rw [ratFactorial_of_eq hu1, ratFactorial_of_eq hu2, ratFactorial_of_eq hu3,
-      ratFactorial_of_eq (x := l₁ + l₂ + j₃ + 1) (n := u1 + u2 + u3 + 1) (by push_cast; linarith),
-      Real.sq_sqrt (by positivity)]
-  have hΔ2' : triangleDelta j₁ l₂ l₃ ≠ 0 := by
-    have hpos : 0 < triangleDelta j₁ l₂ l₃ ^ 2 := by rw [hΔ2]; positivity
-    exact fun h0 => by simp [h0] at hpos
-  have hΔ4' : triangleDelta l₁ l₂ j₃ ≠ 0 := by
-    have hpos : 0 < triangleDelta l₁ l₂ j₃ ^ 2 := by rw [hΔ4]; positivity
-    exact fun h0 => by simp [h0] at hpos
-  have key : triangleDelta j₁ j₂ j₃ * triangleDelta j₁ l₂ l₃ * triangleDelta l₁ j₂ l₃ *
-      triangleDelta l₁ l₂ j₃ * ((-1) ^ A1 * (A1 + 1).factorial / (r2.factorial * u2.factorial *
-        p2.factorial * q2.factorial * u1.factorial * q3.factorial) *
-        ((-1) ^ r2 * (A1 + r2 + 1).descFactorial r2 * ((-1) ^ r2 * (p2 + u1).descFactorial r2 *
-          ((-1) ^ r2 * (p2 + q3).descFactorial r2)))) =
-      signPow (j₁ + j₃ + l₁ + l₃) * triangleDelta j₁ j₂ j₃ * triangleDelta j₂ l₁ l₃ *
-          ratFactorial (j₁ - j₂ + l₁ + l₂) * ratFactorial (-j₂ + j₃ + l₂ + l₃) *
-          ratFactorial (j₁ + j₃ + l₁ + l₃ + 1) /
-          (triangleDelta j₁ l₂ l₃ * triangleDelta j₃ l₁ l₂ * ratFactorial (j₁ - j₂ + j₃) *
-            ratFactorial (-j₂ + l₁ + l₃) * ratFactorial (j₁ + l₂ + l₃ + 1) *
-                ratFactorial (j₃ + l₁ + l₂ + 1)) := by
-    rw [triangleDelta_comm12 j₂ l₁ l₃, show triangleDelta j₃ l₁ l₂ = triangleDelta l₁ l₂ j₃ by
-        rw [triangleDelta_comm12, triangleDelta_comm23],
-      signPow_of_eq (n := ((A1 + r2 : ℕ) : ℤ)) (by push_cast; linarith), zpow_natCast,
-      ratFactorial_of_eq (x := j₁ - j₂ + l₁ + l₂) (n := p2 + u1) (by push_cast; linarith),
-      ratFactorial_of_eq (x := -j₂ + j₃ + l₂ + l₃) (n := p2 + q3) (by push_cast; linarith),
-      ratFactorial_of_eq (x := j₁ + j₃ + l₁ + l₃ + 1) (n := A1 + r2 + 1) (by push_cast; linarith),
-      ratFactorial_of_eq hp2, ratFactorial_of_eq (x := -j₂ + l₁ + l₃) (n := r2) (by linarith),
-      ratFactorial_of_eq (x := j₁ + l₂ + l₃ + 1) (n := q1 + q2 + q3 + 1) (by push_cast; linarith),
-      ratFactorial_of_eq (x := j₃ + l₁ + l₂ + 1) (n := u1 + u2 + u3 + 1) (by push_cast; linarith),
-      ← d1, ← d2, ← d3]
-    have hs : ((-1 : ℝ) ^ r2) ^ 2 = 1 := by rw [← pow_mul, pow_mul']; norm_num
-    field_simp
-    rw [hΔ2, hΔ4, pow_add, show ((-1 : ℝ) ^ r2) ^ 3 = (-1) ^ r2 by rw [pow_succ, hs, one_mul]]
-    field_simp
-  rw [← key]
+  rw [hf0, sum_range_racahTerm6j_eq_reflect hA1q hr2 hu1, Complex.ofReal_mul,
+    ofReal_sum_racahTerm6j_reflect_eq_cleared hA1q hp2 hq2 hq3 hr2 hu1 hu2,
+    generalizedClearedFiniteHG_racah6j_eq_truncated hbal e1 e2,
+    ← racah6j_prefactor_eq hA1q hp2 hq1 hq2 hq3 hr2 hu1 hu2 hu3 e1 e2]
   push_cast
   ring
 

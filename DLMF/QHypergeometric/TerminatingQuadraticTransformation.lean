@@ -256,7 +256,6 @@ lemma balanced_inner_sum {b c q : ℂ} (hb0 : b ≠ 0) (hc0 : c ≠ 0)
     apply tsum_congr
     intro k
     simp [qPhiTerm, qPhiExponent, qPochhammerList, mul_assoc, mul_comm]
-  change qPhi [q ^ (-(j : ℤ)), u, v] [D, E] q q = _
   rw [hswap, H]
   change _ = qPochhammer b q j * qPochhammer c q j /
     (qPochhammer D q j * qPochhammer E q j) * v ^ j

@@ -908,7 +908,6 @@ private lemma isOpen_logarithmicParameterDomain (u : ℝ) :
   intro v hv
   have h : logarithmicParameterDomain u =
       {w : ℂ | 1 < w.re} ∩ {w : ℂ | ‖logarithmicParameter u w‖ < w.re} := rfl
-  change 1 < v.re ∧ ‖logarithmicParameter u v‖ < v.re at hv
   rw [h]
   have hcont := (hasStrictDerivAt_logarithmicParameter u hv.1).hasDerivAt.continuousAt.norm
   exact inter_mem

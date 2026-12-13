@@ -164,7 +164,6 @@ private lemma angularCut_gap {m : ℕ}
   have htri := abs_sub_le a c b
   have hz : d ≤ |a - b| := angularCut_gap_zero data N j k hside
   have hp : |c - b| ≤ |t| := abs_spheroidalEigenvalue_sub_zero_le (Nat.le_add_right m k) t
-  change d / 2 ≤ |a - c|
   linarith only [htri, hle, hz, hp, ht]
 
 /-- The mixed Green identity bounds each overlap across the cutoff. -/

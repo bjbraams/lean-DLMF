@@ -63,7 +63,6 @@ private lemma re_sqrt_sq_add_one_ge (w : ℂ) : w.re ^ 2 ≤ (Complex.sqrt (1 + 
   have hr := congrArg Complex.re he
   simp only [pow_two, mul_re, add_re, one_re] at hr
   rw [← hv, ← normSq_eq_norm_sq, ← normSq_eq_norm_sq, normSq_apply, normSq_apply] at hw
-  change v.re ^ 2 ≥ w.re ^ 2
   nlinarith only [hr, hw]
 
 /-- The real part of the Debye root has a uniform positive lower bound at the radial scale. -/

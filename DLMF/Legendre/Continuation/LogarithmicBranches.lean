@@ -96,7 +96,6 @@ theorem olverQ_eq_olverQSideHyp {s : ℝ} (hs : s = 1 ∨ s = -1) (ν μ : ℂ)
     (continuous_olverQSideHyp_order s ν hz) (S := range fun n : ℕ => -((n:ℂ)+1)-ν)
     (countable_range _) (fun μ' hμ' => ?_) μ
   have hreg : LegendreQRegular ν μ' := fun n hn => hμ' ⟨n, by linear_combination -hn⟩
-  show olverQ ν μ' z = olverQSideHyp s ν μ' z
   rw [olverQ_eq_olverQSide hs hreg hz him, olverQSide_eq_hyp hs hreg hz]
 
 /-- Boundary values of `𝑸^μ_ν` in hypergeometric form (DLMF 14.23.3), for all parameters. -/
@@ -480,7 +479,6 @@ theorem OlverQZetaForm.olverQ_eq_rhs (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitP
       Real.add_sqrt_self_sq_sub_one_inv ht1.le]
   have key := toroidalQ_hypergeometric (ν+1/2) μ hξ0
   rw [hc, show ν+1/2-1/2 = ν by ring] at key
-  show olverQ ν μ t = OlverQZetaForm.rhs ν μ (ExteriorIntegral.invJoukowski t)
   rw [key, hζ, OlverQZetaForm.rhs]
   have he2 : ((Real.exp (-ξ) : ℝ) : ℂ)^2 = ((Real.exp (-2*ξ) : ℝ) : ℂ) := by
     rw [← ofReal_pow, ← Real.exp_nat_mul]; push_cast; ring_nf

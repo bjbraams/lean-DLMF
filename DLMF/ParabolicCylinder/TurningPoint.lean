@@ -282,6 +282,169 @@ private theorem inverseTaylorPoly_sub_one (w : ℝ) :
     inverseTaylorPoly w - 1 = w * inverseTaylorQuotient w := by
   unfold inverseTaylorPoly inverseTaylorQuotient; ring
 
+/-- The scale `k = 2^{-1/3}` of the variable `w = k ζ` of the Taylor polynomial. -/
+private noncomputable def taylorScale : ℝ := (2:ℝ)^(-1/3:ℝ)
+
+/-- `k³ = 1/2` for the scale `k = 2^{-1/3}`. -/
+private theorem taylorScale_pow_three : taylorScale ^ 3 = 1/2 := by
+  rw [taylorScale, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; norm_num
+
+/-- `k u → 0` as `u → 0`, `u ≠ 0`. -/
+private theorem tendsto_taylorScale_mul :
+    Tendsto (fun u : ℝ => taylorScale * u) (𝓝[≠] 0) (𝓝 0) := by
+  simpa using ((by fun_prop : Continuous fun u : ℝ => taylorScale * u).tendsto (0:ℝ)).mono_left
+    (nhdsWithin_le_nhds (s := {0}ᶜ))
+
+/-- Off the turning point the correction `p₁` is continuous: away from `ζ = 0` the inverse
+coordinate is differentiable and `t² - 1 = d² ζ` does not vanish. -/
+private theorem continuousAt_correction {ζ : ℝ} (hζ : -(3*π/4)^(2/3:ℝ) < ζ) (hz : ζ ≠ 0) :
+    ContinuousAt (fun u : ℝ => let t := parabolicCylinderInverseZeta u;
+      (t^3-6*t)/(24*(t^2-1)^2)+5/(48*Real.sqrt ((t^2-1)*u^3))) ζ := by
+  set t : ℝ → ℝ := parabolicCylinderInverseZeta
+  obtain ⟨d, hd, hdz, hder⟩ := CylinderTurningPoint.hasDerivAt_inverse hζ hz
+  have hc := hder.continuousAt
+  have hz2 : 0 < ζ ^ 2 := lt_of_le_of_ne (sq_nonneg _) (Ne.symm (pow_ne_zero 2 hz))
+  have h1 : t ζ ^ 2 - 1 ≠ 0 := by
+    rw [← hdz]; exact mul_ne_zero (pow_ne_zero _ hd.ne') hz
+  have h2 : Real.sqrt ((t ζ ^ 2 - 1) * ζ ^ 3) ≠ 0 := by
+    rw [← hdz]
+    refine (Real.sqrt_pos.mpr ?_).ne'
+    have : d ^ 2 * ζ * ζ ^ 3 = d ^ 2 * (ζ ^ 2) ^ 2 := by ring
+    rw [this]; positivity
+  dsimp only
+  refine ContinuousAt.add ?_ ?_
+  · exact ((hc.pow 3).sub (continuousAt_const.mul hc)).div
+      (continuousAt_const.mul (((hc.pow 2).sub continuousAt_const).pow 2))
+      (mul_ne_zero (by norm_num) (pow_ne_zero 2 h1))
+  · exact continuousAt_const.div (continuousAt_const.mul
+      (Real.continuous_sqrt.continuousAt.comp
+        (((hc.pow 2).sub continuousAt_const).mul (continuousAt_id.pow 3))))
+      (mul_ne_zero (by norm_num) h2)
+
+/-- The remainder `t(u) - T(k u)` of the Taylor polynomial of the inverse coordinate is
+`O(u⁶)`, so it is `o(u^m)` at `u = 0` for every `m ≤ 5` (DLMF 12.10.41). -/
+private theorem tendsto_inverseRemainder_div_pow {m : ℕ} (hm : m ≤ 5) :
+    Tendsto (fun u => (parabolicCylinderInverseZeta u - inverseTaylorPoly (taylorScale * u)) /
+      u ^ m) (𝓝[≠] 0) (𝓝 0) := by
+  obtain ⟨C, hC⟩ := parabolicCylinderInverseZeta_taylor.bound
+  have heb : ∀ᶠ u in 𝓝 (0:ℝ), |parabolicCylinderInverseZeta u -
+      inverseTaylorPoly (taylorScale * u)| ≤ C * |u| ^ 6 := by
+    filter_upwards [hC] with u hu
+    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_pow] at hu
+    exact hu
+  have hb : Tendsto (fun u : ℝ => C * |u| ^ (6 - m)) (𝓝[≠] 0) (𝓝 0) := by
+    have := ((by fun_prop : Continuous fun u : ℝ => C * |u| ^ (6 - m)).tendsto (0:ℝ)).mono_left
+      (nhdsWithin_le_nhds (s := {0}ᶜ))
+    simpa [show 6 - m ≠ 0 by omega] using this
+  refine squeeze_zero_norm' ?_ hb
+  filter_upwards [heb.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin] with u hu hu0
+  have hu0 : u ≠ 0 := hu0
+  rw [Real.norm_eq_abs, abs_div, abs_pow, div_le_iff₀ (pow_pos (abs_pos.mpr hu0) _)]
+  calc _ ≤ C * |u| ^ 6 := hu
+    _ = C * |u| ^ (6 - m) * |u| ^ m := by
+      rw [mul_assoc, ← pow_add, Nat.sub_add_cancel (by omega)]
+
+/-- `T(k u) → 1` as `u → 0`, `u ≠ 0`. -/
+private theorem tendsto_inverseTaylorPoly :
+    Tendsto (fun u => inverseTaylorPoly (taylorScale * u)) (𝓝[≠] (0:ℝ)) (𝓝 1) := by
+  have hT : Continuous inverseTaylorPoly := by unfold inverseTaylorPoly; fun_prop
+  simpa [Function.comp_def, inverseTaylorPoly] using (hT.tendsto 0).comp tendsto_taylorScale_mul
+
+/-- The inverse coordinate tends to the turning point: `t(u) → 1` as `u → 0`. -/
+private theorem tendsto_inverseZeta_nhdsNE_zero :
+    Tendsto parabolicCylinderInverseZeta (𝓝[≠] 0) (𝓝 1) := by
+  have h0 := tendsto_inverseRemainder_div_pow (m := 0) (by norm_num)
+  simp only [pow_zero, div_one] at h0
+  have := tendsto_inverseTaylorPoly.add h0
+  rw [add_zero] at this
+  exact this.congr' (Eventually.of_forall fun u => by simp)
+
+/-- `(t(u)² - 1)/u → 2k` as `u → 0`, with `k = 2^{-1/3}` the slope of the inverse coordinate. -/
+private theorem tendsto_inverseZeta_sq_sub_one_div :
+    Tendsto (fun u => (parabolicCylinderInverseZeta u ^ 2 - 1) / u) (𝓝[≠] 0)
+      (𝓝 (2 * taylorScale)) := by
+  set t : ℝ → ℝ := parabolicCylinderInverseZeta
+  have hQ : Continuous inverseTaylorQuotient := by unfold inverseTaylorQuotient; fun_prop
+  have hq1 : Tendsto (fun u => (t u - 1) / u) (𝓝[≠] 0) (𝓝 taylorScale) := by
+    have h1 : Tendsto (fun u => taylorScale * inverseTaylorQuotient (taylorScale * u))
+        (𝓝[≠] (0:ℝ)) (𝓝 taylorScale) := by
+      have := ((hQ.tendsto 0).comp tendsto_taylorScale_mul).const_mul taylorScale
+      simpa [Function.comp_def, inverseTaylorQuotient] using this
+    have := h1.add (tendsto_inverseRemainder_div_pow (m := 1) (by norm_num))
+    rw [add_zero] at this
+    refine this.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with u hu
+    have hu : u ≠ 0 := hu
+    have h := inverseTaylorPoly_sub_one (taylorScale * u)
+    rw [pow_one, eq_div_iff hu, add_mul, div_mul_cancel₀ _ hu]
+    linear_combination -h
+  have := hq1.mul (tendsto_inverseZeta_nhdsNE_zero.add_const 1)
+  rw [show taylorScale * (1 + 1) = 2 * taylorScale by ring] at this
+  refine this.congr' (Eventually.of_forall fun u => ?_)
+  simp only
+  ring
+
+/-- The rationalized correctionNumerator divided by `u⁵` has a finite limit at the turning point:
+it vanishes to fifth order at the Taylor polynomial and is Lipschitz in its first argument. -/
+private theorem tendsto_correctionNumerator_div_pow_five :
+    Tendsto (fun u => correctionNumerator (parabolicCylinderInverseZeta u) (taylorScale * u) /
+      u ^ 5) (𝓝[≠] 0) (𝓝 (taylorScale ^ 5 * correctionQuotient 0 +
+        0 * correctionDiffQuotient 1 1 0)) := by
+  have hP : Continuous correctionQuotient := by unfold correctionQuotient; fun_prop
+  have hRc : Continuous (fun p : ℝ × ℝ × ℝ => correctionDiffQuotient p.1 p.2.1 p.2.2) := by
+    unfold correctionDiffQuotient; fun_prop
+  have hR := (hRc.tendsto (1, 1, 0)).comp (tendsto_inverseZeta_nhdsNE_zero.prodMk_nhds
+    (tendsto_inverseTaylorPoly.prodMk_nhds tendsto_taylorScale_mul))
+  have hPt := ((hP.tendsto 0).comp tendsto_taylorScale_mul).const_mul (taylorScale ^ 5)
+  refine (hPt.add ((tendsto_inverseRemainder_div_pow le_rfl).mul hR)).congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with u hu
+  have hu : u ≠ 0 := hu
+  have h1 := correctionNumerator_sub (parabolicCylinderInverseZeta u)
+    (inverseTaylorPoly (taylorScale * u)) (taylorScale * u)
+  rw [correctionNumerator_inverseTaylorPoly] at h1
+  simp only [Function.comp_apply]
+  field_simp
+  linear_combination -h1
+
+/-- The rationalized form of the correction near the turning point: for `u ≠ 0` in the domain
+with `0 < t(u) < 2`, the correction equals the correctionNumerator over `u⁵` divided by
+`48 d⁴ (5 d³ - 2(t³ - 6t))`, where `d = √((t² - 1)/u)`. -/
+private theorem correction_eq_correctionNumerator_div {u : ℝ} (hu : u ≠ 0)
+    (hu1 : -(3*π/4)^(2/3:ℝ) < u)
+    (htu : parabolicCylinderInverseZeta u ∈ Ioo (0:ℝ) 2) :
+    (correctionNumerator (parabolicCylinderInverseZeta u) (taylorScale * u) / u ^ 5) /
+      (48 * Real.sqrt ((parabolicCylinderInverseZeta u ^ 2 - 1) / u) ^ 4 *
+        (5 * Real.sqrt ((parabolicCylinderInverseZeta u ^ 2 - 1) / u) ^ 3 -
+          2 * (parabolicCylinderInverseZeta u ^ 3 - 6 * parabolicCylinderInverseZeta u))) =
+      (parabolicCylinderInverseZeta u ^ 3 - 6 * parabolicCylinderInverseZeta u) /
+        (24 * (parabolicCylinderInverseZeta u ^ 2 - 1) ^ 2) +
+      5 / (48 * Real.sqrt ((parabolicCylinderInverseZeta u ^ 2 - 1) * u ^ 3)) := by
+  set t : ℝ → ℝ := parabolicCylinderInverseZeta
+  obtain ⟨d, hd, hdz, -⟩ := CylinderTurningPoint.hasDerivAt_inverse hu1 hu
+  have hsqd : Real.sqrt ((t u ^ 2 - 1) / u) = d := by
+    rw [← hdz, mul_div_assoc, div_self hu, mul_one, Real.sqrt_sq hd.le]
+  have hsq3 : Real.sqrt ((t u ^ 2 - 1) * u ^ 3) = d * u ^ 2 := by
+    rw [← hdz, show d ^ 2 * u * u ^ 3 = (d * u ^ 2) ^ 2 by ring,
+      Real.sqrt_sq (by positivity)]
+  have hX0 : t u ^ 3 - 6 * t u < 0 := by
+    obtain ⟨h0, h2⟩ := htu
+    nlinarith
+  have hNd : correctionNumerator (t u) (taylorScale * u) =
+      25 * (d ^ 2 * u) ^ 3 - 4 * u ^ 3 * (t u ^ 3 - 6 * t u) ^ 2 := by
+    unfold correctionNumerator; rw [← hdz]
+    linear_combination (-8 * u ^ 3 * (t u ^ 3 - 6 * t u) ^ 2) * taylorScale_pow_three
+  rw [hsqd, hsq3, hNd, ← hdz]
+  have h5 : 5 * d ^ 3 - 2 * (t u ^ 3 - 6 * t u) ≠ 0 := by
+    have : 0 < d ^ 3 := by positivity
+    linarith
+  generalize t u ^ 3 - 6 * t u = X at h5 ⊢
+  have hnum : 25 * (d ^ 2 * u) ^ 3 - 4 * u ^ 3 * X ^ 2 =
+      (5 * d ^ 3 - 2 * X) * (u ^ 3 * (5 * d ^ 3 + 2 * X)) := by ring
+  rw [hnum, div_div, show u ^ 5 * (48 * d ^ 4 * (5 * d ^ 3 - 2 * X)) =
+    (5 * d ^ 3 - 2 * X) * (u ^ 5 * (48 * d ^ 4)) by ring, mul_div_mul_left _ _ h5]
+  field_simp
+  ring
+
 end TurningPointCorrection
 
 open TurningPointCorrection in
@@ -293,160 +456,38 @@ theorem parabolicCylinderZeroP1_limit {ζ : ℝ} (hζ : -(3*π/4)^(2/3:ℝ) < ζ
     Tendsto (fun u : ℝ => let t:=parabolicCylinderInverseZeta u;
         (t^3-6*t)/(24*(t^2-1)^2)+5/(48*Real.sqrt ((t^2-1)*u^3))) (𝓝[≠] ζ) (𝓝
             (parabolicCylinderZeroP1 ζ)) := by
-  set f : ℝ → ℝ := fun u : ℝ => let t:=parabolicCylinderInverseZeta u;
-        (t^3-6*t)/(24*(t^2-1)^2)+5/(48*Real.sqrt ((t^2-1)*u^3)) with hf
-  suffices h : ∃ L, Tendsto f (𝓝[≠] ζ) (𝓝 L) by
+  suffices h : ∃ L, Tendsto (fun u : ℝ => let t:=parabolicCylinderInverseZeta u;
+      (t^3-6*t)/(24*(t^2-1)^2)+5/(48*Real.sqrt ((t^2-1)*u^3))) (𝓝[≠] ζ) (𝓝 L) by
     obtain ⟨L, hL⟩ := h
     have : parabolicCylinderZeroP1 ζ = L := hL.limUnder_eq
     rw [this]; exact hL
-  set t : ℝ → ℝ := parabolicCylinderInverseZeta with htdef
   rcases ne_or_eq ζ 0 with hz | rfl
-  · -- regular point
-    obtain ⟨d, hd, hdz, hder⟩ := CylinderTurningPoint.hasDerivAt_inverse hζ hz
-    have hc := hder.continuousAt
-    have hz2 : 0 < ζ ^ 2 := lt_of_le_of_ne (sq_nonneg _) (Ne.symm (pow_ne_zero 2 hz))
-    have h1 : t ζ ^ 2 - 1 ≠ 0 := by
-      rw [← hdz]; exact mul_ne_zero (pow_ne_zero _ hd.ne') hz
-    have h2 : Real.sqrt ((t ζ ^ 2 - 1) * ζ ^ 3) ≠ 0 := by
-      rw [← hdz]
-      refine (Real.sqrt_pos.mpr ?_).ne'
-      have : d ^ 2 * ζ * ζ ^ 3 = d ^ 2 * (ζ ^ 2) ^ 2 := by ring
-      rw [this]; positivity
-    have hcf : ContinuousAt f ζ := by
-      show ContinuousAt (fun u => (t u ^ 3 - 6 * t u) / (24 * (t u ^ 2 - 1) ^ 2) +
-        5 / (48 * Real.sqrt ((t u ^ 2 - 1) * u ^ 3))) ζ
-      refine ContinuousAt.add ?_ ?_
-      · exact ((hc.pow 3).sub (continuousAt_const.mul hc)).div
-          (continuousAt_const.mul (((hc.pow 2).sub continuousAt_const).pow 2))
-          (mul_ne_zero (by norm_num) (pow_ne_zero 2 h1))
-      · exact continuousAt_const.div (continuousAt_const.mul
-          (Real.continuous_sqrt.continuousAt.comp
-            (((hc.pow 2).sub continuousAt_const).mul (continuousAt_id.pow 3))))
-          (mul_ne_zero (by norm_num) h2)
-    exact ⟨f ζ, hcf.tendsto.mono_left nhdsWithin_le_nhds⟩
-  · -- the turning point
-    set k : ℝ := (2:ℝ)^(-1/3:ℝ) with hk
-    have hk0 : 0 < k := by positivity
-    have hk3 : k ^ 3 = 1/2 := by
-      rw [hk, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; norm_num
-    obtain ⟨C, hC⟩ := parabolicCylinderInverseZeta_taylor.bound
-    set e : ℝ → ℝ := fun u => t u - inverseTaylorPoly (k * u) with he
-    have heb : ∀ᶠ u in 𝓝 (0:ℝ), |e u| ≤ C * |u| ^ 6 := by
-      filter_upwards [hC] with u hu
-      rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_pow] at hu
-      exact hu
-    have hdiv : ∀ m : ℕ, m ≤ 5 → Tendsto (fun u => e u / u ^ m) (𝓝[≠] 0) (𝓝 0) := by
-      intro m hm
-      have hb : Tendsto (fun u : ℝ => C * |u| ^ (6 - m)) (𝓝[≠] 0) (𝓝 0) := by
-        have := ((by fun_prop : Continuous fun u : ℝ => C * |u| ^ (6 - m)).tendsto (0:ℝ)).mono_left
-          (nhdsWithin_le_nhds (s := {0}ᶜ))
-        simpa [show 6 - m ≠ 0 by omega] using this
-      refine squeeze_zero_norm' ?_ hb
-      filter_upwards [heb.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin] with u hu hu0
-      have hu0 : u ≠ 0 := hu0
-      rw [Real.norm_eq_abs, abs_div, abs_pow, div_le_iff₀ (pow_pos (abs_pos.mpr hu0) _)]
-      calc |e u| ≤ C * |u| ^ 6 := hu
-        _ = C * |u| ^ (6 - m) * |u| ^ m := by
-          rw [mul_assoc, ← pow_add, Nat.sub_add_cancel (by omega)]
-    have he0 : Tendsto e (𝓝[≠] 0) (𝓝 0) := by simpa using hdiv 0 (by norm_num)
-    have hT : Continuous inverseTaylorPoly := by unfold inverseTaylorPoly; fun_prop
-    have hku : Tendsto (fun u : ℝ => k * u) (𝓝[≠] 0) (𝓝 0) := by
-      simpa using ((by fun_prop : Continuous fun u : ℝ => k * u).tendsto (0:ℝ)).mono_left
-        (nhdsWithin_le_nhds (s := {0}ᶜ))
-    have htT : Tendsto (fun u => inverseTaylorPoly (k * u)) (𝓝[≠] (0:ℝ)) (𝓝 1) := by
-      have := (hT.tendsto 0).comp hku
-      simpa [Function.comp_def, inverseTaylorPoly] using this
-    have ht1 : Tendsto t (𝓝[≠] 0) (𝓝 1) := by
-      have := htT.add he0
-      rw [add_zero] at this
-      refine this.congr' (Eventually.of_forall fun u => ?_)
-      simp [he]
-    have hQ : Continuous inverseTaylorQuotient := by unfold inverseTaylorQuotient; fun_prop
-    have hq1 : Tendsto (fun u => (t u - 1) / u) (𝓝[≠] 0) (𝓝 k) := by
-      have h1 : Tendsto (fun u => k * inverseTaylorQuotient (k * u)) (𝓝[≠] (0:ℝ)) (𝓝 k) := by
-        have := ((hQ.tendsto 0).comp hku).const_mul k
-        simpa [Function.comp_def, inverseTaylorQuotient] using this
-      have := h1.add (hdiv 1 (by norm_num))
-      rw [add_zero] at this
-      refine this.congr' ?_
-      filter_upwards [self_mem_nhdsWithin] with u hu
-      have hu : u ≠ 0 := hu
-      have h := inverseTaylorPoly_sub_one (k * u)
-      rw [pow_one, eq_div_iff hu, add_mul, div_mul_cancel₀ _ hu]
-      simp only [he]
-      linear_combination -h
-    have hq : Tendsto (fun u => (t u ^ 2 - 1) / u) (𝓝[≠] 0) (𝓝 (2 * k)) := by
-      have := hq1.mul (ht1.add_const 1)
-      rw [show k * (1 + 1) = 2 * k by ring] at this
-      refine this.congr' (Eventually.of_forall fun u => ?_)
-      simp only
-      ring
-    have hsq := (Real.continuous_sqrt.tendsto _).comp hq
-    have hX : Tendsto (fun u => t u ^ 3 - 6 * t u) (𝓝[≠] 0) (𝓝 (-5)) := by
-      have := (ht1.pow 3).sub (ht1.const_mul 6)
-      norm_num at this
-      exact this
-    have hP : Continuous correctionQuotient := by unfold correctionQuotient; fun_prop
-    have hRc : Continuous (fun p : ℝ × ℝ × ℝ => correctionDiffQuotient p.1 p.2.1 p.2.2) := by
-      unfold correctionDiffQuotient; fun_prop
-    have hR := (hRc.tendsto (1, 1, 0)).comp (ht1.prodMk_nhds (htT.prodMk_nhds hku))
-    have hPt := ((hP.tendsto 0).comp hku).const_mul (k ^ 5)
-    have hN : Tendsto (fun u => correctionNumerator (t u) (k * u) / u ^ 5) (𝓝[≠] 0)
-        (𝓝 (k ^ 5 * correctionQuotient 0 + 0 * correctionDiffQuotient 1 1 0)) := by
-      refine (hPt.add ((hdiv 5 le_rfl).mul hR)).congr' ?_
-      filter_upwards [self_mem_nhdsWithin] with u hu
-      have hu : u ≠ 0 := hu
-      have h1 := correctionNumerator_sub (t u) (inverseTaylorPoly (k * u)) (k * u)
-      rw [correctionNumerator_inverseTaylorPoly] at h1
-      simp only [Function.comp_apply, he]
-      field_simp
-      linear_combination -h1
-    set m : ℝ := Real.sqrt (2 * k) with hm
-    have hm0 : 0 < m := Real.sqrt_pos.mpr (by positivity)
-    have hden : Tendsto (fun u => 48 * Real.sqrt ((t u ^ 2 - 1) / u) ^ 4 *
-        (5 * Real.sqrt ((t u ^ 2 - 1) / u) ^ 3 - 2 * (t u ^ 3 - 6 * t u))) (𝓝[≠] 0)
-        (𝓝 (48 * m ^ 4 * (5 * m ^ 3 - 2 * (-5)))) :=
-      ((hsq.pow 4).const_mul 48).mul (((hsq.pow 3).const_mul 5).sub (hX.const_mul 2))
-    have hdne : 48 * m ^ 4 * (5 * m ^ 3 - 2 * (-5)) ≠ 0 := by
-      have : 0 < 5 * m ^ 3 - 2 * (-5) := by have := pow_pos hm0 3; linarith
-      exact mul_ne_zero (by positivity) this.ne'
-    refine ⟨_, (hN.div hden hdne).congr' ?_⟩
-    -- the algebraic identity
-    have hnb : -(3*π/4)^(2/3:ℝ) < (0:ℝ) := by
-      have : 0 < (3*π/4)^(2/3:ℝ) := by positivity
-      linarith
-    filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Ioi_mem_nhds hnb),
-      ht1.eventually (Ioo_mem_nhds (show (0:ℝ) < 1 by norm_num) (show (1:ℝ) < 2 by norm_num))]
-      with u hu hu1 htu
-    have hu : u ≠ 0 := hu
-    have hu1 : -(3*π/4)^(2/3:ℝ) < u := hu1
-    obtain ⟨d, hd, hdz, -⟩ := CylinderTurningPoint.hasDerivAt_inverse hu1 hu
-    have hsqd : Real.sqrt ((t u ^ 2 - 1) / u) = d := by
-      rw [← hdz, mul_div_assoc, div_self hu, mul_one, Real.sqrt_sq hd.le]
-    have hsq3 : Real.sqrt ((t u ^ 2 - 1) * u ^ 3) = d * u ^ 2 := by
-      rw [← hdz, show d ^ 2 * u * u ^ 3 = (d * u ^ 2) ^ 2 by ring,
-        Real.sqrt_sq (by positivity)]
-    have hX0 : t u ^ 3 - 6 * t u < 0 := by
-      obtain ⟨h0, h2⟩ := htu
-      nlinarith
-    have hNd : correctionNumerator (t u) (k * u) =
-        25 * (d ^ 2 * u) ^ 3 - 4 * u ^ 3 * (t u ^ 3 - 6 * t u) ^ 2 := by
-      unfold correctionNumerator; rw [← hdz]
-      linear_combination (-8 * u ^ 3 * (t u ^ 3 - 6 * t u) ^ 2) * hk3
-    show (correctionNumerator (t u) (k * u) / u ^ 5) / (48 * Real.sqrt ((t u ^ 2 - 1) / u) ^ 4 *
-        (5 * Real.sqrt ((t u ^ 2 - 1) / u) ^ 3 - 2 * (t u ^ 3 - 6 * t u))) =
-      (t u ^ 3 - 6 * t u) / (24 * (t u ^ 2 - 1) ^ 2) + 5 / (48 * Real.sqrt ((t u ^ 2 - 1) * u ^ 3))
-    rw [hsqd, hsq3, hNd, ← hdz]
-    have h5 : 5 * d ^ 3 - 2 * (t u ^ 3 - 6 * t u) ≠ 0 := by
-      have : 0 < d ^ 3 := by positivity
-      linarith
-    generalize t u ^ 3 - 6 * t u = X at h5 ⊢
-    have hnum : 25 * (d ^ 2 * u) ^ 3 - 4 * u ^ 3 * X ^ 2 =
-        (5 * d ^ 3 - 2 * X) * (u ^ 3 * (5 * d ^ 3 + 2 * X)) := by ring
-    rw [hnum, div_div, show u ^ 5 * (48 * d ^ 4 * (5 * d ^ 3 - 2 * X)) =
-      (5 * d ^ 3 - 2 * X) * (u ^ 5 * (48 * d ^ 4)) by ring, mul_div_mul_left _ _ h5]
-    field_simp
-    ring
+  · exact ⟨_, (continuousAt_correction hζ hz).tendsto.mono_left nhdsWithin_le_nhds⟩
+  -- the turning point
+  set t : ℝ → ℝ := parabolicCylinderInverseZeta
+  have ht1 : Tendsto t (𝓝[≠] 0) (𝓝 1) := tendsto_inverseZeta_nhdsNE_zero
+  have hsq := (Real.continuous_sqrt.tendsto _).comp tendsto_inverseZeta_sq_sub_one_div
+  have hX : Tendsto (fun u => t u ^ 3 - 6 * t u) (𝓝[≠] 0) (𝓝 (-5)) := by
+    have := (ht1.pow 3).sub (ht1.const_mul 6)
+    norm_num at this
+    exact this
+  set m : ℝ := Real.sqrt (2 * taylorScale)
+  have hm0 : 0 < m := Real.sqrt_pos.mpr (by unfold taylorScale; positivity)
+  have hden : Tendsto (fun u => 48 * Real.sqrt ((t u ^ 2 - 1) / u) ^ 4 *
+      (5 * Real.sqrt ((t u ^ 2 - 1) / u) ^ 3 - 2 * (t u ^ 3 - 6 * t u))) (𝓝[≠] 0)
+      (𝓝 (48 * m ^ 4 * (5 * m ^ 3 - 2 * (-5)))) :=
+    ((hsq.pow 4).const_mul 48).mul (((hsq.pow 3).const_mul 5).sub (hX.const_mul 2))
+  have hdne : 48 * m ^ 4 * (5 * m ^ 3 - 2 * (-5)) ≠ 0 := by
+    have : 0 < 5 * m ^ 3 - 2 * (-5) := by have := pow_pos hm0 3; linarith
+    exact mul_ne_zero (by positivity) this.ne'
+  refine ⟨_, (tendsto_correctionNumerator_div_pow_five.div hden hdne).congr' ?_⟩
+  have hnb : -(3*π/4)^(2/3:ℝ) < (0:ℝ) := by
+    have : 0 < (3*π/4)^(2/3:ℝ) := by positivity
+    linarith
+  filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Ioi_mem_nhds hnb),
+    ht1.eventually (Ioo_mem_nhds (show (0:ℝ) < 1 by norm_num) (show (1:ℝ) < 2 by norm_num))]
+    with u hu hu1 htu
+  exact correction_eq_correctionNumerator_div hu hu1 htu
 
 /-- DLMF 12.11.4–12.11.5: there are coefficient functions `p_j` with `p₀ = t(ζ)` and `p₁` of 12.11.6
 such that the `s`-th largest zero of `U(-μ²/2, ·)` satisfies `a_s/(√2 μ) ~ ∑_j p_j(μ^{-4/3}

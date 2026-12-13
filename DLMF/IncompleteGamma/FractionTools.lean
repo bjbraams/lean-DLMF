@@ -595,10 +595,8 @@ theorem IncompleteGammaFractions.normalizedConvergent_tendsto_real {α : ℝ} (h
       rw [hA, hB] at h1
       have h2 := ofFun_convs_mul_first_num (a := aR) (b := fun _ => (1 : ℝ)) C n
       rw [h2] at h1
-      change C * _ = (ofFun 0 _ _).convs n at h1
       rw [eq_div_iff hC0, mul_comm, h1]
       rfl
-    show Tendsto (fun n => (ofFun 0 aR fun _ => 1).convs n) atTop _
     exact (h.div_const C).congr fun n => (e n).symm
   have hval : IncompleteGammaFractions.normalizedTarget α t =
       (((DLMF.Confluent.upperIncompleteGamma α t).re / C : ℝ) : ℂ) := by
@@ -655,7 +653,6 @@ theorem IncompleteGammaFractions.formA_tendsto {α : ℝ} (hα : α < 1) (A0 : �
     · simp only [IncompleteGammaFractions.normalizedNumerator, show k ≠ 0 by omega,
                                                                                ↓reduceIte, ha k hk]
   have h := (IncompleteGammaFractions.normalizedConvergent_tendsto hα hz).const_mul A0
-  show Tendsto (fun n => (ofFun 0 a (fun _ => 1)).convs n) atTop _
   refine h.congr fun n => ?_
   rw [e, ofFun_convs_mul_first_num]
   rfl
@@ -703,7 +700,6 @@ theorem IncompleteGammaFractions.formB_tendsto {α : ℝ} (hα : α < 1) (A0 : �
     rw [IncompleteGammaFractions.normalizedTarget, cpow_sub _ _ hz0, cpow_one, cpow_neg]
     field_simp
   rw [← hval]
-  show Tendsto (fun n => (ofFun 0 a _).convs n) atTop _
   refine h.congr fun n => ?_
   rw [← hequiv n, hA, hB]
 

@@ -341,7 +341,6 @@ theorem struveM_eq_poisson {ν : ℂ} (hν : -1 / 2 < ν.re) {z : ℂ} (hz : z �
     apply intervalIntegral.integral_congr fun t _ => ?_
     simp only [Complex.sinh, neg_mul]; ring
   rw [struveM, hL, hI, hsplit]
-  change 2*(z/2)^ν/(Real.sqrt π*Gamma (ν+1/2)) * (∫ t : ℝ in 0..1, w t * sinh (z*t)) - _ = _
   rw [hsinh]
   have : (∫ t : ℝ in 0..1, exp (-z*t)*(1-t^2:ℂ)^(ν-1/2)) = ∫ t : ℝ in 0..1, w t * exp (-z*t) :=
     intervalIntegral.integral_congr fun t _ => by simp only [w]; ring

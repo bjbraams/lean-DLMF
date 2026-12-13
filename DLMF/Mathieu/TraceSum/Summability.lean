@@ -112,7 +112,6 @@ private theorem norm_two_neighbor_elimination_le {q a dl dr : ℝ} {L l c r R : 
   let X : ℂ := ((dl + dr : ℝ) : ℂ) / ((dl : ℂ) * dr) * c
   let Y : ℂ := L / dl
   let Z : ℂ := R / dr
-  change ‖X + Y + Z‖ ≤ _
   exact ((norm_add_le (X + Y) Z).trans (add_le_add (norm_add_le X Y) le_rfl)).trans_eq
     (by simp only [X, Y, Z, norm_mul, norm_div, norm_real, Real.norm_eq_abs])
 
@@ -209,8 +208,6 @@ private theorem abs_sub_sq_periodicMathieuEigenvalue_le {q : ℝ} {n : ℤ}
   have heR := hrec (n + 2)
   rw [show n - 2 - 2 = n - 4 by omega, sub_add_cancel] at heL
   rw [add_sub_cancel_right, show n + 2 + 2 = n + 4 by omega] at heR
-  change (dl : ℂ) * c (n - 2) = _ at heL
-  change (dr : ℂ) * c (n + 2) = _ at heR
   have hp : ‖c n‖ > 0 := norm_pos_iff.mpr hc
   have hbound := norm_two_neighbor_elimination_le hdl hdr he heL heR
   exact abs_sub_sq_of_two_neighbor_bound hr hl hr' hd hp hcL hcR hbound

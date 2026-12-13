@@ -214,6 +214,126 @@ theorem exists_perturbation_le {R α ν μ k c : ℝ} (hR : 0 ≤ R) (hc : 0 < c
       _ ≤ c / 2 * u ^ μ + R * u₀ ^ ν := hkey
       _ = _ := by rw [← hxμ]; ring
 
+/-- Termwise bound for the integral of a sum of two integrable functions. -/
+theorem _root_.MeasureTheory.integral_add_le_add {α : Type*} [MeasurableSpace α] {μ : Measure α}
+    {f g : α → ℝ} {a b : ℝ} (hf : Integrable f μ) (hg : Integrable g μ)
+    (ha : ∫ t, f t ∂μ ≤ a) (hb : ∫ t, g t ∂μ ≤ b) : ∫ t, (f t + g t) ∂μ ≤ a + b := by
+  rw [integral_add hf hg]
+  exact add_le_add ha hb
+
+/-- A Gamma-type majorant term `A x^s t^(γ-1) exp (-(a x) t^μ)` integrates over `(0, ∞)` to at
+most `A a^(-γ/μ) Γ(γ/μ) / μ · x^e`, for `A ≥ 0`, `x ≥ 1` and `s - γ/μ ≤ e`. -/
+theorem integral_const_mul_rpow_mul_le {A a γ μ s e x : ℝ} (hA : 0 ≤ A) (ha : 0 < a)
+    (hγ : 0 < γ) (hμ : 0 < μ) (hx : 1 ≤ x) (hse : s - γ / μ ≤ e) :
+    ∫ t in Ioi 0, A * x ^ s * (t ^ (γ - 1) * Real.exp (-(a * x) * t ^ μ)) ≤
+      A * (a ^ (-γ / μ) * (1 / μ) * Real.Gamma (γ / μ)) * x ^ e := by
+  rw [integral_const_mul]
+  simpa only [mul_assoc] using mul_le_mul_of_nonneg_left (rpow_mul_integral_le ha hγ hμ hx hse) hA
+
+/-- The model Laplace integral: `∫_0^∞ Q t^(lam-1) exp (-b t^μ) dt = Q Γ(lam/μ) / (μ b^(lam/μ))`
+for `b, lam, μ > 0`. -/
+theorem integral_const_mul_rpow_mul_exp_neg_mul_rpow {Q : ℂ} {b lam μ : ℝ} (hb : 0 < b)
+    (hlam : 0 < lam) (hμ : 0 < μ) :
+    ∫ t in Ioi 0, Q * ((t ^ (lam - 1) * Real.exp (-b * t ^ μ) : ℝ) : ℂ) =
+      Q * ((Real.Gamma (lam / μ) / (μ * b ^ (lam / μ)) : ℝ) : ℂ) := by
+  rw [integral_const_mul, integral_complex_ofReal,
+    integral_rpow_mul_exp_neg_mul_rpow hμ (by linarith) hb, show lam - 1 + 1 = lam by ring,
+    neg_div, Real.rpow_neg hb.le]
+  congr 2
+  field_simp
+
+/-- An interval integral over `[0, k]` times a real constant, as a set integral over
+`(0, k]`. -/
+theorem intervalIntegral_mul_ofReal {k : ℝ} (hk : 0 ≤ k) (f : ℝ → ℂ) (E : ℝ) :
+    (∫ t in (0 : ℝ)..k, f t) * (E : ℂ) = ∫ t in Ioc 0 k, (E : ℂ) * f t := by
+  rw [intervalIntegral.integral_of_le hk, ← integral_mul_const]
+  simp only [mul_comm]
+
+/-- Comparison of an integral over `(0, k]` with an integral over `(0, ∞)`: if `‖f₁ - f₂‖ ≤ g`
+on `(0, k]`, where `f₁` is continuous on `(0, k]`, `f₂` is integrable on `(0, ∞)` and `g ≥ 0` is
+integrable on `(0, ∞)`, then the two integrals differ by at most `∫_(0,∞) g` plus the tail
+`‖∫_(k,∞) f₂‖`. -/
+theorem norm_setIntegral_Ioc_sub_setIntegral_Ioi_le {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {k : ℝ} {f₁ f₂ : ℝ → E} {g : ℝ → ℝ} (hk : 0 ≤ k)
+    (hf₁ : ContinuousOn f₁ (Ioc 0 k)) (hf₂ : IntegrableOn f₂ (Ioi 0))
+    (hg : IntegrableOn g (Ioi 0)) (hg0 : ∀ t, 0 < t → 0 ≤ g t)
+    (hpt : ∀ t ∈ Ioc 0 k, ‖f₁ t - f₂ t‖ ≤ g t) :
+    ‖(∫ t in Ioc 0 k, f₁ t) - ∫ t in Ioi 0, f₂ t‖ ≤
+      (∫ t in Ioi 0, g t) + ‖∫ t in Ioi k, f₂ t‖ := by
+  have hf₁int : IntegrableOn f₁ (Ioc 0 k) := by
+    refine Integrable.mono' ((hg.mono_set Ioc_subset_Ioi_self).add
+      (hf₂.mono_set Ioc_subset_Ioi_self).norm) (hf₁.aestronglyMeasurable measurableSet_Ioc)
+      ((ae_restrict_iff' measurableSet_Ioc).2 (Eventually.of_forall fun t ht => ?_))
+    have := hpt t ht
+    have := norm_le_insert' (f₁ t) (f₂ t)
+    simp only [Pi.add_apply]
+    linarith
+  have hb : ‖∫ t in Ioc 0 k, (f₁ t - f₂ t)‖ ≤ ∫ t in Ioi 0, g t :=
+    (norm_integral_le_of_norm_le (hg.mono_set Ioc_subset_Ioi_self)
+      ((ae_restrict_iff' measurableSet_Ioc).2 (Eventually.of_forall hpt))).trans
+      (setIntegral_mono_set hg ((ae_restrict_iff' measurableSet_Ioi).2
+        (Eventually.of_forall fun t ht => hg0 t ht))
+        (Eventually.of_forall fun t (ht : t ∈ Ioc 0 k) => Ioc_subset_Ioi_self ht))
+  have hdiff : (∫ t in Ioc 0 k, f₁ t) - ∫ t in Ioi 0, f₂ t =
+      (∫ t in Ioc 0 k, (f₁ t - f₂ t)) - ∫ t in Ioi k, f₂ t := by
+    rw [← Ioc_union_Ioi_eq_Ioi hk, setIntegral_union (Ioc_disjoint_Ioi le_rfl)
+      measurableSet_Ioi (hf₂.mono_set Ioc_subset_Ioi_self)
+      (hf₂.mono_set (Ioi_subset_Ioi hk)),
+      integral_sub hf₁int (hf₂.mono_set Ioc_subset_Ioi_self)]
+    abel
+  rw [hdiff]
+  exact (norm_sub_le _ _).trans (add_le_add_left hb _)
+
+/-- Tail estimate: if `‖f t‖ ≤ M t^(lam-1) exp (-(b x) t^μ)` for `t > k > 0`, then for `x ≥ 1`
+the integral of `f` over `(k, ∞)` is at most
+`M k^(-μ₁) b^(-(lam+μ₁)/μ) Γ((lam+μ₁)/μ) / μ · x^e`, for every `e ≥ -(lam + μ₁)/μ`. -/
+theorem norm_setIntegral_Ioi_le_rpow {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {k M b μ μ₁ lam x e : ℝ} {f : ℝ → E} (hk : 0 < k) (hM : 0 ≤ M) (hb : 0 < b) (hμ : 0 < μ)
+    (hμ₁ : 0 ≤ μ₁) (hlam : 0 < lam + μ₁) (hx : 1 ≤ x) (he : -(lam + μ₁) / μ ≤ e)
+    (hf : ∀ t, k < t → ‖f t‖ ≤ M * (t ^ (lam - 1) * Real.exp (-(b * x) * t ^ μ))) :
+    ‖∫ t in Ioi k, f t‖ ≤ M * k ^ (-μ₁) *
+      (b ^ (-(lam + μ₁) / μ) * (1 / μ) * Real.Gamma ((lam + μ₁) / μ)) * x ^ e := by
+  have hbx : 0 < b * x := mul_pos hb (one_pos.trans_le hx)
+  set h : ℝ → ℝ := fun t => t ^ (lam + μ₁ - 1) * Real.exp (-(b * x) * t ^ μ)
+  have hi : IntegrableOn h (Ioi 0) :=
+    integrableOn_rpow_mul_exp_neg_mul_rpow (by linarith) hμ hbx
+  have hmaj : IntegrableOn (fun t => M * k ^ (-μ₁) * h t) (Ioi k) :=
+    (hi.mono_set (Ioi_subset_Ioi hk.le)).const_mul _
+  have hle : ∫ t in Ioi k, M * k ^ (-μ₁) * h t ≤ ∫ t in Ioi 0, M * k ^ (-μ₁) * h t :=
+    setIntegral_mono_set (hi.const_mul _) ((ae_restrict_iff' measurableSet_Ioi).2
+        (Eventually.of_forall fun t (ht : 0 < t) => by simp only [h]; positivity))
+      (Eventually.of_forall fun t (ht : t ∈ Ioi k) => Ioi_subset_Ioi hk.le ht)
+  refine (norm_integral_le_of_norm_le hmaj ((ae_restrict_iff' measurableSet_Ioi).2
+    (Eventually.of_forall fun t (ht : k < t) => ?_))).trans (hle.trans ?_)
+  · have ht0 : 0 < t := hk.trans ht
+    have hsplit : t ^ (lam - 1) = t ^ (lam + μ₁ - 1) * t ^ (-μ₁) := by
+      rw [← Real.rpow_add ht0]; congr 1; ring
+    have hk' : t ^ (-μ₁) ≤ k ^ (-μ₁) := Real.rpow_le_rpow_of_nonpos hk ht.le (by linarith)
+    refine (hf t ht).trans ?_
+    rw [hsplit]
+    have := Real.rpow_nonneg ht0.le (lam + μ₁ - 1)
+    have := (Real.exp_pos (-(b * x) * t ^ μ)).le
+    calc M * (t ^ (lam + μ₁ - 1) * t ^ (-μ₁) * Real.exp (-(b * x) * t ^ μ))
+        = M * t ^ (-μ₁) * h t := by simp only [h]; ring
+      _ ≤ _ := by gcongr
+  · have := integral_const_mul_rpow_mul_le (A := M * k ^ (-μ₁)) (s := 0) (e := e) (by positivity) hb
+      hlam hμ hx (by rw [zero_sub, ← neg_div]; exact he)
+    simpa only [Real.rpow_zero, mul_one] using this
+
+/-- Division by the Laplace prefactor: if `‖J E - D₀ Φ‖ ≤ K x^(-(lam+m)/μ)`, where `E > 0` and
+`‖D₀‖ = A x^(-lam/μ)` with `A > 0` and `x > 0`, then `‖J / (D₀ / E) - Φ‖ ≤ K / A · x^(-m/μ)`. -/
+theorem norm_div_div_sub_le {J D₀ Φ : ℂ} {E K A x lam m μ : ℝ} (hE : 0 < E) (hx : 0 < x)
+    (hA : 0 < A) (hD : ‖D₀‖ = A * x ^ (-(lam / μ)))
+    (hb : ‖J * E - D₀ * Φ‖ ≤ K * x ^ (-(lam + m) / μ)) :
+    ‖J / (D₀ / E) - Φ‖ ≤ K / A * x ^ (-m / μ) := by
+  have hD0 : D₀ ≠ 0 := norm_pos_iff.1 (by rw [hD]; positivity)
+  have hE0 : (E : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hE.ne'
+  rw [show J / (D₀ / E) - Φ = (J * E - D₀ * Φ) / D₀ by field_simp, norm_div,
+    div_le_iff₀ (norm_pos_iff.2 hD0), hD]
+  refine hb.trans (le_of_eq ?_)
+  rw [show -(lam + m) / μ = -m / μ + -(lam / μ) by ring, Real.rpow_add hx]
+  field_simp
+
 /-- The common estimate behind both subcritical theorems: a pointwise bound of the scaled
 integrand against Gamma-type majorants gives the relative error `x^(-m/μ)`. -/
 theorem isBigO_of_pointwise {k X P μ μ₁ lam lam₁ ν α β R Q₁ C K c p₀ : ℝ} {Q : ℂ}
@@ -241,11 +361,13 @@ theorem isBigO_of_pointwise {k X P μ μ₁ lam lam₁ ν α β R Q₁ C K c p�
   set G := Real.Gamma (lam / μ)
   have hG : 0 < G := Real.Gamma_pos_of_pos (div_pos hlam hμ)
   set Kc : ℝ → ℝ := fun γ => c ^ (-γ / μ) * (1 / μ) * Real.Gamma (γ / μ)
-  set KP : ℝ → ℝ := fun γ => P ^ (-γ / μ) * (1 / μ) * Real.Gamma (γ / μ)
-  set Ktot := R * ‖Q‖ * K * Kc (ν + lam) + R * Q₁ * K * Kc (ν + lam₁) + Q₁ * Kc lam₁ +
-    ‖Q‖ * C * Kc (μ₁ + lam) + ‖Q‖ * k ^ (-μ₁) * KP (lam + μ₁)
+  set Kg := R * ‖Q‖ * K * Kc (ν + lam) + R * Q₁ * K * Kc (ν + lam₁) + Q₁ * Kc lam₁ +
+    ‖Q‖ * C * Kc (μ₁ + lam)
+  set Ktot := Kg + ‖Q‖ * k ^ (-μ₁) *
+    (P ^ (-(lam + μ₁) / μ) * (1 / μ) * Real.Gamma ((lam + μ₁) / μ))
+  set A := ‖Q‖ * G / (μ * P ^ (lam / μ))
   set e := -(lam + m) / μ
-  refine IsBigO.of_bound (Ktot * μ * P ^ (lam / μ) / (‖Q‖ * G)) ?_
+  refine IsBigO.of_bound (Ktot / A) ?_
   filter_upwards [eventually_ge_atTop (max X 1)] with x hx
   have hxX : X ≤ x := (le_max_left _ _).trans hx
   have hx1 : 1 ≤ x := (le_max_right _ _).trans hx
@@ -257,150 +379,60 @@ theorem isBigO_of_pointwise {k X P μ μ₁ lam lam₁ ν α β R Q₁ C K c p�
   set w : ℝ → ℝ → ℝ := fun γ t => t ^ (γ - 1) * Real.exp (-(c * x) * t ^ μ)
   have hwint : ∀ γ, 0 < γ → IntegrableOn (w γ) (Ioi 0) := fun γ hγ =>
     integrableOn_rpow_mul_exp_neg_mul_rpow (by linarith) hμ hcx
+  have hT : ∀ {A s γ : ℝ}, 0 ≤ A → 0 < γ → μ * s - γ ≤ -(lam + m) →
+      ∫ t in Ioi 0, A * x ^ s * w γ t ≤ A * Kc γ * x ^ e := fun hA hγ hse =>
+    integral_const_mul_rpow_mul_le hA hc hγ hμ hx1 (sub_div_le_neg_div hμ hse)
   set g : ℝ → ℝ := fun t => R * ‖Q‖ * K * x ^ α * w (ν + lam) t +
     R * Q₁ * K * x ^ (α + β) * w (ν + lam₁) t + Q₁ * x ^ β * w lam₁ t +
-      ‖Q‖ * C * x * w (μ₁ + lam) t
-  have hi1 := hwint (ν + lam) (by linarith)
-  have hi2 := hwint (ν + lam₁) (by linarith)
-  have hi3 := hwint lam₁ hlam₁
-  have hi4 := hwint (μ₁ + lam) (by linarith)
-  have hgint : IntegrableOn g (Ioi 0) :=
-    (((hi1.const_mul _).add (hi2.const_mul _)).add (hi3.const_mul _)).add (hi4.const_mul _)
-  have hg0 : ∀ t, 0 < t → 0 ≤ g t := fun t ht => by
-    simp only [g]
-    positivity
-  have hpt' : ∀ t ∈ Ioc 0 k, ‖f1 t - f2 t‖ ≤ g t := hpt x hxX
-  -- integrability
+      ‖Q‖ * C * x ^ (1 : ℝ) * w (μ₁ + lam) t
+  have hi1 := (hwint (ν + lam) (by linarith)).const_mul (R * ‖Q‖ * K * x ^ α)
+  have hi2 := (hwint (ν + lam₁) (by linarith)).const_mul (R * Q₁ * K * x ^ (α + β))
+  have hi3 := (hwint lam₁ hlam₁).const_mul (Q₁ * x ^ β)
+  have hi4 := (hwint (μ₁ + lam) (by linarith)).const_mul (‖Q‖ * C * x ^ (1 : ℝ))
+  have hgint : IntegrableOn g (Ioi 0) := ((hi1.add hi2).add hi3).add hi4
+  have hαβ : μ * (α + β) = μ * α + μ * β := by ring
+  have hgle : ∫ t in Ioi 0, g t ≤ Kg * x ^ e := by
+    have := integral_add_le_add ((hi1.add hi2).add hi3) hi4
+      (integral_add_le_add (hi1.add hi2) hi3 (integral_add_le_add hi1 hi2
+        (hT (by positivity) (by linarith) (by linarith))
+        (hT (by positivity) (by linarith) (by linarith)))
+        (hT (by positivity) hlam₁ (by linarith)))
+      (hT (by positivity) (by linarith) (by linarith))
+    exact this.trans_eq (by simp only [Kg]; ring)
   have hf2int : IntegrableOn f2 (Ioi 0) :=
     ((integrableOn_rpow_mul_exp_neg_mul_rpow (by linarith : -1 < lam - 1) hμ hPx).ofReal
       (𝕜 := ℂ)).const_mul Q
-  have hf1c : ContinuousOn f1 (Ioc 0 k) := continuousOn_const.mul (hF x hxX)
-  have hf1int : IntegrableOn f1 (Ioc 0 k) := by
-    refine Integrable.mono' ((hgint.mono_set Ioc_subset_Ioi_self).add
-      (hf2int.mono_set Ioc_subset_Ioi_self).norm) (hf1c.aestronglyMeasurable measurableSet_Ioc)
-      ((ae_restrict_iff' measurableSet_Ioc).2 (Eventually.of_forall fun t ht => ?_))
-    have := hpt' t ht
-    have := norm_le_insert' (f1 t) (f2 t)
-    simp only [Pi.add_apply]
-    linarith
-  -- the two estimates
-  have hb1 : ‖∫ t in Ioc 0 k, (f1 t - f2 t)‖ ≤ ∫ t in Ioi 0, g t :=
-    (norm_integral_le_of_norm_le (hgint.mono_set Ioc_subset_Ioi_self)
-      ((ae_restrict_iff' measurableSet_Ioc).2 (Eventually.of_forall hpt'))).trans
-      (setIntegral_mono_set hgint ((ae_restrict_iff' measurableSet_Ioi).2
-        (Eventually.of_forall fun t ht => hg0 t ht))
-        (Eventually.of_forall fun t (ht : t ∈ Ioc 0 k) => Ioc_subset_Ioi_self ht))
-  set h5 : ℝ → ℝ := fun t => t ^ (lam + μ₁ - 1) * Real.exp (-(P * x) * t ^ μ)
-  have hi5 : IntegrableOn h5 (Ioi 0) :=
-    integrableOn_rpow_mul_exp_neg_mul_rpow (by linarith) hμ hPx
-  have hb2 : ‖∫ t in Ioi k, f2 t‖ ≤ ‖Q‖ * k ^ (-μ₁) * ∫ t in Ioi 0, h5 t := by
-    have hmaj : IntegrableOn (fun t => ‖Q‖ * k ^ (-μ₁) * h5 t) (Ioi k) :=
-      (hi5.mono_set (Ioi_subset_Ioi hk.le)).const_mul _
-    refine (norm_integral_le_of_norm_le hmaj ((ae_restrict_iff' measurableSet_Ioi).2
-      (Eventually.of_forall fun t (ht : k < t) => ?_))).trans ?_
-    · have ht0 : 0 < t := hk.trans ht
-      simp only [f2, h5]
-      rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
-      have hsplit : t ^ (lam - 1) = t ^ (lam + μ₁ - 1) * t ^ (-μ₁) := by
-        rw [← Real.rpow_add ht0]; congr 1; ring
-      have hk' : t ^ (-μ₁) ≤ k ^ (-μ₁) :=
-        Real.rpow_le_rpow_of_nonpos hk ht.le (by linarith)
-      rw [hsplit]
-      have := Real.rpow_nonneg ht0.le (lam + μ₁ - 1)
-      have := (Real.exp_pos (-(P * x) * t ^ μ)).le
-      calc ‖Q‖ * (t ^ (lam + μ₁ - 1) * t ^ (-μ₁) * Real.exp (-(P * x) * t ^ μ))
-          = ‖Q‖ * t ^ (-μ₁) * (t ^ (lam + μ₁ - 1) * Real.exp (-(P * x) * t ^ μ)) := by ring
-        _ ≤ _ := by gcongr
-    · rw [integral_const_mul]
-      refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-      exact setIntegral_mono_set hi5 ((ae_restrict_iff' measurableSet_Ioi).2
-        (Eventually.of_forall fun t (ht : 0 < t) => by positivity))
-        (Eventually.of_forall fun t (ht : t ∈ Ioi k) => Ioi_subset_Ioi hk.le ht)
-  -- Gamma bounds
-  have hg_eq : ∫ t in Ioi 0, g t = R * ‖Q‖ * K * x ^ α * (∫ t in Ioi 0, w (ν + lam) t) +
-      R * Q₁ * K * x ^ (α + β) * (∫ t in Ioi 0, w (ν + lam₁) t) +
-      Q₁ * x ^ β * (∫ t in Ioi 0, w lam₁ t) + ‖Q‖ * C * x * (∫ t in Ioi 0, w (μ₁ + lam) t) := by
-    simp only [g]
-    rw [integral_add (f := fun t => R * ‖Q‖ * K * x ^ α * w (ν + lam) t +
-        R * Q₁ * K * x ^ (α + β) * w (ν + lam₁) t + Q₁ * x ^ β * w lam₁ t)
-        (g := fun t => ‖Q‖ * C * x * w (μ₁ + lam) t)
-        (((hi1.const_mul _).add (hi2.const_mul _)).add (hi3.const_mul _)) (hi4.const_mul _),
-      integral_add (f := fun t => R * ‖Q‖ * K * x ^ α * w (ν + lam) t +
-        R * Q₁ * K * x ^ (α + β) * w (ν + lam₁) t) (g := fun t => Q₁ * x ^ β * w lam₁ t)
-        ((hi1.const_mul _).add (hi2.const_mul _)) (hi3.const_mul _),
-      integral_add (f := fun t => R * ‖Q‖ * K * x ^ α * w (ν + lam) t)
-        (g := fun t => R * Q₁ * K * x ^ (α + β) * w (ν + lam₁) t) (hi1.const_mul _)
-        (hi2.const_mul _),
-      integral_const_mul, integral_const_mul, integral_const_mul, integral_const_mul]
-  have hαβ : μ * (α + β) = μ * α + μ * β := by ring
-  have hG1 : x ^ α * ∫ t in Ioi 0, w (ν + lam) t ≤ Kc (ν + lam) * x ^ e :=
-    rpow_mul_integral_le hc (by linarith) hμ hx1 (sub_div_le_neg_div hμ (by linarith))
-  have hG2 : x ^ (α + β) * ∫ t in Ioi 0, w (ν + lam₁) t ≤ Kc (ν + lam₁) * x ^ e :=
-    rpow_mul_integral_le hc (by linarith) hμ hx1 (sub_div_le_neg_div hμ (by linarith))
-  have hG3 : x ^ β * ∫ t in Ioi 0, w lam₁ t ≤ Kc lam₁ * x ^ e :=
-    rpow_mul_integral_le hc hlam₁ hμ hx1 (sub_div_le_neg_div hμ (by linarith))
-  have hG4 : x ^ (1 : ℝ) * ∫ t in Ioi 0, w (μ₁ + lam) t ≤ Kc (μ₁ + lam) * x ^ e :=
-    rpow_mul_integral_le hc (by linarith) hμ hx1 (sub_div_le_neg_div hμ (by linarith))
-  have hG5 : x ^ (0 : ℝ) * ∫ t in Ioi 0, h5 t ≤ KP (lam + μ₁) * x ^ e :=
-    rpow_mul_integral_le hP (by linarith) hμ hx1 (sub_div_le_neg_div hμ (by linarith))
-  rw [Real.rpow_one] at hG4
-  rw [Real.rpow_zero, one_mul] at hG5
-  rw [hg_eq] at hb1
-  have habs : ‖(∫ t in Ioc 0 k, (f1 t - f2 t)) - ∫ t in Ioi k, f2 t‖ ≤ Ktot * x ^ e := by
-    refine (norm_sub_le _ _).trans ?_
-    calc _ ≤ _ := add_le_add hb1 hb2
-      _ = R * ‖Q‖ * K * (x ^ α * ∫ t in Ioi 0, w (ν + lam) t) +
-          R * Q₁ * K * (x ^ (α + β) * ∫ t in Ioi 0, w (ν + lam₁) t) +
-          Q₁ * (x ^ β * ∫ t in Ioi 0, w lam₁ t) + ‖Q‖ * C * (x * ∫ t in Ioi 0, w (μ₁ + lam) t) +
-          ‖Q‖ * k ^ (-μ₁) * ∫ t in Ioi 0, h5 t := by ring
-      _ ≤ R * ‖Q‖ * K * (Kc (ν + lam) * x ^ e) + R * Q₁ * K * (Kc (ν + lam₁) * x ^ e) +
-          Q₁ * (Kc lam₁ * x ^ e) + ‖Q‖ * C * (Kc (μ₁ + lam) * x ^ e) +
-          ‖Q‖ * k ^ (-μ₁) * (KP (lam + μ₁) * x ^ e) := by gcongr
-      _ = Ktot * x ^ e := by simp only [Ktot]; ring
+  have hmain := norm_setIntegral_Ioc_sub_setIntegral_Ioi_le (f₁ := f1) hk.le
+    (continuousOn_const.mul (hF x hxX)) hf2int hgint
+    (fun t ht => by simp only [g, w]; positivity)
+    (fun t ht => by simpa only [g, w, Real.rpow_one] using hpt x hxX t ht)
+  have htail := norm_setIntegral_Ioi_le_rpow (f := f2) (e := e) hk (norm_nonneg Q) hP hμ
+    (by linarith) (by linarith) hx1
+    (div_le_div_of_nonneg_right (by linarith : -(lam + μ₁) ≤ -(lam + m)) hμ.le)
+    (fun t ht => by
+      simp only [f2]
+      rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg
+        (mul_nonneg (Real.rpow_nonneg (hk.trans ht).le _) (Real.exp_pos _).le)])
   -- the identities
-  have hJ : (∫ t in (0 : ℝ)..k, F x t) *
-      ((Real.exp (x * p₀) : ℝ) : ℂ) = ∫ t in Ioc 0 k, f1 t := by
-    rw [intervalIntegral.integral_of_le hk.le, ← integral_mul_const]
-    congr 1; ext t; simp only [f1]; ring
-  have hI : ∫ t in Ioi 0, f2 t = Q * ((G / (μ * (P * x) ^ (lam / μ)) : ℝ) : ℂ) := by
-    simp only [f2]
-    rw [integral_const_mul, integral_complex_ofReal,
-      integral_rpow_mul_exp_neg_mul_rpow hμ (by linarith) hPx, show lam - 1 + 1 = lam by ring,
-      neg_div, Real.rpow_neg hPx.le]
-    congr 2
-    simp only [G]
-    field_simp
-  have hsplit : ∫ t in Ioi 0, f2 t = (∫ t in Ioc 0 k, f2 t) + ∫ t in Ioi k, f2 t := by
-    rw [← Ioc_union_Ioi_eq_Ioi hk.le, setIntegral_union (Ioc_disjoint_Ioi le_rfl)
-      measurableSet_Ioi (hf2int.mono_set Ioc_subset_Ioi_self)
-      (hf2int.mono_set (Ioi_subset_Ioi hk.le))]
-  have hdiff : (∫ t in Ioc 0 k, f1 t) - Q * ((G / (μ * (P * x) ^ (lam / μ)) : ℝ) : ℂ) =
-      (∫ t in Ioc 0 k, (f1 t - f2 t)) - ∫ t in Ioi k, f2 t := by
-    rw [← hI, hsplit, integral_sub hf1int (hf2int.mono_set Ioc_subset_Ioi_self)]; ring
-  -- the relative error
   set D0 : ℂ := Q * ((G / (μ * (P * x) ^ (lam / μ)) : ℝ) : ℂ)
+  have hI : ∫ t in Ioi 0, f2 t = D0 * 1 :=
+    (integral_const_mul_rpow_mul_exp_neg_mul_rpow hPx hlam hμ).trans (mul_one _).symm
   have hD : Q * ((G * Real.exp (-x * p₀) / (μ * (P * x) ^ (lam / μ)) : ℝ) : ℂ) =
       D0 / ((Real.exp (x * p₀) : ℝ) : ℂ) := by
     have h : G * Real.exp (-x * p₀) / (μ * (P * x) ^ (lam / μ)) =
         G / (μ * (P * x) ^ (lam / μ)) / Real.exp (x * p₀) := by
       rw [neg_mul, Real.exp_neg]; field_simp
     rw [h, Complex.ofReal_div, mul_div_assoc]
-  have hD0 : D0 ≠ 0 := mul_ne_zero hQ (Complex.ofReal_ne_zero.2 (by positivity))
-  rw [hD, show ∀ J : ℂ, J / (D0 / ((Real.exp (x * p₀) : ℝ) : ℂ)) - 1 =
-      (J * ((Real.exp (x * p₀) : ℝ) : ℂ) - D0) / D0 from fun J => by field_simp,
-    hJ, hdiff, norm_div]
-  have hnD0 : ‖D0‖ = ‖Q‖ * G / (μ * P ^ (lam / μ)) * x ^ (-(lam / μ)) := by
-    simp only [D0]
+  have hnD0 : ‖D0‖ = A * x ^ (-(lam / μ)) := by
+    simp only [D0, A]
     rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity),
       Real.mul_rpow hP.le hx0.le, Real.rpow_neg hx0.le]
     field_simp
-  rw [div_le_iff₀ (norm_pos_iff.2 hD0), hnD0,
-    Real.norm_of_nonneg (Real.rpow_nonneg hx0.le _)]
-  refine habs.trans (le_of_eq ?_)
-  have hxe : x ^ e = x ^ (-m / μ) * x ^ (-(lam / μ)) := by
-    rw [← Real.rpow_add hx0]; congr 1; simp only [e]; ring
-  rw [hxe]
-  field_simp
+  rw [hD, Real.norm_of_nonneg (Real.rpow_nonneg hx0.le _)]
+  refine norm_div_div_sub_le (Real.exp_pos _) hx0
+    (by have := norm_pos_iff.2 hQ; positivity) hnD0 ?_
+  rw [intervalIntegral_mul_ofReal hk.le, ← hI]
+  exact hmain.trans ((add_le_add hgle htail).trans_eq (by simp only [Ktot, e]; ring))
 
 /-- The model integral at the critical scale is the Faxen integral after `s = P x t^μ`. -/
 theorem integral_critical_model {P μ ν lam x : ℝ} {R : ℂ} (hP : 0 < P) (hμ : 0 < μ)
@@ -713,10 +745,12 @@ theorem isBigO_critical_of_pointwise {k P μ μ₁ lam lam₁ ν ν₁ a B C Cq 
   have hm2 : m ≤ μ₁ - μ := (min_le_right _ _).trans (min_le_left _ _)
   have hm3 : m ≤ ν₁ - ν := (min_le_right _ _).trans (min_le_right _ _)
   set Ka : ℝ → ℝ := fun γ => a ^ (-γ / μ) * (1 / μ) * Real.Gamma (γ / μ)
-  set Ktot := Real.exp B * (Cq * Ka lam₁ + ‖Q‖ * C * Ka (μ₁ + lam) + ‖Q‖ * Cr * Ka (ν₁ + lam)) +
-    ‖Q‖ * Real.exp B * k ^ (-μ₁) * Ka (lam + μ₁)
+  set Kg := Real.exp B * Cq * Ka lam₁ + Real.exp B * ‖Q‖ * C * Ka (μ₁ + lam) +
+    Real.exp B * ‖Q‖ * Cr * Ka (ν₁ + lam)
+  set Ktot := Kg + ‖Q‖ * Real.exp B * k ^ (-μ₁) * Ka (lam + μ₁)
+  set A := ‖Q‖ / (μ * P ^ (lam / μ))
   set e := -(lam + m) / μ
-  refine IsBigO.of_bound (Ktot * μ * P ^ (lam / μ) / ‖Q‖) ?_
+  refine IsBigO.of_bound (Ktot / A) ?_
   filter_upwards [eventually_ge_atTop 1] with x hx1
   have hx0 : 0 < x := one_pos.trans_le hx1
   have hax : 0 < a * x := mul_pos ha hx0
@@ -728,136 +762,58 @@ theorem isBigO_critical_of_pointwise {k P μ μ₁ lam lam₁ ν ν₁ a B C Cq 
   set w : ℝ → ℝ → ℝ := fun γ t => t ^ (γ - 1) * Real.exp (-(a * x) * t ^ μ)
   have hwint : ∀ γ, 0 < γ → IntegrableOn (w γ) (Ioi 0) := fun γ hγ =>
     integrableOn_rpow_mul_exp_neg_mul_rpow (by linarith) hμ hax
-  set g : ℝ → ℝ := fun t => Real.exp B * (Cq * w lam₁ t + ‖Q‖ * C * x * w (μ₁ + lam) t +
-    ‖Q‖ * Cr * x ^ (ν / μ) * w (ν₁ + lam) t)
-  have hi1 := hwint lam₁ (by linarith)
-  have hi2 := hwint (μ₁ + lam) (by linarith)
-  have hi3 := hwint (ν₁ + lam) (by linarith)
-  have hgint : IntegrableOn g (Ioi 0) :=
-    (((hi1.const_mul _).add (hi2.const_mul _)).add (hi3.const_mul _)).const_mul _
-  have hg0 : ∀ t, 0 < t → 0 ≤ g t := fun t ht => by
-    simp only [g, w]
-    positivity
-  have hpt' : ∀ t ∈ Ioc 0 k, ‖f1 t - f2 t‖ ≤ g t := hpt x hx1
-  have hf2int : IntegrableOn f2 (Ioi 0) := by
-    refine Integrable.mono' ((hwint lam hlam).const_mul (‖Q‖ * Real.exp B))
+  have hT : ∀ {A s γ : ℝ}, 0 ≤ A → 0 < γ → μ * s - γ ≤ -(lam + m) →
+      ∫ t in Ioi 0, A * x ^ s * w γ t ≤ A * Ka γ * x ^ e := fun hA hγ hse =>
+    integral_const_mul_rpow_mul_le hA ha hγ hμ hx1 (sub_div_le_neg_div hμ hse)
+  set g : ℝ → ℝ := fun t => Real.exp B * Cq * x ^ (0 : ℝ) * w lam₁ t +
+    Real.exp B * ‖Q‖ * C * x ^ (1 : ℝ) * w (μ₁ + lam) t +
+    Real.exp B * ‖Q‖ * Cr * x ^ (ν / μ) * w (ν₁ + lam) t
+  have hi1 := (hwint lam₁ (by linarith)).const_mul (Real.exp B * Cq * x ^ (0 : ℝ))
+  have hi2 := (hwint (μ₁ + lam) (by linarith)).const_mul (Real.exp B * ‖Q‖ * C * x ^ (1 : ℝ))
+  have hi3 := (hwint (ν₁ + lam) (by linarith)).const_mul (Real.exp B * ‖Q‖ * Cr * x ^ (ν / μ))
+  have hgint : IntegrableOn g (Ioi 0) := (hi1.add hi2).add hi3
+  have hgle : ∫ t in Ioi 0, g t ≤ Kg * x ^ e := by
+    have := integral_add_le_add (hi1.add hi2) hi3
+      (integral_add_le_add hi1 hi2 (hT (by positivity) (by linarith) (by linarith))
+        (hT (by positivity) (by linarith) (by linarith)))
+      (hT (by positivity) (by linarith) (by rw [mul_div_cancel₀ ν hμ.ne']; linarith))
+    exact this.trans_eq (by simp only [Kg]; ring)
+  have hf2int : IntegrableOn f2 (Ioi 0) :=
+    Integrable.mono' ((hwint lam hlam).const_mul (‖Q‖ * Real.exp B))
       (Measurable.aestronglyMeasurable (by fun_prop))
-      ((ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun t ht => ?_))
-    exact hmodel x hx1 t ht
-  have hf1int : IntegrableOn f1 (Ioc 0 k) := by
-    refine Integrable.mono' ((hgint.mono_set Ioc_subset_Ioi_self).add
-      (hf2int.mono_set Ioc_subset_Ioi_self).norm)
-      ((continuousOn_const.mul (hF x hx1)).aestronglyMeasurable measurableSet_Ioc)
-      ((ae_restrict_iff' measurableSet_Ioc).2 (Eventually.of_forall fun t ht => ?_))
-    have := hpt' t ht
-    have := norm_le_insert' (f1 t) (f2 t)
-    simp only [Pi.add_apply]
-    linarith
-  have hb1 : ‖∫ t in Ioc 0 k, (f1 t - f2 t)‖ ≤ ∫ t in Ioi 0, g t :=
-    (norm_integral_le_of_norm_le (hgint.mono_set Ioc_subset_Ioi_self)
-      ((ae_restrict_iff' measurableSet_Ioc).2 (Eventually.of_forall hpt'))).trans
-      (setIntegral_mono_set hgint ((ae_restrict_iff' measurableSet_Ioi).2
-        (Eventually.of_forall fun t ht => hg0 t ht))
-        (Eventually.of_forall fun t (ht : t ∈ Ioc 0 k) => Ioc_subset_Ioi_self ht))
-  have hi5 := hwint (lam + μ₁) (by linarith)
-  have hb2 : ‖∫ t in Ioi k, f2 t‖ ≤ ‖Q‖ * Real.exp B * k ^ (-μ₁) *
-      ∫ t in Ioi 0, w (lam + μ₁) t := by
-    have hmaj : IntegrableOn (fun t => ‖Q‖ * Real.exp B * k ^ (-μ₁) * w (lam + μ₁) t)
-        (Ioi k) := (hi5.mono_set (Ioi_subset_Ioi hk.le)).const_mul _
-    refine (norm_integral_le_of_norm_le hmaj ((ae_restrict_iff' measurableSet_Ioi).2
-      (Eventually.of_forall fun t (ht : k < t) => ?_))).trans ?_
-    · have ht0 : 0 < t := hk.trans ht
-      refine (hmodel x hx1 t ht0).trans ?_
-      have hsplit : t ^ (lam - 1) = t ^ (lam + μ₁ - 1) * t ^ (-μ₁) := by
-        rw [← Real.rpow_add ht0]; congr 1; ring
-      have hk' : t ^ (-μ₁) ≤ k ^ (-μ₁) :=
-        Real.rpow_le_rpow_of_nonpos hk ht.le (by linarith)
-      simp only [w]
-      rw [hsplit]
-      have := Real.rpow_nonneg ht0.le (lam + μ₁ - 1)
-      have := (Real.exp_pos (-(a * x) * t ^ μ)).le
-      calc ‖Q‖ * Real.exp B * (t ^ (lam + μ₁ - 1) * t ^ (-μ₁) * Real.exp (-(a * x) * t ^ μ))
-          = ‖Q‖ * Real.exp B * t ^ (-μ₁) *
-              (t ^ (lam + μ₁ - 1) * Real.exp (-(a * x) * t ^ μ)) := by ring
-        _ ≤ _ := by gcongr
-    · rw [integral_const_mul]
-      refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-      exact setIntegral_mono_set hi5 ((ae_restrict_iff' measurableSet_Ioi).2
-        (Eventually.of_forall fun t (ht : 0 < t) => by simp only [w]; positivity))
-        (Eventually.of_forall fun t (ht : t ∈ Ioi k) => Ioi_subset_Ioi hk.le ht)
-  have hg_eq : ∫ t in Ioi 0, g t = Real.exp B * (Cq * (∫ t in Ioi 0, w lam₁ t) +
-      ‖Q‖ * C * x * (∫ t in Ioi 0, w (μ₁ + lam) t) +
-      ‖Q‖ * Cr * x ^ (ν / μ) * (∫ t in Ioi 0, w (ν₁ + lam) t)) := by
-    simp only [g]
-    rw [integral_const_mul, integral_add (f := fun t => Cq * w lam₁ t +
-        ‖Q‖ * C * x * w (μ₁ + lam) t) (g := fun t => ‖Q‖ * Cr * x ^ (ν / μ) * w (ν₁ + lam) t)
-        ((hi1.const_mul _).add (hi2.const_mul _)) (hi3.const_mul _),
-      integral_add (hi1.const_mul _) (hi2.const_mul _),
-      integral_const_mul, integral_const_mul, integral_const_mul]
-  have hG1 : x ^ (0 : ℝ) * ∫ t in Ioi 0, w lam₁ t ≤ Ka lam₁ * x ^ e :=
-    rpow_mul_integral_le ha (by linarith) hμ hx1 (sub_div_le_neg_div hμ (by linarith))
-  have hG2 : x ^ (1 : ℝ) * ∫ t in Ioi 0, w (μ₁ + lam) t ≤ Ka (μ₁ + lam) * x ^ e :=
-    rpow_mul_integral_le ha (by linarith) hμ hx1 (sub_div_le_neg_div hμ (by linarith))
-  have hG3 : x ^ (ν / μ) * ∫ t in Ioi 0, w (ν₁ + lam) t ≤ Ka (ν₁ + lam) * x ^ e :=
-    rpow_mul_integral_le ha (by linarith) hμ hx1 (sub_div_le_neg_div hμ
-      (by rw [mul_div_cancel₀ ν hμ.ne']; linarith))
-  have hG5 : x ^ (0 : ℝ) * ∫ t in Ioi 0, w (lam + μ₁) t ≤ Ka (lam + μ₁) * x ^ e :=
-    rpow_mul_integral_le ha (by linarith) hμ hx1 (sub_div_le_neg_div hμ (by linarith))
-  rw [Real.rpow_zero, one_mul] at hG1 hG5
-  rw [Real.rpow_one] at hG2
-  rw [hg_eq] at hb1
-  have habs : ‖(∫ t in Ioc 0 k, (f1 t - f2 t)) - ∫ t in Ioi k, f2 t‖ ≤ Ktot * x ^ e := by
-    refine (norm_sub_le _ _).trans ?_
-    calc _ ≤ _ := add_le_add hb1 hb2
-      _ = Real.exp B * (Cq * (∫ t in Ioi 0, w lam₁ t) +
-          ‖Q‖ * C * (x * ∫ t in Ioi 0, w (μ₁ + lam) t) +
-          ‖Q‖ * Cr * (x ^ (ν / μ) * ∫ t in Ioi 0, w (ν₁ + lam) t)) +
-          ‖Q‖ * Real.exp B * k ^ (-μ₁) * ∫ t in Ioi 0, w (lam + μ₁) t := by ring
-      _ ≤ Real.exp B * (Cq * (Ka lam₁ * x ^ e) + ‖Q‖ * C * (Ka (μ₁ + lam) * x ^ e) +
-          ‖Q‖ * Cr * (Ka (ν₁ + lam) * x ^ e)) +
-          ‖Q‖ * Real.exp B * k ^ (-μ₁) * (Ka (lam + μ₁) * x ^ e) := by gcongr
-      _ = Ktot * x ^ e := by simp only [Ktot]; ring
+      ((ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall (hmodel x hx1)))
+  have hmain := norm_setIntegral_Ioc_sub_setIntegral_Ioi_le (f₁ := f1) hk.le
+    (continuousOn_const.mul (hF x hx1)) hf2int hgint
+    (fun t ht => by simp only [g, w]; positivity)
+    (fun t ht => (hpt x hx1 t ht).trans_eq
+      (by simp only [g, w, Real.rpow_zero, Real.rpow_one]; ring))
+  have htail := norm_setIntegral_Ioi_le_rpow (f := f2) (e := e) hk (by positivity) ha hμ
+    (by linarith) (by linarith) hx1
+    (div_le_div_of_nonneg_right (by linarith : -(lam + μ₁) ≤ -(lam + m)) hμ.le)
+    (fun t ht => hmodel x hx1 t (hk.trans ht))
   -- the identities
   set Φ := ∫ t in Ioi (0 : ℝ),
     Complex.exp (-(t : ℂ) + R / (P ^ (ν / μ) : ℝ) * (t ^ (ν / μ) : ℝ)) * (t ^ (lam / μ - 1) : ℝ)
   set D0 : ℂ := Q * (((P * x) ^ (-(lam / μ)) * (1 / μ) : ℝ) : ℂ)
-  have hJ : (∫ t in (0 : ℝ)..k, F x t) * ((Real.exp (x * p₀) : ℝ) : ℂ) =
-      ∫ t in Ioc 0 k, f1 t := by
-    rw [intervalIntegral.integral_of_le hk.le, ← integral_mul_const]
-    congr 1; ext t; simp only [f1]; ring
   have hI : ∫ t in Ioi 0, f2 t = D0 * Φ := by
     simp only [f2, D0]
     rw [integral_const_mul, integral_critical_model hP hμ hx0, mul_assoc]
-  have hdiff : (∫ t in Ioc 0 k, f1 t) - ∫ t in Ioi 0, f2 t =
-      (∫ t in Ioc 0 k, (f1 t - f2 t)) - ∫ t in Ioi k, f2 t := by
-    rw [← Ioc_union_Ioi_eq_Ioi hk.le, setIntegral_union (Ioc_disjoint_Ioi le_rfl)
-      measurableSet_Ioi (hf2int.mono_set Ioc_subset_Ioi_self)
-      (hf2int.mono_set (Ioi_subset_Ioi hk.le)),
-      integral_sub hf1int (hf2int.mono_set Ioc_subset_Ioi_self)]
-    ring
   have hD : Q * ((Real.exp (-x * p₀) / (μ * (P * x) ^ (lam / μ)) : ℝ) : ℂ) =
       D0 / ((Real.exp (x * p₀) : ℝ) : ℂ) := by
     have h : Real.exp (-x * p₀) / (μ * (P * x) ^ (lam / μ)) =
         (P * x) ^ (-(lam / μ)) * (1 / μ) / Real.exp (x * p₀) := by
       rw [neg_mul, Real.exp_neg, Real.rpow_neg hPx.le]; field_simp
     rw [h, Complex.ofReal_div, mul_div_assoc]
-  have hD0 : D0 ≠ 0 := mul_ne_zero hQ (Complex.ofReal_ne_zero.2 (by positivity))
-  rw [hD, show ∀ J : ℂ, J / (D0 / ((Real.exp (x * p₀) : ℝ) : ℂ)) - Φ =
-      (J * ((Real.exp (x * p₀) : ℝ) : ℂ) - D0 * Φ) / D0 from fun J => by field_simp,
-    hJ, ← hI, hdiff, norm_div]
-  have hnD0 : ‖D0‖ = ‖Q‖ / (μ * P ^ (lam / μ)) * x ^ (-(lam / μ)) := by
-    simp only [D0]
+  have hnD0 : ‖D0‖ = A * x ^ (-(lam / μ)) := by
+    simp only [D0, A]
     rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity),
       Real.mul_rpow hP.le hx0.le, Real.rpow_neg hP.le, Real.rpow_neg hx0.le]
     field_simp
-  rw [div_le_iff₀ (norm_pos_iff.2 hD0), hnD0,
-    Real.norm_of_nonneg (Real.rpow_nonneg hx0.le _)]
-  refine habs.trans (le_of_eq ?_)
-  have hxe : x ^ e = x ^ (-m / μ) * x ^ (-(lam / μ)) := by
-    rw [← Real.rpow_add hx0]; congr 1; simp only [e]; ring
-  have hQn : ‖Q‖ ≠ 0 := norm_ne_zero_iff.2 hQ
-  rw [hxe]
-  field_simp
+  rw [hD, Real.norm_of_nonneg (Real.rpow_nonneg hx0.le _)]
+  refine norm_div_div_sub_le (Real.exp_pos _) hx0
+    (by have := norm_pos_iff.2 hQ; positivity) hnD0 ?_
+  rw [intervalIntegral_mul_ofReal hk.le, ← hI]
+  exact hmain.trans ((add_le_add hgle htail).trans_eq (by simp only [Ktot, Ka, e]; ring))
 
 end PerturbedLaplace
 

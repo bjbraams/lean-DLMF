@@ -60,7 +60,6 @@ theorem CylinderTurningPoint.hasDerivAt_inverse {ζ : ℝ} (hζ : -(3*π/4)^(2/3
         CylinderTurningPoint.inverse_strictMonoOn.monotoneOn
       (Ioi_mem_nhds hζ) (mem_of_superset (Ioi_mem_nhds hs.1) fun t ht => ?_)
     refine ⟨parabolicCylinderZeta t, ?_, CylinderTurningPoint.inverse_zeta ht⟩
-    show -(3*π/4)^(2/3:ℝ) < parabolicCylinderZeta t
     have ht' : (-1:ℝ) < t := ht
     rw [← CylinderTurningPoint.zeta_neg_one];
         exact CylinderTurningPoint.zeta_strictMonoOn (le_refl (-1:ℝ)) ht'.le ht'

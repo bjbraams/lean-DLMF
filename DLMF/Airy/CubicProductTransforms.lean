@@ -91,7 +91,6 @@ theorem airyAi_sq_bilateral_laplace {p : ℂ} (hp : 0 < p.re) :
       exact (hJ.norm.mul_const _).integrableOn
   have hA (x : ℝ) : exp (p * x) * A x ^ 2 =
       (c / π : ℝ) * (∫ t : ℝ in Ioi 0, K t x) := by
-    change exp (p * x) * airyAi x ^ 2 = _
     rw [(airyAi_sq_eq_integral x).2, ← mul_left_comm, ← integral_const_mul]
   change Integrable (fun x : ℝ => exp (p * x) * A x ^ 2) ∧
       (∫ x : ℝ, exp (p * x) * A x ^ 2) = _
@@ -106,7 +105,6 @@ theorem airyAi_sq_bilateral_laplace {p : ℂ} (hp : 0 < p.re) :
       simp_rw [hFac, integral_const_mul,
         integral_add_right_eq_self (fun x : ℝ => f (p / c) (c * x))]
       rw [Measure.integral_comp_mul_left, abs_of_pos (inv_pos.mpr hc), Complex.real_smul]
-      change _ * (∫ t : ℝ in Ioi 0, j t * ((c⁻¹ : ℝ) * ∫ x : ℝ, f (p / c) x)) = _
       rw [show (∫ x : ℝ, f (p / c) x) = exp ((p / (c : ℂ)) ^ 3 / 3) from hF.2,
         integral_mul_const, show (∫ t : ℝ in Ioi 0, j t) = _ from gaussian_factor hp]
       have hsc : (c : ℂ) ^ 3 = 4 := scale_cube
@@ -159,7 +157,6 @@ private theorem tendsto_shiftedHorizontal (x : ℝ) {c : ℝ} (hc : 0 < c) :
       refine intervalIntegral.norm_integral_le_of_norm_le hc.le (Eventually.of_forall fun
         t ht => ?_)
         (Continuous.intervalIntegrable (by fun_prop) _ _)
-      change _ ≤ Real.exp (c ^ 3 / 3 + |x| * c) * _
       rw [kernel_def, norm_exp, re_kernelExponent_vertical_sub, ← Real.exp_add]
       apply Real.exp_le_exp.mpr
       have ht₀ := ht.1.le
@@ -348,7 +345,6 @@ private theorem integral_norm_airyCubicFubiniKernel (δ : ℝ) (s : ℂ) (h : s.
     funext x
     rw [airyAi_ofReal_eq, ofReal_mul, ofReal_exp, ofReal_mul, ofReal_pow]
   have hN := congrArg (fun z : ℂ => ‖z‖) (hI.symm.trans hF.2)
-  change ‖((∫ x : ℝ, Real.exp (d * x) * DLMF.Airy.Real.airyAi x ^ 2 : ℝ) : ℂ)‖ = _ at hN
   rw [norm_real, Real.norm_of_nonneg (integral_nonneg (fun _ => by positivity))] at hN
   have hn (x : ℝ) : ‖airyCubicFubiniKernel δ s x‖ =
       Real.exp ((s ^ 3 / 3).re) * (Real.exp (d * x) * DLMF.Airy.Real.airyAi x ^ 2) := by

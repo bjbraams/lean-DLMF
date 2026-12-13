@@ -266,7 +266,6 @@ theorem sum_wellPoised_eq_pochhammer (w F : ℂ) (hw : -1 < w.re) (N : ℕ) :
     have hG : G (N + 1 + 1) = 0 := by simp [G, g]
     have hG0 : G 0 = 0 := by simp [G]
     rw [h0, add_zero, hG, hG0, sub_zero, sub_eq_zero] at hsum
-    change ∑ i ∈ Finset.range (N + 1 + 1), T (N + 1) i = _
     rw [hsum, show ∑ i ∈ Finset.range (N + 1), T N i = pochhammer (w + 1) N from ih,
       pochhammer_succ]
     ring

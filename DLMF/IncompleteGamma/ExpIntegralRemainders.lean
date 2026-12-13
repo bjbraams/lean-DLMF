@@ -378,7 +378,6 @@ theorem expIntegralE_extended_sector_asymptotic (p : ℂ) {ε : ℝ} (hε : ε=1
       rw [this]; exact tendsto_comap.mono_left inf_le_left
     · filter_upwards [mem_inf_of_right (mem_principal_self _)] with w hw
       have hw : π/2+δ ≤ (m:ℝ)*w.im ∧ (m:ℝ)*w.im ≤ 7*π/2-δ := hw
-      show |(w - 2*m*π*I).im| ≤ 3*π/2-δ
       have him : (w - 2*m*π*I).im = w.im - 2*m*π := by simp
       rw [him, abs_le]
       rcases hm with rfl | rfl

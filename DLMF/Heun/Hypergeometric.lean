@@ -514,6 +514,72 @@ private lemma cubic_domain_eq_image {c : ℂ} (hc : ‖c‖ = Real.sqrt 3) :
     rw [← abs_of_nonneg (norm_nonneg (1 - w)), ← Real.sqrt_sq_eq_abs]
     exact Real.sqrt_lt_sqrt (sq_nonneg _) (by linarith)
 
+/-- The algebraic relations between the constants `a = 1/2 + i√3/2`, `c = 3/2 - i√3/2` and
+`b = 1/2 + i√3/6` of 31.7.4: `c(1 + a) = 3`, `c²a = 3` and `cb = 1`. -/
+private lemma cubic_constant_relations :
+    (3 / 2 - I * Real.sqrt 3 / 2) * (1 + (1 / 2 + I * Real.sqrt 3 / 2)) = 3 ∧
+      (3 / 2 - I * Real.sqrt 3 / 2) ^ 2 * (1 / 2 + I * Real.sqrt 3 / 2) = 3 ∧
+      (3 / 2 - I * Real.sqrt 3 / 2) * (1 / 2 + I * Real.sqrt 3 / 6) = 1 := by
+  have hs : (Real.sqrt 3 : ℂ) ^ 2 = 3 := by
+    rw [← ofReal_pow, Real.sq_sqrt (by norm_num)]; norm_num
+  set sq : ℂ := (Real.sqrt 3 : ℂ)
+  refine ⟨?_, ?_, ?_⟩
+  · linear_combination (-sq ^ 2 / 4) * I_sq + 1 / 4 * hs
+  · linear_combination (I * sq ^ 3 / 8 - 5 * sq ^ 2 / 8) * I_sq + (-I * sq / 8 + 5 / 8) * hs
+  · linear_combination (-sq ^ 2 / 12) * I_sq + 1 / 12 * hs
+
+/-- The norms of the constants of 31.7.4: `‖1/2 + i√3/2‖ = 1` and `‖3/2 - i√3/2‖ = √3`. -/
+private lemma cubic_constant_norms :
+    ‖(1 / 2 + I * Real.sqrt 3 / 2 : ℂ)‖ = 1 ∧
+      ‖(3 / 2 - I * Real.sqrt 3 / 2 : ℂ)‖ = Real.sqrt 3 := by
+  have h3 : (Real.sqrt 3) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  constructor
+  · rw [norm_eq_sqrt_sq_add_sq]
+    have e1 : (1 / 2 + I * Real.sqrt 3 / 2 : ℂ).re = 1 / 2 := by simp
+    have e2 : (1 / 2 + I * Real.sqrt 3 / 2 : ℂ).im = Real.sqrt 3 / 2 := by simp
+    rw [e1, e2]; simp only [div_pow, h3]; norm_num
+  · rw [norm_eq_sqrt_sq_add_sq]
+    have e1 : (3 / 2 - I * Real.sqrt 3 / 2 : ℂ).re = 3 / 2 := by simp
+    have e2 : (3 / 2 - I * Real.sqrt 3 / 2 : ℂ).im = -(Real.sqrt 3 / 2) := by simp
+    rw [e1, e2, neg_sq]; simp only [div_pow, h3]; norm_num
+
+/-- The domain of 31.7.4 is open. -/
+private lemma isOpen_cubic_domain (c : ℂ) :
+    IsOpen {u : ℂ | ‖u‖ < 1 ∧ ‖1 - (1 - c * u) ^ 3‖ < 1 ∧ |Complex.arg (1 - c * u)| < π / 6} := by
+  refine isOpen_iff_mem_nhds.2 fun u hu => ?_
+  have hw0 : 1 - c * u ≠ 0 := fun h => by
+    have := hu.2.1; rw [h] at this; norm_num at this
+  have hre : 0 < (1 - c * u).re := by
+    rcases abs_arg_lt_pi_div_two_iff.1 (by linarith [hu.2.2, Real.pi_pos] :
+      |(1 - c * u).arg| < π / 2) with h | h
+    · exact h
+    · exact absurd h hw0
+  have hcA : ContinuousAt (fun x : ℂ => |Complex.arg (1 - c * x)|) u :=
+    ((continuousAt_arg (Or.inl hre)).comp (f := fun x : ℂ => 1 - c * x)
+      (by fun_prop)).abs
+  have hc1 : Continuous fun x : ℂ => ‖x‖ := continuous_norm
+  have hc2 : Continuous fun x : ℂ => ‖1 - (1 - c * x) ^ 3‖ := by fun_prop
+  filter_upwards [hc1.continuousAt.eventually (isOpen_Iio.mem_nhds hu.1),
+    hc2.continuousAt.eventually (isOpen_Iio.mem_nhds hu.2.1),
+    hcA.eventually (isOpen_Iio.mem_nhds hu.2.2)] with x h1 h2 h3
+  exact ⟨h1, h2, h3⟩
+
+/-- The domain of 31.7.4 is preconnected, being a continuous image of a disk. -/
+private lemma isPreconnected_cubic_domain {c : ℂ} (hnormc : ‖c‖ = Real.sqrt 3) :
+    IsPreconnected
+      {u : ℂ | ‖u‖ < 1 ∧ ‖1 - (1 - c * u) ^ 3‖ < 1 ∧ |Complex.arg (1 - c * u)| < π / 6} := by
+  rw [cubic_domain_eq_image hnormc]
+  refine (convex_ball (1 : ℂ) 1).isPreconnected.image _ fun v hv => ?_
+  have hvre : 0 < v.re := by
+    have := (abs_re_le_norm (v - 1)).trans_lt (by simpa [dist_eq_norm] using hv)
+    rw [sub_re, one_re] at this
+    linarith [(abs_lt.1 this).1]
+  have hca : ContinuousAt (fun x : ℂ => x ^ ((3 : ℂ)⁻¹)) v :=
+    continuousAt_cpow_const (Or.inl hvre)
+  have h' : ContinuousAt (fun x : ℂ => (1 - x ^ ((3 : ℂ)⁻¹)) / c) v :=
+    (hca.const_sub 1).div_const c
+  exact h'.continuousWithinAt
+
 /-- DLMF 31.7.4: with `a = 1/2 + i√3/2`,
 `Hl(a, αβ(1/2 + i√3/6); α, β, (α+β+1)/3, (α+β+1)/3; z)
 = ₂F₁(α/3, β/3; (α+β+1)/3; 1 - (1 - (3/2 - i√3/2) z)³)`.
@@ -530,32 +596,13 @@ theorem heunLocal_cubic_eq_hypergeometric
         ((α + β + 1) / 3) ((α + β + 1) / 3) z =
       ordinaryHypergeometric (α / 3) (β / 3) ((α + β + 1) / 3)
         (1 - (1 - (3 / 2 - I * Real.sqrt 3 / 2) * z) ^ 3) := by
+  obtain ⟨h1, h2, hbc⟩ := cubic_constant_relations
+  obtain ⟨hnorma, hnormc⟩ := cubic_constant_norms
   set a : ℂ := 1 / 2 + I * Real.sqrt 3 / 2 with ha
   set b : ℂ := 1 / 2 + I * Real.sqrt 3 / 6 with hb
   set c : ℂ := 3 / 2 - I * Real.sqrt 3 / 2 with hc
   set g : ℂ := (α + β + 1) / 3 with hg
-  have hs : (Real.sqrt 3 : ℂ) ^ 2 = 3 := by
-    rw [← ofReal_pow, Real.sq_sqrt (by norm_num)]; norm_num
-  set sq : ℂ := (Real.sqrt 3 : ℂ) with hsq
-  have h1 : c * (1 + a) = 3 := by
-    simp only [hc, ha]; linear_combination (-sq ^ 2 / 4) * I_sq + 1 / 4 * hs
-  have h2 : c ^ 2 * a = 3 := by
-    simp only [hc, ha]
-    linear_combination (I * sq ^ 3 / 8 - 5 * sq ^ 2 / 8) * I_sq + (-I * sq / 8 + 5 / 8) * hs
-  have hbc : c * b = 1 := by
-    simp only [hc, hb]; linear_combination (-sq ^ 2 / 12) * I_sq + 1 / 12 * hs
   have hc0 : c ≠ 0 := by rintro h; rw [h] at hbc; simp at hbc
-  have h3 : (Real.sqrt 3) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  have hnorma : ‖a‖ = 1 := by
-    rw [norm_eq_sqrt_sq_add_sq]
-    have e1 : a.re = 1 / 2 := by simp [ha, hsq]
-    have e2 : a.im = Real.sqrt 3 / 2 := by simp [ha, hsq]
-    rw [e1, e2]; simp only [div_pow, h3]; norm_num
-  have hnormc : ‖c‖ = Real.sqrt 3 := by
-    rw [norm_eq_sqrt_sq_add_sq]
-    have e1 : c.re = 3 / 2 := by simp [hc, hsq]
-    have e2 : c.im = -(Real.sqrt 3 / 2) := by simp [hc, hsq]
-    rw [e1, e2, neg_sq]; simp only [div_pow, h3]; norm_num
   have ha0 : a ≠ 0 := by rintro h; rw [h, norm_zero] at hnorma; norm_num at hnorma
   have hq : α * β * b = α * β / c := by field_simp; linear_combination α * β * hbc
   set F : ℂ → ℂ := ordinaryHypergeometric (α / 3) (β / 3) g with hF
@@ -566,37 +613,9 @@ theorem heunLocal_cubic_eq_hypergeometric
   have hψfac : ∀ u, ψ u = c ^ 3 * (u * (u - 1) * (u - a)) := fun u => by
     simp only [hψ]; linear_combination (u ^ 2 * c ^ 2) * h1 - (u * c) * h2
   have hrad : heunLocalRadius a = 1 := by simp [heunLocalRadius, hnorma]
-  have hDopen : IsOpen D := by
-    refine isOpen_iff_mem_nhds.2 fun u hu => ?_
-    have hw0 : 1 - c * u ≠ 0 := fun h => by
-      have := hu.2.1; rw [h] at this; norm_num at this
-    have hre : 0 < (1 - c * u).re := by
-      rcases abs_arg_lt_pi_div_two_iff.1 (by linarith [hu.2.2, Real.pi_pos] :
-        |(1 - c * u).arg| < π / 2) with h | h
-      · exact h
-      · exact absurd h hw0
-    have hcA : ContinuousAt (fun x : ℂ => |Complex.arg (1 - c * x)|) u :=
-      ((continuousAt_arg (Or.inl hre)).comp (f := fun x : ℂ => 1 - c * x)
-        (by fun_prop)).abs
-    have hc1 : Continuous fun x : ℂ => ‖x‖ := continuous_norm
-    have hc2 : Continuous fun x : ℂ => ‖1 - (1 - c * x) ^ 3‖ := by fun_prop
-    filter_upwards [hc1.continuousAt.eventually (isOpen_Iio.mem_nhds hu.1),
-      hc2.continuousAt.eventually (isOpen_Iio.mem_nhds hu.2.1),
-      hcA.eventually (isOpen_Iio.mem_nhds hu.2.2)] with x h1 h2 h3
-    exact ⟨h1, h2, h3⟩
+  have hDopen : IsOpen D := isOpen_cubic_domain c
   have h0D : (0 : ℂ) ∈ D := ⟨by simp, by simp, by simp [Real.pi_pos]⟩
-  have hDconn : IsPreconnected D := by
-    rw [hD, cubic_domain_eq_image hnormc]
-    refine (convex_ball (1 : ℂ) 1).isPreconnected.image _ fun v hv => ?_
-    have hvre : 0 < v.re := by
-      have := (abs_re_le_norm (v - 1)).trans_lt (by simpa [dist_eq_norm] using hv)
-      rw [sub_re, one_re] at this
-      linarith [(abs_lt.1 this).1]
-    have hca : ContinuousAt (fun x : ℂ => x ^ ((3 : ℂ)⁻¹)) v :=
-      continuousAt_cpow_const (Or.inl hvre)
-    have h' : ContinuousAt (fun x : ℂ => (1 - x ^ ((3 : ℂ)⁻¹)) / c) v :=
-      (hca.const_sub 1).div_const c
-    exact h'.continuousWithinAt
+  have hDconn : IsPreconnected D := isPreconnected_cubic_domain hnormc
   have hHH := heunLocal_isHeunSolutionOn (a := a) (q := α * β * b) (α := α) (β := β) (γ := g)
     (δ := g) ha0 hγ
   rw [hrad] at hHH
@@ -609,14 +628,17 @@ theorem heunLocal_cubic_eq_hypergeometric
     exact AnalyticAt.comp (g := F) (f := ψ) h2 h1
   have hFsol := hypergeometric_isHeunSolutionOn_zero (α := α / 3) (β := β / 3) hγ
   have hε : heunEpsilon α β g g = g := by simp only [heunEpsilon, hg]; ring
-  have hfacts : ∀ u ∈ D \ {0}, u ≠ 0 ∧ u - 1 ≠ 0 ∧ u - a ≠ 0 ∧ 1 - c * u ≠ 0 := by
+  have hfacts : ∀ u ∈ D \ {0}, u ≠ 0 ∧ u - 1 ≠ 0 ∧ u - a ≠ 0 ∧ 1 - c * u ≠ 0 ∧ ψ u ≠ 0 := by
     rintro u ⟨hu, hu0⟩
     have h1 : ‖u‖ < 1 := hu.1
     have hne : ∀ c : ℂ, 1 ≤ ‖c‖ → u - c ≠ 0 := fun c hc h => by
       rw [sub_eq_zero] at h; rw [h] at h1; linarith
-    refine ⟨hu0, hne 1 (by simp), hne a hnorma.ge, fun h => ?_⟩
-    have := hu.2.1
-    rw [h] at this; norm_num at this
+    refine ⟨hu0, hne 1 (by simp), hne a hnorma.ge, fun h => ?_, ?_⟩
+    · have := hu.2.1
+      rw [h] at this; norm_num at this
+    · rw [hψfac]
+      exact mul_ne_zero (pow_ne_zero _ hc0)
+        (mul_ne_zero (mul_ne_zero hu0 (hne 1 (by simp))) (hne a hnorma.ge))
   have hsol : IsHeunSolutionOn a (α * β * b) α β g g (heunEpsilon α β g g) G (D \ {0}) := by
     rw [hε]
     refine isLinearODE2On_comp («φ» := ψ) (φ₁ := fun u => 3 * c * (1 - c * u) ^ 2)
@@ -629,12 +651,8 @@ theorem heunLocal_cubic_eq_hypergeometric
     · show HasDerivAt (fun x : ℂ => 3 * c * (1 - c * x) ^ 2) (-6 * c ^ 2 * (1 - c * u)) u
       have h := ((((hasDerivAt_id u).const_mul c).const_sub (1 : ℂ)).pow 2).const_mul (3 * c)
       exact h.congr_deriv (by simp; ring)
-    · obtain ⟨h0, h1', ha', -⟩ := hfacts u hu
-      refine ⟨mem_ball_zero_iff.2 hu.1.2.1, ?_⟩
-      simp only [mem_singleton_iff]
-      rw [hψfac]
-      exact mul_ne_zero (pow_ne_zero _ hc0) (mul_ne_zero (mul_ne_zero h0 h1') ha')
-    · obtain ⟨h0, h1', ha', hw⟩ := hfacts u hu
+    · exact ⟨mem_ball_zero_iff.2 hu.1.2.1, (hfacts u hu).2.2.2.2⟩
+    · obtain ⟨h0, h1', ha', hw, hψ0⟩ := hfacts u hu
       have hP : heunCoeffP a g g g u = g * (3 * c * (1 - c * u) ^ 2) / ψ u := by
         rw [hψfac, show 3 * c * (1 - c * u) ^ 2 =
           c ^ 3 * (3 * u ^ 2 - 2 * (1 + a) * u + a) by
@@ -642,9 +660,6 @@ theorem heunLocal_cubic_eq_hypergeometric
         simp only [heunCoeffP]
         field_simp
         ring
-      have hψ0 : ψ u ≠ 0 := by
-        rw [hψfac]
-        exact mul_ne_zero (pow_ne_zero _ hc0) (mul_ne_zero (mul_ne_zero h0 h1') ha')
       rw [hP]
       simp only [hψ] at hψ0 ⊢
       simp only [heunCoeffP, hg]
@@ -654,10 +669,7 @@ theorem heunLocal_cubic_eq_hypergeometric
       rw [sub_zero]
       field_simp
       ring
-    · obtain ⟨h0, h1', ha', hw⟩ := hfacts u hu
-      have hψ0 : ψ u ≠ 0 := by
-        rw [hψfac]
-        exact mul_ne_zero (pow_ne_zero _ hc0) (mul_ne_zero (mul_ne_zero h0 h1') ha')
+    · obtain ⟨h0, h1', ha', hw, hψ0⟩ := hfacts u hu
       have hR : heunCoeffR a (α * β * b) α β u = -(α * β * c ^ 2 * (1 - c * u)) / ψ u := by
         rw [hψfac]
         simp only [heunCoeffR, hq]

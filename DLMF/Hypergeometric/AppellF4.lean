@@ -341,14 +341,11 @@ theorem appellF4BinomialCoeff_norm_le (m n M : ℕ) {X : ℂ} (hX : ‖X‖ ≤ 
       _ = _ := by ring
   · simp only [zero_mul, norm_zero]; positivity
 
-/-- **Bailey's product formula**: for `c + c' = a + b + 1` (and `Re c, Re c' > 0`),
-`₂F₁(a,b;c;X) ₂F₁(a,b;c';Y) = F₄(a,b;c,c';X(1-Y),Y(1-X))` for small `X`, `Y`, the double
-series of `F₄` converging there. -/
-@[dlmf 16.16.E6]
-theorem appellF4_bailey {a b c c' : ℂ} (hcc : c + c' = a + b + 1) (hc : 0 < c.re)
-    (hc' : 0 < c'.re) : ∃ δ > 0, ∀ X Y : ℂ, ‖X‖ < δ → ‖Y‖ < δ →
-      HasSum (fun p : ℕ × ℕ => appellF4Coeff a b c c' p.1 p.2 * (X * (1 - Y)) ^ p.1 *
-        (Y * (1 - X)) ^ p.2) (₂F₁ a b c X * ₂F₁ a b c' Y) := by
+/-- The four-index family `appellF4Family` is summable for small `X` and `Y`, by comparison
+with a product of four geometric series. -/
+private theorem exists_summable_appellF4Family {a b c c' : ℂ} (hc : 0 < c.re)
+    (hc' : 0 < c'.re) : ∃ δ > 0, δ ≤ 1 ∧ ∀ X Y : ℂ, ‖X‖ < δ → ‖Y‖ < δ →
+      Summable (appellF4Family a b c c' X Y) := by
   set Q1 := 4 * (1 + ‖a‖) * (1 + ‖b‖) * (1 + 1 / c.re) with hQ1
   set Q2 := 4 * (1 + ‖a‖) * (1 + ‖b‖) * (1 + 1 / c'.re) with hQ2
   set Q := max Q1 Q2 with hQ
@@ -361,20 +358,16 @@ theorem appellF4_bailey {a b c c' : ℂ} (hcc : c + c' = a + b + 1) (hc : 0 < c.
   have hQ2Q : Q2 ≤ Q := le_max_right _ _
   have hQ0 : 0 < Q := by linarith
   have hQ20 : 0 ≤ Q2 := by rw [hQ2]; positivity
-  refine ⟨1 / (16 * Q ^ 2), by positivity, fun X Y hX hY => ?_⟩
-  have hpc : ∀ k, pochhammer c k ≠ 0 := pochhammer_ne_zero_of_not_neg_nat
-      (Complex.ne_neg_natCast_of_re_pos hc)
-  have hpc' : ∀ k, pochhammer c' k ≠ 0 :=
-      pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos hc')
+  have hδ1 : 1 / (16 * Q ^ 2) ≤ 1 / 16 := by
+    apply div_le_div_of_nonneg_left (by norm_num) (by norm_num)
+    nlinarith
+  refine ⟨1 / (16 * Q ^ 2), by positivity, hδ1.trans (by norm_num), fun X Y hX hY => ?_⟩
   have hsq : ∀ W : ℂ, ‖W‖ < 1 / (16 * Q ^ 2) → Real.sqrt ‖W‖ < 1 / (4 * Q) := by
     intro W hW
     rw [show 1 / (4 * Q) = Real.sqrt (1 / (16 * Q ^ 2)) by
       rw [show 1 / (16 * Q ^ 2) = (1 / (4 * Q)) ^ 2 by field_simp; ring,
         Real.sqrt_sq (by positivity)]]
     exact Real.sqrt_lt_sqrt (norm_nonneg _) hW
-  have hδ1 : 1 / (16 * Q ^ 2) ≤ 1 / 16 := by
-    apply div_le_div_of_nonneg_left (by norm_num) (by norm_num)
-    nlinarith
   have hX1 : ‖X‖ ≤ 1 := by linarith
   have hY1 : ‖Y‖ ≤ 1 := by linarith
   set sX := Real.sqrt ‖X‖ with hsX
@@ -407,91 +400,111 @@ theorem appellF4_bailey {a b c c' : ℂ} (hcc : c + c' = a + b + 1) (hc : 0 < c.
       (rX ^ p.1.1 * rY ^ p.1.2) * (sX ^ p.2.1 * sY ^ p.2.2) :=
     (hgeo rX rY hrX0 hrX1 hrY0 hrY1).mul_of_nonneg (hgeo sX sY hsX0 hsX1 hsY0 hsY1)
       (fun _ => by positivity) (fun _ => by positivity)
-  have hsum : Summable (appellF4Family a b c c' X Y) := by
-    refine Summable.of_norm_bounded hD fun p => ?_
-    obtain ⟨⟨m, n⟩, ⟨M, N⟩⟩ := p
-    unfold appellF4Family
-    simp only
-    rw [norm_mul, norm_mul]
-    have h1 := appellF4Coeff_norm_le a b hc hc' m n
-    have h2 := appellF4BinomialCoeff_norm_le m n M hX1
-    have h3 := appellF4BinomialCoeff_norm_le n m N hY1
-    calc ‖appellF4Coeff a b c c' m n‖ * ‖appellF4BinomialCoeff m n M * X ^ M‖ *
-           ‖appellF4BinomialCoeff n m N * Y ^ N‖
-        ≤ (Q1 ^ m * Q2 ^ n) * (2 ^ n * sX ^ m * sX ^ M) * (2 ^ m * sY ^ n * sY ^ N) := by
-          gcongr
-      _ = _ := by rw [hrX, hrY]; simp only [mul_pow]; ring
-  have hS := hsum.hasSum
+  refine Summable.of_norm_bounded hD fun p => ?_
+  obtain ⟨⟨m, n⟩, ⟨M, N⟩⟩ := p
+  unfold appellF4Family
+  simp only
+  rw [norm_mul, norm_mul]
+  have h1 := appellF4Coeff_norm_le a b hc hc' m n
+  have h2 := appellF4BinomialCoeff_norm_le m n M hX1
+  have h3 := appellF4BinomialCoeff_norm_le n m N hY1
+  calc ‖appellF4Coeff a b c c' m n‖ * ‖appellF4BinomialCoeff m n M * X ^ M‖ *
+         ‖appellF4BinomialCoeff n m N * Y ^ N‖
+      ≤ (Q1 ^ m * Q2 ^ n) * (2 ^ n * sX ^ m * sX ^ M) * (2 ^ m * sY ^ n * sY ^ N) := by
+        gcongr
+    _ = _ := by rw [hrX, hrY]; simp only [mul_pow]; ring
+
+/-- Summing `appellF4Family` over the binomial indices `(M, N)` gives the terms of the `F₄`
+series in `X(1 - Y)` and `Y(1 - X)`. -/
+private theorem hasSum_appellF4Family_fiber_fst (a b c c' X Y : ℂ) (m n : ℕ) :
+    HasSum (fun q => appellF4Family a b c c' X Y ((m, n), q))
+      (appellF4Coeff a b c c' m n * (X * (1 - Y)) ^ m * (Y * (1 - X)) ^ n) := by
+  have hfin := hasSum_sum_of_ne_finset_zero (L := SummationFilter.unconditional _)
+    (s := Finset.range (m + n + 1) ×ˢ Finset.range (m + n + 1))
+    (f := fun q => appellF4Family a b c c' X Y ((m, n), q)) (fun q hq => by
+      obtain ⟨M, N⟩ := q
+      simp only [Finset.mem_product, Finset.mem_range, not_and_or, not_lt] at hq
+      unfold appellF4Family
+      simp only
+      rcases hq with h | h
+      · rw [appellF4BinomialCoeff_eq_zero_of_lt (by omega)]; simp
+      · rw [appellF4BinomialCoeff_eq_zero_of_lt (m := n) (n := m) (by omega)]; simp)
+  convert hfin using 1
+  rw [Finset.sum_product]
+  simp only [appellF4Family]
+  have h1 := appellF4BinomialCoeff_sum m n X
+  have h2 := appellF4BinomialCoeff_sum n m Y
+  rw [show n + m + 1 = m + n + 1 by ring] at h2
+  have : ∑ x ∈ Finset.range (m + n + 1), ∑ y ∈ Finset.range (m + n + 1),
+      appellF4Coeff a b c c' m n * (appellF4BinomialCoeff m n x * X ^ x) *
+          (appellF4BinomialCoeff n m y * Y ^ y) =
+      appellF4Coeff a b c c' m n *
+          ((∑ x ∈ Finset.range (m + n + 1), appellF4BinomialCoeff m n x * X ^ x) *
+        (∑ y ∈ Finset.range (m + n + 1), appellF4BinomialCoeff n m y * Y ^ y)) := by
+    rw [Finset.sum_mul_sum, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun x _ => ?_
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun y _ => by ring
+  rw [this, h1, h2]
+  simp only [mul_pow]
+  ring
+
+/-- Summing `appellF4Family` over the `F₄` indices `(m, n)` gives the products of the Gauss
+coefficients, by `appellF4_coeff` (this uses `c + c' = a + b + 1`). -/
+private theorem hasSum_appellF4Family_fiber_snd {a b c c' : ℂ} (hcc : c + c' = a + b + 1)
+    (hpc : ∀ k, pochhammer c k ≠ 0) (hpc' : ∀ k, pochhammer c' k ≠ 0) (X Y : ℂ) (M N : ℕ) :
+    HasSum (fun p => appellF4Family a b c c' X Y (p, (M, N)))
+      (gaussHypergeometricCoeff a b c M * X ^ M *
+          (gaussHypergeometricCoeff a b c' N * Y ^ N)) := by
+  have hfin := hasSum_sum_of_ne_finset_zero (L := SummationFilter.unconditional _)
+    (s := Finset.range (M + 1) ×ˢ Finset.range (N + 1))
+    (f := fun p => appellF4Family a b c c' X Y (p, (M, N))) (fun p hp => by
+      obtain ⟨m, n⟩ := p
+      simp only [Finset.mem_product, Finset.mem_range, not_and_or, not_lt] at hp
+      unfold appellF4Family appellF4BinomialCoeff
+      simp only
+      rcases hp with h | h
+      · rw [ite_eq_right_of_eq_false _ _ (eq_false (by omega))]; simp
+      · rw [ite_eq_right_of_eq_false (c := n ≤ N) _ _ (eq_false (by omega))]; simp)
+  convert hfin using 1
+  rw [Finset.sum_product, show gaussHypergeometricCoeff a b c M * X ^ M *
+      (gaussHypergeometricCoeff a b c' N * Y ^ N) =
+    (gaussHypergeometricCoeff a b c M * gaussHypergeometricCoeff a b c' N) *
+        (X ^ M * Y ^ N) by ring,
+    ← appellF4_coeff hcc hpc hpc' M N, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun m hm => ?_
+  rw [Finset.sum_mul]
+  refine Finset.sum_congr rfl fun n hn => ?_
+  have hmM : m ≤ M := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm)
+  have hnN : n ≤ N := Nat.lt_succ_iff.mp (Finset.mem_range.mp hn)
+  unfold appellF4Family appellF4Term appellF4BinomialCoeff
+  simp only
+  rw [ite_eq_left_of_eq_true _ _ (eq_true hmM), ite_eq_left_of_eq_true _ _ (eq_true hnN)]
+  ring
+
+/-- **Bailey's product formula**: for `c + c' = a + b + 1` (and `Re c, Re c' > 0`),
+`₂F₁(a,b;c;X) ₂F₁(a,b;c';Y) = F₄(a,b;c,c';X(1-Y),Y(1-X))` for small `X`, `Y`, the double
+series of `F₄` converging there. -/
+@[dlmf 16.16.E6]
+theorem appellF4_bailey {a b c c' : ℂ} (hcc : c + c' = a + b + 1) (hc : 0 < c.re)
+    (hc' : 0 < c'.re) : ∃ δ > 0, ∀ X Y : ℂ, ‖X‖ < δ → ‖Y‖ < δ →
+      HasSum (fun p : ℕ × ℕ => appellF4Coeff a b c c' p.1 p.2 * (X * (1 - Y)) ^ p.1 *
+        (Y * (1 - X)) ^ p.2) (₂F₁ a b c X * ₂F₁ a b c' Y) := by
+  obtain ⟨δ, hδ, hδ1, hδsum⟩ := exists_summable_appellF4Family (a := a) (b := b) hc hc'
+  refine ⟨δ, hδ, fun X Y hX hY => ?_⟩
+  have hpc : ∀ k, pochhammer c k ≠ 0 := pochhammer_ne_zero_of_not_neg_nat
+      (Complex.ne_neg_natCast_of_re_pos hc)
+  have hpc' : ∀ k, pochhammer c' k ≠ 0 :=
+      pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos hc')
+  have hS := (hδsum X Y hX hY).hasSum
   -- fibres over `(m, n)`: the `F₄` series
-  have hfib1 : ∀ p : ℕ × ℕ, HasSum (fun q => appellF4Family a b c c' X Y (p, q))
-      (appellF4Coeff a b c c' p.1 p.2 * (X * (1 - Y)) ^ p.1 * (Y * (1 - X)) ^ p.2) := by
-    rintro ⟨m, n⟩
-    have hfin := hasSum_sum_of_ne_finset_zero (L := SummationFilter.unconditional _)
-      (s := Finset.range (m + n + 1) ×ˢ Finset.range (m + n + 1))
-      (f := fun q => appellF4Family a b c c' X Y ((m, n), q)) (fun q hq => by
-        obtain ⟨M, N⟩ := q
-        simp only [Finset.mem_product, Finset.mem_range, not_and_or, not_lt] at hq
-        unfold appellF4Family
-        simp only
-        rcases hq with h | h
-        · rw [appellF4BinomialCoeff_eq_zero_of_lt (by omega)]; simp
-        · rw [appellF4BinomialCoeff_eq_zero_of_lt (m := n) (n := m) (by omega)]; simp)
-    convert hfin using 1
-    rw [Finset.sum_product]
-    simp only [appellF4Family]
-    have h1 := appellF4BinomialCoeff_sum m n X
-    have h2 := appellF4BinomialCoeff_sum n m Y
-    rw [show n + m + 1 = m + n + 1 by ring] at h2
-    have : ∑ x ∈ Finset.range (m + n + 1), ∑ y ∈ Finset.range (m + n + 1),
-        appellF4Coeff a b c c' m n * (appellF4BinomialCoeff m n x * X ^ x) *
-            (appellF4BinomialCoeff n m y * Y ^ y) =
-        appellF4Coeff a b c c' m n *
-            ((∑ x ∈ Finset.range (m + n + 1), appellF4BinomialCoeff m n x * X ^ x) *
-          (∑ y ∈ Finset.range (m + n + 1), appellF4BinomialCoeff n m y * Y ^ y)) := by
-      rw [Finset.sum_mul_sum, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun x _ => ?_
-      rw [Finset.mul_sum]
-      exact Finset.sum_congr rfl fun y _ => by ring
-    rw [this, h1, h2]
-    simp only [mul_pow]
-    ring
-  have hF4 := hS.prod_fiberwise hfib1
+  have hF4 := hS.prod_fiberwise fun p => hasSum_appellF4Family_fiber_fst a b c c' X Y p.1 p.2
   -- fibres over `(M, N)`: the Gauss coefficients
-  have hfib2 : ∀ q : ℕ × ℕ, HasSum (fun p => appellF4Family a b c c' X Y (p, q))
-      (gaussHypergeometricCoeff a b c q.1 * X ^ q.1 *
-          (gaussHypergeometricCoeff a b c' q.2 * Y ^ q.2)) := by
-    rintro ⟨M, N⟩
-    have hfin := hasSum_sum_of_ne_finset_zero (L := SummationFilter.unconditional _)
-      (s := Finset.range (M + 1) ×ˢ Finset.range (N + 1))
-      (f := fun p => appellF4Family a b c c' X Y (p, (M, N))) (fun p hp => by
-        obtain ⟨m, n⟩ := p
-        simp only [Finset.mem_product, Finset.mem_range, not_and_or, not_lt] at hp
-        unfold appellF4Family appellF4BinomialCoeff
-        simp only
-        rcases hp with h | h
-        · rw [ite_eq_right_of_eq_false _ _ (eq_false (by omega))]; simp
-        · rw [ite_eq_right_of_eq_false (c := n ≤ N) _ _ (eq_false (by omega))]; simp)
-    convert hfin using 1
-    rw [Finset.sum_product]
-    simp only
-    rw [show gaussHypergeometricCoeff a b c M * X ^ M *
-        (gaussHypergeometricCoeff a b c' N * Y ^ N) =
-      (gaussHypergeometricCoeff a b c M * gaussHypergeometricCoeff a b c' N) *
-          (X ^ M * Y ^ N) by ring,
-      ← appellF4_coeff hcc hpc hpc' M N, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun m hm => ?_
-    rw [Finset.sum_mul]
-    refine Finset.sum_congr rfl fun n hn => ?_
-    have hmM : m ≤ M := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm)
-    have hnN : n ≤ N := Nat.lt_succ_iff.mp (Finset.mem_range.mp hn)
-    unfold appellF4Family appellF4Term appellF4BinomialCoeff
-    simp only
-    rw [ite_eq_left_of_eq_true _ _ (eq_true hmM), ite_eq_left_of_eq_true _ _ (eq_true hnN)]
-    ring
   have hS' : HasSum (fun x : (ℕ × ℕ) × (ℕ × ℕ) => appellF4Family a b c c' X Y (x.2, x.1))
       (∑' p, appellF4Family a b c c' X Y p) :=
     ((Equiv.prodComm (ℕ × ℕ) (ℕ × ℕ)).hasSum_iff (f := appellF4Family a b c c' X Y)).mpr hS
-  have hG := hS'.prod_fiberwise hfib2
+  have hG := hS'.prod_fiberwise fun q =>
+    hasSum_appellF4Family_fiber_snd hcc hpc hpc' X Y q.1 q.2
   -- the product of the two Gauss series
   have hXs := (hasFPowerSeriesOnBall_ordinaryHypergeometric a b c).hasSum_mul_pow
     (mem_eball_one_of_norm_lt_one (show ‖X‖ < 1 by linarith))

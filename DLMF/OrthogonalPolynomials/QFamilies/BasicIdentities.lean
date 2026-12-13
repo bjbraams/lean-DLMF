@@ -255,7 +255,6 @@ theorem stieltjesWigert_orthogonal {q : ℝ} (hq : 0 < q) (hq1 : q < 1) {m n : �
     apply Finset.sum_eq_zero
     intro k hk
     rw [integral_const_mul, hIP (show k < b by have := Finset.mem_range.mp hk; omega), mul_zero]
-  change (∫ x : ℝ in Set.Ioi 0, stieltjesWigert q m (u x) * stieltjesWigert q n (u x) * w x) = 0
   rcases lt_or_gt_of_ne hmn with h | h
   · exact hlt h
   · rw [← hlt h]

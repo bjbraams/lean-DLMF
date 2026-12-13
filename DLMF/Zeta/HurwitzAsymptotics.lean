@@ -290,7 +290,6 @@ theorem deriv_hurwitzZetaComplex_neg_one_asymptotic {δ : ℝ} (hδ0 : 0 < δ) (
   filter_upwards [hr] with a hr
   have ha0 : a ≠ 0 := by intro h; norm_num [h] at hr
   have hformula := EulerMaclaurinTailDerivatives.deriv_neg_one M (by dsimp [M]; omega) ha0
-  change deriv (fun s => eulerMaclaurinTail M s a) (-1) = _ at hformula
   have hsplit' := hsplit a
   dsimp only [T, c] at hsplit'
   simp only [Finset.sum_apply]
@@ -345,7 +344,6 @@ theorem deriv_hurwitzZetaComplex_neg_two_asymptotic {δ : ℝ} (hδ0 : 0 < δ) (
   filter_upwards [hr] with a hr
   have ha0 : a ≠ 0 := by intro h; norm_num [h] at hr
   have hformula := EulerMaclaurinTailDerivatives.deriv_neg_two M (by dsimp [M]; omega) ha0
-  change deriv (fun s => eulerMaclaurinTail M s a) (-2) = _ at hformula
   have hsplit' := hsplit a
   dsimp only [T, c] at hsplit'
   simp only [Finset.sum_apply]

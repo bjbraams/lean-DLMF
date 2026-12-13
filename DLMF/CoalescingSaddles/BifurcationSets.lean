@@ -710,7 +710,6 @@ private lemma exp_two_pi_I_div_three_mul (m : Fin 3) :
       rw [show 2 / 3 * π = π - π / 3 by ring, Real.cos_pi_sub, Real.cos_pi_div_three]; norm_num
     have hs : Real.sin (2 / 3 * π) = Real.sqrt 3 / 2 := by
       rw [show 2 / 3 * π = π - π / 3 by ring, Real.sin_pi_sub, Real.sin_pi_div_three]
-    show Complex.exp (2 / 3 * I * π * ((1 : ℕ) : ℂ)) = -1 / 2 + Real.sqrt 3 / 2 * I
     rw [show 2 / 3 * I * π * ((1 : ℕ) : ℂ) = ((2 / 3 * π : ℝ) : ℂ) * I by
       push_cast; ring, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin, hc, hs]
     simp
@@ -718,7 +717,6 @@ private lemma exp_two_pi_I_div_three_mul (m : Fin 3) :
       rw [show 4 / 3 * π = π / 3 + π by ring, Real.cos_add_pi, Real.cos_pi_div_three]; norm_num
     have hs : Real.sin (4 / 3 * π) = -(Real.sqrt 3 / 2) := by
       rw [show 4 / 3 * π = π / 3 + π by ring, Real.sin_add_pi, Real.sin_pi_div_three]
-    show Complex.exp (2 / 3 * I * π * ((2 : ℕ) : ℂ)) = -1 / 2 - Real.sqrt 3 / 2 * I
     rw [show 2 / 3 * I * π * ((2 : ℕ) : ℂ) = ((4 / 3 * π : ℝ) : ℂ) * I by
       push_cast; ring, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin, hc, hs]
     simp; ring

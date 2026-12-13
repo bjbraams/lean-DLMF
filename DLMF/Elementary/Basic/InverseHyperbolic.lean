@@ -270,7 +270,6 @@ lemma Hyperbolic.acoth_inv_mem {z : ℂ} (hz : z ∈ arccothDomain) : z ≠ 0 �
 /-- Analyticity of the principal inverse on precisely its open cut domain. -/
 theorem analyticOnNhd_arcsinh : AnalyticOnNhd ℂ arcsinh arcsinhDomain := by
   have hU : IsOpen arcsinhDomain := by
-    change IsOpen ({z : ℂ | z.re ≠ 0} ∪ {z : ℂ | |z.im| < 1})
     exact (isOpen_ne.preimage Complex.continuous_re).union
       (isOpen_lt (continuous_abs.comp Complex.continuous_im) continuous_const)
   exact (show DifferentiableOn ℂ arcsinh arcsinhDomain from fun z hz =>
@@ -358,7 +357,6 @@ lemma hasDerivAt_arccosh_of_mem {z : ℂ} (hz : z ∈ arccoshDomain) :
 /-- Analyticity of the principal inverse on precisely its open cut domain. -/
 theorem analyticOnNhd_arccosh : AnalyticOnNhd ℂ arccosh arccoshDomain := by
   have hU : IsOpen arccoshDomain := by
-    change IsOpen ({z : ℂ | z.im ≠ 0} ∪ {z : ℂ | 1 < z.re})
     exact (isOpen_ne.preimage Complex.continuous_im).union
       (isOpen_lt continuous_const Complex.continuous_re)
   exact (show DifferentiableOn ℂ arccosh arccoshDomain from fun z hz =>
@@ -367,7 +365,6 @@ theorem analyticOnNhd_arccosh : AnalyticOnNhd ℂ arccosh arccoshDomain := by
 /-- Analyticity of the principal inverse on precisely its open cut domain. -/
 theorem analyticOnNhd_arctanh : AnalyticOnNhd ℂ arctanh arctanhDomain := by
   have hU : IsOpen arctanhDomain := by
-    change IsOpen ({z : ℂ | z.im ≠ 0} ∪ {z : ℂ | |z.re| < 1})
     exact (isOpen_ne.preimage Complex.continuous_im).union
       (isOpen_lt (continuous_abs.comp Complex.continuous_re) continuous_const)
   exact (show DifferentiableOn ℂ arctanh arctanhDomain from fun z hz =>

@@ -431,7 +431,6 @@ theorem exists_logarithmic_remainder_bound (a : ℝ) (N : ℕ) :
   let T (n : ℕ) := ((-1 : ℂ) ^ n / (ℓ : ℂ) ^ (n + 1)) * normalizedMoment n a
   let R := contourIntegral (scaledRemainder a ℓ N) 0 / (2 * (π : ℂ) * I)
   have h := normalized_expansion a hℓ N
-  change K + ∑ n ∈ range N, T n = R / (ℓ : ℂ) ^ (N + 1) at h
   have hT (n : ℕ) :
       (T n).re = (-1 : ℝ) ^ n * iteratedDeriv n (fun v => (Real.Gamma v)⁻¹) a /
         ℓ ^ (n + 1) := by

@@ -422,7 +422,6 @@ private lemma energy_estimate_le {Q y y' : ℝ → ℝ} {M L k α β : ℝ} (hM 
     have e5 : b ^ 2 ≤ k ^ 2 * b ^ 2 := by
       have : 1 ≤ k ^ 2 := by nlinarith
       nlinarith [sq_nonneg b]
-    show 2 * a * (Q x * y x) ≤ 3 * M * (a ^ 2 + k ^ 2 * b ^ 2) + 2 * M * A ^ 2
     nlinarith [sq_nonneg a]
   have hG := le_gronwallBound_of_liminf_deriv_right_le (f := E) (f' := E') (δ := 0)
     (K := 3 * M) (ε := 2 * M * A ^ 2) (a := 0) (b := L)

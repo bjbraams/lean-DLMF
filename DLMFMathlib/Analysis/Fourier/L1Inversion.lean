@@ -46,7 +46,6 @@ theorem ae_fourierInv_fourier_eq {f : ℝ → ℂ} (hf : Integrable f)
   have hψc : HasCompactSupport (fun x => (φ x : ℂ)) :=
     hφc.comp_left (g := Complex.ofReal) rfl
   have hψd : ContDiff ℝ ∞ (fun x => (φ x : ℂ)) := by
-    change ContDiff ℝ ∞ (Complex.ofRealCLM ∘ φ)
     exact Complex.ofRealCLM.contDiff.comp hφ
   let ψ : 𝓢(ℝ, ℂ) := hψc.toSchwartzMap hψd
   have hψ (x : ℝ) : ψ x = (φ x : ℂ) := rfl

@@ -86,7 +86,6 @@ private theorem negativeRatio_ray_mem_lambertOmegaDomain (lam0 : ℝ) {r θ : �
     by_contra h
     push Not at h
     simp only [add_re, add_im, ofReal_re, ofReal_im, add_zero] at h
-    change T.re + c ≤ -1 ∧ |T.im| = π at h
     rw [abs_of_nonneg hTim] at h
     rw [mul_im, hAim, hAre, h.2] at hmul
     have hneg : π * (T.re + c) < 0 := mul_neg_of_pos_of_neg Real.pi_pos (by linarith [h.1])

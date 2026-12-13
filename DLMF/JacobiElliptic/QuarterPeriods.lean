@@ -321,7 +321,6 @@ theorem jacobiTau_im_pos {k : ℂ} (hk : k ∈ jacobiModulusDomain) : 0 < (jacob
     have r2 := intervalIntegral.intervalIntegral_re (𝕜 := ℂ) (μ := MeasureTheory.volume)
       (hc2.intervalIntegrable 0 (π / 2))
     simp only [RCLike.re_to_complex] at r2
-    show 0 < (F θ * (starRingEnd ℂ) K).re
     rw [e2, ← r2]
     exact intervalIntegral.intervalIntegral_pos_of_pos_on
       ((Complex.continuous_re.comp hc2).intervalIntegrable _ _) (fun φ _ => hpt θ φ) hpi

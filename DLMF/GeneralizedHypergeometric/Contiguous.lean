@@ -316,7 +316,6 @@ private theorem exists_euler_basis_of_theta_equation {A B : ℂ[X]} {d : ℕ} {f
       · have hj : j.val < d := hi
         rw [ite_eq_left rfl]
         simp only [Y, ite_eq_left hi₀, ite_eq_left hj]
-        change _ = R.eval z * (eulerTheta^[i.val + 1] f) z
         rw [Function.iterate_succ_apply']
       · intro k _ hkj
         have hk : i.val + 1 ≠ k.val := fun h => hkj (Fin.ext h.symm)
@@ -381,9 +380,7 @@ private theorem theta_equation_of_upper_one {a b : Multiset ℂ} (h : a.card ≤
   let A := generalizedThetaA a
   let B := generalizedThetaA (b.map fun x => x - 1)
   let c := generalizedHypergeometricCoeff (1 ::ₘ a) b
-  change thetaPoly B f z = z * thetaPoly A f z + B.eval 0
   have hB (n : ℕ) : B.eval ((n : ℂ) + 1) = (generalizedThetaA b).eval (n : ℂ) := by
-    change (generalizedThetaA (b.map fun x => x - 1)).eval ((n : ℂ) + 1) = _
     rw [generalizedThetaA_eval_prod, generalizedThetaA_eval_prod, Multiset.map_map]
     congr 1
     exact Multiset.map_congr rfl fun x _ => by simp

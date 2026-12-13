@@ -432,7 +432,6 @@ private def InverseErfTaylor.primitive (x : ℝ) : ℝ := 1-Real.exp (-(Real.inv
 /-- Its derivative is a constant multiple of inverse erf. -/
 private lemma InverseErfTaylor.hasDerivAt_primitive {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
     HasDerivAt InverseErfTaylor.primitive (2*(Real.sqrt π/2)*Real.invErf x) x := by
-  change HasDerivAt (fun y : ℝ => 1-Real.exp (-(Real.invErf y)^2)) _ x
   have h := (((hasDerivAt_invErf hx).pow 2).neg.exp).const_sub 1
   apply h.congr_deriv
   simp only [Nat.reduceSub, pow_one]

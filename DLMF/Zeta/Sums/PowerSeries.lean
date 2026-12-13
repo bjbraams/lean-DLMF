@@ -188,7 +188,6 @@ private lemma prod_range_add_two_eq_factorial (N : ℕ) : ∏ k ∈ range (N + 1
   | zero => simp [Nat.factorial]
   | succ N ih =>
     rw [prod_range_succ, ih]
-    show _ = (((N + 2) + 1) ! : ℝ)
     rw [Nat.factorial_succ (N + 2)]
     push_cast; ring
 
@@ -206,7 +205,6 @@ private lemma pow_mul_factorial_pow_div_prod_eq (n : ℕ) {N : ℕ} (hN : 1 ≤ 
   have hQ : 0 < ∏ k ∈ range (N + 1), (1 + 1 / ((k : ℝ) + 2) ^ n) :=
     prod_pos fun k _ => by positivity
   have hfac : ((N + 2) ! : ℝ) = ((N : ℝ) + 2) * ((N : ℝ) + 1) * (N ! : ℝ) := by
-    show (((N + 1) + 1) ! : ℝ) = _
     rw [Nat.factorial_succ, Nat.factorial_succ]
     push_cast; ring
   rw [hprod, hfac]

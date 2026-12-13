@@ -403,7 +403,6 @@ private theorem re_airyAi_mul_airyBi_eq_rotated (r θ : ℝ) :
       (airyAi z - I * airyBi z)) = (exp (π * I / 6) * exp (π * I / 3)) *
       (airyAi z - I * airyBi z) by ring, he]
     linear_combination -(airyBi z) * I_sq
-  change (airyAi w * airyBi z).re = _
   rw [show 2 * exp (π * I / 6) * airyAi w * airyAi (umbilicAiryRay (2 * π / 3 - θ) r) =
       airyAi w * (2 * exp (π * I / 6) * airyAi (umbilicAiryRay (2 * π / 3 - θ) r)) by ring,
     hB, mul_add, add_re]
@@ -608,7 +607,6 @@ private theorem ellipticUmbilicIntegral_zero_of_umbilicCosineProfile {r θ : ℝ
   have hpos : 0 < 2 * π * r ^ (1 / 2 : ℝ) := by positivity
   have hq := (mul_eq_zero.mp hz).resolve_left hpos.ne'
   rw [ellipticUmbilicIntegral_z_zero]
-  change _ * ((airyAi (_ / (d : ℂ)) * airyBi (_ / (d : ℂ))).re : ℂ) = 0
   rw [hw, hv, hq, ofReal_zero, mul_zero]
 
 /-- Existence of large plane zeros in the first angular sector. -/
@@ -698,7 +696,6 @@ private theorem periodic_ellipticUmbilicIntegral_polar (r : ℝ) :
       -(r * Real.cos θ) / 2 - Real.sqrt 3 / 2 * (r * Real.sin θ) := by ring
   have h₂ : r * (Real.sin θ * (-1 / 2) + Real.cos θ * (Real.sqrt 3 / 2)) =
       Real.sqrt 3 / 2 * (r * Real.cos θ) - (r * Real.sin θ) / 2 := by ring
-  change ellipticUmbilicIntegral _ _ 0 = ellipticUmbilicIntegral _ _ 0
   rw [h₁, h₂, (ellipticUmbilicIntegral_rotate _ _ 0).1]
 
 /-- Angular period of the absolute sine with frequency three halves. -/

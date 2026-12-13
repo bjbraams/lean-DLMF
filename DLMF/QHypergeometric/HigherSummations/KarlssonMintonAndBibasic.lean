@@ -255,7 +255,6 @@ theorem q_karlsson_minton {a b q : ℂ} (ha : a ≠ 0) (hq0 : q ≠ 0) (hq : ‖
       qMintonFactor_ratio hq p hp n]
     ring
   have hsum := (he.symm ▸ hs').tsum_eq
-  change qPhi (a :: b :: qMintonUpper p q) (b * q :: qMintonLower p) q z = _
   rw [show qPhi (a :: b :: qMintonUpper p q) (b * q :: qMintonLower p) q z =
     (p.map (fun x => (range x.2).prod (fun j => b - x.1 * q ^ j))).prod *
       (qPochhammerListInf [q, b * q / a] q / qPochhammerListInf [b * q, q / a] q) *

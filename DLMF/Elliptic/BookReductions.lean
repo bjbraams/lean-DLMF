@@ -242,12 +242,10 @@ theorem integral_Ioi_recip_sqrt_sq_sub_mul_sq_sub {a b x : ℝ}
     ext t
     constructor
     · rintro ⟨u, hu, rfl⟩
-      change x < b / u
       exact (lt_div_iff₀ hu.1).mpr (by
         have H := (lt_div_iff₀ hx).mp hu.2
         rwa [mul_comm] at H)
     · intro ht
-      change x < t at ht
       have ht0 := hx.trans ht
       refine ⟨b / t, ⟨div_pos hb ht0, div_lt_div_of_pos_left hb hx ht⟩, ?_⟩
       dsimp only [g]
@@ -288,12 +286,10 @@ theorem integral_Ioi_recip_sqrt_sq_sub_mul_sq_sub {a b x : ℝ}
   rw [himage] at hI hEq
   have hi : IntegrableOn (fun u => b⁻¹ * Q u) U := hQ.const_mul _
   refine ⟨hI.mpr (hi.congr_fun (fun u hu => (hkernel u hu).symm) measurableSet_Ioo), ?_⟩
-  change (∫ u in Ioi x, f u) = _
   rw [hEq, setIntegral_congr_fun measurableSet_Ioo hkernel, integral_const_mul]
   have hArc := Real.jacobiArcsnOfParameter_sq_eq_integral
     (abs_le.mpr ⟨by linarith [hfrac.1], hfrac.2.le⟩) (a / b)
   rw [intervalIntegral.integral_of_le hfrac.1.le, integral_Ioc_eq_integral_Ioo] at hArc
-  change _ = ∫ u in U, Q u at hArc
   rw [hArc]
   exact (div_eq_inv_mul (∫ u in U, Q u) b).symm
 

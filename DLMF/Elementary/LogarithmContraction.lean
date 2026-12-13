@@ -234,8 +234,6 @@ theorem convergent_bound {z : ℂ} (hz : z ∈ domain) (n : ℕ) :
     (b := fun k => (k + 1 : ℂ)) (fun _ => r) (fun _ => hr0) n
   have heD := (ofFun_continuants_equiv (h := (0 : ℂ)) (a := numerator z)
     (b := fun k => (k + 1 : ℂ)) (fun _ => r) n).1
-  change (ofFun 0 a b).convs n = _ at he
-  change (ofFun 0 a b).dens n = _ at heD
   refine ⟨fun hzero => h.1 (by rw [heD, hzero, mul_zero]), ?_⟩
   rw [he] at h
   have hrnorm : ‖r‖ ≤ 1 + ‖-z⁻¹‖ := by
@@ -279,7 +277,6 @@ theorem isLocallyBoundedOn_convergent :
 
 /-- The punctured principal logarithm domain is open. -/
 theorem isOpen_domain : IsOpen domain := by
-  change IsOpen ({(0 : ℂ)}ᶜ ∩ (fun z : ℂ => 1 + z) ⁻¹' slitPlane)
   exact isOpen_compl_singleton.inter
     (isOpen_slitPlane.preimage (continuous_const.add continuous_id))
 

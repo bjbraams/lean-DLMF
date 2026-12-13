@@ -250,7 +250,6 @@ private theorem gaussMellin_with_lower_shift (N : ℕ) {a b c s : ℂ}
     refine ⟨IntegrableOn.congr_fun (hF.add hG) (fun t ht => (he t ht).symm) measurableSet_Ioi, ?_⟩
     rw [setIntegral_congr_fun measurableSet_Ioi he, integral_add hF hG, integral_const_mul,
       integral_const_mul]
-    change (c - a) * (∫ t in Ioi (0 : ℝ), F t) + a * (∫ t in Ioi (0 : ℝ), G t) = _
     dsimp only [F, G]
     rw [hv₁, hv₂]
     exact gaussMellin_lower_shift_value (by simp only [sub_re] at has; linarith) has

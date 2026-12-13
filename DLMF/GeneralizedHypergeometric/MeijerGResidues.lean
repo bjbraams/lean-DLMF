@@ -101,7 +101,6 @@ private theorem getElem_take_bottom_eq (P : MeijerGParameters) {j : ℕ}
 private theorem injective_rightPole {P : MeijerGParameters} (hs : P.SimpleBottom) :
     Function.Injective (fun i : Fin P.m × ℕ => P.b[i.1.val]! + i.2) := by
   rintro ⟨i, k⟩ ⟨j, l⟩ h
-  change P.b[i.val]! + (k : ℂ) = P.b[j.val]! + (l : ℂ) at h
   by_cases hij : i = j
   · subst j
     exact Prod.ext rfl (Nat.cast_inj.mp (add_left_cancel h))
@@ -271,7 +270,6 @@ private theorem exists_bottomResidueCircle {P : MeijerGParameters} (hP : P.Valid
     rw [Cycle.integral_circleCycle, circleIntegral.integral_congr hr.le he,
       hd.circleIntegral_one_div_sub_center_pow_smul hr 0, iteratedDeriv_zero,
       Nat.factorial_zero, Nat.cast_one, div_one, smul_eq_mul]
-    change (2 * (π : ℂ) * I) * (G (P.b[j.val]! + n) * meijerGKernelLog Q w p) = _
     rw [hp, bottomPoleContribution]
     ring
 
@@ -636,7 +634,6 @@ private theorem meromorphicAt_meijerGKernelLog (P : MeijerGParameters) (w z : �
     | nil => simpa only [List.map_nil, List.prod_nil] using
         (MeromorphicAt.const (1 : ℂ) z)
     | cons x L ih =>
-      change MeromorphicAt ((F x) * fun t => (L.map (fun x => F x t)).prod) z
       exact (hF x).mul ih
   have h1 (a : ℂ) : MeromorphicAt (fun t => Gamma (a - t)) z :=
     (meromorphicAt_Gamma_for_residues (a - z)).comp_analyticAt (by fun_prop)
@@ -849,7 +846,6 @@ private theorem exists_rightPole_residue_circle (P : MeijerGParameters)
   · rw [Cycle.isIn_iff, Cycle.trace_circleCycle, abs_of_pos hr]
     exact fun z hz => hD (Metric.sphere_subset_closedBall hz) (hne hz)
   · intro z hz
-    change Cycle.windingNumber z (circleCycle p r) = if z = p then 1 else 0
     by_cases h : z = p
     · rw [ite_eq_left h, h]
       exact Cycle.windingNumber_circleCycle_eq_one_of_dist_lt (by rwa [dist_self])

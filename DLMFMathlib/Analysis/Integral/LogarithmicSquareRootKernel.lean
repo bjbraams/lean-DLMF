@@ -350,7 +350,6 @@ theorem abs_pair_kernel_mul_sqrt_shift_le {x y σ z t : ℝ}
     dsimp only [B]
     simp only [div_eq_mul_inv, mul_inv]
     ring
-  change |d * ((√z)⁻¹ - (√(t + z))⁻¹)| ≤ _
   rw [abs_mul, abs_of_nonneg hshift.1, hR]
   by_cases hsmall : t ≤ a
   · calc

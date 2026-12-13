@@ -122,7 +122,6 @@ private theorem spheroidalCross_moment_eq_zero (m k : ℕ) (t : ℝ)
         ultraSecondUpper m j * Z (j + 2) x + ultraSecondDiagonal m j * Z j x +
           ultraSecondLower m j * Z (j - 1 - 1) x := by
       have h := sq_mul_frobeniusReal_zero m j x
-      change x ^ 2 * Y j x = _ at h
       rw [show 2 * (d + 1) = 2 * d + 2 by omega, pow_add]
       dsimp only [Z]
       linear_combination ((1 - x ^ 2) ^ m * F x * x ^ (2 * d)) * h
@@ -162,7 +161,6 @@ private theorem integral_mul_eq_zero_of_even_moments {W F : ℝ → ℝ}
     (hmom : ∀ i : ℕ, ∫ x in (0 : ℝ)..1, W x * x ^ (2 * i) = 0) :
     ∫ x in (0 : ℝ)..1, W x * F x = 0 := by
   let B := ∫ x in (0 : ℝ)..1, W x * F x
-  change B = 0
   by_contra hb
   have hB : 0 < |B| := abs_pos.mpr hb
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hW
@@ -410,7 +408,6 @@ private theorem spheroidalCrossRatio_large_degree_bound (m k : ℕ) (t : ℝ)
   have hGk : G k ≠ 0 := abs_pos.mp (by rwa [he])
   refine ⟨hGk, fun i hi hne => ?_⟩
   rw [spheroidalCrossRatio, abs_div]
-  change |G i| / |G k| ≤ r
   rw [he, div_le_iff₀ hS]
   exact htail i hi hne
 
@@ -603,7 +600,6 @@ private theorem abs_ultraSecondDiagonal_sub_half_le (m k : ℕ) (hk : 4 ≤ k) :
   let C := (2 * (m : ℝ) - 1) * (2 * m + 1)
   have he : ultraSecondDiagonal m k - 1 / 2 = -C / (2 * ((2 * N - 1) * (2 * N + 3))) := by
     have h := ultraSecondDiagonal_real m k
-    change 2 * ultraSecondDiagonal m k = 1 - C / ((2 * N - 1) * (2 * N + 3)) at h
     rw [mul_comm (2 : ℝ), ← div_div, neg_div]
     linarith only [h]
   have hN₀ : 0 < N := by linarith only [hN]
@@ -636,7 +632,6 @@ private theorem abs_paired_fractions_le {N A B C : ℝ} (hN : 4 ≤ N)
     field_simp [hp₀.ne', hq₀.ne']
     dsimp only [p, q]
     ring
-  change |A / (-p) + B / q| ≤ _
   rw [he]
   refine (abs_add_le _ _).trans ?_
   refine (add_le_add (abs_add_le ((A - 1 / 16) / (-p)) ((B - 1 / 16) / q)) (le_refl _)).trans ?_
@@ -719,7 +714,6 @@ private theorem abs_spheroidalEigenvalue_sub_legendre_le (m k : ℕ) (t : ℝ)
         (mul_le_mul_of_nonneg_left hdiag (abs_nonneg t))
     _ = _ := by
       unfold largeDegreeRemainderConst
-      change _ = _ / N ^ 2
       rw [mul_comm (2 : ℝ) (N ^ 2), ← div_div]
       ring
 

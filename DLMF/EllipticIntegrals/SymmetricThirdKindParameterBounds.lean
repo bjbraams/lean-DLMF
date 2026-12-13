@@ -346,7 +346,6 @@ private lemma integral_normalizedKernel_diagonal_le {a p : ℝ} (ha : 0 < a)
     rw [hr, hs]
     field_simp
   rw [integral_normalizedKernel_diagonal ha hp hpa, log_four_mul_div_eq ha hp, hc, ← he]
-  change (diagonalLogRatio t - 2) / t ≤ _
   calc
     _ ≤ (diagonalLogUpperBound t - 2) / t :=
       div_le_div_of_nonneg_right (sub_le_sub_right (diagonalLogRatio_le_upper ht ht1) _) ht.le
@@ -389,7 +388,6 @@ private lemma le_integral_normalizedKernel_diagonal {a p : ℝ} (ha : 0 < a) (hp
       (by nlinarith [mul_nonneg hq.le (sub_nonneg.mpr hq1.le)])
     exact (Real.log_le_sub_one_of_pos (by positivity)).trans (by linarith)
   have hA : Real.log (4 * a / p) ≤ diagonalLogRatio t := by
-    change Real.log (4 * a / p) ≤ (2 * Real.log (1 + q) - Real.log (1 - t)) / q
     apply (le_div_iff₀ hq).mpr
     rw [Real.log_div (by norm_num) (by positivity : 1 + q ≠ 0)] at hlog'
     nlinarith [mul_nonneg (sub_nonneg.mpr hq1.le) (sub_nonneg.mpr hLgt.le)]

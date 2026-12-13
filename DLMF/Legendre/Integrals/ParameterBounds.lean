@@ -63,7 +63,6 @@ theorem UniformBound.exists_bound_regularizedGaussHGFun (R : ℝ) : ∃ M : ℝ,
   have hsub : S ⊆ {q : ℂ × ℂ × ℂ × ℂ | q.2.2.2 ∈ cutPlane} := by
     rintro ⟨a, b, c, w⟩ ⟨-, -, -, hw⟩
     simp only [Metric.mem_closedBall, dist_zero_right] at hw
-    show 1 - w ∈ slitPlane
     refine Or.inl ?_
     have := Complex.re_le_norm w
     simp only [sub_re, one_re]; linarith

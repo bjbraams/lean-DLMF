@@ -89,8 +89,6 @@ private lemma hasSum_mathieuCylR_fourier {j : ℕ} (hj₁ : 1 ≤ j) (hj₄ : j 
     linarith
   have hsum := (hasSum_grafTerm hC μ w v t hv).mul_right (exp (-(I * μ * t)))
   obtain ⟨hp, hq⟩ := mathieu_kernel_shift_eq hh z t
-  change leftShift w v t = _ at hp
-  change rightShift w v t = _ at hq
   have he : exp (-(I * μ * mathieuKernelPhi z t)) =
       exp (-(I * μ * t)) * phase μ (leftShift w v t) (rightShift w v t) := by
     rw [mathieuKernelPhi_def, hp, hq, phase, ← exp_add]

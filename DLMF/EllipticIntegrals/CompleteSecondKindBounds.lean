@@ -56,7 +56,6 @@ private lemma normalized_power_mean_le {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1)
   have hu1 : u ≤ 1 := pow_le_one₀ ht0 ht1
   have hS : 0 ≤ S := by dsimp only [S]; positivity
   have hP : 0 ≤ P := by dsimp only [P]; positivity
-  change S ^ (2 / 3 : ℝ) ≤ P
   apply (pow_le_pow_iff_left₀ (Real.rpow_nonneg hS _) hP (by decide : (3 : ℕ) ≠ 0)).mp
   rw [← Real.rpow_natCast _ 3, ← Real.rpow_mul hS,
     show (2 / 3 : ℝ) * (3 : ℕ) = (2 : ℕ) by norm_num, Real.rpow_natCast]
@@ -326,7 +325,6 @@ private lemma ramanujan_coefficient_bound (n : ℕ) (hn : 1 ≤ n) :
     simp only [Nat.cast_add, Nat.cast_one]
     apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
     nlinarith
-  change b n ≤ 32 * a (n + 1) + a n
   rcases lt_or_ge n 5 with hn' | hn'
   · interval_cases n <;>
       norm_num [a, b, halfBinomialCoefficient, ascPochhammer_succ_eval, Nat.factorial]

@@ -102,7 +102,6 @@ private lemma hasDerivAt_radialWronskian {ν : ℝ} {g f : ℂ → ℂ} {z : ℂ
   have hd := (hg.differentiableAt.hasDerivAt.fun_mul (hasDerivAt_eulerDerivative hf)).fun_sub
     ((hasDerivAt_eulerDerivative hg).fun_mul hf.differentiableAt.hasDerivAt)
   have he := (hd.comp (s : ℂ) ((hasDerivAt_id (s : ℂ)).mul_const z)).comp_ofReal
-  change HasDerivAt (fun t : ℝ => radialWronskian g f ((t : ℂ) * z)) _ s at he
   refine he.congr_deriv ?_
   rw [scaledOperator_eq hf]
   rw [scaledOperator_eq hg] at hg'
@@ -150,7 +149,6 @@ private lemma continuousOn_integrands {ν : ℝ} (hν : 0 < ν)
     simpa [mul_re] using mul_pos hs hz
   have hC (secondKind : Bool) (s : ℝ) (hs : 0 < s) :
       ContinuousAt (fun t : ℝ => scaledCylinder ν secondKind ((t : ℂ) * z)) s := by
-    change ContinuousAt ((scaledCylinder ν secondKind) ∘ fun t : ℝ => (t : ℂ) * z) s
     exact ContinuousAt.comp (x := s)
       (analyticAt_scaledCylinder hν secondKind (hw s hs)).continuousAt hc.continuousAt
   have he (s : ℝ) (hs : 0 < s) : ContinuousAt (fun t : ℝ => R ((t : ℂ) * z)) s :=
@@ -201,7 +199,6 @@ private lemma norm_lowerIntegrand_le (m : ℕ) {δ ν C A : ℝ} (hδ : 0 < δ) 
   have he := norm_lowerKernel_le hδ hδπ hC hν hlarge hz harg hb hs hs1
   rw [mul_comm] at he
   have H := norm_integrand_le m hs (mul_nonneg hM (Real.exp_pos _).le) he hR
-  change ‖lowerIntegrand ν z R s‖ ≤ _ at H
   refine H.trans ?_
   have hpow : s ^ m ≤ 1 := pow_le_one₀ hs.le hs1
   exact (mul_le_of_le_one_right (by positivity) hpow).trans_eq (by ring)
@@ -314,7 +311,6 @@ private lemma eulerDerivative_scaledCylinder (ν : ℝ) (secondKind : Bool) (z :
   let c : ℂ → ℂ := if secondKind then besselK ν else besselI ν
   have hc : scaledCylinder ν secondKind = fun z : ℂ => c ((ν : ℂ) * z) := by
     funext z; cases secondKind <;> rfl
-  change _ = _ * deriv c ((ν : ℂ) * z)
   rw [eulerDerivative, hc, deriv_comp_mul_left, smul_eq_mul]
   ring
 
@@ -547,9 +543,7 @@ private lemma scaledCylinder_wronskian {ν : ℝ} (hν : 0 < ν) {z : ℂ} (hz :
   let w := (ν : ℂ) * z
   have hw := mul_mem_slitPlane_of_pos_re hν hz
   have h := wronskian_besselK_besselI (ν : ℂ) hw
-  change besselK ν w * deriv (besselI ν) w - deriv (besselK ν) w * besselI ν w = 1 / w at h
   simp only [eulerDerivative_scaledCylinder, scaledCylinder, Bool.false_eq_true, ↓reduceIte]
-  change besselK ν w * (w * deriv (besselI ν) w) - w * deriv (besselK ν) w * besselI ν w = 1
   rw [show ∀ a b c d : ℂ, a * (w * b) - w * c * d = w * (a * b - c * d) from
     fun a b c d => by ring, h, mul_one_div_cancel (slitPlane_ne_zero hw)]
 

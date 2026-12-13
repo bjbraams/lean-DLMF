@@ -86,14 +86,12 @@ theorem norm_normalizedBesselJ_sub_partialSum_le (m l : ℕ) {R : ℝ} {z : ℂ}
     ((k.factorial : ℂ) * ((m + k).factorial : ℂ))
   let a := (R / 2) ^ 2
   have hf := summable_normalizedBesselJ m z
-  change Summable f at hf
   have htail : normalizedBesselJ m z - ∑ k ∈ Finset.range l, f k =
       ∑' k : ℕ, f (k + l) := by
     rw [show normalizedBesselJ m z = ∑' k : ℕ, f k from rfl, ← hf.sum_add_tsum_nat_add l,
       add_sub_cancel_left]
   let g (k : ℕ) := a ^ k / (k.factorial : ℝ) / ((m : ℝ) + 1) ^ l
   have hg := (Real.summable_pow_div_factorial a).div_const (((m : ℝ) + 1) ^ l)
-  change Summable g at hg
   have hgn (k : ℕ) : 0 ≤ g k := by dsimp only [g, a]; positivity
   have hnorm (k : ℕ) : ‖f (k + l)‖ ≤ g (k + l) := by
     dsimp only [g]
@@ -101,7 +99,6 @@ theorem norm_normalizedBesselJ_sub_partialSum_le (m l : ℕ) {R : ℝ} {z : ℂ}
     exact norm_normalizedBesselJ_term_le (Nat.le_add_left _ _) hR
   have hg' := (summable_nat_add_iff l).2 hg
   have hf' := hg'.of_nonneg_of_le (fun _ => norm_nonneg _) hnorm
-  change ‖normalizedBesselJ m z - ∑ k ∈ Finset.range l, f k‖ ≤ _
   rw [htail]
   refine (norm_tsum_le_tsum_norm hf').trans ((hf'.tsum_le_tsum hnorm hg').trans ?_)
   have hg₀ := hg.sum_add_tsum_nat_add l

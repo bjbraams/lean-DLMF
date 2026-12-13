@@ -454,7 +454,6 @@ private lemma thetaGaussianPair_hasSum_one {ℓ t : ℝ} (hℓ : 0 < ℓ) (ht : 
     ring_nf
     rw [I_sq]
     ring
-  change cexp (-s * t) * (-I * L) / root * (2 * (-1 : ℂ) ^ n * B * sin P) = _
   calc
     _ = root⁻¹ * cexp (-s * t) * (-1 : ℂ) ^ n *
         (L * B * cexp (-(P * I)) - L * B * cexp (P * I)) := by
@@ -463,7 +462,6 @@ private lemma thetaGaussianPair_hasSum_one {ℓ t : ℝ} (hℓ : 0 < ℓ) (ht : 
     _ = _ := by
       dsimp only [L, B, P]
       rw [hp, hm]
-      change root⁻¹ = _ at hroot
       rw [hroot]
       simp only [thetaGaussianPair, thetaGaussian, sub_eq_add_neg, exp_add]
       ring_nf

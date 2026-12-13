@@ -308,8 +308,6 @@ private theorem isPreconnected_domain : IsPreconnected domain := by
   suffices hs : StarConvex ℝ (2 : ℂ) domain by
     exact (hs.isPathConnected two_mem_domain).isConnected.isPreconnected
   intro z hz a b ha hb hab
-  change z - 1 ∈ slitPlane ∧ 0 < z.re at hz
-  change (a • (2 : ℂ) + b • z) - 1 ∈ slitPlane ∧ _
   have hx : (a • (2 : ℂ) + b • z).re = (a * 2 + b * z.re) := by
     simp
   have hy : (a • (2 : ℂ) + b • z).im = b * z.im := by simp

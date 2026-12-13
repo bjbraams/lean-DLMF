@@ -211,7 +211,6 @@ private theorem triangleDet_cellPolygon_eq (L : PeriodPair) {a z : ℂ}
   have hz' : z = a + ((x : ℂ) * L.ω₁ + y * L.ω₂) := by
     have h := L.basis.sum_repr (z - a)
     rw [Fin.sum_univ_two, L.basis_zero, L.basis_one, real_smul, real_smul] at h
-    change (x : ℂ) * L.ω₁ + y * L.ω₂ = z - a at h
     rw [h]
     ring
   rw [hz']
@@ -335,7 +334,6 @@ private theorem integral_cellPolygon_eq_zero (L : PeriodPair) {a : ℂ} {f : ℂ
     rw [intervalIntegral.integral_comp_sub_left (fun t : ℝ => f (a + t * v))]
     norm_num
   let P := periodCellPolygon L a
-  change Cycle.integral f P.contourCycle = 0
   rw [P.integral_contourCycle (hcont.mono (boundary_cellPolygon_subset_frontier L a)),
     Fin.sum_univ_four]
   have d₀ : P (finRotate 4 0) - P 0 = L.ω₁ :=

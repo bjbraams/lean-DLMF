@@ -58,7 +58,6 @@ private lemma integral_exp_mul_cos_eq_besselJ (z : ℂ) (m : ℕ) :
       exp_add, exp_add, exp_neg, exp_nat_mul, exp_pi_div_two_mul_I]
     ring
   have hf := besselJ_int_eq_integral_exp (m : ℤ) z
-  change besselJ ((m : ℤ) : ℂ) z = (1 / (2 * π)) * ∫ x in (0 : ℝ)..(2 * π), f x at hf
   rw [Int.cast_natCast] at hf
   have hshift := fperiod.intervalIntegral_add_eq (π / 2) 0
   have H := intervalIntegral.integral_comp_add_right (a := 0) (b := 2 * π) f (π / 2)
@@ -190,7 +189,6 @@ private lemma oddCe_exponential_integral (n : ℕ) (q : ℝ) (h s : ℂ) :
     ring_nf
     rw [I_sq]
     ring
-  change (∫ t in (0 : ℝ)..π, f t) = _
   rw [← intervalIntegral.integral_add_adjacent_intervals
     (hf.intervalIntegrable 0 (π / 2)) (hf.intervalIntegrable (π / 2) π), hI,
     ← intervalIntegral.integral_add (hf.intervalIntegrable 0 (π / 2))

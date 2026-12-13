@@ -168,7 +168,6 @@ theorem natCast_mul_coeff_reversion {C : 𝕜⟦X⟧} {n : ℕ} (hn : 0 < n) :
   have hcoeff : coeff (n + 1) (Φ ^ n) = coeff (n - 1) (derivative C * Φ ^ n) := by
     have he : Φ ^ (n + 1) = Φ ^ n + X * (C * Φ ^ n) := by
       rw [pow_succ]
-      change Φ ^ n * (1 + X * C) = _
       ring
     have hX : coeff n (X * (derivative C * Φ ^ n)) =
         coeff (n - 1) (derivative C * Φ ^ n) := by
@@ -177,7 +176,6 @@ theorem natCast_mul_coeff_reversion {C : 𝕜⟦X⟧} {n : ℕ} (hn : 0 < n) :
       show Φ ^ n * (X * derivative C) = X * (derivative C * Φ ^ n) by ring,
       hX, mul_comm (Φ ^ n) C] at hnext'
     linear_combination hnext'
-  change (n : 𝕜) * coeff n (C * (1 - X * derivative Φ * Φ⁻¹) * Φ ^ n) = _
   rw [show C * (1 - X * derivative Φ * Φ⁻¹) * Φ ^ n =
     C * Φ ^ n - X * (C * derivative Φ * (Φ⁻¹ * Φ ^ n)) by ring,
     hcancel, map_sub,

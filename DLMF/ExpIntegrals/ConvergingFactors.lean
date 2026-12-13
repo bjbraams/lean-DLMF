@@ -284,7 +284,7 @@ private theorem mem_slitPlane_of_norm_add_real_ge {z : ℂ} {r : ℝ} (hr : 0 < 
     (hz : ∀ t : ℝ, 0 ≤ t → r ≤ ‖z + (t : ℂ)‖) :
     z ∈ slitPlane := by
   by_contra h
-  change ¬ (0 < z.re ∨ z.im ≠ 0) at h
+  rw [mem_slitPlane_iff] at h
   have hre : z.re ≤ 0 := le_of_not_gt (fun h' => h (Or.inl h'))
   have him : z.im = 0 := by by_contra hn; exact h (Or.inr hn)
   have he : z + ((-z.re : ℝ) : ℂ) = 0 := by
@@ -317,7 +317,6 @@ private theorem norm_value_le_div (n : ℕ) {z : ℂ} (hz : z ∈ slitPlane) {r 
     exact div_le_div_of_nonneg_left (mul_nonneg (Real.exp_pos _).le (pow_nonneg ht.le _)) hr
       (hden t ht.le)
   rw [value_eq_stieltjes n hz]
-  change ‖z / n.factorial * (∫ t in Ioi (0 : ℝ), f t)‖ ≤ _
   rw [norm_mul, norm_div, Complex.norm_natCast]
   refine (mul_le_mul_of_nonneg_left hbound (div_nonneg (norm_nonneg _) (by positivity))).trans_eq ?_
   have hfac : (n.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero
@@ -735,25 +734,14 @@ private theorem remainder_integratingFactor_derivative {n : ℕ} {k : ℕ} (hn :
     HasDerivAt K (-C * K s) s →
     HasDerivAt (fun t => K t * R t)
       (K s * ((residualPolynomial q k).eval (ζ + s) / (n : ℂ) ^ k) / w s) s := by
-  let w (t : ℝ) := (n : ℂ) + ζ + t
-  let V (t : ℝ) := value n (w t * q)
-  let P := truncatedPolynomial n (k + 1) q
-  let R (t : ℝ) := V t - P.eval (ζ + t)
-  let C := q + ((n : ℂ) + 1) / w s
-  change w s * q ∈ slitPlane → HasDerivAt K (-C * K s) s →
-    HasDerivAt (fun t => K t * R t)
-      (K s * ((residualPolynomial q k).eval (ζ + s) / (n : ℂ) ^ k) / w s) s
-  intro hz hKd
+  intro w V P R C hz hKd
   let E := (residualPolynomial q k).eval (ζ + s) / (n : ℂ) ^ k
   have hwn : w s ≠ 0 := left_ne_zero_of_mul (slitPlane_ne_zero hz)
   have hW : HasDerivAt w (1 : ℂ) s := Complex.ofRealCLM.hasDerivAt.const_add _
   have hZ : HasDerivAt (fun t => w t * q) q s := by simpa only [one_mul] using hW.mul_const q
   have hV : HasDerivAt V (C * V s - q) s := by
-    have h := (hasDerivAt_value_of_slitPlane n hz).comp s hZ
-    change HasDerivAt V _ s at h
-    convert h using 1
-    change C * V s - q = ((1 + ((n : ℂ) + 1) / (w s * q)) * V s - 1) * q
-    dsimp only [C]
+    refine ((hasDerivAt_value_of_slitPlane n hz).comp s hZ).congr_deriv ?_
+    dsimp only [C, V]
     field_simp [hwn, hq]
   have hres := truncatedPolynomial_residual hn hqp (ζ + (s : ℂ)) k
   have hew : (n : ℂ) + (ζ + (s : ℂ)) = w s := (add_assoc _ _ _).symm
@@ -779,7 +767,162 @@ private theorem remainder_integratingFactor_derivative {n : ℕ} {k : ℕ} (hn :
   convert hKd.mul hRd using 1
   ring
 
-set_option maxHeartbeats 1000000 in
+/-- A residual integrand weighted by an exponentially decaying integrating factor has an
+integral of order `n ^ (-(k + 1))` along the ray `[0, L]`, uniformly in `L`. -/
+private theorem norm_integral_weighted_residual_le {n k : ℕ} (hn : 0 < n) {A κ L B : ℝ}
+    (hκ : 0 < κ) (hL : 0 ≤ L) {q ζ : ℂ} (hq : ‖q‖ = 1) (hζ : ‖ζ‖ ≤ A) (hB : 0 ≤ B)
+    (hBk : ∀ z : ℂ, ‖(coefficient q k).eval z‖ + ‖(coefficient q k).derivative.eval z‖ ≤
+      B * (1 + ‖z‖) ^ k)
+    {K : ℝ → ℂ} (hKnorm : ∀ t ∈ Icc 0 L, ‖K t‖ ≤ Real.exp (-κ * t))
+    (hW : ∀ t ∈ Icc 0 L, (n : ℝ) / 2 ≤ ‖(n : ℂ) + ζ + t‖) :
+    ‖∫ t in (0 : ℝ)..L, K t * ((residualPolynomial q k).eval (ζ + t) / (n : ℂ) ^ k) /
+        ((n : ℂ) + ζ + t)‖ ≤
+      2 * (B + 1) * (Real.exp (κ * (1 + A)) *
+        ∫ t in Ioi (0 : ℝ), Real.exp (-κ * t) * t ^ (k + 1)) / (n : ℝ) ^ (k + 1) := by
+  have hnR : 0 < (n : ℝ) := by exact_mod_cast hn
+  have hA : 0 ≤ A := (norm_nonneg ζ).trans hζ
+  let E (t : ℝ) := (residualPolynomial q k).eval (ζ + t) / (n : ℂ) ^ k
+  let cg : ℝ := 2 * (B + 1) / (n : ℝ) ^ (k + 1)
+  have hE (t : ℝ) : ‖E t‖ ≤ (B + 1) * (1 + ‖ζ + (t : ℂ)‖) ^ (k + 1) / (n : ℝ) ^ k := by
+    dsimp only [E]
+    rw [norm_div, norm_pow, Complex.norm_natCast]
+    exact div_le_div_of_nonneg_right (norm_residualPolynomial_eval_le hq (hBk _))
+      (by positivity)
+  have hGdom (t : ℝ) (ht : t ∈ Icc 0 L) :
+      ‖K t * E t / ((n : ℂ) + ζ + t)‖ ≤
+        cg * (Real.exp (-κ * t) * (1 + A + t) ^ (k + 1)) := by
+    have heN : 1 + ‖ζ + (t : ℂ)‖ ≤ 1 + A + t := by
+      have ha := norm_add_le ζ (t : ℂ)
+      rw [Complex.norm_real, Real.norm_of_nonneg ht.1] at ha
+      linarith
+    have eh := (hE t).trans
+      (div_le_div_of_nonneg_right
+        (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) heN _) (by positivity))
+        (by positivity))
+    dsimp only [cg]
+    rw [norm_div, norm_mul]
+    have htdiv := div_le_div_of_nonneg_left (mul_nonneg (norm_nonneg (K t)) (norm_nonneg (E t)))
+      (by positivity : 0 < (n : ℝ) / 2) (hW t ht)
+    refine htdiv.trans ((div_le_div_of_nonneg_right
+      (mul_le_mul (hKnorm t ht) eh (norm_nonneg _) (Real.exp_pos _).le)
+      (by positivity)).trans_eq ?_)
+    rw [pow_succ (n : ℝ) k]
+    field_simp [hnR.ne']
+  have hmajor : IntervalIntegrable (fun t : ℝ => cg *
+      (Real.exp (-κ * t) * (1 + A + t) ^ (k + 1))) volume 0 L := by
+    apply Continuous.intervalIntegrable
+    fun_prop
+  refine (intervalIntegral.norm_integral_le_of_norm_le hL
+    (Eventually.of_forall fun t ht => hGdom t (Ioc_subset_Icc_self ht)) hmajor).trans ?_
+  rw [intervalIntegral.integral_const_mul]
+  have H' := integral_exp_neg_mul_add_pow_le (show 0 < 1 + A by linarith) hκ hL (k + 1)
+  refine (mul_le_mul_of_nonneg_left H' (by dsimp [cg]; positivity)).trans_eq ?_
+  dsimp only [cg]
+  ring
+
+/-- Exponential decay at the far endpoint absorbs the polynomial growth of the remainder:
+if `‖x‖ ≤ exp (-γ n)`, `‖y‖ ≤ M n ^ k` and `n ^ (2k + 1) exp (-γ n) ≤ 1`, then
+`‖x y‖ ≤ M / n ^ (k + 1)`. -/
+private theorem norm_mul_le_div_pow_of_exp_decay {x y : ℂ} {n γ M : ℝ} {k : ℕ} (hn : 0 < n)
+    (hM : 0 ≤ M) (hx : ‖x‖ ≤ Real.exp (-γ * n)) (hy : ‖y‖ ≤ M * n ^ k)
+    (hexp : n ^ (k + 1 + k) * Real.exp (-γ * n) ≤ 1) :
+    ‖x * y‖ ≤ M / n ^ (k + 1) := by
+  rw [norm_mul]
+  refine (mul_le_mul hx hy (norm_nonneg _) (Real.exp_pos _).le).trans ?_
+  apply (le_div_iff₀ (pow_pos hn _)).mpr
+  calc
+    Real.exp (-γ * n) * (M * n ^ k) * n ^ (k + 1) =
+        M * (n ^ (k + 1 + k) * Real.exp (-γ * n)) := by rw [pow_add]; ring
+    _ ≤ M := mul_le_of_le_one_right hM hexp
+
+/-- For one large index `n`, one bounded `ζ` and one unit direction `q` in the sector, the
+remainder after `k + 1` terms of the growing-index expansion is `O(n ^ (-(k + 1)))` with an
+explicit constant: integrate the residual against a decaying integrating factor along the ray
+`[0, d n / 16]` and bound the boundary term at the far endpoint. -/
+private theorem norm_remainder_le_of_large_index {n k : ℕ} (hn : 0 < n) {A d : ℝ}
+    (hd : 0 < d) (hd₁ : d ≤ 1) {q ζ : ℂ} (hq : ‖q‖ = 1) (hqre : d ≤ 1 + q.re)
+    {B : ℕ → ℝ} (hB : ∀ j, 0 ≤ B j)
+    (hBound : ∀ j : ℕ, ∀ z : ℂ,
+      ‖(coefficient q j).eval z‖ + ‖(coefficient q j).derivative.eval z‖ ≤
+        B j * (1 + ‖z‖) ^ j)
+    (hζ : ‖ζ‖ ≤ A) (hsize : 1 + A ≤ d * n / 16)
+    (hexp : (n : ℝ) ^ (k + 1 + k) * Real.exp (-(d * d / 32) * n) ≤ 1) :
+    ‖value n (((n : ℂ) + ζ) * q) - (truncatedPolynomial n (k + 1) q).eval ζ‖ ≤
+      (8 / d + (∑ j ∈ Finset.range (k + 1), B j) * 2 ^ k +
+        2 * (B k + 1) * (Real.exp (d / 2 * (1 + A)) *
+          ∫ t in Ioi (0 : ℝ), Real.exp (-(d / 2) * t) * t ^ (k + 1))) / (n : ℝ) ^ (k + 1) := by
+  have hq₀ : q ≠ 0 := norm_pos_iff.mp (by simp [hq])
+  have hqp : 1 + q ≠ 0 := by
+    intro h
+    have hc := congrArg Complex.re h
+    simp only [add_re, one_re, zero_re] at hc
+    exact hd.not_ge (hc ▸ hqre)
+  have hnR : 0 < (n : ℝ) := by exact_mod_cast hn
+  have hnn : 1 ≤ (n : ℝ) := by exact_mod_cast hn
+  have hζn : 1 + ‖ζ‖ ≤ d * (n : ℝ) / 16 := by linarith
+  let Bsum : ℝ := ∑ j ∈ Finset.range (k + 1), B j
+  have hBsum : 0 ≤ Bsum := Finset.sum_nonneg fun j _ => hB j
+  let M₀ := 8 / d + Bsum * 2 ^ k
+  have hM₀ : 0 < M₀ := by positivity
+  let L := d * n / 16
+  let w (s : ℝ) := (n : ℂ) + ζ + s
+  let V (s : ℝ) := value n (w s * q)
+  let P := truncatedPolynomial n (k + 1) q
+  let R (s : ℝ) := V s - P.eval (ζ + s)
+  have hL : 0 < L := by positivity
+  have hLmem : L ∈ Icc 0 L := right_mem_Icc.mpr hL.le
+  obtain ⟨K, hK₀, hKd, hKnorm⟩ := exists_decaying_integratingFactor (ζ := ζ)
+    hnR hd hd₁ hqre hζn
+  let G (t : ℝ) := K t * ((residualPolynomial q k).eval (ζ + t) / (n : ℂ) ^ k) / w t
+  have hsmall (s : ℝ) (hs : s ∈ Icc 0 L) : ‖ζ‖ + s ≤ d * (n : ℝ) / 8 := by
+    have ht : s ≤ d * (n : ℝ) / 16 := hs.2
+    linarith
+  have hnormW (s : ℝ) (hs : s ∈ Icc 0 L) : (n : ℝ) / 2 ≤ ‖w s‖ := by
+    have hr := real_part_argument_ge hnR hd₁ hs.1 (hsmall s hs)
+    exact (by simpa only [w, Complex.ofReal_natCast] using hr :
+      (n : ℝ) / 2 ≤ (w s).re).trans (Complex.re_le_norm _)
+  have hV (s : ℝ) (hs : s ∈ Icc 0 L) : w s * q ∈ slitPlane ∧ ‖V s‖ ≤ 8 / d :=
+    scaled_value_bound hn hd hd₁ hq hqre hs.1
+      (by linarith [hsmall s hs, mul_pos hd hnR])
+  have hζL : 1 + ‖ζ + (L : ℂ)‖ ≤ 2 * (n : ℝ) := by
+    have ha := norm_add_le ζ (L : ℂ)
+    rw [Complex.norm_real, Real.norm_of_nonneg hL.le] at ha
+    linarith [mul_le_mul_of_nonneg_right hd₁ hnR.le, hsmall L hLmem]
+  have hRL : ‖R L‖ ≤ M₀ * (n : ℝ) ^ k := by
+    refine (norm_sub_le _ _).trans ?_
+    rw [add_mul]
+    apply add_le_add
+    · exact ((hV L hLmem).2).trans (le_mul_of_one_le_right (by positivity) (one_le_pow₀ hnn))
+    · refine (norm_truncatedPolynomial_eval_le (s := {q}) rfl B hB
+        (fun j _ hq' z => (Set.mem_singleton_iff.mp hq') ▸ hBound j z) hn k _).trans ?_
+      rw [mul_assoc, ← mul_pow]
+      exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hζL _) hBsum
+  have hKL : ‖K L‖ ≤ Real.exp (-(d * d / 32) * n) := by
+    have he : -(d / 2) * L = -(d * d / 32) * n := by ring
+    rw [← he]
+    exact hKnorm L hLmem
+  have hBoundary := norm_mul_le_div_pow_of_exp_decay hnR hM₀.le hKL hRL hexp
+  have hGle := norm_integral_weighted_residual_le hn (by positivity : 0 < d / 2) hL.le hq hζ
+    (hB k) (hBound k) hKnorm hnormW
+  have hGint : IntervalIntegrable G volume 0 L := by
+    rw [intervalIntegrable_iff_integrableOn_Icc_of_le hL.le]
+    have hKC : ContinuousOn K (Icc 0 L) :=
+      fun t ht => (hKd t ht).continuousAt.continuousWithinAt
+    have hEC : Continuous fun t : ℝ => (residualPolynomial q k).eval (ζ + t) / (n : ℂ) ^ k :=
+      ((residualPolynomial q k).continuous.comp (by fun_prop)).div_const _
+    exact ((hKC.mul hEC.continuousOn).div (Continuous.continuousOn (by fun_prop)) fun s hs =>
+      norm_pos_iff.mp ((by positivity : 0 < (n : ℝ) / 2).trans_le (hnormW s hs))).integrableOn_Icc
+  have hFTC : ∫ t in (0 : ℝ)..L, G t = K L * R L - R 0 := by
+    have H' := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t ht =>
+      remainder_integratingFactor_derivative hn hq₀ hqp
+        (hV t (by rwa [uIcc_of_le hL.le] at ht)).1 (hKd t (by rwa [uIcc_of_le hL.le] at ht)))
+      hGint
+    simpa only [hK₀, one_mul] using H'
+  have he : R 0 = K L * R L - ∫ t in (0 : ℝ)..L, G t := by rw [hFTC]; ring
+  have hFinal := (norm_sub_le _ _).trans (add_le_add hBoundary hGle)
+  rw [← add_div, ← he] at hFinal
+  simpa only [R, V, P, w, Complex.ofReal_zero, add_zero] using hFinal
+
 /-- The complete growing-index expansion is uniform for bounded complex zeta
 and every proper closed argument sector. Olver, Chapter 14, §3, pp. 523–526. -/
 theorem exists_uniform_growing_index_remainder_le {A δ : ℝ}
@@ -798,14 +941,6 @@ theorem exists_uniform_growing_index_remainder_le {A δ : ℝ}
   have hS (θ : ℝ) (hθ : θ ∈ Icc (-π + δ) (π - δ)) : exp (I * θ) ∈ S := by
     refine ⟨by simp [norm_exp, mul_re], ?_⟩
     exact (min_le_right _ _).trans (abs_one_add_re_exp_I_lower hδ hδπ hθ).2
-  have hq₀ {q : ℂ} (hq : q ∈ S) : q ≠ 0 := by
-    apply norm_pos_iff.mp
-    simp [hq.1]
-  have hqp {q : ℂ} (hq : q ∈ S) : 1 + q ≠ 0 := by
-    intro h
-    have hc := congrArg Complex.re h
-    simp only [add_re, one_re, zero_re] at hc
-    exact hd.not_ge (hc ▸ hq.2)
   have hN0 : ∀ᶠ n : ℕ in atTop, 1 + A ≤ d * (n : ℝ) / 16 := by
     have H := (tendsto_natCast_atTop_atTop (R := ℝ)).eventually_ge_atTop (16 * (1 + A) / d)
     filter_upwards [H] with n hn
@@ -816,8 +951,7 @@ theorem exists_uniform_growing_index_remainder_le {A δ : ℝ}
     obtain ⟨n₀, hn₀⟩ := eventually_atTop.mp hN0
     refine ⟨8 / d, by positivity, max 1 n₀, le_max_left _ _, ?_⟩
     intro n hn ζ hζ θ hθ
-    have hn₁ : 1 ≤ n := (le_max_left (1 : ℕ) n₀).trans hn
-    have hn' : 0 < n := Nat.succ_le_iff.mp hn₁
+    have hn' : 0 < n := Nat.succ_le_iff.mp ((le_max_left (1 : ℕ) n₀).trans hn)
     have hsmall : ‖ζ‖ + 0 ≤ d * (n : ℝ) / 4 := by
       linarith [hn₀ n ((le_max_right 1 n₀).trans hn)]
     have hq : exp (I * (θ : ℂ)) ∈ S := hS θ hθ
@@ -832,154 +966,38 @@ theorem exists_uniform_growing_index_remainder_le {A δ : ℝ}
           (isClosed_le continuous_const (continuous_const.add continuous_re))
       · intro q hq
         exact mem_closedBall_zero_iff.mpr hq.1.le
+    have hqp {q : ℂ} (hq : q ∈ S) : 1 + q ≠ 0 := by
+      intro h
+      have hc := congrArg Complex.re h
+      simp only [add_re, one_re, zero_re] at hc
+      exact hd.not_ge (hc ▸ hq.2)
     choose B hB hBound using fun j => exists_uniform_coefficient_bound hSc (fun _ h => hqp h) j
-    let Bsum : ℝ := ∑ j ∈ Finset.range (k + 1), B j
-    have hBsum : 0 ≤ Bsum := Finset.sum_nonneg fun j _ => hB j
     let κ := d / 2
-    have hκ : 0 < κ := by dsimp [κ]; positivity
-    let γ := d * d / 32
-    have hγ : 0 < γ := by dsimp [γ]; positivity
     let H : ℝ := ∫ t in Ioi (0 : ℝ), Real.exp (-κ * t) * t ^ (k + 1)
     have hH : 0 ≤ H := integral_nonneg_of_ae ((ae_restrict_iff' measurableSet_Ioi).mpr
       (Eventually.of_forall fun t ht => mul_nonneg (Real.exp_pos _).le (pow_nonneg ht.le _)))
-    let M₀ := 8 / d + Bsum * 2 ^ k
+    let M₀ := 8 / d + (∑ j ∈ Finset.range (k + 1), B j) * 2 ^ k
     let M₁ := 2 * (B k + 1) * (Real.exp (κ * (1 + A)) * H)
-    have hM₀ : 0 < M₀ := by dsimp [M₀]; positivity
+    have hM₀ : 0 < M₀ := by
+      have := Finset.sum_nonneg fun j (_ : j ∈ Finset.range (k + 1)) => hB j
+      positivity
     have hBk : 0 ≤ B k := hB k
-    have hM₁ : 0 ≤ M₁ := by dsimp only [M₁]; positivity
+    have hM₁ : 0 ≤ M₁ := by positivity
     have hdecay : ∀ᶠ n : ℕ in atTop,
-        (n : ℝ) ^ (k + 1 + k) * Real.exp (-γ * n) ≤ 1 := by
-      have hh := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero ((k + 1 + k : ℕ) : ℝ) γ hγ).comp
-        (tendsto_natCast_atTop_atTop (R := ℝ))
+        (n : ℝ) ^ (k + 1 + k) * Real.exp (-(d * d / 32) * n) ≤ 1 := by
+      have hh := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero ((k + 1 + k : ℕ) : ℝ)
+        (d * d / 32) (by positivity)).comp (tendsto_natCast_atTop_atTop (R := ℝ))
       have he := hh.eventually (Iio_mem_nhds (show (0 : ℝ) < 1 by norm_num))
       filter_upwards [he] with n hn
-      simpa only [Function.comp_apply, Real.rpow_natCast] using (show _ ≤ (1 : ℝ) from hn.le)
+      simpa only [Function.comp_apply, Real.rpow_natCast] using hn.le
     obtain ⟨n₀, hn₀⟩ := eventually_atTop.mp (hN0.and hdecay)
     refine ⟨M₀ + M₁, add_pos_of_pos_of_nonneg hM₀ hM₁, max 1 n₀, le_max_left _ _, ?_⟩
     intro n hn ζ hζ θ hθ
-    let q := exp (I * (θ : ℂ))
-    have hq : q ∈ S := hS θ hθ
-    have hn₁ : 1 ≤ n := (le_max_left (1 : ℕ) n₀).trans hn
-    have hn' : 0 < n := Nat.succ_le_iff.mp hn₁
-    have hnR : 0 < (n : ℝ) := by exact_mod_cast hn'
-    have hnn : 1 ≤ (n : ℝ) := by exact_mod_cast hn₁
+    have hn' : 0 < n := Nat.succ_le_iff.mp ((le_max_left (1 : ℕ) n₀).trans hn)
     obtain ⟨hsize, hexp⟩ := hn₀ n ((le_max_right 1 n₀).trans hn)
-    have hζn : 1 + ‖ζ‖ ≤ d * (n : ℝ) / 16 := by linarith
-    let L := d * n / 16
-    let w (s : ℝ) := (n : ℂ) + ζ + s
-    let V (s : ℝ) := value n (w s * q)
-    let P := truncatedPolynomial n (k + 1) q
-    let R (s : ℝ) := V s - P.eval (ζ + s)
-    let E (s : ℝ) := (residualPolynomial q k).eval (ζ + s) / (n : ℂ) ^ k
-    have hL : 0 < L := by dsimp [L]; positivity
-    obtain ⟨K, hK₀, hKd, hKnorm⟩ := exists_decaying_integratingFactor (ζ := ζ)
-      hnR hd hd₁ hq.2 hζn
-    have hsmall (s : ℝ) (hs : s ∈ Icc 0 L) : ‖ζ‖ + s ≤ d * (n : ℝ) / 8 := by
-      have ht : s ≤ d * (n : ℝ) / 16 := hs.2
-      linarith
-    have hnormW (s : ℝ) (hs : s ∈ Icc 0 L) :
-        (n : ℝ) / 2 ≤ ‖w s‖ := by
-      have hr := real_part_argument_ge hnR hd₁ hs.1 (hsmall s hs)
-      exact (by simpa only [w, Complex.ofReal_natCast] using hr :
-        (n : ℝ) / 2 ≤ (w s).re).trans (Complex.re_le_norm _)
-    have hW₀ (s : ℝ) (hs : s ∈ Icc 0 L) : w s ≠ 0 :=
-      norm_pos_iff.mp ((by positivity : 0 < (n : ℝ) / 2).trans_le (hnormW s hs))
-    have hV (s : ℝ) (hs : s ∈ Icc 0 L) : w s * q ∈ slitPlane ∧ ‖V s‖ ≤ 8 / d :=
-      scaled_value_bound hn' hd hd₁ hq.1 hq.2 hs.1 (by linarith [hsmall s hs])
-    have hKR (s : ℝ) (hs : s ∈ Icc 0 L) :
-        HasDerivAt (fun t => K t * R t) (K s * E s / w s) s :=
-      remainder_integratingFactor_derivative hn' (hq₀ hq) (hqp hq) (hV s hs).1 (hKd s hs)
-    have hP (s : ℝ) : ‖P.eval (ζ + s)‖ ≤ Bsum * (1 + ‖ζ + (s : ℂ)‖) ^ k :=
-      norm_truncatedPolynomial_eval_le hq B hB hBound hn' k _
-    have hE (s : ℝ) : ‖E s‖ ≤ (B k + 1) * (1 + ‖ζ + (s : ℂ)‖) ^ (k + 1) / (n : ℝ) ^ k := by
-      dsimp only [E]
-      rw [norm_div, norm_pow, Complex.norm_natCast]
-      exact div_le_div_of_nonneg_right (norm_residualPolynomial_eval_le hq.1
-        (hBound k q hq _)) (by positivity)
-    have hsmallL : ‖ζ‖ + L ≤ d * (n : ℝ) / 8 :=
-      hsmall L (right_mem_Icc.mpr hL.le)
-    have hζL : 1 + ‖ζ + (L : ℂ)‖ ≤ 2 * (n : ℝ) := by
-      have ha := norm_add_le ζ (L : ℂ)
-      rw [Complex.norm_real, Real.norm_of_nonneg hL.le] at ha
-      linarith [mul_le_mul_of_nonneg_right hd₁ hnR.le]
-    have hRL : ‖R L‖ ≤ M₀ * (n : ℝ) ^ k := by
-      refine (norm_sub_le _ _).trans ?_
-      dsimp only [M₀]
-      rw [add_mul]
-      apply add_le_add
-      · exact ((hV L (right_mem_Icc.mpr hL.le)).2).trans
-          (le_mul_of_one_le_right (by positivity) (one_le_pow₀ hnn))
-      · refine (hP L).trans ?_
-        rw [mul_assoc, ← mul_pow]
-        exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hζL _) hBsum
-    have hKL : ‖K L‖ ≤ Real.exp (-γ * n) := by
-      have he : -(d / 2) * L = -γ * n := by dsimp [γ, L]; ring
-      rw [← he]
-      exact hKnorm L (right_mem_Icc.mpr hL.le)
-    -- Exponential decay absorbs the polynomial growth at the far endpoint.
-    have hBoundary : ‖K L * R L‖ ≤ M₀ / (n : ℝ) ^ (k + 1) := by
-      rw [norm_mul]
-      refine (mul_le_mul hKL hRL (norm_nonneg _) (Real.exp_pos _).le).trans ?_
-      apply (le_div_iff₀ (pow_pos hnR _)).mpr
-      calc
-        Real.exp (-γ * n) * (M₀ * (n : ℝ) ^ k) * (n : ℝ) ^ (k + 1) =
-            M₀ * ((n : ℝ) ^ (k + 1 + k) * Real.exp (-γ * n)) := by rw [pow_add]; ring
-        _ ≤ M₀ := mul_le_of_le_one_right hM₀.le hexp
-    -- Integrate the exact residual after multiplying by the decaying integrating factor.
-    let G (t : ℝ) := K t * E t / w t
-    let cg : ℝ := 2 * (B k + 1) / (n : ℝ) ^ (k + 1)
-    have hGCont : ContinuousOn G (Icc 0 L) := by
-      have hKC : ContinuousOn K (Icc 0 L) :=
-        fun t ht => (hKd t ht).continuousAt.continuousWithinAt
-      have hEC : Continuous E :=
-        ((residualPolynomial q k).continuous.comp
-          (continuous_const.add Complex.continuous_ofReal)).div_const _
-      exact (hKC.mul hEC.continuousOn).div
-        ((continuous_const.add Complex.continuous_ofReal).continuousOn) hW₀
-    have hGint : IntervalIntegrable G volume 0 L := by
-      rw [intervalIntegrable_iff_integrableOn_Icc_of_le hL.le]
-      exact hGCont.integrableOn_Icc
-    have hGdom (t : ℝ) (ht : t ∈ Icc 0 L) :
-        ‖G t‖ ≤ cg * (Real.exp (-κ * t) * (1 + A + t) ^ (k + 1)) := by
-      have heN : 1 + ‖ζ + (t : ℂ)‖ ≤ 1 + A + t := by
-        have ha := norm_add_le ζ (t : ℂ)
-        rw [Complex.norm_real, Real.norm_of_nonneg ht.1] at ha
-        linarith
-      have eh := (hE t).trans
-        (div_le_div_of_nonneg_right
-          (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) heN _) (by positivity))
-          (by positivity))
-      dsimp only [G, cg]
-      rw [norm_div, norm_mul]
-      have htdiv := div_le_div_of_nonneg_left (mul_nonneg (norm_nonneg (K t)) (norm_nonneg (E t)))
-        (by positivity : 0 < (n : ℝ) / 2) (hnormW t ht)
-      refine htdiv.trans ((div_le_div_of_nonneg_right
-        (mul_le_mul (hKnorm t ht) eh (norm_nonneg _) (Real.exp_pos _).le)
-        (by positivity)).trans_eq ?_)
-      dsimp only [κ]
-      rw [pow_succ (n : ℝ) k]
-      field_simp [hnR.ne']
-    have hGle : ‖∫ t in (0 : ℝ)..L, G t‖ ≤ M₁ / (n : ℝ) ^ (k + 1) := by
-      have hmajor : IntervalIntegrable (fun t : ℝ => cg *
-          (Real.exp (-κ * t) * (1 + A + t) ^ (k + 1))) volume 0 L :=
-        (show Continuous _ by fun_prop).intervalIntegrable _ _
-      refine (intervalIntegral.norm_integral_le_of_norm_le hL.le
-        (Eventually.of_forall fun t ht => hGdom t (Ioc_subset_Icc_self ht)) hmajor).trans ?_
-      rw [intervalIntegral.integral_const_mul]
-      have H' := integral_exp_neg_mul_add_pow_le (show 0 < 1 + A by linarith) hκ hL.le (k + 1)
-      refine (mul_le_mul_of_nonneg_left H' (by dsimp [cg]; positivity)).trans_eq ?_
-      dsimp only [cg, M₁, H]
-      ring
-    have hFTC : ∫ t in (0 : ℝ)..L, G t = K L * R L - R 0 := by
-      have H' := intervalIntegral.integral_eq_sub_of_hasDerivAt
-        (fun t ht => hKR t (by rwa [uIcc_of_le hL.le] at ht)) hGint
-      simpa only [hK₀, one_mul] using H'
-    have hFinal : ‖R 0‖ ≤ (M₀ + M₁) / (n : ℝ) ^ (k + 1) := by
-      have he : R 0 = K L * R L - ∫ t in (0 : ℝ)..L, G t := by
-        rw [hFTC]
-        ring
-      rw [he, add_div]
-      exact (norm_sub_le _ _).trans (add_le_add hBoundary hGle)
-    simpa only [R, V, P, w, q, Complex.ofReal_zero, add_zero, truncatedPolynomial_eval] using hFinal
+    have hq := hS θ hθ
+    have h := norm_remainder_le_of_large_index hn' hd hd₁ hq.1 hq.2 hB
+      (fun j => hBound j _ hq) hζ hsize hexp
+    rwa [truncatedPolynomial_eval] at h
 
 end DLMF.Confluent.ExponentialConvergingFactor

@@ -296,7 +296,6 @@ theorem vanVleck_card_le {N : ℕ} (hN : 2 ≤ N) {a : Fin N → ℂ} (ha : Func
   let Z : Set ℂ[X] := {V | ∃ S, IsVanVleckStieltjes a γ n V S}
   let m := N - 2
   let b := (n + N - 2).choose m
-  change Z.encard ≤ (b : ℕ∞)
   by_contra! h
   have hbig : ((b + 1 : ℕ) : ℕ∞) ≤ Z.encard := by
     rw [Nat.cast_add_one, ENat.add_one_le_iff (ENat.natCast_ne_top b)]

@@ -124,7 +124,6 @@ private lemma natDegree_eq_of_painleveIII_identity {p q : ℂ[X]} {α β : ℂ}
   by_contra hne
   let m := p.natDegree
   let n := q.natDegree
-  change m ≠ n at hne
   let A := p.derivative * q - p * q.derivative
   let B := A.derivative * q - C 2 * A * q.derivative
   change X * (p ^ 4 - q ^ 4) =
@@ -161,7 +160,6 @@ private lemma natDegree_eq_of_painleveIII_identity {p q : ℂ[X]} {α β : ℂ}
     intro hz
     have he := congrArg natDegree (sub_eq_zero.mp hz)
     rw [natDegree_pow, natDegree_pow] at he
-    change 4 * m = 4 * n at he
     omega
   have hL : (p ^ 4 - q ^ 4).natDegree = 4 * max m n := by
     rcases lt_or_gt_of_ne hne with hmn | hnm
@@ -360,7 +358,6 @@ private lemma natDegree_le_of_painleveV_identity {p q : ℂ[X]} (hp : p ≠ 0) (
   by_contra! hlarge
   let m := p.natDegree
   let n := q.natDegree
-  change n + 1 < m at hlarge
   have hnm : n < m := by omega
   let A := p.derivative * q - p * q.derivative
   let B := A.derivative * q - C 2 * A * q.derivative
@@ -412,7 +409,6 @@ private lemma natDegree_le_of_painleveV_identity {p q : ℂ[X]} (hp : p ≠ 0) (
       natDegree_pow, natDegree_pow, natDegree_pow, natDegree_X, hS]
     omega
   have hR : (C (2 * α) * V ^ 3 * p ^ 2 - D).natDegree ≤ N := by
-    change C (2 * α) * V ^ 3 * p ^ 2 - D = _ at h
     rw [h]
     exact (natDegree_sub_le _ _).trans (max_le ((natDegree_sub_le _ _).trans (max_le
       ((natDegree_add_le _ _).trans (max_le ((natDegree_sub_le _ _).trans (max_le h₁ h₂)) h₃))

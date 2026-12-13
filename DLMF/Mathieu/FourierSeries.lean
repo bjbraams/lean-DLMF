@@ -1027,10 +1027,8 @@ theorem mathieuFourierB_odd_large_m (n : ℕ) {q : ℝ} (hq : q ≠ 0) :
   have hscale : (-1 : ℂ) ^ (m + 1) / P * (-(q : ℂ) / 4) ^ (m + 1) * E / W =
       a ^ (m + 1) / P * E / W := by
     rw [neg_div, neg_pow a]
-    change (-1 : ℂ) ^ (m + 1) / P * ((-1) ^ (m + 1) * a ^ (m + 1)) * E / W = _
     linear_combination (a ^ (m + 1) / P * E / W) * hs (m + 1)
   rw [hscale] at he
-  change B = B₁ * ((-1 : ℂ) ^ m / P * a ^ (m + 1) * E / W)
   apply mul_left_cancel₀ (pow_ne_zero n (by norm_num : (-1 : ℂ) ≠ 0))
   calc
     _ = (-1 : ℂ) ^ m * ((-1 : ℂ) ^ n * (-1) ^ m * B) := by

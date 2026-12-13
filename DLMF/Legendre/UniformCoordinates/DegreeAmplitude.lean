@@ -110,7 +110,6 @@ private lemma DegreeCoordinate.strictAntiOn {α : ℝ} (hα : 0 ≤ α) (hα1 : 
     exact ⟨hn h1, he⟩
   have hsr : ∀ y, y < 0 → Real.sqrt (a^2 - y) ∈ Ioi a := by
     intro y hy
-    show a < Real.sqrt (a^2 - y)
     calc a = Real.sqrt (a^2) := (Real.sqrt_sq hα).symm
       _ < _ := Real.sqrt_lt_sqrt (by positivity) (by linarith)
   -- `Y ≥ 0` on `[0, 1]`
@@ -206,7 +205,6 @@ theorem monotone_legendreDegreeY {α : ℝ} (hα : 0 ≤ α) (hα1 : α < 1) :
     exact ⟨hn h1, he⟩
   have hsr : ∀ y, y < 0 → Real.sqrt (a^2 - y) ∈ Ioi a := by
     intro y hy
-    show a < Real.sqrt (a^2 - y)
     calc a = Real.sqrt (a^2) := (Real.sqrt_sq hα).symm
       _ < _ := Real.sqrt_lt_sqrt (by positivity) (by linarith)
   refine ⟨DegreeCoordinate.strictAntiOn hα hα1, ?_, hY1, ?_⟩

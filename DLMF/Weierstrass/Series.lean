@@ -371,7 +371,6 @@ private lemma inv_sin_sq_eq_exp {v : ℂ} (hv : 1 - cexp (2 * I * v) ≠ 0) :
   let x := cexp (2 * I * v)
   have hx0 : x ≠ 0 := exp_ne_zero _
   have hc := DLMF.Theta.exp_two_I_mul_add_inv v
-  change x + x⁻¹ = 2 * cos (2 * v) at hc
   have hs := cos_sub_cos (2 * v) 0
   rw [show (2 * v + 0) / 2 = v by ring, show (2 * v - 0) / 2 = v by ring, cos_zero] at hs
   have h2 : (1 - x) ^ 2 = -4 * x * sin v ^ 2 := by

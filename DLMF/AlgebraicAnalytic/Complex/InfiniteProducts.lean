@@ -248,6 +248,83 @@ theorem prod_mtest {a : ℕ → ℂ → ℂ} {D : Set ℂ} (hD : IsOpen D)
     subst D
     exact ⟨p, differentiableOn_empty, tendstoUniformlyOn_empty, by simp⟩
 
+/-- If `1 + w ≠ 0` and the principal logarithm satisfies `‖log (1 + w)‖ ≤ m ≤ 1`, then
+`e⁻¹ ≤ ‖1 + w‖` and `‖w‖ ≤ 2 m`. -/
+private theorem norm_one_add_bounds_of_norm_log_le {w : ℂ} {m : ℝ} (hne : 1 + w ≠ 0)
+    (hL : ‖log (1 + w)‖ ≤ m) (hm : m ≤ 1) :
+    Real.exp (-1) ≤ ‖1 + w‖ ∧ ‖w‖ ≤ 2 * m := by
+  have hexp := Complex.exp_log hne
+  refine ⟨?_, ?_⟩
+  · rw [← hexp, Complex.norm_exp]
+    refine Real.exp_le_exp.mpr ?_
+    have := Complex.abs_re_le_norm (log (1 + w))
+    have := neg_abs_le (log (1 + w)).re
+    linarith
+  · have h1 := Complex.norm_exp_sub_one_le (hL.trans hm)
+    rw [hexp, add_sub_cancel_left] at h1
+    linarith
+
+/-- On a preconnected set, a continuous function whose norm is at least `c > 0` wherever it
+does not vanish either vanishes identically or vanishes nowhere. -/
+private theorem eqOn_zero_or_ne_zero_of_norm_ge {S : Set ℂ} (hS : IsPreconnected S)
+    {g : ℂ → ℂ} (hg : ContinuousOn g S) {c : ℝ} (hc : 0 < c)
+    (hlow : ∀ z ∈ S, g z ≠ 0 → c ≤ ‖g z‖) :
+    (∀ z ∈ S, g z = 0) ∨ ∀ z ∈ S, g z ≠ 0 := by
+  by_contra! h
+  obtain ⟨⟨z₁, hz₁, h₁⟩, ⟨z₂, hz₂, h₂⟩⟩ := h
+  have hiv := hS.intermediate_value hz₂ hz₁ hg.norm
+  have hlow₁ := hlow z₁ hz₁ h₁
+  obtain ⟨w, hw, hw'⟩ := hiv (show c / 2 ∈ Icc ‖g z₂‖ ‖g z₁‖ from
+    ⟨by simp only [h₂, norm_zero]; positivity, by linarith⟩)
+  have hwne : g w ≠ 0 := by
+    intro h0
+    simp only [h0, norm_zero] at hw'
+    linarith
+  linarith [hlow w hw hwne]
+
+/-- Splitting a partial product `∏_{n=1}^m (1 + aₙ)` with `m ≥ N` into the prefix
+`∏_{1 ≤ n < N} (1 + aₙ)` and the product of the tail factors, written over `1 ≤ n ≤ m` with
+the factors below `N` replaced by `1`. -/
+private theorem prod_Icc_one_add_eq_prefix_mul_tail (a : ℕ → ℂ) {N m : ℕ} (hm : N ≤ m) :
+    ∏ n ∈ Finset.Icc 1 m, (1 + a n) =
+      (∏ n ∈ Finset.Ico 1 N, (1 + a n)) *
+        ∏ n ∈ Finset.Icc 1 m, (1 + if N ≤ n then a n else 0) := by
+  classical
+  have hfac' : ∀ n, 1 + a n =
+      (if N ≤ n then 1 else 1 + a n) * (1 + if N ≤ n then a n else 0) := by
+    intro n
+    by_cases hn : N ≤ n <;> simp [hn]
+  rw [Finset.prod_congr rfl fun n _ => hfac' n, Finset.prod_mul_distrib]
+  congr 1
+  have h1 : ∏ n ∈ Finset.Ico 1 N, (if N ≤ n then (1 : ℂ) else 1 + a n) =
+      ∏ n ∈ Finset.Ico 1 N, (1 + a n) :=
+    Finset.prod_congr rfl fun n hn => by simp [not_le.mpr (Finset.mem_Ico.mp hn).2]
+  rw [← h1]
+  refine (Finset.prod_subset (fun n hn => ?_) (fun n hn hn' => ?_)).symm
+  · exact (Finset.mem_Icc.mpr ⟨(Finset.mem_Ico.mp hn).1,
+      ((Finset.mem_Ico.mp hn).2.le.trans hm)⟩)
+  · have : N ≤ n := by
+      by_contra h
+      exact hn' (Finset.mem_Ico.mpr ⟨(Finset.mem_Icc.mp hn).1, not_le.mp h⟩)
+    simp [this]
+
+/-- Uniform convergence on `S` is preserved under multiplication by a function bounded on `S`
+by a nonnegative constant `K`. -/
+private theorem tendstoUniformlyOn_mul_left_of_norm_le {ι : Type*} {l : Filter ι}
+    {S : Set ℂ} {F : ι → ℂ → ℂ} {f P : ℂ → ℂ} (h : TendstoUniformlyOn F f l S) {K : ℝ}
+    (hK : 0 < K) (hP : ∀ z ∈ S, ‖P z‖ ≤ K) :
+    TendstoUniformlyOn (fun i z => P z * F i z) (fun z => P z * f z) l S := by
+  rw [Metric.tendstoUniformlyOn_iff] at h ⊢
+  intro ε hε
+  filter_upwards [h (ε / K) (div_pos hε hK)] with m hm z hz
+  rw [dist_eq_norm, ← mul_sub, norm_mul]
+  have h1 := hm z hz
+  rw [dist_eq_norm] at h1
+  calc ‖P z‖ * ‖f z - F m z‖ ≤ K * ‖f z - F m z‖ :=
+        mul_le_mul_of_nonneg_right (hP z hz) (norm_nonneg _)
+    _ < K * (ε / K) := mul_lt_mul_of_pos_left h1 hK
+    _ = ε := by field_simp
+
 /-- DLMF 1.10.20–1.10.21 (`M`-test for products): let `aₙ` be analytic in the domain `D`; if
 `|ln(1 + aₙ(z))| ≤ Mₙ` for `n ≥ N` and `z ∈ D` and `∑ Mₙ < ∞`, then `∏_{n ≥ 1} (1 + aₙ(z))`
 converges locally uniformly to a function `p` analytic in `D`, and `p(z) = 0` only where some factor
@@ -270,20 +347,8 @@ theorem prod_mtest_log {a : ℕ → ℂ → ℂ} {D : Set ℂ} (hD : IsOpen D)
   have hN'0 : N₀ ≤ N' := le_max_right _ _
   -- a nonvanishing tail factor is close to `1` and bounded away from `0`
   have hfac : ∀ n ≥ N', ∀ z ∈ D, 1 + a n z ≠ 0 →
-      Real.exp (-1) ≤ ‖1 + a n z‖ ∧ ‖a n z‖ ≤ 2 * M n := by
-    intro n hn z hz hne
-    have hL := hM n (hN'N.trans hn) z hz
-    have hM1 : M n ≤ 1 := hN₀ n (hN'0.trans hn)
-    have hexp := Complex.exp_log hne
-    refine ⟨?_, ?_⟩
-    · rw [← hexp, Complex.norm_exp]
-      refine Real.exp_le_exp.mpr ?_
-      have := Complex.abs_re_le_norm (log (1 + a n z))
-      have := neg_abs_le (log (1 + a n z)).re
-      linarith
-    · have h1 := Complex.norm_exp_sub_one_le (hL.trans hM1)
-      rw [hexp, add_sub_cancel_left] at h1
-      linarith
+      Real.exp (-1) ≤ ‖1 + a n z‖ ∧ ‖a n z‖ ≤ 2 * M n := fun n hn z hz hne =>
+    norm_one_add_bounds_of_norm_log_le hne (hM n (hN'N.trans hn) z hz) (hN₀ n (hN'0.trans hn))
   -- the prefix product
   set P : ℂ → ℂ := fun z => ∏ n ∈ Finset.Ico 1 N', (1 + a n z) with hPdef
   have hPc : ContinuousOn P D :=
@@ -306,20 +371,9 @@ theorem prod_mtest_log {a : ℕ → ℂ → ℂ} {D : Set ℂ} (hD : IsOpen D)
     have hdich : ∀ n ≥ N', (∀ z ∈ ball z₀ r, 1 + a n z = 0) ∨
         ∀ z ∈ ball z₀ r, 1 + a n z ≠ 0 := by
       intro n hn
-      by_contra! h
-      obtain ⟨⟨z₁, hz₁, h₁⟩, ⟨z₂, hz₂, h₂⟩⟩ := h
-      have hc : ContinuousOn (fun z => ‖1 + a n z‖) (ball z₀ r) :=
-        (((ha n).const_add 1).continuousOn.mono hBD).norm
-      have hiv := (convex_ball z₀ r).isPreconnected.intermediate_value hz₂ hz₁ hc
-      have hlow := (hfac n hn z₁ (hBD hz₁) h₁).1
-      obtain ⟨w, hw, hw'⟩ := (hiv (show Real.exp (-1) / 2 ∈ Icc ‖1 + a n z₂‖ ‖1 + a n z₁‖ from
-        ⟨by simp only [h₂, norm_zero]; positivity, by linarith [Real.exp_pos (-1)]⟩))
-      have hwne : 1 + a n w ≠ 0 := by
-        intro h0
-        simp only [h0, norm_zero] at hw'
-        linarith [Real.exp_pos (-1)]
-      have := (hfac n hn w (hBD hw) hwne).1
-      linarith [Real.exp_pos (-1)]
+      exact eqOn_zero_or_ne_zero_of_norm_ge (convex_ball z₀ r).isPreconnected
+        (((ha n).const_add 1).continuousOn.mono hBD) (Real.exp_pos (-1))
+        fun z hz hne => (hfac n hn z (hBD hz) hne).1
     by_cases hA : ∃ n ≥ N', ∀ z ∈ ball z₀ r, 1 + a n z = 0
     · obtain ⟨n₀, hn₀, hz⟩ := hA
       refine ⟨ball z₀ r, ball_mem_nhds z₀ hr, 0, ?_, fun h => absurd (hz z₀ (mem_ball_self hr))
@@ -331,12 +385,8 @@ theorem prod_mtest_log {a : ℕ → ℂ → ℂ} {D : Set ℂ} (hD : IsOpen D)
       rw [Finset.prod_eq_zero (i := n₀) (Finset.mem_Icc.mpr ⟨hN'1.trans hn₀, hm⟩) (hz z hzB)]
       simpa using hε
     · push Not at hA
-      have hB : ∀ n ≥ N', ∀ z ∈ ball z₀ r, 1 + a n z ≠ 0 := by
-        intro n hn
-        rcases hdich n hn with h | h
-        · obtain ⟨z, hz, hne⟩ := hA n hn
-          exact absurd (h z hz) hne
-        · exact h
+      have hB : ∀ n ≥ N', ∀ z ∈ ball z₀ r, 1 + a n z ≠ 0 := fun n hn =>
+        (hdich n hn).resolve_left fun h => (hA n hn).elim fun z hz => hz.2 (h z hz.1)
       set b : ℕ → ℂ → ℂ := fun n z => if N' ≤ n then a n z else 0 with hbdef
       have hbd : ∀ n, DifferentiableOn ℂ (b n) (ball z₀ r) := by
         intro n
@@ -353,38 +403,10 @@ theorem prod_mtest_log {a : ℕ → ℂ → ℂ} {D : Set ℂ} (hD : IsOpen D)
         · simp only [hbdef, hn, ite_false, norm_zero]
           positivity
       obtain ⟨pB, -, hpBu, hpB0⟩ := prod_mtest isOpen_ball hbd hbM (hs.abs.mul_left 2)
-      have hsplit : ∀ m ≥ N', ∀ z, F m z = P z * ∏ n ∈ Finset.Icc 1 m, (1 + b n z) := by
-        intro m hm z
-        have hfac' : ∀ n, 1 + a n z = (if N' ≤ n then 1 else 1 + a n z) * (1 + b n z) := by
-          intro n
-          by_cases hn : N' ≤ n <;> simp [hbdef, hn]
-        simp only [hFdef]
-        rw [Finset.prod_congr rfl fun n _ => hfac' n, Finset.prod_mul_distrib]
-        congr 1
-        have h1 : ∏ n ∈ Finset.Ico 1 N', (if N' ≤ n then (1 : ℂ) else 1 + a n z) = P z :=
-          Finset.prod_congr rfl fun n hn => by simp [not_le.mpr (Finset.mem_Ico.mp hn).2]
-        rw [← h1]
-        refine (Finset.prod_subset (fun n hn => ?_) (fun n hn hn' => ?_)).symm
-        · exact (Finset.mem_Icc.mpr ⟨(Finset.mem_Ico.mp hn).1,
-            ((Finset.mem_Ico.mp hn).2.le.trans hm)⟩)
-        · have : N' ≤ n := by
-            by_contra h
-            exact hn' (Finset.mem_Ico.mpr ⟨(Finset.mem_Icc.mp hn).1, not_le.mp h⟩)
-          simp [this]
       refine ⟨ball z₀ r, ball_mem_nhds z₀ hr, fun z => P z * pB z, ?_, ?_⟩
-      · rw [Metric.tendstoUniformlyOn_iff] at hpBu ⊢
-        intro ε hε
-        have hK : 0 < ‖P z₀‖ + 1 := by positivity
-        filter_upwards [hpBu (ε / (‖P z₀‖ + 1)) (div_pos hε hK), eventually_ge_atTop N']
-          with m hm hmN z hz
-        rw [hsplit m hmN z, dist_eq_norm, ← mul_sub, norm_mul]
-        have h1 := hm z hz
-        rw [dist_eq_norm] at h1
-        calc ‖P z‖ * ‖pB z - ∏ n ∈ Finset.Icc 1 m, (1 + b n z)‖
-            ≤ (‖P z₀‖ + 1) * ‖pB z - ∏ n ∈ Finset.Icc 1 m, (1 + b n z)‖ :=
-              mul_le_mul_of_nonneg_right (hPb z hz) (norm_nonneg _)
-          _ < (‖P z₀‖ + 1) * (ε / (‖P z₀‖ + 1)) := mul_lt_mul_of_pos_left h1 hK
-          _ = ε := by field_simp
+      · refine (tendstoUniformlyOn_mul_left_of_norm_le hpBu (by positivity) hPb).congr ?_
+        filter_upwards [eventually_ge_atTop N'] with m hmN z _
+        exact (prod_Icc_one_add_eq_prefix_mul_tail (fun n => a n z) hmN).symm
       · intro hne
         refine mul_ne_zero ?_ ?_
         · exact Finset.prod_ne_zero_iff.mpr fun n hn => hne n (Finset.mem_Ico.mp hn).1
@@ -524,6 +546,7 @@ theorem tendsto_logDeriv_prod {a : ℕ → ℂ → ℂ} {D : Set ℂ} (hD : IsOp
   have hlim := hd.div hv (hF z hz)
   change Tendsto (fun m => deriv (P m) z / P m z) atTop (𝓝 (logDeriv F z)) at hlim
   refine hlim.congr' (Eventually.of_forall fun m => ?_)
+  -- unfold `P m` so that `logDeriv_fun_prod` applies
   change logDeriv (fun w => ∏ n ∈ Finset.range m, a n w) z = _
   exact (logDeriv_fun_prod (fun n _ => ha0 n z hz)
     (fun n _ => (ha n).differentiableAt (hD.mem_nhds hz)))

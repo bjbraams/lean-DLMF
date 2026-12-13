@@ -204,7 +204,352 @@ private lemma mem_cuspoidStokesSet_three_scale {X Y Z ρ : ℝ} (hρ : ρ ≠ 0)
     simp only [ofReal_mul, hphi, ← ofReal_pow, Complex.mul_re, ofReal_re, ofReal_im, zero_mul,
       sub_zero, hlevel s hs]
 
-set_option maxHeartbeats 800000 in
+/-- The swallowtail phase on the real axis, `P(s) = s⁵ + σs³ + Ys² + Xs`. -/
+private def swallowtailRealPhase (X Y σ s : ℝ) : ℝ := s ^ 5 + σ * s ^ 3 + Y * s ^ 2 + X * s
+
+/-- The linear coefficient `B(s) = 10s³ + 3σs + Y` of the level-curve equation. -/
+private def swallowtailLevelCoefficient (Y σ s : ℝ) : ℝ := 10 * s ^ 3 + 3 * σ * s + Y
+
+/-- The level coefficient is continuous. -/
+private lemma continuous_swallowtailLevelCoefficient (Y σ : ℝ) :
+    Continuous (swallowtailLevelCoefficient Y σ) := by
+  unfold swallowtailLevelCoefficient
+  fun_prop
+
+/-- The minimum of the real part of the swallowtail phase along the vertical line through `s`,
+`M(s) = -4s⁵ - 2σs³ + (X - 9σ²/20)s - 3σY/10 - Y²/(20s)`. -/
+private def swallowtailVerticalMinimum (X Y σ s : ℝ) : ℝ :=
+  -4 * s ^ 5 - (2 * σ) * s ^ 3 + (X - 9 / 20 * σ ^ 2) * s - 3 / 10 * σ * Y - (Y ^ 2 / 20) * s⁻¹
+
+/-- The depth `W = u² + 3σ/10 + Y/(10u)` of the complex saddle pair `u ± i√W` is positive. -/
+private lemma swallowtail_saddle_depth_pos {u Y σ : ℝ} (hu : 0 < u) (hY : 0 ≤ Y)
+    (hσ : 0 ≤ σ ∨ σ = -1) (hYneg : σ = -1 → Real.sqrt (2 / 5) < Y) :
+    0 < u ^ 2 + 3 / 10 * σ + Y / (10 * u) := by
+  have hh := swallowtailStokes_level_coefficient_pos hu hY hσ hYneg
+  have hBu : 10 * u ^ 3 + 3 * σ * u + Y = 10 * u * (u ^ 2 + 3 / 10 * σ + Y / (10 * u)) := by
+    field_simp
+  rw [hBu] at hh
+  by_contra! h
+  linarith [mul_nonpos_of_nonneg_of_nonpos (show 0 ≤ 10 * u by positivity) h]
+
+/-- In normalized coordinates the saddle quartic factors as
+`5((v - u)² + W)((v + u)² - R²)` with `R² = Y/(10u) - u² - 3σ/10`. -/
+private lemma swallowtail_saddle_quartic_factor {u X Y σ R : ℝ} (hu : 0 < u)
+    (hRsq : R ^ 2 = Y / (10 * u) - u ^ 2 - 3 / 10 * σ)
+    (hX : X = 9 / 20 * σ ^ 2 + 20 * u ^ 4 - Y ^ 2 / (20 * u ^ 2) + 6 * u ^ 2 * σ) (v : ℂ) :
+    5 * v ^ 4 + 3 * (σ : ℂ) * v ^ 2 + 2 * (Y : ℂ) * v + (X : ℂ) =
+      5 * (((v - (u : ℂ)) ^ 2 + ((u ^ 2 + 3 / 10 * σ + Y / (10 * u) : ℝ) : ℂ)) *
+        ((v + (u : ℂ)) ^ 2 - (R : ℂ) ^ 2)) := by
+  have hRcast : (R : ℂ) ^ 2 = (Y : ℂ) / (10 * u) - (u : ℂ) ^ 2 - 3 / 10 * σ := by
+    have h := congrArg Complex.ofReal hRsq
+    push_cast at h
+    exact h
+  have huc : (u : ℂ) ≠ 0 := ofReal_ne_zero.mpr hu.ne'
+  rw [hRcast, hX]
+  push_cast
+  field_simp [huc]
+  ring
+
+/-- The real swallowtail phase is differentiable. -/
+private lemma differentiable_swallowtailRealPhase (X Y σ : ℝ) :
+    Differentiable ℝ (swallowtailRealPhase X Y σ) := by
+  unfold swallowtailRealPhase
+  fun_prop
+
+/-- The derivative of the real swallowtail phase is the saddle quartic. -/
+private lemma deriv_swallowtailRealPhase (X Y σ s : ℝ) :
+    deriv (swallowtailRealPhase X Y σ) s = 5 * s ^ 4 + 3 * σ * s ^ 2 + 2 * Y * s + X := by
+  unfold swallowtailRealPhase
+  rw [deriv_fun_add (by fun_prop) (by fun_prop), deriv_fun_add (by fun_prop) (by fun_prop),
+    deriv_fun_add (by fun_prop) (by fun_prop), deriv_const_mul_id]
+  simp_rw [deriv_const_mul_field]
+  norm_num [deriv_pow_field]
+  ring
+
+/-- If `P' = 5((s - u)² + W)((s + u)² - R²)` with `W, R ≥ 0`, then the critical point
+`t = -u + R` minimizes `P` on the interval between `t` and `u`. -/
+private lemma le_of_deriv_eq_swallowtail_factor {P : ℝ → ℝ} {u W R : ℝ}
+    (hPdiff : Differentiable ℝ P) (hu : 0 ≤ u) (hW : 0 ≤ W) (hR : 0 ≤ R)
+    (hP : ∀ s, deriv P s = 5 * (((s - u) ^ 2 + W) * ((s + u) ^ 2 - R ^ 2))) {s : ℝ}
+    (hs : s ∈ uIcc (-u + R) u) : P (-u + R) ≤ P s := by
+  by_cases htu : -u + R ≤ u
+  · rw [uIcc_of_le htu] at hs
+    have hmono : MonotoneOn P (Icc (-u + R) u) := by
+      refine monotoneOn_of_deriv_nonneg (convex_Icc _ _) hPdiff.continuous.continuousOn
+        hPdiff.differentiableOn fun s hs => ?_
+      have hst := (interior_subset hs).1
+      have hsq := pow_le_pow_left₀ hR (by linarith : R ≤ s + u) 2
+      rw [hP]
+      exact mul_nonneg (by norm_num) (mul_nonneg (by positivity) (sub_nonneg.mpr hsq))
+    exact hmono ⟨le_rfl, htu⟩ hs hs.1
+  · have htu' : u ≤ -u + R := le_of_not_ge htu
+    rw [uIcc_of_ge htu'] at hs
+    have hanti : AntitoneOn P (Icc u (-u + R)) := by
+      refine antitoneOn_of_deriv_nonpos (convex_Icc _ _) hPdiff.continuous.continuousOn
+        hPdiff.differentiableOn fun s hs => ?_
+      obtain ⟨hs₁, hs₂⟩ := interior_subset hs
+      have hsq := pow_le_pow_left₀ (by linarith : 0 ≤ s + u) (by linarith : s + u ≤ R) 2
+      rw [hP]
+      exact mul_nonpos_of_nonneg_of_nonpos (by norm_num)
+        (mul_nonpos_of_nonneg_of_nonpos (by positivity) (sub_nonpos.mpr hsq))
+    exact hanti hs ⟨htu', le_rfl⟩ hs.2
+
+/-- On the Stokes surface (DLMF 36.5.8) the vertical minimum at `u` equals the phase at the
+real saddle `t`. -/
+private lemma swallowtailVerticalMinimum_self {u X Y σ t : ℝ} (hu : 0 < u) (hY : 0 ≤ Y)
+    (hX : X = 9 / 20 * σ ^ 2 + 20 * u ^ 4 - Y ^ 2 / (20 * u ^ 2) + 6 * u ^ 2 * σ)
+    (ht : t = -u + Real.sqrt (Y / (10 * u) - u ^ 2 - 3 / 10 * σ))
+    (hcrit : 5 * t ^ 4 + 3 * σ * t ^ 2 + 2 * Y * t + X = 0)
+    (heq : swallowtailStokesEq u Y σ = 0) :
+    swallowtailVerticalMinimum X Y σ u = swallowtailRealPhase X Y σ t := by
+  have he : 16 * u ^ 5 - Y ^ 2 / (10 * u) + 4 * u ^ 3 * σ - 3 / 10 * Y * σ +
+      4 * t ^ 5 + 2 * t ^ 3 * σ + Y * t ^ 2 = 0 := by
+    rw [ht]
+    simpa only [swallowtailStokesEq, swallowtailStokesT, abs_of_nonneg hY] using heq
+  have htval : swallowtailRealPhase X Y σ t = -4 * t ^ 5 - 2 * σ * t ^ 3 - Y * t ^ 2 := by
+    unfold swallowtailRealPhase
+    linear_combination t * hcrit
+  calc
+    swallowtailVerticalMinimum X Y σ u =
+        16 * u ^ 5 - Y ^ 2 / (10 * u) + 4 * u ^ 3 * σ - 3 / 10 * Y * σ := by
+      unfold swallowtailVerticalMinimum
+      rw [hX]
+      field_simp
+      ring
+    _ = _ := by rw [htval]; linarith only [he]
+
+/-- The vertical minimum is differentiable on the positive half-line. -/
+private lemma differentiableAt_swallowtailVerticalMinimum (X Y σ : ℝ) {s : ℝ} (hs : 0 < s) :
+    DifferentiableAt ℝ (swallowtailVerticalMinimum X Y σ) s := by
+  unfold swallowtailVerticalMinimum
+  fun_prop (disch := simpa using hs.ne')
+
+/-- The derivative of the vertical minimum factors as
+`(u² - s²)(20(u² + s²) + 6σ + Y²/(20u²s²))`. -/
+private lemma deriv_swallowtailVerticalMinimum {u X Y σ s : ℝ} (hu : 0 < u) (hs : 0 < s)
+    (hX : X = 9 / 20 * σ ^ 2 + 20 * u ^ 4 - Y ^ 2 / (20 * u ^ 2) + 6 * u ^ 2 * σ) :
+    deriv (swallowtailVerticalMinimum X Y σ) s = (u ^ 2 - s ^ 2) *
+      (20 * (u ^ 2 + s ^ 2) + 6 * σ + Y ^ 2 / (20 * (u ^ 2 * s ^ 2))) := by
+  unfold swallowtailVerticalMinimum
+  rw [deriv_fun_sub (by fun_prop) (by fun_prop (disch := simpa using hs.ne')),
+    deriv_sub_const, deriv_fun_add (by fun_prop) (by fun_prop),
+    deriv_fun_sub (by fun_prop) (by fun_prop), deriv_const_mul_id]
+  simp_rw [deriv_const_mul_field]
+  have hi : deriv (Inv.inv : ℝ → ℝ) s = -(s ^ 2)⁻¹ := deriv_inv
+  norm_num [deriv_pow_field, hi]
+  rw [hX]
+  field_simp [hs.ne', hu.ne']
+  ring
+
+/-- The vertical minimum attains its maximum over the positive half-line at `u`. -/
+private lemma swallowtailVerticalMinimum_le {u X Y σ s : ℝ} (hu : 0 < u) (hs : 0 < s)
+    (hσ : 0 ≤ σ ∨ σ = -1) (hYneg : σ = -1 → Real.sqrt (2 / 5) < Y)
+    (hX : X = 9 / 20 * σ ^ 2 + 20 * u ^ 4 - Y ^ 2 / (20 * u ^ 2) + 6 * u ^ 2 * σ) :
+    swallowtailVerticalMinimum X Y σ s ≤ swallowtailVerticalMinimum X Y σ u := by
+  have hMdiff := fun r (hr : 0 < r) => differentiableAt_swallowtailVerticalMinimum X Y σ hr
+  by_cases hsu : s ≤ u
+  · have hmono : MonotoneOn (swallowtailVerticalMinimum X Y σ) (Ioc 0 u) := by
+      refine monotoneOn_of_deriv_nonneg (convex_Ioc _ _)
+        (fun r hr => (hMdiff r hr.1).continuousAt.continuousWithinAt)
+        (fun r hr => (hMdiff r (interior_subset hr).1).differentiableWithinAt)
+        fun r hr => ?_
+      have hr' := interior_subset hr
+      rw [deriv_swallowtailVerticalMinimum hu hr'.1 hX]
+      exact mul_nonneg (sub_nonneg.mpr (pow_le_pow_left₀ hr'.1.le hr'.2 2))
+        (swallowtailStokes_vertical_minimum_deriv_factor_pos hu hr'.1 hσ hYneg).le
+    exact hmono ⟨hs, hsu⟩ ⟨hu, le_rfl⟩ hsu
+  · have hus : u ≤ s := le_of_not_ge hsu
+    have hanti : AntitoneOn (swallowtailVerticalMinimum X Y σ) (Ici u) := by
+      refine antitoneOn_of_deriv_nonpos (convex_Ici _)
+        (fun r hr => (hMdiff r (hu.trans_le hr)).continuousAt.continuousWithinAt)
+        (fun r hr => (hMdiff r (hu.trans_le (interior_subset hr))).differentiableWithinAt)
+        fun r hr => ?_
+      have hr' := interior_subset hr
+      have hr₀ := hu.trans_le hr'
+      rw [deriv_swallowtailVerticalMinimum hu hr₀ hX]
+      exact mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (pow_le_pow_left₀ hu.le hr' 2))
+        (swallowtailStokes_vertical_minimum_deriv_factor_pos hu hr₀ hσ hYneg).le
+    exact hanti self_mem_Ici hus hus
+
+/-- The discriminant of the level-curve equation is `B² - 20s(P - c) = 20s(c - M)`. -/
+private lemma swallowtail_level_discriminant_eq (X Y σ c : ℝ) {s : ℝ} (hs : s ≠ 0) :
+    swallowtailLevelCoefficient Y σ s ^ 2 - 20 * s * (swallowtailRealPhase X Y σ s - c) =
+      20 * s * (c - swallowtailVerticalMinimum X Y σ s) := by
+  unfold swallowtailLevelCoefficient swallowtailRealPhase swallowtailVerticalMinimum
+  field_simp [hs]
+  ring
+
+/-- Where the level gap `P(s) - c` is nonnegative and `c` is the vertical minimum at `u`, the
+discriminant of the level-curve equation is nonnegative. -/
+private lemma swallowtail_level_discriminant_nonneg {u X Y σ c s : ℝ} (hu : 0 < u)
+    (hσ : 0 ≤ σ ∨ σ = -1) (hYneg : σ = -1 → Real.sqrt (2 / 5) < Y)
+    (hX : X = 9 / 20 * σ ^ 2 + 20 * u ^ 4 - Y ^ 2 / (20 * u ^ 2) + 6 * u ^ 2 * σ)
+    (hMu : swallowtailVerticalMinimum X Y σ u = c) (hC : 0 ≤ swallowtailRealPhase X Y σ s - c) :
+    0 ≤ swallowtailLevelCoefficient Y σ s ^ 2 - 20 * s * (swallowtailRealPhase X Y σ s - c) := by
+  rcases le_or_gt s 0 with h | h
+  · have hh := mul_nonpos_of_nonpos_of_nonneg (show 20 * s ≤ 0 by linarith) hC
+    linarith [sq_nonneg (swallowtailLevelCoefficient Y σ s)]
+  · rw [swallowtail_level_discriminant_eq X Y σ c h.ne']
+    have hle : 0 ≤ c - swallowtailVerticalMinimum X Y σ s :=
+      sub_nonneg.mpr (hMu ▸ swallowtailVerticalMinimum_le hu h hσ hYneg hX)
+    positivity
+
+/-- The level coefficient is nonnegative at the real saddle `t = -u + R`. -/
+private lemma swallowtailLevelCoefficient_realSaddle_nonneg {u Y σ R : ℝ} (hu : 0 < u)
+    (hY : 0 ≤ Y) (hσ : 0 ≤ σ ∨ σ = -1) (hYneg : σ = -1 → Real.sqrt (2 / 5) < Y) (hR : 0 ≤ R)
+    (hRsq : R ^ 2 = Y / (10 * u) - u ^ 2 - 3 / 10 * σ) :
+    0 ≤ swallowtailLevelCoefficient Y σ (-u + R) := by
+  by_cases ht : 0 < -u + R
+  · exact (swallowtailStokes_level_coefficient_pos ht hY hσ hYneg).le
+  · have hYeq : Y = 10 * u * (R ^ 2 + u ^ 2 + 3 / 10 * σ) := by
+      rw [hRsq]
+      field_simp
+      ring
+    have hRsqle : R ^ 2 ≤ u ^ 2 := pow_le_pow_left₀ hR (by linarith) _
+    have hYaux : 0 ≤ R ^ 2 + u ^ 2 + 3 / 10 * σ := by
+      by_contra! hb
+      rw [hYeq] at hY
+      linarith [mul_neg_of_pos_of_neg (show 0 < 10 * u by positivity) hb]
+    calc
+      _ = 10 * R * ((-u + R) ^ 2 + 2 * u ^ 2 + 3 / 10 * σ) := by
+        unfold swallowtailLevelCoefficient
+        rw [hYeq]
+        ring
+      _ ≥ 0 := mul_nonneg (by positivity) (by nlinarith [sq_nonneg (-u + R)])
+
+/-- The smaller root `v = (B(s) - √(B(s)² - 20sC(s)))/(10s)` of `5sv² - B(s)v + C(s) = 0`,
+continued by `C(0)/B(0)` at `s = 0`. -/
+private def swallowtailLevelRoot (B C : ℝ → ℝ) (s : ℝ) : ℝ :=
+  if s = 0 then C 0 / B 0 else (B s - Real.sqrt (B s ^ 2 - 20 * s * C s)) / (10 * s)
+
+/-- The level root is nonnegative where `C ≥ 0`, the discriminant is nonnegative and `B > 0`
+on the positive half-line. -/
+private lemma swallowtailLevelRoot_nonneg {B C : ℝ → ℝ} {s : ℝ} (hB₀ : 0 ≤ B 0)
+    (hBpos : 0 < s → 0 < B s) (hC : 0 ≤ C s) (hD : 0 ≤ B s ^ 2 - 20 * s * C s) :
+    0 ≤ swallowtailLevelRoot B C s := by
+  have hsq := Real.sq_sqrt hD
+  rcases lt_trichotomy s 0 with h | rfl | h
+  · have hsqrt : B s ≤ Real.sqrt (B s ^ 2 - 20 * s * C s) := by
+      by_contra! hh
+      have hbad := pow_lt_pow_left₀ hh (Real.sqrt_nonneg _) (by norm_num : 2 ≠ 0)
+      rw [hsq] at hbad
+      linarith [mul_nonpos_of_nonpos_of_nonneg (show 20 * s ≤ 0 by linarith) hC]
+    rw [swallowtailLevelRoot, ite_eq_right h.ne, div_eq_mul_inv]
+    exact mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.mpr hsqrt) (inv_nonpos.mpr (by linarith))
+  · rw [swallowtailLevelRoot, ite_eq_left rfl]
+    exact div_nonneg hC hB₀
+  · have hsqrt : Real.sqrt (B s ^ 2 - 20 * s * C s) ≤ B s := by
+      by_contra! hh
+      have hbad := pow_lt_pow_left₀ hh (hBpos h).le (by norm_num : 2 ≠ 0)
+      rw [hsq] at hbad
+      linarith [mul_nonneg (show 0 ≤ 20 * s by positivity) hC]
+    rw [swallowtailLevelRoot, ite_eq_right h.ne']
+    exact div_nonneg (sub_nonneg.mpr hsqrt) (by positivity)
+
+/-- The level root solves `5sv² - B(s)v + C(s) = 0` where the discriminant is nonnegative. -/
+private lemma swallowtailLevelRoot_eq {B C : ℝ → ℝ} {s : ℝ} (hB₀ : B 0 ≠ 0)
+    (hD : 0 ≤ B s ^ 2 - 20 * s * C s) :
+    5 * s * swallowtailLevelRoot B C s ^ 2 - B s * swallowtailLevelRoot B C s + C s = 0 := by
+  by_cases hs₀ : s = 0
+  · subst s
+    rw [swallowtailLevelRoot, ite_eq_left rfl]
+    field_simp
+    ring
+  · have hA : 10 * s * swallowtailLevelRoot B C s - B s =
+        -Real.sqrt (B s ^ 2 - 20 * s * C s) := by
+      rw [swallowtailLevelRoot, ite_eq_right hs₀]
+      field_simp [hs₀]
+      ring
+    have hh : 20 * s * (5 * s * swallowtailLevelRoot B C s ^ 2 -
+        B s * swallowtailLevelRoot B C s + C s) = 0 := by
+      calc
+        _ = (10 * s * swallowtailLevelRoot B C s - B s) ^ 2 - (B s ^ 2 - 20 * s * C s) := by
+          ring
+        _ = _ := by rw [hA, neg_sq, Real.sq_sqrt hD, sub_self]
+    exact (mul_eq_zero.mp hh).resolve_left (mul_ne_zero (by norm_num) hs₀)
+
+/-- The level root vanishes where `C = 0` and `B ≥ 0`. -/
+private lemma swallowtailLevelRoot_eq_zero {B C : ℝ → ℝ} {s : ℝ} (hC : C s = 0)
+    (hB : 0 ≤ B s) : swallowtailLevelRoot B C s = 0 := by
+  by_cases hs : s = 0
+  · subst s
+    simp [swallowtailLevelRoot, hC]
+  · rw [swallowtailLevelRoot, ite_eq_right hs, hC, mul_zero, sub_zero, Real.sqrt_sq hB, sub_self,
+      zero_div]
+
+/-- Where the discriminant vanishes, the level root is the double root `B(s)/(10s)`. -/
+private lemma swallowtailLevelRoot_of_discriminant_eq_zero {B C : ℝ → ℝ} {s : ℝ} (hs : s ≠ 0)
+    (hD : B s ^ 2 - 20 * s * C s = 0) : swallowtailLevelRoot B C s = B s / (10 * s) := by
+  rw [swallowtailLevelRoot, ite_eq_right hs, hD, Real.sqrt_zero, sub_zero]
+
+/-- For continuous `B`, `C` with `B(0) > 0` the level root is continuous; near `s = 0` it equals
+`2C(s)/(B(s) + √(B(s)² - 20sC(s)))`. -/
+private lemma continuous_swallowtailLevelRoot {B C : ℝ → ℝ} (hB : Continuous B)
+    (hC : Continuous C) (hB₀ : 0 < B 0) : Continuous (swallowtailLevelRoot B C) := by
+  have hDcont : Continuous fun s => B s ^ 2 - 20 * s * C s := by fun_prop
+  have hScont : Continuous fun s => Real.sqrt (B s ^ 2 - 20 * s * C s) :=
+    Real.continuous_sqrt.comp hDcont
+  have hDzero : B 0 ^ 2 - 20 * 0 * C 0 = B 0 ^ 2 := by ring
+  have hden₀ : B 0 + Real.sqrt (B 0 ^ 2 - 20 * 0 * C 0) ≠ 0 := by
+    rw [hDzero, Real.sqrt_sq hB₀.le]
+    positivity
+  rw [continuous_iff_continuousAt]
+  intro s
+  by_cases hs : s = 0
+  · subst s
+    have hV' : ContinuousAt
+        (fun s : ℝ => 2 * C s / (B s + Real.sqrt (B s ^ 2 - 20 * s * C s))) 0 :=
+      (continuousAt_const.mul hC.continuousAt).div ((hB.add hScont).continuousAt) hden₀
+    refine hV'.congr ?_
+    have hd : ∀ᶠ s : ℝ in 𝓝 0, 0 < B s ^ 2 - 20 * s * C s :=
+      hDcont.continuousAt.eventually (Ioi_mem_nhds (by dsimp only; rw [hDzero]; positivity))
+    have hb : ∀ᶠ s : ℝ in 𝓝 0, B s + Real.sqrt (B s ^ 2 - 20 * s * C s) ≠ 0 :=
+      (hB.add hScont).continuousAt.eventually_ne hden₀
+    filter_upwards [hd, hb] with s hd hb
+    by_cases hs₀ : s = 0
+    · subst s
+      rw [swallowtailLevelRoot, ite_eq_left rfl, hDzero, Real.sqrt_sq hB₀.le]
+      field_simp
+      ring
+    · rw [swallowtailLevelRoot, ite_eq_right hs₀]
+      have hsq := Real.sq_sqrt hd.le
+      generalize Real.sqrt (B s ^ 2 - 20 * s * C s) = r at hsq hb ⊢
+      field_simp
+      linear_combination hsq
+  · have hd : ContinuousAt
+        (fun s : ℝ => (B s - Real.sqrt (B s ^ 2 - 20 * s * C s)) / (10 * s)) s :=
+      (hB.sub hScont).continuousAt.div (by fun_prop) (mul_ne_zero (by norm_num) hs)
+    refine hd.congr ?_
+    filter_upwards [continuous_id.continuousAt.eventually_ne hs] with t ht
+    rw [swallowtailLevelRoot, ite_eq_right (show t ≠ 0 from ht)]
+
+/-- At a point `s + i√v` with `5sv² - B(s)v + (P(s) - c) = 0`, the real part of the swallowtail
+phase equals `c`. -/
+private lemma re_cuspoidPotential_three_of_level {X Y σ s v c : ℝ} (hv : 0 ≤ v)
+    (he : 5 * s * v ^ 2 - swallowtailLevelCoefficient Y σ s * v +
+      (swallowtailRealPhase X Y σ s - c) = 0) :
+    (cuspoidPotential 3 ((s : ℂ) + I * (Real.sqrt v : ℂ)) ![X, Y, σ]).re = c := by
+  have hsq := Real.sq_sqrt hv
+  rw [cuspoidPotential_three_polynomial]
+  simp only [Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+    Complex.I_re, Complex.I_im, Complex.add_im, Complex.mul_im, pow_succ, pow_zero,
+    zero_mul, mul_zero, one_mul, sub_zero, add_zero, zero_add]
+  unfold swallowtailLevelCoefficient swallowtailRealPhase at he
+  linear_combination he +
+    (5 * s * ((Real.sqrt v) ^ 2 + v) - (10 * s ^ 3 + 3 * σ * s + Y)) * hsq
+
+/-- The affine parametrization `t + (u - t)s`, `s ∈ [0, 1]`, stays in the interval between `t`
+and `u`. -/
+private lemma add_sub_mul_mem_uIcc {t u s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) :
+    t + (u - t) * s ∈ uIcc t u := by
+  rcases le_or_gt t u with h | h
+  · rw [uIcc_of_le h]
+    exact ⟨by nlinarith [mul_nonneg (sub_nonneg.mpr h) hs.1],
+      by nlinarith [mul_le_mul_of_nonneg_left hs.2 (sub_nonneg.mpr h)]⟩
+  · rw [uIcc_of_ge h.le]
+    exact ⟨by nlinarith [mul_le_mul_of_nonpos_left hs.2 (sub_nonpos.mpr h.le)],
+      by nlinarith [mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr h.le) hs.1]⟩
+
 /-- The real–complex saddle connection in normalized swallowtail coordinates. -/
 private lemma mem_cuspoidStokesSet_three_normalized {u X Y σ : ℝ} (hu : 0 < u) (hY₀ : 0 < Y)
     (hσ : 0 ≤ σ ∨ σ = -1) (hYneg : σ = -1 → Real.sqrt (2 / 5) < Y)
@@ -213,292 +558,59 @@ private lemma mem_cuspoidStokesSet_three_normalized {u X Y σ : ℝ} (hu : 0 < u
     (heq : swallowtailStokesEq u Y σ = 0) :
     ![X, Y, σ] ∈ cuspoidStokesSet 3 := by
   have hY := hY₀.le
-  let R := Real.sqrt (Y / (10 * u) - u ^ 2 - 3 / 10 * σ)
-  let t := -u + R
-  let W := u ^ 2 + 3 / 10 * σ + Y / (10 * u)
-  let B (s : ℝ) := 10 * s ^ 3 + 3 * σ * s + Y
-  let P (s : ℝ) := s ^ 5 + σ * s ^ 3 + Y * s ^ 2 + X * s
-  let M (s : ℝ) := -4 * s ^ 5 - (2 * σ) * s ^ 3 + (X - 9 / 20 * σ ^ 2) * s -
-    3 / 10 * σ * Y - (Y ^ 2 / 20) * s⁻¹
-  let C (s : ℝ) := P s - P t
-  let D (s : ℝ) := B s ^ 2 - 20 * s * C s
-  let J := uIcc t u
+  set R := Real.sqrt (Y / (10 * u) - u ^ 2 - 3 / 10 * σ) with hR_def
+  set W := u ^ 2 + 3 / 10 * σ + Y / (10 * u) with hW_def
+  set t := -u + R with ht_def
   have hR : 0 ≤ R := Real.sqrt_nonneg _
   have hRsq : R ^ 2 = Y / (10 * u) - u ^ 2 - 3 / 10 * σ := Real.sq_sqrt hrad
-  have hB (s : ℝ) (hs : 0 < s) : 0 < B s :=
-    swallowtailStokes_level_coefficient_pos hs hY hσ hYneg
-  have hBu : B u = 10 * u * W := by
-    dsimp [B, W]
-    field_simp
-  have hW : 0 < W := by
-    have hh := hB u hu
-    rw [hBu] at hh
-    by_contra! h
-    linarith [mul_nonpos_of_nonneg_of_nonpos (show 0 ≤ 10 * u by positivity) h]
-  have hpoly (v : ℂ) :
-      5 * v ^ 4 + 3 * (σ : ℂ) * v ^ 2 + 2 * (Y : ℂ) * v + (X : ℂ) =
-        5 * (((v - (u : ℂ)) ^ 2 + (W : ℂ)) * ((v + (u : ℂ)) ^ 2 - (R : ℂ) ^ 2)) := by
-    have hRcast : (R : ℂ) ^ 2 = (Y : ℂ) / (10 * u) - (u : ℂ) ^ 2 - 3 / 10 * σ := by
-      have h := congrArg Complex.ofReal hRsq
-      push_cast at h
-      exact h
-    have huc : (u : ℂ) ≠ 0 := ofReal_ne_zero.mpr hu.ne'
-    rw [hRcast, hX]
-    dsimp [W]
-    push_cast
-    field_simp [huc]
-    ring
-  have hpderiv (s : ℝ) : deriv P s = 5 * s ^ 4 + 3 * σ * s ^ 2 + 2 * Y * s + X := by
-    dsimp [P]
-    rw [deriv_fun_add (by fun_prop) (by fun_prop), deriv_fun_add (by fun_prop) (by fun_prop),
-      deriv_fun_add (by fun_prop) (by fun_prop), deriv_const_mul_id]
-    simp_rw [deriv_const_mul_field]
-    norm_num [deriv_pow_field]
-    ring
-  have hPderiv (s : ℝ) : deriv P s = 5 * (((s - u) ^ 2 + W) * ((s + u) ^ 2 - R ^ 2)) := by
-    rw [hpderiv]
+  have hW : 0 < W := swallowtail_saddle_depth_pos hu hY hσ hYneg
+  have hpoly := swallowtail_saddle_quartic_factor hu hRsq hX
+  have hPderiv (s : ℝ) : deriv (swallowtailRealPhase X Y σ) s =
+      5 * (((s - u) ^ 2 + W) * ((s + u) ^ 2 - R ^ 2)) := by
+    rw [deriv_swallowtailRealPhase]
     exact_mod_cast hpoly (s : ℂ)
-  have hPdiff : Differentiable ℝ P := by dsimp [P]; fun_prop
-  have hC (s : ℝ) (hs : s ∈ J) : 0 ≤ C s := by
-    dsimp [J] at hs
-    by_cases htu : t ≤ u
-    · rw [uIcc_of_le htu] at hs
-      have hmono : MonotoneOn P (Icc t u) := by
-        refine monotoneOn_of_deriv_nonneg (convex_Icc _ _) hPdiff.continuous.continuousOn
-          hPdiff.differentiableOn fun s hs => ?_
-        have hst := (interior_subset hs).1
-        rw [hPderiv]
-        have hRle : R ≤ s + u := by dsimp [t] at hst; linarith
-        have hsq := pow_le_pow_left₀ hR hRle 2
-        positivity
-      exact sub_nonneg.mpr (hmono ⟨le_rfl, htu⟩ hs hs.1)
-    · have htu' : u ≤ t := le_of_not_ge htu
-      rw [uIcc_of_ge htu'] at hs
-      have hanti : AntitoneOn P (Icc u t) := by
-        refine antitoneOn_of_deriv_nonpos (convex_Icc _ _) hPdiff.continuous.continuousOn
-          hPdiff.differentiableOn fun s hs => ?_
-        obtain ⟨hs₁, hs₂⟩ := interior_subset hs
-        have hRle : s + u ≤ R := by dsimp [t] at hs₂; linarith
-        have hsq := pow_le_pow_left₀ (by linarith : 0 ≤ s + u) hRle 2
-        rw [hPderiv]
-        exact mul_nonpos_of_nonneg_of_nonpos (by norm_num)
-          (mul_nonpos_of_nonneg_of_nonpos (by positivity) (sub_nonpos.mpr hsq))
-      exact sub_nonneg.mpr (hanti hs ⟨htu', le_rfl⟩ hs.2)
-  have htcrit : deriv P t = 0 := by rw [hPderiv]; simp [t]
-  have htval : P t = -4 * t ^ 5 - 2 * σ * t ^ 3 - Y * t ^ 2 := by
-    have hh := (hpderiv t).symm.trans htcrit
-    dsimp [P]
-    linear_combination t * hh
-  have hMu : M u = P t := by
-    have he : 16 * u ^ 5 - Y ^ 2 / (10 * u) + 4 * u ^ 3 * σ - 3 / 10 * Y * σ +
-        4 * t ^ 5 + 2 * t ^ 3 * σ + Y * t ^ 2 = 0 := by
-      simpa only [swallowtailStokesEq, swallowtailStokesT, abs_of_nonneg hY, t, R] using heq
-
-    calc
-      M u = 16 * u ^ 5 - Y ^ 2 / (10 * u) + 4 * u ^ 3 * σ - 3 / 10 * Y * σ := by
-        dsimp [M]
-        rw [hX]
-        field_simp
-        ring
-      _ = _ := by rw [htval]; linarith only [he]
-  have hMdiff (s : ℝ) (hs : 0 < s) : DifferentiableAt ℝ M s := by
-    dsimp [M]
-    fun_prop (disch := simpa using hs.ne')
-  have hMderiv (s : ℝ) (hs : 0 < s) :
-      deriv M s = (u ^ 2 - s ^ 2) *
-        (20 * (u ^ 2 + s ^ 2) + 6 * σ + Y ^ 2 / (20 * (u ^ 2 * s ^ 2))) := by
-    dsimp [M]
-    rw [deriv_fun_sub (by fun_prop) (by fun_prop (disch := simpa using hs.ne')),
-      deriv_sub_const, deriv_fun_add (by fun_prop) (by fun_prop),
-      deriv_fun_sub (by fun_prop) (by fun_prop), deriv_const_mul_id]
-    simp_rw [deriv_const_mul_field]
-    have hi : deriv (Inv.inv : ℝ → ℝ) s = -(s ^ 2)⁻¹ := deriv_inv
-    norm_num [deriv_pow_field, hi]
-    rw [hX]
-    field_simp [hs.ne', hu.ne']
+  have htcrit : 5 * t ^ 4 + 3 * σ * t ^ 2 + 2 * Y * t + X = 0 := by
+    rw [← deriv_swallowtailRealPhase, hPderiv, ht_def]
     ring
-  have hMle (s : ℝ) (hs : 0 < s) : M s ≤ M u := by
-    by_cases hsu : s ≤ u
-    · have hmono : MonotoneOn M (Ioc 0 u) := by
-        refine monotoneOn_of_deriv_nonneg (convex_Ioc _ _)
-          (fun r hr => (hMdiff r hr.1).continuousAt.continuousWithinAt)
-          (fun r hr => (hMdiff r (interior_subset hr).1).differentiableWithinAt)
-          fun r hr => ?_
-        have hr' := interior_subset hr
-        rw [hMderiv r hr'.1]
-        exact mul_nonneg (sub_nonneg.mpr (pow_le_pow_left₀ hr'.1.le hr'.2 2))
-          (swallowtailStokes_vertical_minimum_deriv_factor_pos hu hr'.1 hσ hYneg).le
-      exact hmono ⟨hs, hsu⟩ ⟨hu, le_rfl⟩ hsu
-    · have hus : u ≤ s := le_of_not_ge hsu
-      have hanti : AntitoneOn M (Ici u) := by
-        refine antitoneOn_of_deriv_nonpos (convex_Ici _)
-          (fun r hr => (hMdiff r (hu.trans_le hr)).continuousAt.continuousWithinAt)
-          (fun r hr => (hMdiff r (hu.trans_le (interior_subset hr))).differentiableWithinAt)
-          fun r hr => ?_
-        have hr' := interior_subset hr
-        have hr₀ := hu.trans_le hr'
-        rw [hMderiv r hr₀]
-        exact mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (pow_le_pow_left₀ hu.le hr' 2))
-          (swallowtailStokes_vertical_minimum_deriv_factor_pos hu hr₀ hσ hYneg).le
-      exact hanti self_mem_Ici hus hus
-  have hDformula (s : ℝ) (hs : 0 < s) : D s = 20 * s * (P t - M s) := by
-    simp only [D, C, P, M, B]
-    field_simp [hs.ne']
-    ring
-  have hD (s : ℝ) (hs : s ∈ J) : 0 ≤ D s := by
-    rcases le_or_gt s 0 with h | h
-    · have hh := mul_nonpos_of_nonpos_of_nonneg (show 20 * s ≤ 0 by linarith) (hC s hs)
-      dsimp only [D]
-      linarith [sq_nonneg (B s)]
-    · rw [hDformula s h]
-      have hle : 0 ≤ P t - M s := sub_nonneg.mpr ((hMle s h).trans_eq hMu)
-      positivity
-  have hBt : 0 ≤ B t := by
-    by_cases ht : 0 < t
-    · exact (hB t ht).le
-    · have hYeq : Y = 10 * u * (R ^ 2 + u ^ 2 + 3 / 10 * σ) := by
-        rw [hRsq]
-        field_simp
-        ring
-      have hRle : R ≤ u := by dsimp [t] at ht; linarith
-      have hRsqle : R ^ 2 ≤ u ^ 2 := pow_le_pow_left₀ hR hRle _
-      have hYaux : 0 ≤ R ^ 2 + u ^ 2 + 3 / 10 * σ := by
-        by_contra! hb
-        rw [hYeq] at hY
-        linarith [mul_neg_of_pos_of_neg (show 0 < 10 * u by positivity) hb]
-      calc
-        _ = 10 * R * (t ^ 2 + 2 * u ^ 2 + 3 / 10 * σ) := by
-          dsimp [B]
-          rw [hYeq]
-          dsimp [t]
-          ring
-        _ ≥ 0 := by
-          exact mul_nonneg (by positivity) (by nlinarith [sq_nonneg t])
-  let V (s : ℝ) : ℝ := if s = 0 then C 0 / Y else (B s - Real.sqrt (D s)) / (10 * s)
-  have hV (s : ℝ) (hs : s ∈ J) : 0 ≤ V s := by
-    rcases lt_trichotomy s 0 with h | rfl | h
-    · have hnegative : B s ^ 2 ≤ D s := by
-        dsimp only [D]
-        linarith [mul_nonpos_of_nonpos_of_nonneg (show 20 * s ≤ 0 by linarith) (hC s hs)]
-      have hsqrt : B s ≤ Real.sqrt (D s) := by
-        have hsq := Real.sq_sqrt (hD s hs)
-        by_contra! hh
-        have hbad := pow_lt_pow_left₀ hh (Real.sqrt_nonneg (D s)) (by norm_num : 2 ≠ 0)
-        rw [hsq] at hbad
-        exact (not_lt_of_ge hnegative) hbad
-      dsimp only [V]
-      rw [ite_eq_right h.ne]
-      rw [div_eq_mul_inv]
-      exact mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.mpr hsqrt)
-        (inv_nonpos.mpr (by linarith))
-    · dsimp only [V]
-      rw [ite_eq_left rfl]
-      exact div_nonneg (hC 0 hs) hY
-    · have hDle : D s ≤ B s ^ 2 := by
-        dsimp only [D]
-        linarith [mul_nonneg (show 0 ≤ 20 * s by positivity) (hC s hs)]
-      have hsqrt : Real.sqrt (D s) ≤ B s := by
-        have hsq := Real.sq_sqrt (hD s hs)
-        by_contra! hh
-        have hbad := pow_lt_pow_left₀ hh (hB s h).le (by norm_num : 2 ≠ 0)
-        rw [hsq] at hbad
-        exact (not_lt_of_ge hDle) hbad
-      dsimp only [V]
-      rw [ite_eq_right h.ne']
-      exact div_nonneg (sub_nonneg.mpr hsqrt) (by positivity)
-  have hVt : V t = 0 := by
-    by_cases ht : t = 0
-    · simp [V, C, ht]
-    · have hDt : D t = B t ^ 2 := by simp [D, C]
-      dsimp only [V]
-      rw [ite_eq_right ht, hDt, Real.sqrt_sq_eq_abs, abs_of_nonneg hBt, sub_self, zero_div]
+  let B := swallowtailLevelCoefficient Y σ
+  let C := fun s => swallowtailRealPhase X Y σ s - swallowtailRealPhase X Y σ t
+  let V := swallowtailLevelRoot B C
+  have hB₀ : B 0 = Y := by simp [B, swallowtailLevelCoefficient]
+  have hC (s : ℝ) (hs : s ∈ uIcc t u) : 0 ≤ C s := sub_nonneg.mpr
+    (le_of_deriv_eq_swallowtail_factor (differentiable_swallowtailRealPhase X Y σ) hu.le hW.le hR
+      hPderiv hs)
+  have hMu := swallowtailVerticalMinimum_self hu hY hX ht_def htcrit heq
+  have hD (s : ℝ) (hs : s ∈ uIcc t u) : 0 ≤ B s ^ 2 - 20 * s * C s :=
+    swallowtail_level_discriminant_nonneg hu hσ hYneg hX hMu (hC s hs)
+  have hV (s : ℝ) (hs : s ∈ uIcc t u) : 0 ≤ V s :=
+    swallowtailLevelRoot_nonneg (hB₀ ▸ hY)
+      (fun h => swallowtailStokes_level_coefficient_pos h hY hσ hYneg) (hC s hs) (hD s hs)
+  have hVt : V t = 0 := swallowtailLevelRoot_eq_zero (sub_self _)
+    (swallowtailLevelCoefficient_realSaddle_nonneg hu hY hσ hYneg hR hRsq)
   have hVu : V u = W := by
-    have hDu := hDformula u hu
-    rw [hMu, sub_self, mul_zero] at hDu
-    dsimp only [V]
-    rw [ite_eq_right hu.ne', hDu, Real.sqrt_zero, sub_zero, hBu]
+    have hDu : B u ^ 2 - 20 * u * C u = 0 := by
+      rw [swallowtail_level_discriminant_eq X Y σ _ hu.ne', hMu, sub_self, mul_zero]
+    simp only [V, swallowtailLevelRoot_of_discriminant_eq_zero hu.ne' hDu, B,
+      swallowtailLevelCoefficient, hW_def]
     field_simp
-  have hVeq (s : ℝ) (hs : s ∈ J) : 5 * s * V s ^ 2 - B s * V s + C s = 0 := by
-    by_cases hs₀ : s = 0
-    · subst s
-      simp [V, B]
-      field_simp [hY₀.ne']
-      ring
-    · have hA : 10 * s * V s - B s = -Real.sqrt (D s) := by
-        dsimp only [V]
-        rw [ite_eq_right hs₀]
-        field_simp [hs₀]
-        ring
-      have hh : 20 * s * (5 * s * V s ^ 2 - B s * V s + C s) = 0 := by
-        calc
-          _ = (10 * s * V s - B s) ^ 2 - D s := by dsimp [D]; ring
-          _ = _ := by rw [hA, neg_sq, Real.sq_sqrt (hD s hs), sub_self]
-      exact (mul_eq_zero.mp hh).resolve_left (mul_ne_zero (by norm_num) hs₀)
-  have hBcont : Continuous B := by dsimp [B]; fun_prop
-  have hPcont : Continuous P := hPdiff.continuous
-  have hCcont : Continuous C := hPcont.sub continuous_const
-  have hDcont : Continuous D := by dsimp [D]; fun_prop
-  have hScont : Continuous (fun s => Real.sqrt (D s)) := Real.continuous_sqrt.comp hDcont
-  have hDzero : D 0 = Y ^ 2 := by simp [D, B]
-  have hden₀ : B 0 + Real.sqrt (D 0) ≠ 0 := by
-    rw [hDzero, Real.sqrt_sq_eq_abs, abs_of_nonneg hY]
-    simpa [B] using (add_pos hY₀ hY₀).ne'
-  have hVcont : Continuous V := by
-    rw [continuous_iff_continuousAt]
-    intro s
-    by_cases hs : s = 0
-    · subst s
-      have hV' : ContinuousAt (fun s : ℝ => 2 * C s / (B s + Real.sqrt (D s))) 0 :=
-        (continuousAt_const.mul hCcont.continuousAt).div
-          ((hBcont.add hScont).continuousAt) hden₀
-      refine hV'.congr ?_
-      have hd : ∀ᶠ s : ℝ in 𝓝 0, 0 < D s :=
-        hDcont.continuousAt.eventually (Ioi_mem_nhds (by rw [hDzero]; positivity))
-      have hb : ∀ᶠ s : ℝ in 𝓝 0, B s + Real.sqrt (D s) ≠ 0 :=
-        (hBcont.add hScont).continuousAt.eventually_ne hden₀
-      filter_upwards [hd, hb] with s hd hb
-      by_cases hs₀ : s = 0
-      · subst s
-        dsimp only [V]
-        rw [ite_eq_left rfl, hDzero, Real.sqrt_sq_eq_abs, abs_of_nonneg hY]
-        simp only [B, zero_pow (by decide : (3 : ℕ) ≠ 0), mul_zero, zero_add]
-        field_simp [hY₀.ne']
-        ring
-      · dsimp only [V]
-        rw [ite_eq_right hs₀]
-        field_simp [hs₀, hb]
-        have hsq := Real.sq_sqrt hd.le
-        dsimp only [D] at hsq
-        linear_combination hsq
-    · have hd : ContinuousAt (fun s : ℝ => (B s - Real.sqrt (D s)) / (10 * s)) s :=
-        (hBcont.sub hScont).continuousAt.div (by fun_prop) (mul_ne_zero (by norm_num) hs)
-      refine hd.congr ?_
-      filter_upwards [continuous_id.continuousAt.eventually_ne hs] with t ht
-      dsimp only [V]
-      rw [ite_eq_right (show t ≠ 0 from ht)]
+  have hVcont : Continuous V := continuous_swallowtailLevelRoot
+    (continuous_swallowtailLevelCoefficient Y σ)
+    ((differentiable_swallowtailRealPhase X Y σ).continuous.sub continuous_const) (hB₀ ▸ hY₀)
   let γ (s : ℝ) : ℂ := (s : ℂ) + I * (Real.sqrt (V s) : ℂ)
   have hγcont : Continuous γ :=
     continuous_ofReal.add (continuous_const.mul
       (continuous_ofReal.comp (Real.continuous_sqrt.comp hVcont)))
-  have htJ : t ∈ J := left_mem_uIcc
-  have huJ : u ∈ J := right_mem_uIcc
-  have hphase (s : ℝ) (hs : s ∈ J) : (cuspoidPotential 3 (γ s) ![X, Y, σ]).re = P t := by
-    have hsq := Real.sq_sqrt (hV s hs)
-    rw [cuspoidPotential_three_polynomial]
-    simp only [γ, Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-      Complex.I_re, Complex.I_im, Complex.add_im, Complex.mul_im, pow_succ, pow_zero,
-      zero_mul, mul_zero, one_mul, sub_zero, add_zero, zero_add]
-    have he := hVeq s hs
-    dsimp [B, C, P] at he ⊢
-    linear_combination he +
-      (5 * s * ((Real.sqrt (V s)) ^ 2 + V s) - (10 * s ^ 3 + 3 * σ * s + Y)) * hsq
+  have hphase (s : ℝ) (hs : s ∈ uIcc t u) :
+      (cuspoidPotential 3 (γ s) ![X, Y, σ]).re = swallowtailRealPhase X Y σ t :=
+    re_cuspoidPotential_three_of_level (hV s hs)
+      (swallowtailLevelRoot_eq (hB₀ ▸ hY₀.ne') (hD s hs))
   have hcrit_t : deriv (fun v => cuspoidPotential 3 v ![X, Y, σ]) (t : ℂ) = 0 := by
     rw [deriv_cuspoidPotential_three_polynomial]
-    exact_mod_cast (hpderiv t).symm.trans htcrit
+    exact_mod_cast htcrit
   have hcrit_u : deriv (fun v => cuspoidPotential 3 v ![X, Y, σ]) (γ u) = 0 := by
     rw [deriv_cuspoidPotential_three_polynomial, hpoly]
     have hsq : ((Real.sqrt (V u) : ℝ) : ℂ) ^ 2 = (W : ℂ) := by
-      exact_mod_cast (Real.sq_sqrt (hV u huJ)).trans hVu
+      exact_mod_cast (Real.sq_sqrt (hV u right_mem_uIcc)).trans hVu
     have hh : (γ u - (u : ℂ)) ^ 2 + (W : ℂ) = 0 := by
       simp only [γ, add_sub_cancel_left, mul_pow, I_sq, hsq, neg_one_mul, neg_add_cancel]
     rw [hh, zero_mul, mul_zero]
@@ -507,24 +619,10 @@ private lemma mem_cuspoidStokesSet_three_normalized {u X Y σ : ℝ} (hu : 0 < u
       Complex.I_im, Complex.I_re, zero_mul, one_mul, zero_add]
     exact (Real.sqrt_pos.2 (by rw [hVu]; exact hW)).ne'
   have hγt : γ t = t := by simp [γ, hVt]
-  refine ⟨t, γ u, him, hcrit_t, hcrit_u, ?_, ?_⟩
-  · intro hn
-    exact him (by rw [← hn, ofReal_im])
-  · let w (s : ℝ) := t + (u - t) * s
-    refine ⟨γ ∘ w, (hγcont.comp (by dsimp [w]; fun_prop)).continuousOn,
-      by simp [w, hγt], by simp [w], ?_⟩
-    intro s hs
-    have hw : w s ∈ J := by
-      dsimp [w, J]
-      rcases le_or_gt t u with h | h
-      · rw [uIcc_of_le h]
-        exact ⟨by nlinarith [mul_nonneg (sub_nonneg.mpr h) hs.1],
-          by nlinarith [mul_le_mul_of_nonneg_left hs.2 (sub_nonneg.mpr h)]⟩
-      · rw [uIcc_of_ge h.le]
-        exact ⟨by nlinarith [mul_le_mul_of_nonpos_left hs.2 (sub_nonpos.mpr h.le)],
-          by nlinarith [mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr h.le) hs.1]⟩
-    dsimp only [Function.comp_apply]
-    rw [hphase _ hw, ← hγt, hphase _ htJ]
+  refine ⟨t, γ u, him, hcrit_t, hcrit_u, fun hn => him (by rw [← hn, ofReal_im]), ?_⟩
+  refine ⟨fun s => γ (t + (u - t) * s), (hγcont.comp (by fun_prop)).continuousOn,
+    by simp [hγt], by simp, fun s hs => ?_⟩
+  rw [hphase _ (add_sub_mul_mem_uIcc hs), ← hγt, hphase _ left_mem_uIcc]
 
 section
 
@@ -594,6 +692,7 @@ private lemma swallowtailStokesPolynomial_signVariations :
   rw [degree_eq_natDegree swallowtailStokesPolynomial_ne_zero] at hdeg
   have hnat : swallowtailStokesPolynomial.natDegree = 5 := by exact_mod_cast hdeg
   rw [Polynomial.signVariations, coeffList_of_ne_zero swallowtailStokesPolynomial_ne_zero, hnat]
+  -- Unfold the coefficient list so that the sign variations can be evaluated.
   change List.signVariations
     (List.map swallowtailStokesPolynomial.coeff [5, 4, 3, 2, 1, 0]) = 3
   norm_num [swallowtailStokesPolynomial_coeff, List.signVariations]
@@ -865,7 +964,7 @@ private lemma swallowtail_zero_connection {x y : ℝ} (hy : 0 < y)
       rw [hγ₀, hγ₁, ofReal_re]
       exact ⟨hleft.le, by change -u ≤ u; linarith⟩
     obtain ⟨s, hs, hsr⟩ := intermediate_value_Icc zero_le_one hγre hw
-    change (γ s).re = -u at hsr
+    beta_reduce at hsr
     have hph := hlevel s hs
     rw [swallowtail_zero_phase_re, swallowtail_zero_phase_re, hsr] at hph
     norm_num only [ofReal_re, ofReal_im, zero_pow, mul_zero, sub_zero, add_zero] at hph
@@ -884,6 +983,7 @@ private lemma swallowtail_zero_connection {x y : ℝ} (hy : 0 < y)
   · have hph := hlevel 1 (show (1 : ℝ) ∈ Icc 0 1 from ⟨zero_le_one, le_rfl⟩)
     rw [hγ₁, swallowtail_zero_phase_re, swallowtail_zero_phase_re] at hph
     norm_num only [ofReal_re, ofReal_im, zero_pow, mul_zero, sub_zero, add_zero] at hph
+    -- Name the real and imaginary parts of the path point.
     change u ^ 5 + y * u ^ 2 + x * u - (10 * u ^ 3 + y) * v ^ 2 + 5 * u * v ^ 4 =
       t ^ 5 + y * t ^ 2 + x * t at hph
     have hh : 16 * u ^ 5 - y ^ 2 / (10 * u) =

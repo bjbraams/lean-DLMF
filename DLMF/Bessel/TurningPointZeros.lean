@@ -179,13 +179,11 @@ private theorem isBigO_besselJ_fixed_zero_in_cube_root
     have ha0 := (DLMF.Airy.airyAiZero_spec (by omega : 1 ≤ n + 1)).2.1
     have he : -c * z = a := by dsimp only [z, a]; field_simp [hc.ne']
     rw [show F (z : ℂ) = _ from TransitionScale.scaledAiryAi_ofReal z]
-    change (↑(DLMF.Airy.Real.airyAi (-c * z)) : ℂ) = 0
     rw [he, ha0, ofReal_zero]
   have hD : deriv F (z : ℂ) ≠ 0 := TransitionScale.scaledAiryAi_deriv_ne_zero hz0
   have hGz : G (z : ℂ) / deriv F (z : ℂ) = (↑(-B) : ℂ) := by
     apply (div_eq_iff hD).mpr
     have h := (TransitionScale.hasDerivAt_scaledAiryAi (z : ℂ)).deriv
-    change deriv F (z : ℂ) = DLMF.Airy.airyAiDeriv (-(c : ℂ) * z) * -(c : ℂ) at h
     rw [h]
     have hF0 : TransitionScale.scaledAiryAi (z : ℂ) = 0 := hz0
     simp only [G, airyTransitionCorrection, hF0, mul_zero, zero_add, B]

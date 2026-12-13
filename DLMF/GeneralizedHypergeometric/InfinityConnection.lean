@@ -265,7 +265,6 @@ private theorem generalizedHypergeometric_infinity_connection_exterior {q : ℕ}
   have hT : HasSum (generalizedHTermLog a b w)
       (C * generalizedHGNegativeLog (parametersOfFin a) (parametersOfFin b) w) := by
     refine H.congr_fun fun i => ?_
-    change generalizedHTermLog a b w i = generalizedHResidueLog a b w (-a i.1 - i.2)
     exact (generalizedH_simple_residue a b ha hdiff w i.1 i.2).symm
   have hDif : (-w).im ≠ π := by
     have hh := (abs_lt.mp hw).1
@@ -1060,7 +1059,6 @@ private theorem mem_exteriorDisplacedDomain_anchor (c : ℂ) :
   let T := R + 1
   have hR : 0 < R := max_norm_one_sub_pos c
   have hT : 0 < T := by dsimp [T]; linarith
-  change R < ‖c - (T : ℂ) - c‖ ∧ c - (c - (T : ℂ)) ∈ slitPlane ∧ _ ∈ cutPlane
   refine ⟨?_, ?_, ?_⟩
   · rw [show c - (T : ℂ) - c = -(T : ℂ) by ring, norm_neg, norm_real, Real.norm_eq_abs,
       abs_of_pos hT]
@@ -1268,7 +1266,6 @@ private theorem centeredInfinityTerm_eq_taylor {q : ℕ} (a : Fin (q + 1) → �
     have hln : l ≤ n := Nat.lt_succ_iff.mp (mem_range.mp hl)
     simp only [Nat.add_sub_cancel, term, Nat.sub_sub_self hln, ← mul_assoc L]
     exact centered_coefficient_summand_eq a b ha hb hdiff j c hln
-  change _ = C * (taylorCoefficient (displacedFrame c (a j) f) n * (z-c)⁻¹ ^ n)
   rw [generalizedCenteredInfinityTerm, hC, zpow_neg, zpow_natCast, ← inv_pow, ← mul_assoc C]
   exact congrArg (· * (z-c)⁻¹ ^ n) hPoly
 

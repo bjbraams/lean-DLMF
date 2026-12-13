@@ -394,7 +394,6 @@ theorem tendsto_log_add_sector {s : ℝ} (hs : |s| ≤ 1) {δ : ℝ} :
     simp [Real.exp_log (norm_pos_iff.mpr hz0)]
   · filter_upwards [mem_inf_of_right (mem_principal_self _)] with z hz
     obtain ⟨-, hza⟩ := hz
-    show |(log z + s*π*I/2).im| ≤ 3*π/2-δ
     have him : (log z + s*π*I/2).im = arg z + s*π/2 := by simp [log_im]
     rw [him]
     have h1 := abs_le.mp hza

@@ -155,8 +155,6 @@ private theorem norm_kernel_le_block_bounds (P : MeijerGParameters) (hP : P.Vali
   have hd := norm_list_map_prod_le (P.a.drop P.n) (fun a => (Gamma (a - z))⁻¹) hD
   simp only [List.length_take, min_eq_left hp, min_eq_left hq] at ha hb
   simp only [List.length_drop] at hc hd
-  change _ ≤ C ^ (P.q - P.m) at hc
-  change _ ≤ D ^ (P.p - P.n) at hd
   have ha₀ : 0 ≤ A ^ P.m := (norm_nonneg _).trans ha
   have hb₀ : 0 ≤ B ^ P.n := (norm_nonneg _).trans hb
   have hc₀ : 0 ≤ C ^ (P.q - P.m) := (norm_nonneg _).trans hc
@@ -257,7 +255,6 @@ theorem exists_uniform_meijer_vertical_tail_bound (P : MeijerGParameters) (hP : 
     (fun b hb => (ht b (hL b (List.mem_of_mem_drop hb))).2.2.2)
     (fun a ha => (ht a (hU a (List.mem_of_mem_drop ha))).2.2.1)
   have hE := norm_exp_vertical_tail_le u w hd t
-  change ‖meijerGKernelLog Q w z‖ ≤ _
   rw [hp, hq, hm, hn] at hB
   have hExp : G ^ P.m * G ^ P.n * H ^ (P.q - P.m) * H ^ (P.p - P.n) *
       Real.exp (|w.im| * |t|) = Real.exp (-(P.verticalGap w * |t|)) := by
@@ -405,7 +402,6 @@ theorem exists_uniform_meijer_right_tail_bound (P : MeijerGParameters) (hP : P.V
       congr 1
       simp only [z, add_mul, add_re, mul_re, ofReal_re, ofReal_im, zero_mul, sub_zero]
       ring
-    change ‖meijerGKernelLog Q w z‖ ≤ _
     refine hh.trans_eq ?_
     have hLenA : P.n + (P.p - P.n) = P.p := Nat.add_sub_of_le hP.2.1
     have hLenB : P.m + (P.q - P.m) = P.q := Nat.add_sub_of_le hP.1

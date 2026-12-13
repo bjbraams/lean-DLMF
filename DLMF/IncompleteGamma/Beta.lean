@@ -221,7 +221,6 @@ theorem incompleteBeta_hypergeometric_euler {a b : ℝ} (ha : 0 < a) {x : ℝ} (
     incompleteBeta a b x=(x : ℂ)^(a : ℂ)*(1-x : ℂ)^(b : ℂ)/a*Gamma
         (a+1)*DLMF.Hypergeometric.regularizedGaussHypergeometric (a+b) 1 (a+1) x := by
   have hc : (x:ℂ) ∈ cutPlane := by
-    change 1-(x:ℂ) ∈ slitPlane
     left
     simp only [Complex.sub_re, Complex.one_re, Complex.ofReal_re]
     linarith
@@ -243,7 +242,6 @@ theorem incompleteBeta_hypergeometric_pfaff {a b : ℝ} (ha : 0 < a) {x : ℝ} (
     incompleteBeta a b x=(x : ℂ)^(a : ℂ)*(1-x : ℂ)^((b : ℂ)-1)/a*Gamma
         (a+1)*DLMF.Hypergeometric.regularizedGaussHypergeometric 1 (1-b) (a+1) (x/(x-1)) := by
   have hc : (x:ℂ) ∈ cutPlane := by
-    change 1-(x:ℂ) ∈ slitPlane
     left
     simp only [Complex.sub_re, Complex.one_re, Complex.ofReal_re]
     linarith
@@ -270,7 +268,6 @@ theorem regularizedIncompleteBeta_mellinBarnes {a b x c : ℝ} (ha : 0 < a) (hb 
   have h := DLMF.Confluent.IncompleteBetaBarnes.integral_vertical ha hb hx hxc hc1
   have hx1 : x < 1 := hxc.trans hc1
   have hc : (x:ℂ) ∈ cutPlane := by
-    change 1-(x:ℂ) ∈ slitPlane
     left
     simp only [sub_re, one_re, ofReal_re]
     linarith

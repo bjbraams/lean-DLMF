@@ -64,7 +64,6 @@ theorem integrableOn_powKernel_mul_rpow_iff {x μ α : ℝ} (hx : 0 < x) (hμ : 
     rw [← intervalIntegrable_iff_integrableOn_Ioo_of_le hx.le,
       ← IntervalIntegrable.comp_mul_left_iff hx.ne',
       zero_div, div_self hx.ne', intervalIntegrable_iff_integrableOn_Ioo_of_le zero_le_one]
-  change IntegrableOn F (Ioo 0 x) ↔ _
   rw [hscale]
   have heq : EqOn (fun t => F (x * t))
       (fun t : ℝ => (x ^ (μ - 1) * x ^ (-(s : ℝ) - α)) *

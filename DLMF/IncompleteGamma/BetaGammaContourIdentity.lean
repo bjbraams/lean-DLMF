@@ -72,8 +72,6 @@ private theorem betaPoleFreeKernel_eq_sub {p q μ x : ℝ} {s : ℂ} (hM : p * �
   rw [betaPoleFreeKernel, betaGammaAmplitude_def]
   dsimp only
   rw [ite_eq_right hη]
-  change exp ((p : ℂ) * s) * s ^ (-(q : ℂ) - 1) *
-    (s * (deriv g s / (g s - (x : ℂ)) - (s - (η : ℂ))⁻¹)) = _
   rw [mul_assoc, ← mul_assoc (s ^ (-(q : ℂ) - 1)), hPow]
   have H := betaGamma_exp_phase_eq hM hs ht ht' hφ
   unfold betaRawKernel gammaRawKernel
@@ -150,7 +148,7 @@ private theorem betaGammaContinuation_im_sign_near_saddle {μ r : ℝ} (hμ : 0 
   let f (t : ℝ) := (g (betaVertical s.re t)).im
   let J := uIcc (0 : ℝ) s.im
   have hMem (t : ℝ) (ht : t ∈ J) : betaVertical s.re t ∈ Metric.ball (μ : ℂ) r := by
-    change t ∈ uIcc (0 : ℝ) s.im at ht
+    dsimp only [J] at ht
     have habs : |t| ≤ |s.im| := by
       by_cases h : 0 ≤ s.im
       · rw [uIcc_of_le h] at ht
@@ -286,8 +284,7 @@ private theorem tendsto_integral_symmetric_to_Ioo {F : ℝ → ℂ} {u : ℝ} (h
     apply hI.mono ?_ le_rfl
     rw [uIcc_of_le (by linarith [hv.1] : -v ≤ v), uIcc_of_le hab]
     exact Icc_subset_Icc (by linarith [hv.2]) hv.2.le
-  change G v - G (-v) = _
-  dsimp only [G]
+  dsimp only [G, Function.comp_apply]
   rw [← intervalIntegral.integral_add_adjacent_intervals h₁ h₂, add_sub_cancel_left]
 
 /-- Existence of a neighborhood supporting the saddle transformation. -/
@@ -337,8 +334,8 @@ private theorem eq_of_betaGammaContour_value {p q x μ : ℝ}
     {c d : ℝ} (hc : c ∈ Ioo (0 : ℝ) 1) (hcX : c ≠ x)
     (hd : 0 < d) (hdη : d ≠ Real.betaZeta μ x)
     (hOrd : c < x ↔ Real.betaZeta μ x < d) {L : ℂ}
-    (hL : L = -(betaPhaseScale p μ * ((∫ y : ℝ, betaRawKernel p q x (betaVertical c y)) * I)) -
-      (∫ y : ℝ, gammaRawKernel p q (Real.betaZeta μ x) (betaVertical d y)) * I) :
+    (hL : L = betaPhaseScale p μ * -(∫ y : ℝ, betaRawKernel p q x (betaVertical c y) * I) -
+      ∫ y : ℝ, gammaRawKernel p q (Real.betaZeta μ x) (betaVertical d y) * I) :
     DLMF.Statistical.regularizedIncompleteBeta p q x =
       DLMF.Confluent.regularizedIncompleteGammaQ q (p * Real.betaZeta μ x) -
         betaGammaContourPrefactor p q x / (2 * π * I) * L := by
@@ -356,12 +353,94 @@ private theorem eq_of_betaGammaContour_value {p q x μ : ℝ}
   have hI : I ≠ 0 := I_ne_zero
   have hπ : (2 * π : ℂ) ≠ 0 := by exact_mod_cast Real.two_pi_pos.ne'
   rw [regularizedIncompleteBeta_eq_betaRawKernel_vertical hp hq hx hc hcX,
-    regularizedIncompleteGammaQ_eq_gammaRawKernel_vertical hp hq hη hd hdη, hL, hPref]
+    regularizedIncompleteGammaQ_eq_gammaRawKernel_vertical hp hq hη hd hdη, hL, hPref,
+    integral_mul_const, integral_mul_const]
   simp only [hOrd]
-  change _ = _ - gammaRawScale p q η / (2 * π * I) * _
   rw [← hPhase]
   field_simp [hI, hπ]
   ring
+
+/-- Off the real axis inside `(-π, π)`, the Hankel point and its image under the continuation
+both have nonzero imaginary part. -/
+private theorem betaGammaHankelPoint_im_ne_zero {μ θ : ℝ} (hμ : 0 < μ)
+    (hθ : θ ∈ Ioo (-π) π) (hθ₀ : θ ≠ 0) :
+    (betaGammaHankelPoint μ θ).im ≠ 0 ∧
+      (betaGammaContinuation μ (betaGammaHankelPoint μ θ)).im ≠ 0 := by
+  refine ⟨?_, ?_⟩
+  · rw [hankelPoint_im hθ]
+    exact mul_ne_zero hμ.ne' hθ₀
+  · have h := betaGammaContinuation_hankel_im_sign hμ hθ
+    exact (lt_or_gt_of_ne hθ₀).elim (fun h₀ => (h.2 h₀).ne') (fun h₀ => (h.1 h₀).ne)
+
+/-- A real comparison abscissa `d > 0` inside the saddle ball that avoids the gamma pole `η`. -/
+private theorem exists_comparison_abscissa {μ η r : ℝ} (hμ : 0 < μ) (hr : 0 < r) :
+    ∃ d : ℝ, 0 < d ∧ d ≠ η ∧ (d : ℂ) ∈ Metric.ball (μ : ℂ) r := by
+  by_cases h : μ = η
+  · refine ⟨μ + r / 2, by linarith, fun he => by linarith, ?_⟩
+    rw [Metric.mem_ball, dist_eq_norm, ← ofReal_sub, norm_real, Real.norm_eq_abs,
+      add_sub_cancel_left, abs_of_nonneg (by positivity)]
+    linarith
+  · exact ⟨μ, hμ, h, Metric.mem_ball_self hr⟩
+
+/-- The inverse beta abscissa `c = x(d)` lies below `x` exactly when `d` lies above `ζ(x)`. -/
+private theorem betaGeneralX_lt_iff {μ d x : ℝ} (hμ : 0 < μ) (hd : 0 < d)
+    (hx : x ∈ Ioo (0 : ℝ) 1) :
+    Real.betaGeneralX μ d < x ↔ Real.betaZeta μ x < d := by
+  obtain ⟨hc, hζ⟩ := betaGeneralX_inverse hμ hd
+  conv_rhs => rw [← hζ]
+  exact ⟨fun h => Real.strictAntiOn_betaZeta hμ hc hx h,
+    fun h => lt_of_not_ge (fun he => (Real.strictAntiOn_betaZeta hμ).antitoneOn hx hc
+      he |>.not_gt h)⟩
+
+/-- A segment from a point `z ∈ W` off the real axis to a real point `d ∈ W ∩ V` stays in
+`W ∩ V`, provided all non-real points of `W` lie in `V`. -/
+private theorem mapsTo_betaSegment_inter {W V : Set ℂ} (hW : Convex ℝ W) {z : ℂ} {d : ℝ}
+    (hzW : z ∈ W) (hzi : z.im ≠ 0) (hdW : (d : ℂ) ∈ W) (hdV : (d : ℂ) ∈ V)
+    (hWV : ∀ s ∈ W, s.im ≠ 0 → s ∈ V) :
+    MapsTo (betaSegment z (d : ℂ)) (Icc 0 1) (W ∩ V) := by
+  intro t ht
+  have hsW := mapsTo_betaSegment_of_convex hW hzW hdW ht
+  refine ⟨hsW, ?_⟩
+  by_cases ht₁ : t = 1
+  · simpa only [ht₁, betaSegment_one] using hdV
+  · refine hWV _ hsW ?_
+    simp only [betaSegment_im, ofReal_im, mul_zero, add_zero]
+    exact mul_ne_zero (sub_ne_zero.mpr (Ne.symm ht₁)) hzi
+
+/-- The endpoints `S(±b)` of a central Hankel arc lie in the saddle ball and off the real axis. -/
+private theorem betaGammaHankel_endpoint {μ r b : ℝ} (hμ : 0 < μ) (hb : 0 < b) (hbπ : b < π)
+    (hSW : MapsTo (betaGammaHankelPoint μ) (Icc (-b) b) (Metric.ball (μ : ℂ) r))
+    {z : ℂ} (hz : z ∈ ({betaGammaHankelPoint μ (-b), betaGammaHankelPoint μ b} : Set ℂ)) :
+    z ∈ Metric.ball (μ : ℂ) r ∧ z.im ≠ 0 := by
+  rcases (show z = _ ∨ z = _ by simpa only [mem_insert_iff, mem_singleton_iff] using hz)
+    with rfl | rfl
+  · exact ⟨hSW ⟨le_rfl, by linarith⟩, (betaGammaHankelPoint_im_ne_zero hμ
+      ⟨by linarith, by linarith [Real.pi_pos]⟩ (neg_ne_zero.mpr hb.ne')).1⟩
+  · exact ⟨hSW ⟨by linarith, le_rfl⟩, (betaGammaHankelPoint_im_ne_zero hμ
+      ⟨by linarith [Real.pi_pos], hbπ⟩ hb.ne').1⟩
+
+/-- Truncated Hankel integral over `[-u, u]`, for `b ≤ u < π`, by a primitive `P` near the
+saddle on the central arc and a primitive `R` on the off-axis arcs. -/
+private theorem integral_betaGammaHankel_truncated {F P R : ℂ → ℂ} {U V : Set ℂ} {μ b u : ℝ}
+    {w : ℂ} (hb : 0 < b) (hbu : b ≤ u) (hu : u < π)
+    (hP : ∀ s ∈ U, HasDerivAt P (F s) s) (hR : ∀ s ∈ V, HasDerivAt R (F s) s)
+    (hFU : ContinuousOn F U) (hFV : ContinuousOn F V)
+    (hSV : ∀ θ ∈ Ioo (-π) π, θ ≠ 0 → betaGammaHankelPoint μ θ ∈ V)
+    (hCen : MapsTo (betaGammaHankelPoint μ) (Icc (-b) b) U)
+    (hSeg : ∀ z ∈ ({betaGammaHankelPoint μ (-b), betaGammaHankelPoint μ b} : Set ℂ),
+      MapsTo (betaSegment z w) (Icc 0 1) (U ∩ V))
+    (hK : IntegrableOn (fun θ => F (betaGammaHankelPoint μ θ) * deriv (betaGammaHankelPoint μ) θ)
+      (Ioo (-π) π)) :
+    (∫ θ in (-u)..u, F (betaGammaHankelPoint μ θ) * deriv (betaGammaHankelPoint μ) θ) =
+      R (betaGammaHankelPoint μ u) - R (betaGammaHankelPoint μ (-u)) := by
+  have hSub : Icc (-u) u ⊆ Ioo (-π) π := fun θ hθ =>
+    ⟨(neg_lt_neg hu).trans_le hθ.1, hθ.2.trans_lt hu⟩
+  have hi := (intervalIntegrable_iff_integrableOn_Ioo_of_le (by linarith : -u ≤ u)).mpr
+    (hK.mono_set (Ioo_subset_Icc_self.trans hSub))
+  apply integral_piecewise_primitive hb hbu hP hR hFU hFV
+    (fun θ hθ => analyticAt_betaGammaHankelPoint (hSub hθ)) ?_ ?_ hCen hSeg hi
+  · exact fun θ hθ => hSV _ (hSub ⟨hθ.1, hθ.2.trans (by linarith)⟩) (by linarith [hθ.2])
+  · exact fun θ hθ => hSV _ (hSub ⟨(by linarith [hθ.1]), hθ.2⟩) (by linarith [hθ.1])
 
 /-- The beta-to-gamma deformation with its exact pole-subtracted Hankel integral.
 The two comparison lines are chosen on opposite sides of the matching real poles. -/
@@ -394,30 +473,12 @@ theorem regularizedIncompleteBeta_eq_gamma_sub_contour {p q x : ℝ}
   obtain ⟨P, hP⟩ := isExactOn_of_starConvex Metric.isOpen_ball
     (hW.starConvex (Metric.mem_ball_self hr))
     (fun s hs => (hBall s hs).2.2.2.differentiableAt.differentiableWithinAt)
-  let d : ℝ := if μ = η then μ + r / 2 else μ
-  have hd : 0 < d := by dsimp only [d]; split_ifs <;> linarith
-  have hdη : d ≠ η := by
-    dsimp only [d]
-    split_ifs with h
-    · intro he
-      linarith
-    · exact h
-  have hdW : (d : ℂ) ∈ W := by
-    dsimp only [d, W]
-    split_ifs
-    · rw [Metric.mem_ball, dist_eq_norm, ← ofReal_sub, norm_real, Real.norm_eq_abs]
-      rw [show μ + r / 2 - μ = r / 2 by ring, abs_of_nonneg (by positivity)]
-      linarith
-    · exact Metric.mem_ball_self hr
+  obtain ⟨d, hd, hdη, hdW⟩ := exists_comparison_abscissa (η := η) hμ hr
   let c := Real.betaGeneralX μ d
   have hgc : g (d : ℂ) = (c : ℂ) := betaGammaContinuation_ofReal hμ hd
   obtain ⟨hc, hζ⟩ := betaGeneralX_inverse hμ hd
   have hcX : c ≠ x := fun he => hdη (hζ.symm.trans (congrArg (Real.betaZeta μ) he))
-  have hOrd : c < x ↔ η < d := by
-    rw [← hζ]
-    exact ⟨fun h => Real.strictAntiOn_betaZeta hμ hc hxI h,
-      fun h => lt_of_not_ge (fun he => (Real.strictAntiOn_betaZeta hμ).antitoneOn hxI hc
-        he |>.not_gt h)⟩
+  have hOrd : c < x ↔ η < d := betaGeneralX_lt_iff hμ hd hxI
   obtain ⟨lb, rb, hLb, hRb, hcb, hxB⟩ := exists_realGapDomain hc hxI hcX
   obtain ⟨lg, rg, hLg, -, hdg, hηG⟩ := exists_realGapDomain
     (show d ∈ Ioo 0 (max d η + 1) from ⟨hd, (le_max_left _ _).trans_lt (lt_add_one _)⟩)
@@ -428,10 +489,10 @@ theorem regularizedIncompleteBeta_eq_gamma_sub_contour {p q x : ℝ}
   let kG := gammaRawKernel p q η
   have hB : DifferentiableOn ℂ kB B := differentiableOn_betaRawKernel_realGap hLb hRb hxB
   have hG : DifferentiableOn ℂ kG G := differentiableOn_gammaRawKernel_realGap hLg hηG
-  obtain ⟨PB, hPB⟩ := isExactOn_of_starConvex (isOpen_realGapDomain lb rb) (starConvex_realGapDomain
-    hcb) hB
-  obtain ⟨PG, hPG⟩ := isExactOn_of_starConvex (isOpen_realGapDomain lg rg) (starConvex_realGapDomain
-    hdg) hG
+  obtain ⟨PB, hPB⟩ := isExactOn_of_starConvex (isOpen_realGapDomain lb rb)
+    (starConvex_realGapDomain hcb) hB
+  obtain ⟨PG, hPG⟩ := isExactOn_of_starConvex (isOpen_realGapDomain lg rg)
+    (starConvex_realGapDomain hdg) hG
   let V : Set ℂ := {s | s ∈ U ∧ s ∈ G ∧ g s ∈ B}
   let R (s : ℂ) := betaPhaseScale p μ * PB (g s) - PG s
   have hF (s : ℂ) (hs : s ∈ V) :
@@ -443,80 +504,42 @@ theorem regularizedIncompleteBeta_eq_gamma_sub_contour {p q x : ℝ}
     exact (((hPB _ hs.2.2).comp s (hg s hs.1).differentiableAt.hasDerivAt).const_mul _).sub
       (hPG s hs.2.1)
   have hVU : V ⊆ U := fun _ hs => hs.1
-  have hVG : V ⊆ G := fun _ hs => hs.2.1
-  have hVB : MapsTo g V B := fun _ hs => hs.2.2
-  have hFV : ContinuousOn F V := by
-    refine ((continuousOn_const.mul ((hB.continuousOn.comp
-      (hg.continuousOn.mono hVU) hVB).mul (hg.deriv.continuousOn.mono hVU))).sub
-        (hG.continuousOn.mono hVG)).congr hF
+  have hFV : ContinuousOn F V :=
+    ((continuousOn_const.mul ((hB.continuousOn.comp (hg.continuousOn.mono hVU)
+      fun _ hs => hs.2.2).mul (hg.deriv.continuousOn.mono hVU))).sub
+        (hG.continuousOn.mono fun _ hs => hs.2.1)).congr hF
   have hdV : (d : ℂ) ∈ V :=
     ⟨hRU d hd, Or.inr (by simpa only [ofReal_re] using hdg), by
       rw [hgc]
       exact Or.inr (by simpa only [ofReal_re] using hcb)⟩
   have hImV {s : ℂ} (hsU : s ∈ U) (hs : s.im ≠ 0) (hgs : (g s).im ≠ 0) :
       s ∈ V := ⟨hsU, Or.inl hs, Or.inl hgs⟩
-  have hSV {θ : ℝ} (hθ : θ ∈ Ioo (-π) π) (hθ₀ : θ ≠ 0) : S θ ∈ V := by
-    apply hImV (hSU θ hθ)
-    · rw [hankelPoint_im hθ]
-      exact mul_ne_zero hμ.ne' hθ₀
-    · have h := betaGammaContinuation_hankel_im_sign hμ hθ
-      exact (lt_or_gt_of_ne hθ₀).elim (fun h₀ => (h.2 h₀).ne') (fun h₀ => (h.1 h₀).ne)
   obtain ⟨b, hb, hbπ, hSW⟩ := exists_betaGammaHankel_central_arc μ hr
+  have hWV (s : ℂ) (hsW : s ∈ W) (hsi : s.im ≠ 0) : s ∈ V := by
+    have h := betaGammaContinuation_im_sign_near_saddle hμ hg
+      (fun s hs => ⟨(hBall s hs).1, (hBall s hs).2.1, (hBall s hs).2.2.1⟩) hsW
+    exact hImV (hBall s hsW).1 hsi
+      ((lt_or_gt_of_ne hsi).elim (fun h₀ => (h.2 h₀).ne') (fun h₀ => (h.1 h₀).ne))
   have hSeg (z : ℂ) (hz : z ∈ ({S (-b), S b} : Set ℂ)) :
-      MapsTo (betaSegment z (d : ℂ)) (Icc 0 1) (W ∩ V) := by
-    have hzW : z ∈ W := by
-      rcases (show z = S (-b) ∨ z = S b by simpa only [mem_insert_iff,
-        mem_singleton_iff] using hz) with rfl | rfl
-      · exact hSW ⟨le_rfl, by linarith⟩
-      · exact hSW ⟨by linarith, le_rfl⟩
-    have hzi : z.im ≠ 0 := by
-      rcases (show z = S (-b) ∨ z = S b by simpa only [mem_insert_iff,
-        mem_singleton_iff] using hz) with rfl | rfl
-      · have hb' : -b ∈ Ioo (-π) π := ⟨by linarith, by linarith [Real.pi_pos]⟩
-        rw [show S (-b) = betaGammaHankelPoint μ (-b) from rfl, hankelPoint_im hb']
-        exact mul_ne_zero hμ.ne' (neg_ne_zero.mpr hb.ne')
-      · have hb' : b ∈ Ioo (-π) π := ⟨by linarith [Real.pi_pos], hbπ⟩
-        rw [show S b = betaGammaHankelPoint μ b from rfl, hankelPoint_im hb']
-        exact mul_ne_zero hμ.ne' hb.ne'
-    intro t ht
-    let s := betaSegment z (d : ℂ) t
-    have hsW : s ∈ W := mapsTo_betaSegment_of_convex hW hzW hdW ht
-    refine ⟨hsW, ?_⟩
-    by_cases ht₁ : t = 1
-    · simpa only [s, ht₁, betaSegment_one] using hdV
-    · have hsi : s.im ≠ 0 := by
-        simp only [s, betaSegment_im, ofReal_im, mul_zero, add_zero]
-        exact mul_ne_zero (sub_ne_zero.mpr (Ne.symm ht₁)) hzi
-      have h := betaGammaContinuation_im_sign_near_saddle hμ hg
-        (fun s hs => ⟨(hBall s hs).1, (hBall s hs).2.1, (hBall s hs).2.2.1⟩) hsW
-      exact hImV (hBall s hsW).1 hsi
-        ((lt_or_gt_of_ne hsi).elim (fun h₀ => (h.2 h₀).ne') (fun h₀ => (h.1 h₀).ne))
+      MapsTo (betaSegment z (d : ℂ)) (Icc 0 1) (W ∩ V) :=
+    mapsTo_betaSegment_inter hW (betaGammaHankel_endpoint hμ hb hbπ hSW hz).1
+      (betaGammaHankel_endpoint hμ hb hbπ hSW hz).2 hdW hdV hWV
   have hKI : IntegrableOn K (Ioo (-π) π) := hInt
   have hTrunc {u : ℝ} (hbu : b ≤ u) (hu : u < π) :
-      (∫ θ in (-u)..u, K θ) = R (S u) - R (S (-u)) := by
-    have hSub : Icc (-u) u ⊆ Ioo (-π) π := fun θ hθ =>
-      ⟨(neg_lt_neg hu).trans_le hθ.1, hθ.2.trans_lt hu⟩
-    have hi : IntervalIntegrable K volume (-u) u :=
-      (intervalIntegrable_iff_integrableOn_Ioo_of_le (by linarith : -u ≤ u)).mpr
-        (hKI.mono_set (Ioo_subset_Icc_self.trans hSub))
-    apply integral_piecewise_primitive hb hbu hP hR hFW hFV
-      (fun θ hθ => analyticAt_betaGammaHankelPoint (hSub hθ)) ?_ ?_ hSW hSeg hi
-    · exact fun θ hθ => hSV (hSub ⟨hθ.1, hθ.2.trans (by linarith)⟩) (by linarith [hθ.2])
-    · exact fun θ hθ => hSV (hSub ⟨(by linarith [hθ.1]), hθ.2⟩) (by linarith [hθ.1])
+      (∫ θ in (-u)..u, K θ) = R (S u) - R (S (-u)) :=
+    integral_betaGammaHankel_truncated hb hbu hu hP hR hFW hFV (fun θ hθ hθ₀ => hImV (hSU θ hθ)
+      (betaGammaHankelPoint_im_ne_zero hμ hθ hθ₀).1 (betaGammaHankelPoint_im_ne_zero hμ hθ hθ₀).2)
+      hSW hSeg hKI
   have hLB := tendsto_betaMapped_primitive_vertical hp hq hxI hμ hc hcX hcb hB.continuousOn hPB
   have hLG := tendsto_betaHankel_primitive_vertical hp hq hη hμ hd hdη hdg hG.continuousOn hPG
-  have hLR := (hLB.const_mul (betaPhaseScale p μ)).sub hLG
-  have hLim : Tendsto (fun u => ∫ θ in (-u)..u, K θ) (𝓝[<] π)
-      (𝓝 (-(betaPhaseScale p μ * ((∫ y : ℝ, kB (betaVertical c y)) * I)) -
-        (∫ y : ℝ, kG (betaVertical d y)) * I)) := by
-    rw [integral_mul_const, integral_mul_const, mul_neg] at hLR
-    apply hLR.congr'
-    have hEvent : ∀ᶠ u in 𝓝[<] π, b < u :=
-      (show ∀ᶠ u : ℝ in 𝓝 π, b < u from Ioi_mem_nhds hbπ).filter_mono nhdsWithin_le_nhds
-    filter_upwards [hEvent, eventually_betaHankel_pos] with u hu huπ
-    rw [hTrunc hu.le huπ.2]
-    dsimp only [R, S, g]
-    ring
+  have hEvent : ∀ᶠ u in 𝓝[<] π, b < u :=
+    (show ∀ᶠ u : ℝ in 𝓝 π, b < u from Ioi_mem_nhds hbπ).filter_mono nhdsWithin_le_nhds
+  have hLim : Tendsto (fun u => ∫ θ in (-u)..u, K θ) (𝓝[<] π) _ :=
+    ((hLB.const_mul (betaPhaseScale p μ)).sub hLG).congr' <| by
+      filter_upwards [hEvent, eventually_betaHankel_pos] with u hu huπ
+      rw [hTrunc hu.le huπ.2]
+      dsimp only [R, S, g]
+      ring
   exact eq_of_betaGammaContour_value hp hq hxI (show μ = q / p from rfl)
     hc hcX hd hdη hOrd <| tendsto_nhds_unique
       (tendsto_integral_symmetric_to_Ioo Real.pi_pos hKI) hLim

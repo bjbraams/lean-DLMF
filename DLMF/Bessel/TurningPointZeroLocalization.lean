@@ -89,7 +89,6 @@ private theorem scaledAiryAi_zero_pos {z : ℂ} (hz : scaledAiryAi z = 0) :
     z.im = 0 ∧ 0 < z.re := by
   let c : ℝ := 2 ^ (1 / 3 : ℝ)
   have hc : 0 < c := by positivity
-  change DLMF.Airy.airyAi (-(c : ℂ) * z) = 0 at hz
   obtain ⟨him, hre⟩ := DLMF.Airy.airyAi_complex_zeros_real hz
   rw [← ofReal_neg, im_ofReal_mul, mul_eq_zero] at him
   rw [← ofReal_neg, re_ofReal_mul] at hre
@@ -282,7 +281,6 @@ theorem tendsto_besselJ_fixed_zero_scaled (j : ℝ → ℕ → ℝ)
   have he : -c * z = a := by dsimp only [z]; field_simp [hc.ne']
   have hz0 : scaledAiryAi z = 0 := by
     rw [scaledAiryAi_ofReal]
-    change (↑(DLMF.Airy.Real.airyAi (-c * z)) : ℂ) = 0
     rw [he, ha0, ofReal_zero]
   let S := {x : ℝ | x ∈ Ioo 0 z ∧ scaledAiryAi x = 0}
   have hS : (fun x : ℝ => -c * x) '' S =
@@ -307,7 +305,6 @@ theorem tendsto_besselJ_fixed_zero_scaled (j : ℝ → ℕ → ℝ)
         exact hy.not_ge h'
       refine ⟨x, ⟨⟨hx, hxz⟩, ?_⟩, hxy⟩
       rw [scaledAiryAi_ofReal]
-      change (↑(DLMF.Airy.Real.airyAi (-c * x)) : ℂ) = 0
       rw [hxy, hyZ, ofReal_zero]
   have hSc : S.ncard = n := by
     have hcInj : Function.Injective (fun x : ℝ => -c * x) :=

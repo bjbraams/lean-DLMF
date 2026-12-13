@@ -89,7 +89,6 @@ theorem integral_quadratic_mul_cot_pi
           Set.uIcc_of_le zero_le_one]
         exact Set.Icc_subset_Icc (by norm_num) le_rfl)
     have h := intervalIntegral.integral_add_adjacent_intervals hPf hr
-    change _ = H at h
     rw [hR] at h
     linarith
   have hdup {x : ℝ} (hx : 0 < x) (hx1 : x < 1 / 2) :
@@ -130,7 +129,6 @@ theorem integral_quadratic_mul_cot_pi
         Real.cot (π * (1 / 2 - x))) volume 0 (1 / 2) := by
       simpa using (hP2.comp_sub_left (1 / 2)).symm
     rw [intervalIntegral.integral_add hP2 hr, href] at heq
-    change 2 * ((1 / 2 : ℝ) * H) = _ at heq
     linarith
   have hJ : (∫ x in (0 : ℝ)..(1 / 2), (x / 2 - x ^ 2) * Real.cot (π * x)) = 7 * H / 12 := by
     have heP : (fun x : ℝ => P x * Real.cot (π * x)) = fun x =>
@@ -155,7 +153,6 @@ theorem integral_quadratic_mul_cot_pi
     funext x; ring
   · rw [intervalIntegral.integral_ofReal, hJ]
     have hv := hζ.2
-    change riemannZeta 3 = ((_ : ℝ) : ℂ) at hv
     push_cast at hv ⊢
     have hp : (π : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
     field_simp

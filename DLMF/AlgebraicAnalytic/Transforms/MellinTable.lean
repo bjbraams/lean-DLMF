@@ -225,9 +225,7 @@ theorem tendsto_mellin_inv_one_sub_pv {s : ℂ} (hs0 : 0 < s.re) (hs1 : s.re < 1
   have hval : (-2 : ℂ) * F - (∫ t : ℝ in Ioi 0, f t) =
       Real.pi * Complex.cot (s * Real.pi) := by
     have hv := power_cauchy_finitePart hs0 hs1
-    change 2 * F + (∫ t : ℝ in Ioi 0, f t) = _ at hv
     linear_combination -hv
-  change Tendsto _ _ (𝓝 ((-2 : ℂ) * F - (∫ t : ℝ in Ioi 0, f t))) at h
   rw [hval] at h
   refine h.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with ε hε
@@ -290,7 +288,6 @@ private lemma exists_norm_log_one_add_mul_le {a : ℂ} (ha : a ∈ slitPlane) :
   have hlow : ∀ t : ℝ, 0 ≤ t → ‖a‖ * (c * (1 + t)) ≤ ‖1 + a * t‖ := by
     intro t ht
     have h := hb a⁻¹ (Metric.mem_ball_self hc) ⟨t, ht⟩
-    change c * (1 + t) ≤ ‖a⁻¹ + (t : ℂ)‖ at h
     rw [show (1 : ℂ) + a * t = a * (a⁻¹ + t) by field_simp, norm_mul]
     exact mul_le_mul_of_nonneg_left h (norm_nonneg a)
   refine ⟨c⁻¹, inv_pos.mpr hc, fun T hT => ?_⟩
@@ -410,7 +407,6 @@ theorem mellin_log_one_add_mul {a : ℂ} (ha : a ∈ slitPlane) {s : ℂ} (hs0 :
       simp only [Pi.mul_apply, add_sub_cancel_right]
       field_simp)
     (by
-      show Tendsto (fun t : ℝ => Complex.log (1 + a * t) * ((t : ℂ) ^ s / s)) _ _
       refine squeeze_zero_norm' (a := fun t : ℝ => K * t ^ (1 + s.re) / ‖s‖) ?_ ?_
       · filter_upwards [self_mem_nhdsWithin] with t ht
         have ht0 : (0 : ℝ) < t := ht
@@ -425,7 +421,6 @@ theorem mellin_log_one_add_mul {a : ℂ} (ha : a ∈ slitPlane) {s : ℂ} (hs0 :
             this.tendsto.mono_left nhdsWithin_le_nhds
         simpa using (h.const_mul K).div_const ‖s‖)
     (by
-      show Tendsto (fun t : ℝ => Complex.log (1 + a * t) * ((t : ℂ) ^ s / s)) _ _
       refine squeeze_zero_norm' (a := fun t : ℝ => K * (2 / ε) * t ^ (ε + s.re) / ‖s‖) ?_ ?_
       · filter_upwards [eventually_ge_atTop 1] with t ht
         have ht0 : (0 : ℝ) < t := by linarith

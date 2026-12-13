@@ -95,7 +95,6 @@ private theorem turningPointPartialSum_add_error_ode {ψ : ℝ → ℂ} {A B : �
   have hv : (v : ℂ) ^ 3 = (u : ℂ) ^ 2 := by exact_mod_cast hscale
   have hres := turningPointPartialSum_residual hD hcoeff hC hCode
     (ofReal_ne_zero.mpr hu.ne') hv n hx
-  change deriv (deriv T) x - ((u : ℂ) ^ 2 * (x : ℂ) + ψ x) * T x = _ at hres
   rw [hdd.deriv, hODE x hx, hscale]
   push_cast
   dsimp only [W]

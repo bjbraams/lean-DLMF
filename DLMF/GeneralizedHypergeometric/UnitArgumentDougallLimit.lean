@@ -80,7 +80,6 @@ private theorem dougallRisingRatio_norm_le (a s : ℂ) (N k : ℕ) (hN₀ : 0 < 
       field_simp [hd₀]
       dsimp only [d]
       ring
-    change ‖(a + s + (N : ℂ) + j) / d‖ ≤ _
     rw [hform]
     calc
       _ ≤ 1 + ‖s - 1‖ / ‖d‖ := by

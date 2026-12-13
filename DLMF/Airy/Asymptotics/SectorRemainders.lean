@@ -771,7 +771,6 @@ theorem DerivativeRemainders.envelope_gap {x : ℝ} (hx : 0 < x) :
   have hmain : (22/7:ℝ)*(52/225) ≤ T*u*D := by
     rw [← sub_nonneg, he]
     exact div_nonneg hpoly (pow_nonneg hu.le 5)
-  change (52/225:ℝ) ≤ Real.exp (2*z)*u/π*D
   rw [div_mul_eq_mul_div, le_div_iff₀ Real.pi_pos]
   calc (52/225:ℝ)*π ≤ (22/7:ℝ)*(52/225) := by nlinarith [Real.pi_lt_d6]
     _ ≤ T*u*D := hmain
@@ -837,7 +836,6 @@ theorem airyBiDeriv_bound {x : ℝ} (hx : 0 < x) :
   have hR0 : 0 ≤ P*(1+(287/1152:ℝ)/airyZeta x) := by positivity
   have hresult : DLMF.Airy.Real.airyBiDeriv x ≤ P*(1+(287/1152:ℝ)/airyZeta x) := by nlinarith
   refine hresult.trans ?_
-  change P*(1+(287/1152:ℝ)/airyZeta x) ≤ P*(1+(π/2+1)*7/(72*airyZeta x))
   have he : (π/2+1)*7/(72*airyZeta x) = ((π/2+1)*7/72)/airyZeta x := by ring
   rw [he]
   apply mul_le_mul_of_nonneg_left _ hP0.le

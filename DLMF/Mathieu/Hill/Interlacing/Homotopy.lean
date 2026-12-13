@@ -78,7 +78,6 @@ private theorem hillScaled_operator_diff_le {Q : ℝ → ℝ}
     rw [hillPotentialOperator_scaled hQ t, hillPotentialOperator_scaled hQ s]
     simp only [smul_apply, ofReal_sub, sub_smul, V]
     abel
-  change (⟪x, A t a - A s a⟫_ℂ).re ≤ (|t - s| * ‖V‖) * ‖x‖ ^ 2
   rw [he]
   calc
     _ ≤ ‖⟪x, ((s - t : ℝ) : ℂ) • V x⟫_ℂ‖ := Complex.re_le_norm _

@@ -532,6 +532,307 @@ private lemma cos_sum_identity {F : Finset ℕ} {A : ℕ → ℝ} {f : ℂ → �
   linear_combination -h
 
 
+/-- The normalization 28.31.12 of a finite cosine sum, in terms of its coefficients:
+`∑ a_k² w_k = 1` with `w_0 = 2` and `w_k = 1` otherwise. -/
+private lemma sum_sq_mul_eq_one_of_normalized_cos {F : Finset ℕ} {a : ℕ → ℝ} {f : ℂ → ℂ}
+    (hf : ∀ x : ℝ, f x = ((∑ k ∈ F, a k * Real.cos (k * x) : ℝ) : ℂ))
+    (h : (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, f x ^ 2 = 1) :
+    ∑ k ∈ F, a k ^ 2 * (if k = 0 then 2 else 1) = 1 := by
+  have hp := Real.pi_pos
+  simp_rw [hf, ← Complex.ofReal_pow, intervalIntegral.integral_ofReal,
+    integral_sum_cos_sq] at h
+  have h' : ∑ k ∈ F, a k ^ 2 * (if k = 0 then 2 * Real.pi else Real.pi) = Real.pi := by
+    have : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast hp.ne'
+    field_simp at h
+    exact_mod_cast h
+  have e : ∀ k, a k ^ 2 * (if k = 0 then 2 * Real.pi else Real.pi) =
+      Real.pi * (a k ^ 2 * if k = 0 then 2 else 1) := fun k => by split_ifs <;> ring
+  simp_rw [e, ← Finset.mul_sum] at h'
+  exact (mul_eq_left₀ hp.ne').mp h'
+
+/-- The normalization 28.31.12 of a finite sine sum, in terms of its coefficients:
+`∑ a_k² = 1`. -/
+private lemma sum_sq_mul_eq_one_of_normalized_sin {F : Finset ℕ} (hF : 0 ∉ F) {a : ℕ → ℝ}
+    {f : ℂ → ℂ} (hf : ∀ x : ℝ, f x = ((∑ k ∈ F, a k * Real.sin (k * x) : ℝ) : ℂ))
+    (h : (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, f x ^ 2 = 1) :
+    ∑ k ∈ F, a k ^ 2 * 1 = 1 := by
+  have hp := Real.pi_pos
+  simp_rw [hf, ← Complex.ofReal_pow, intervalIntegral.integral_ofReal,
+    integral_sum_sin_sq F _ hF] at h
+  have h' : ∑ k ∈ F, a k ^ 2 * Real.pi = Real.pi := by
+    have : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast hp.ne'
+    field_simp at h
+    exact_mod_cast h
+  rw [← Finset.sum_mul, mul_comm] at h'
+  simpa using (mul_eq_left₀ hp.ne').mp h'
+
+/-- A finite sum `∑ a_k g_k` that is positive has a nonzero coefficient vector:
+`∑ |a_k| > 0`. -/
+private lemma sum_abs_pos_of_sum_mul_pos {F : Finset ℕ} {a g : ℕ → ℝ}
+    (h : 0 < ∑ k ∈ F, a k * g k) : 0 < ∑ k ∈ F, |a k| := by
+  refine lt_of_le_of_ne (Finset.sum_nonneg fun _ _ => abs_nonneg _) fun h0 => ?_
+  have : ∀ k ∈ F, a k = 0 := fun k hk => abs_eq_zero.mp
+    ((Finset.sum_eq_zero_iff_of_nonneg fun _ _ => abs_nonneg _).mp h0.symm k hk)
+  rw [Finset.sum_eq_zero fun k hk => by rw [this k hk, zero_mul]] at h
+  exact lt_irrefl _ h
+
+/-- Coefficient vectors on `F`, scaled to unit `ℓ¹` norm, have a convergent subsequence; the
+limit vector again has unit `ℓ¹` norm. -/
+private lemma exists_subseq_tendsto_div_sum_abs (F : Finset ℕ) {A : ℕ → ℕ → ℝ}
+    (hs : ∀ n, 0 < ∑ k ∈ F, |A n k|) :
+    ∃ (φ : ℕ → ℕ) (b : ℕ → ℝ), StrictMono φ ∧
+      (∀ k ∈ F, Tendsto (fun n => A (φ n) k / ∑ j ∈ F, |A (φ n) j|) atTop (𝓝 (b k))) ∧
+      ∑ k ∈ F, |b k| = 1 := by
+  classical
+  set Bv : ℕ → (F → ℝ) := fun n k => A n k / ∑ j ∈ F, |A n j|
+  have hBv : ∀ n, Bv n ∈ Metric.closedBall (0 : F → ℝ) 1 := by
+    intro n; rw [mem_closedBall_zero_iff, pi_norm_le_iff_of_nonneg zero_le_one]
+    intro k; rw [Real.norm_eq_abs, abs_div, abs_of_pos (hs n), div_le_one (hs n)]
+    exact Finset.single_le_sum (f := fun k => |A n k|) (fun _ _ => abs_nonneg _) k.2
+  obtain ⟨bv, -, φ, hφ, hlim⟩ := tendsto_subseq_of_bounded Metric.isBounded_closedBall hBv
+  set b : ℕ → ℝ := fun k => if h : k ∈ F then bv ⟨k, h⟩ else 0
+  have hB : ∀ k ∈ F,
+      Tendsto (fun n => A (φ n) k / ∑ j ∈ F, |A (φ n) j|) atTop (𝓝 (b k)) := by
+    intro k hk
+    have := tendsto_pi_nhds.mp hlim ⟨k, hk⟩
+    simpa [b, hk, Bv, Function.comp_def] using this
+  refine ⟨φ, b, hφ, hB, ?_⟩
+  have h1 : ∀ n, ∑ k ∈ F, abs (A (φ n) k / ∑ j ∈ F, |A (φ n) j|) = 1 := by
+    intro n; simp only [abs_div, abs_of_pos (hs _)]
+    rw [← Finset.sum_div]; exact div_self (hs _).ne'
+  have := tendsto_finsetSum F (fun k hk => (hB k hk).abs)
+  simp only [h1] at this
+  exact (tendsto_nhds_unique tendsto_const_nhds this).symm
+
+/-- **Passing Ince's equation to the limit.** Let the coefficients `B n` tend to `b` with
+`∑ |b_k| = 1`, where the functions `u_k` (`k ∈ F`) are linearly independent, and let
+`∑ B n k k² u_k = r_n + η_n ∑ B n k u_k` with `r_n → 0` pointwise. Then `η_n` converges to some
+`η₀` with `b_k (k² - η₀) = 0` for `k ∈ F`. -/
+private lemma exists_tendsto_eigenvalue {F : Finset ℕ} {u : ℕ → ℝ → ℝ}
+    (huniq : ∀ c : ℕ → ℝ, (∀ x, ∑ k ∈ F, c k * u k x = 0) → ∀ k ∈ F, c k = 0)
+    {B : ℕ → ℕ → ℝ} {b : ℕ → ℝ} (hB : ∀ k ∈ F, Tendsto (fun n => B n k) atTop (𝓝 (b k)))
+    (hb1 : ∑ k ∈ F, |b k| = 1) {η : ℕ → ℝ} {r : ℕ → ℝ → ℝ}
+    (hr : ∀ x, Tendsto (fun n => r n x) atTop (𝓝 0))
+    (hE : ∀ n x, ∑ k ∈ F, B n k * (k ^ 2 * u k x) = r n x + η n * ∑ k ∈ F, B n k * u k x) :
+    ∃ η₀, Tendsto η atTop (𝓝 η₀) ∧ ∀ k ∈ F, b k * ((k : ℝ) ^ 2 - η₀) = 0 := by
+  have hT : ∀ g : ℕ → ℝ, Tendsto (fun n => ∑ k ∈ F, B n k * g k) atTop
+      (𝓝 (∑ k ∈ F, b k * g k)) := fun g =>
+    tendsto_finsetSum F fun k hk => (hB k hk).mul_const _
+  obtain ⟨x₀, hx₀⟩ : ∃ x₀, ∑ k ∈ F, b k * u k x₀ ≠ 0 := by
+    by_contra h; push Not at h
+    rw [Finset.sum_eq_zero (fun k hk => by rw [huniq b h k hk, abs_zero])] at hb1
+    exact zero_ne_one hb1
+  set η₀ := (∑ k ∈ F, b k * (k ^ 2 * u k x₀)) / ∑ k ∈ F, b k * u k x₀
+  have hη : Tendsto η atTop (𝓝 η₀) := by
+    have hden := hT (fun k => u k x₀)
+    have hlim := ((hT (fun k => k ^ 2 * u k x₀)).sub (hr x₀)).div hden hx₀
+    rw [sub_zero] at hlim
+    refine hlim.congr' ?_
+    filter_upwards [hden.eventually_ne hx₀] with n hn
+    simp only [Pi.div_apply]
+    rw [div_eq_iff hn, hE n x₀]; ring
+  refine ⟨η₀, hη, huniq _ fun x => ?_⟩
+  have e := tendsto_nhds_unique ((hT (fun k => k ^ 2 * u k x)).congr (fun n => hE n x))
+    ((hr x).add (hη.mul (hT fun k => u k x)))
+  rw [zero_add] at e
+  have : ∑ k ∈ F, b k * ((k : ℝ) ^ 2 - η₀) * u k x =
+      ∑ k ∈ F, b k * (k ^ 2 * u k x) - η₀ * ∑ k ∈ F, b k * u k x := by
+    rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun k _ => by ring
+  rw [this, e, sub_self]
+
+/-- If `b_k (k² - η) = 0` for `k ∈ F` and `∑ |b_k| = 1`, then `b` is supported at a single
+frequency `k₀ ∈ F` and `η = k₀²`. -/
+private lemma exists_single_of_mul_sq_sub_eq_zero {F : Finset ℕ} {b : ℕ → ℝ} {η : ℝ}
+    (hb1 : ∑ k ∈ F, |b k| = 1) (h : ∀ k ∈ F, b k * ((k : ℝ) ^ 2 - η) = 0) :
+    ∃ k₀ ∈ F, b k₀ ≠ 0 ∧ η = (k₀ : ℝ) ^ 2 ∧ ∀ k ∈ F, k ≠ k₀ → b k = 0 := by
+  obtain ⟨k₀, hk₀F, hbk₀⟩ : ∃ k ∈ F, b k ≠ 0 := by
+    by_contra h0; push Not at h0
+    rw [Finset.sum_eq_zero (fun k hk => by rw [h0 k hk, abs_zero])] at hb1
+    exact zero_ne_one hb1
+  have hη : η = (k₀ : ℝ) ^ 2 := by
+    rcases mul_eq_zero.mp (h k₀ hk₀F) with h' | h'
+    · exact absurd h' hbk₀
+    · linarith
+  refine ⟨k₀, hk₀F, hbk₀, hη, fun k hk hne => ?_⟩
+  rcases mul_eq_zero.mp (h k hk) with h' | h'
+  · exact h'
+  · rw [hη, sub_eq_zero] at h'
+    have h2 : k ^ 2 = k₀ ^ 2 := by exact_mod_cast h'
+    exact absurd (Nat.pow_left_injective two_ne_zero h2) hne
+
+/-- **The subsequence step.** Let `A n` be the coefficients of finite sums `∑ A n k u_k` over `F`,
+with linearly independent `u_k`, satisfying Ince's equation in the form
+`∑ A n k k² u_k = ξ_n (w ∑ A n k k v_k - q ∑ A n k u_k) + η_n ∑ A n k u_k` with `ξ_n → 0`.
+Then along a subsequence the coefficient vectors scaled to unit `ℓ¹` norm converge to a vector
+`b` supported at a single frequency `k₀`, and `η_n → k₀²`. -/
+private lemma exists_subseq_tendsto_single {F : Finset ℕ} {u v : ℕ → ℝ → ℝ} {w q : ℝ → ℝ}
+    (huniq : ∀ c : ℕ → ℝ, (∀ x, ∑ k ∈ F, c k * u k x = 0) → ∀ k ∈ F, c k = 0)
+    {A : ℕ → ℕ → ℝ} (hs : ∀ n, 0 < ∑ k ∈ F, |A n k|) {ξ η : ℕ → ℝ}
+    (hξ : Tendsto ξ atTop (𝓝 0))
+    (hE : ∀ n x, ∑ k ∈ F, A n k * k ^ 2 * u k x =
+      ξ n * (w x * ∑ k ∈ F, A n k * k * v k x - q x * ∑ k ∈ F, A n k * u k x) +
+        η n * ∑ k ∈ F, A n k * u k x) :
+    ∃ (φ : ℕ → ℕ) (b : ℕ → ℝ) (k₀ : ℕ), StrictMono φ ∧
+      (∀ k ∈ F, Tendsto (fun n => A (φ n) k / ∑ j ∈ F, |A (φ n) j|) atTop (𝓝 (b k))) ∧
+      k₀ ∈ F ∧ b k₀ ≠ 0 ∧ Tendsto (fun n => η (φ n)) atTop (𝓝 ((k₀ : ℝ) ^ 2)) ∧
+      ∀ k ∈ F, k ≠ k₀ → b k = 0 := by
+  obtain ⟨φ, b, hφ, hB, hb1⟩ := exists_subseq_tendsto_div_sum_abs F hs
+  set B : ℕ → ℕ → ℝ := fun n k => A (φ n) k / ∑ j ∈ F, |A (φ n) j|
+  have hdiv : ∀ n (g : ℕ → ℝ), ∑ k ∈ F, B n k * g k =
+      (∑ k ∈ F, A (φ n) k * g k) / ∑ j ∈ F, |A (φ n) j| := by
+    intro n g; rw [Finset.sum_div]; exact Finset.sum_congr rfl fun k _ => by simp only [B]; ring
+  have hT : ∀ g : ℕ → ℝ, Tendsto (fun n => ∑ k ∈ F, B n k * g k) atTop
+      (𝓝 (∑ k ∈ F, b k * g k)) := fun g =>
+    tendsto_finsetSum F fun k hk => (hB k hk).mul_const _
+  set r : ℕ → ℝ → ℝ := fun n x => ξ (φ n) *
+    (w x * ∑ k ∈ F, B n k * (k * v k x) - q x * ∑ k ∈ F, B n k * u k x)
+  have hr : ∀ x, Tendsto (fun n => r n x) atTop (𝓝 0) := fun x => by
+    have := (hξ.comp hφ.tendsto_atTop).mul
+      (((hT fun k => k * v k x).const_mul (w x)).sub ((hT fun k => u k x).const_mul (q x)))
+    rw [zero_mul] at this
+    exact this
+  have hE' : ∀ n x, ∑ k ∈ F, B n k * (k ^ 2 * u k x) =
+      r n x + η (φ n) * ∑ k ∈ F, B n k * u k x := by
+    intro n x
+    have hS := (hs (φ n)).ne'
+    simp only [r]
+    rw [hdiv n (fun k => k ^ 2 * u k x), hdiv n (fun k => k * v k x), hdiv n (fun k => u k x)]
+    simp only [← mul_assoc]
+    rw [hE (φ n) x]
+    field_simp
+  obtain ⟨η₀, hη, hcoef⟩ := exists_tendsto_eigenvalue huniq hB hb1 hr hE'
+  obtain ⟨k₀, hk₀F, hbk₀, rfl, hbz⟩ := exists_single_of_mul_sq_sub_eq_zero hb1 hcoef
+  exact ⟨φ, b, k₀, hφ, hB, hk₀F, hbk₀, hη, hbz⟩
+
+/-- **Zero count of a perturbed mode.** If `b` is supported at `k₀ ∈ F` and
+`∑ (k + 1) |B_k - b_k| < |b_{k₀}| / 4`, then `∑ B_k cos(kx - θπ)` has exactly `k₀` zeros in
+`[0, π)` (`θ = 0`: cosine sums; `θ = ½`: sine sums, with `k₀ ≥ 1`). -/
+private lemma ncard_zeros_sum_cos_sub_eq {F : Finset ℕ} {B b : ℕ → ℝ} {k₀ : ℕ} {θ : ℝ}
+    (hθ : θ = 0 ∨ θ = 1 / 2) (hθk : θ = 1 / 2 → 1 ≤ k₀) (hk₀F : k₀ ∈ F)
+    (hbz : ∀ k ∈ F, k ≠ k₀ → b k = 0)
+    (hδ : ∑ k ∈ F, ((k : ℝ) + 1) * |B k - b k| < |b k₀| / 4) :
+    {x | x ∈ Ico 0 Real.pi ∧ ∑ k ∈ F, B k * Real.cos (k * x - θ * Real.pi) = 0}.ncard =
+      k₀ := by
+  set δ := ∑ k ∈ F, ((k : ℝ) + 1) * |B k - b k|
+  set G : ℝ → ℝ := fun x => ∑ k ∈ F, B k * Real.cos (k * x - θ * Real.pi)
+  have hδn : ∀ g : ℕ → ℝ, (∀ k, |g k| ≤ (k : ℝ) + 1) →
+      |∑ k ∈ F, B k * g k - b k₀ * g k₀| ≤ δ := by
+    intro g hg
+    rw [← Finset.sum_eq_single (f := fun k => b k * g k) k₀
+      (fun k hk hne => by rw [hbz k hk hne, zero_mul])
+      (fun h => absurd hk₀F h), ← Finset.sum_sub_distrib]
+    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun k _ => ?_)
+    rw [← sub_mul, abs_mul, mul_comm]
+    exact mul_le_mul_of_nonneg_right (hg k) (abs_nonneg _)
+  have h1 : ∀ x, |G x - b k₀ * Real.cos (k₀ * x - θ * Real.pi)| ≤ δ := fun x =>
+    hδn (fun k => Real.cos (k * x - θ * Real.pi)) fun k => by
+      have := Real.abs_cos_le_one (k * x - θ * Real.pi); linarith
+  rcases Nat.eq_zero_or_pos k₀ with rfl | hpos
+  · obtain rfl : θ = 0 := hθ.resolve_right fun h => by have := hθk h; omega
+    have : {x | x ∈ Ico 0 Real.pi ∧ G x = 0} = ∅ := by
+      refine Set.eq_empty_of_forall_notMem fun x ⟨_, hx⟩ => ?_
+      have := h1 x
+      simp only [CharP.cast_eq_zero, zero_mul, sub_zero, Real.cos_zero, mul_one, hx,
+        zero_sub, abs_neg] at this
+      linarith [abs_nonneg (b 0)]
+    rw [this, Set.ncard_empty]
+  have hg : ∀ x, HasDerivAt G (∑ k ∈ F, B k * -(k * Real.sin (k * x - θ * Real.pi))) x := by
+    intro x
+    refine HasDerivAt.fun_sum fun k _ => ?_
+    have := ((((hasDerivAt_id' x).const_mul (k : ℝ)).sub_const (θ * Real.pi)).cos).const_mul
+      (B k)
+    convert this using 1; ring
+  have h2 : ∀ x, |∑ k ∈ F, B k * -(k * Real.sin (k * x - θ * Real.pi)) +
+      b k₀ * k₀ * Real.sin (k₀ * x - θ * Real.pi)| ≤ δ := by
+    intro x
+    have := hδn (fun k => -(k * Real.sin (k * x - θ * Real.pi))) fun k => by
+      rw [abs_neg, abs_mul, Nat.abs_cast]
+      have := Real.abs_sin_le_one (k * x - θ * Real.pi)
+      nlinarith [Nat.cast_nonneg (α := ℝ) k]
+    convert this using 2; ring
+  have hend : θ = 1 / 2 → G 0 = 0 ∧ G Real.pi = 0 := by
+    rintro rfl
+    refine ⟨Finset.sum_eq_zero fun k _ => ?_, Finset.sum_eq_zero fun k _ => ?_⟩
+    · rw [show (k : ℝ) * 0 - 1 / 2 * Real.pi = -(Real.pi / 2) by ring, Real.cos_neg,
+        Real.cos_pi_div_two, mul_zero]
+    · rw [show (k : ℝ) * Real.pi - 1 / 2 * Real.pi = k * Real.pi - Real.pi / 2 by ring,
+        Real.cos_sub_pi_div_two, Real.sin_nat_mul_pi, mul_zero]
+  exact ncard_zeros_eq hpos hθ (by linarith) hg h1 h2 hend
+
+/-- Eventual zero count along convergent coefficients: if `B n → b` with `b` supported at
+`k₀ ∈ F`, then eventually `∑ B n k cos(kx - θπ)` has exactly `k₀` zeros in `[0, π)`. -/
+private lemma eventually_ncard_zeros_sum_cos_sub_eq {F : Finset ℕ} {B : ℕ → ℕ → ℝ}
+    {b : ℕ → ℝ} {k₀ : ℕ} {θ : ℝ} (hθ : θ = 0 ∨ θ = 1 / 2) (hθk : θ = 1 / 2 → 1 ≤ k₀)
+    (hk₀F : k₀ ∈ F) (hbk₀ : b k₀ ≠ 0) (hbz : ∀ k ∈ F, k ≠ k₀ → b k = 0)
+    (hB : ∀ k ∈ F, Tendsto (fun n => B n k) atTop (𝓝 (b k))) :
+    ∀ᶠ n in atTop, {x | x ∈ Ico 0 Real.pi ∧
+      ∑ k ∈ F, B n k * Real.cos (k * x - θ * Real.pi) = 0}.ncard = k₀ := by
+  have hδ : Tendsto (fun n => ∑ k ∈ F, ((k : ℝ) + 1) * |B n k - b k|) atTop (𝓝 0) := by
+    simpa using tendsto_finsetSum F
+      (fun k hk => (((hB k hk).sub_const (b k)).abs).const_mul ((k : ℝ) + 1))
+  have := abs_pos.mpr hbk₀
+  filter_upwards [hδ.eventually (gt_mem_nhds (show 0 < |b k₀| / 4 by positivity))] with n hn
+  exact ncard_zeros_sum_cos_sub_eq hθ hθk hk₀F hbz hn
+
+/-- **The sign of the limit mode.** If `∑ A n k g_k > 0` for all `n`, the `ℓ¹`-normalized
+coefficients converge to `b` supported at `k₀`, and `g_{k₀} > 0`, then `b_{k₀} > 0`. -/
+private lemma pos_of_forall_sum_mul_pos {F : Finset ℕ} {A : ℕ → ℕ → ℝ}
+    (hs : ∀ n, 0 < ∑ k ∈ F, |A n k|) {b : ℕ → ℝ} {k₀ : ℕ} (hk₀F : k₀ ∈ F) (hbk₀ : b k₀ ≠ 0)
+    (hbz : ∀ k ∈ F, k ≠ k₀ → b k = 0)
+    (hB : ∀ k ∈ F, Tendsto (fun n => A n k / ∑ j ∈ F, |A n j|) atTop (𝓝 (b k)))
+    {g : ℕ → ℝ} (hg : 0 < g k₀) (hpos : ∀ n, 0 < ∑ k ∈ F, A n k * g k) : 0 < b k₀ := by
+  have hT := tendsto_finsetSum F fun k hk => (hB k hk).mul_const (g k)
+  rw [Finset.sum_eq_single k₀ (fun k hk hne => by rw [hbz k hk hne, zero_mul])
+    (fun h => absurd hk₀F h)] at hT
+  have hle := ge_of_tendsto' hT fun n => by
+    simp_rw [div_mul_eq_mul_div, ← Finset.sum_div]
+    exact (div_pos (hpos n) (hs n)).le
+  rcases lt_or_gt_of_ne hbk₀ with h | h
+  · nlinarith
+  · exact h
+
+/-- **Fixing the scale by the normalization.** If the coefficients `A n` satisfy the Parseval
+normalization `∑ A n k ² w_k = 1` with weights `w_k > 0`, and their `ℓ¹`-normalizations
+converge to `b` supported at `m` with `b_m > 0`, then `∑ A n k u_k → u_m / √w_m`. -/
+private lemma tendsto_sum_mul_of_parseval {F : Finset ℕ} {A : ℕ → ℕ → ℝ}
+    (hs : ∀ n, 0 < ∑ k ∈ F, |A n k|) {b : ℕ → ℝ} {m : ℕ} (hmF : m ∈ F) (hbm : 0 < b m)
+    (hbz : ∀ k ∈ F, k ≠ m → b k = 0)
+    (hB : ∀ k ∈ F, Tendsto (fun n => A n k / ∑ j ∈ F, |A n j|) atTop (𝓝 (b k)))
+    {w : ℕ → ℝ} (hw : ∀ k, 0 < w k) (hP : ∀ n, ∑ k ∈ F, A n k ^ 2 * w k = 1) (u : ℕ → ℝ) :
+    Tendsto (fun n => ∑ k ∈ F, A n k * u k) atTop (𝓝 (u m / Real.sqrt (w m))) := by
+  set S : ℕ → ℝ := fun n => ∑ k ∈ F, |A n k|
+  set B : ℕ → ℕ → ℝ := fun n k => A n k / S n
+  have hcol : ∀ g : ℕ → ℝ, ∑ k ∈ F, b k * g k = b m * g m := fun g =>
+    Finset.sum_eq_single m (fun k hk hne => by rw [hbz k hk hne, zero_mul])
+      (fun h => absurd hmF h)
+  have hN : ∀ n, ∑ k ∈ F, B n k * (B n k * w k) = (1 / S n) ^ 2 := by
+    intro n
+    have : S n ≠ 0 := (hs n).ne'
+    rw [div_pow, one_pow, ← hP n, Finset.sum_div]
+    exact Finset.sum_congr rfl fun k _ => by simp only [B]; field_simp
+  have hNl : Tendsto (fun n => ∑ k ∈ F, B n k * (B n k * w k)) atTop
+      (𝓝 (b m * (b m * w m))) := by
+    rw [← hcol (fun k => b k * w k)]
+    exact tendsto_finsetSum F fun k hk => (hB k hk).mul ((hB k hk).mul_const _)
+  have hpos : 0 < b m * (b m * w m) := by have := hw m; positivity
+  have es : S = fun n => 1 / Real.sqrt (∑ k ∈ F, B n k * (B n k * w k)) := funext fun n => by
+    rw [hN, Real.sqrt_sq (one_div_pos.mpr (hs n)).le, one_div_one_div]
+  have hSl : Tendsto S atTop (𝓝 (1 / Real.sqrt (b m * (b m * w m)))) := by
+    rw [es]; exact tendsto_const_nhds.div hNl.sqrt (Real.sqrt_ne_zero'.mpr hpos)
+  have hval : ∀ n, ∑ k ∈ F, A n k * u k = S n * ∑ k ∈ F, B n k * u k := fun n => by
+    rw [Finset.mul_sum]
+    have : S n ≠ 0 := (hs n).ne'
+    exact Finset.sum_congr rfl fun k _ => by simp only [B]; field_simp
+  have hTu : Tendsto (fun n => ∑ k ∈ F, B n k * u k) atTop (𝓝 (b m * u m)) := by
+    rw [← hcol u]; exact tendsto_finsetSum F fun k hk => (hB k hk).mul_const (u k)
+  simp_rw [hval]
+  convert hSl.mul hTu using 2
+  rw [show b m * (b m * w m) = b m ^ 2 * w m by ring, Real.sqrt_mul (sq_nonneg _),
+    Real.sqrt_sq hbm.le]
+  have := Real.sqrt_pos.mpr (hw m)
+  field_simp
+
 /-- The subsequence step for `a_p^m` and `C_p^m` as `ξ → 0`. -/
 private lemma exists_subseq_tendsto_cos {p m : ℕ}
     (hC : ∀ ξ : ℝ, IsInceCosSpec p m ξ)
@@ -540,226 +841,46 @@ private lemma exists_subseq_tendsto_cos {p m : ℕ}
       ∀ x : ℝ, Tendsto (fun n => inceC p m x (ξs (φ n))) atTop
         (𝓝 ((Real.cos (m * x) / Real.sqrt (if m = 0 then 2 else 1) : ℝ) : ℂ)) := by
   classical
-  have hp := Real.pi_pos
   set F := inceFrequencies p
   choose A hA using fun n => (hC (ξs n)).isPoly
   have hA : ∀ n z, inceC p m z (ξs n) = ∑ k ∈ F, (A n k : ℂ) * Complex.cos (k * z) :=
     fun n z => hA n z
-  set s : ℕ → ℝ := fun n => ∑ k ∈ F, |A n k|
   have hreal : ∀ n (x : ℝ),
       inceC p m x (ξs n) = ((∑ k ∈ F, A n k * Real.cos (k * x) : ℝ) : ℂ) := by
     intro n x; rw [hA n]; push_cast; rfl
-  have hs : ∀ n, 0 < s n := by
+  have hpos : ∀ n, 0 < ∑ k ∈ F, A n k * Real.cos (k * 0) := by
     intro n
-    refine lt_of_le_of_ne (Finset.sum_nonneg fun _ _ => abs_nonneg _) (fun h => ?_)
-    have h0 : ∀ k ∈ F, A n k = 0 := fun k hk => abs_eq_zero.mp
-      ((Finset.sum_eq_zero_iff_of_nonneg (fun _ _ => abs_nonneg _)).mp h.symm k hk)
-    have := (hC (ξs n)).pos
+    have h := (hC (ξs n)).pos
     have e := hreal n 0
-    rw [Finset.sum_eq_zero (fun k hk => by rw [h0 k hk, zero_mul])] at e
-    push_cast at e
-    rw [e] at this; simp at this
-  set Bv : ℕ → (F → ℝ) := fun n k => A n k / s n
-  have hBv : ∀ n, Bv n ∈ Metric.closedBall (0 : F → ℝ) 1 := by
-    intro n; rw [mem_closedBall_zero_iff, pi_norm_le_iff_of_nonneg zero_le_one]
-    intro k; rw [Real.norm_eq_abs, abs_div, abs_of_pos (hs n), div_le_one (hs n)]
-    exact Finset.single_le_sum (f := fun k => |A n k|) (fun _ _ => abs_nonneg _) k.2
-  obtain ⟨bv, -, φ, hφ, hlim⟩ := tendsto_subseq_of_bounded Metric.isBounded_closedBall hBv
-  set b : ℕ → ℝ := fun k => if h : k ∈ F then bv ⟨k, h⟩ else 0
-  set B : ℕ → ℕ → ℝ := fun n k => A (φ n) k / s (φ n)
-  have hB : ∀ k ∈ F, Tendsto (fun n => B n k) atTop (𝓝 (b k)) := by
-    intro k hk
-    have := tendsto_pi_nhds.mp hlim ⟨k, hk⟩
-    simpa [b, hk, Bv, B, Function.comp_def] using this
-  have hsum1 : ∑ k ∈ F, |b k| = 1 := by
-    have h1 : ∀ n, ∑ k ∈ F, |B n k| = 1 := by
-      intro n; simp only [B, abs_div, abs_of_pos (hs _)]
-      rw [← Finset.sum_div]; exact div_self (hs _).ne'
-    have := tendsto_finsetSum F (fun k hk => (hB k hk).abs)
-    simp only [h1] at this
-    exact (tendsto_nhds_unique tendsto_const_nhds this).symm
-  have hdiv : ∀ n (g : ℕ → ℝ), ∑ k ∈ F, B n k * g k = (∑ k ∈ F, A (φ n) k * g k) / s (φ n) := by
-    intro n g; rw [Finset.sum_div]; exact Finset.sum_congr rfl fun k _ => by simp only [B]; ring
-  have hE : ∀ n (x : ℝ), ∑ k ∈ F, B n k * (k ^ 2 * Real.cos (k * x)) =
-      -(ξs (φ n) * Real.sin (2 * x)) * ∑ k ∈ F, B n k * (k * Real.sin (k * x)) +
-        (inceA p m (ξs (φ n)) - p * ξs (φ n) * Real.cos (2 * x)) *
-          ∑ k ∈ F, B n k * Real.cos (k * x) := by
-    intro n x
-    have h := cos_sum_identity (hA (φ n)) (hC (ξs (φ n))).isInceSolution x
-    rw [hdiv, hdiv, hdiv n (fun k => Real.cos (k * x))]
-    simp only [← mul_assoc]
-    rw [h]; field_simp
-  have hξφ : Tendsto (fun n => ξs (φ n)) atTop (𝓝 0) := hξ.comp hφ.tendsto_atTop
-  have hT : ∀ g : ℕ → ℝ, Tendsto (fun n => ∑ k ∈ F, B n k * g k) atTop
-      (𝓝 (∑ k ∈ F, b k * g k)) := fun g =>
-    tendsto_finsetSum F fun k hk => (hB k hk).mul_const _
-  obtain ⟨x₀, hx₀⟩ : ∃ x₀ : ℝ, ∑ k ∈ F, b k * Real.cos (k * x₀) ≠ 0 := by
-    by_contra h; push Not at h
-    rw [Finset.sum_eq_zero (fun k hk => by rw [eq_zero_of_sum_cos h hk, abs_zero])] at hsum1
-    exact zero_ne_one hsum1
-  set ηs := (∑ k ∈ F, b k * (k ^ 2 * Real.cos (k * x₀))) / ∑ k ∈ F, b k * Real.cos (k * x₀)
-  have hη : Tendsto (fun n => inceA p m (ξs (φ n))) atTop (𝓝 ηs) := by
-    have hden := hT (fun k => Real.cos (k * x₀))
-    have hlimit := (((hT (fun k => k ^ 2 * Real.cos (k * x₀))).add
-      ((hξφ.mul_const (Real.sin (2 * x₀))).mul (hT (fun k => k * Real.sin (k * x₀))))).div
-        hden hx₀).add ((hξφ.const_mul (p : ℝ)).mul_const (Real.cos (2 * x₀)))
-    simp only [zero_mul, add_zero, mul_zero] at hlimit
-    refine hlimit.congr' ?_
-    filter_upwards [hden.eventually_ne hx₀] with n hn
-    have := hE n x₀
-    simp only [Pi.div_apply]
-    rw [div_add' _ _ _ hn, div_eq_iff hn]
-    simp only [← mul_assoc] at this ⊢
-    linear_combination this
-  have hlimid : ∀ x : ℝ, ∑ k ∈ F, (b k * k ^ 2 - ηs * b k) * Real.cos (k * x) = 0 := by
-    intro x
-    have L := (hT (fun k => k ^ 2 * Real.cos (k * x))).congr (fun n => hE n x)
-    have R := ((hξφ.mul_const (Real.sin (2 * x))).neg.mul
-      (hT (fun k => k * Real.sin (k * x)))).add
-        ((hη.sub ((hξφ.const_mul (p : ℝ)).mul_const (Real.cos (2 * x)))).mul
-          (hT (fun k => Real.cos (k * x))))
-    have e := tendsto_nhds_unique L R
-    simp only [zero_mul, neg_zero, mul_zero, sub_zero, zero_add] at e
-    simp only [sub_mul, Finset.sum_sub_distrib, mul_assoc, ← Finset.mul_sum]
-    rw [e]; ring
-  obtain ⟨k₀, hk₀F, hbk₀⟩ : ∃ k ∈ F, b k ≠ 0 := by
-    by_contra h; push Not at h
-    rw [Finset.sum_eq_zero (fun k hk => by rw [h k hk, abs_zero])] at hsum1
-    exact zero_ne_one hsum1
-  have hcoef : ∀ k ∈ F, b k * ((k : ℝ) ^ 2 - ηs) = 0 := fun k hk => by
-    have := eq_zero_of_sum_cos hlimid hk; linear_combination this
-  have hηs : ηs = (k₀ : ℝ) ^ 2 := by
-    rcases mul_eq_zero.mp (hcoef k₀ hk₀F) with h | h
-    · exact absurd h hbk₀
-    · linarith
-  have hbz : ∀ k ∈ F, k ≠ k₀ → b k = 0 := by
-    intro k hk hne
-    rcases mul_eq_zero.mp (hcoef k hk) with h | h
-    · exact h
-    · rw [hηs, sub_eq_zero] at h
-      have h2 : k ^ 2 = k₀ ^ 2 := by exact_mod_cast h
-      exact absurd (Nat.pow_left_injective two_ne_zero h2) hne
-  have hcol : ∀ g : ℕ → ℝ, ∑ k ∈ F, b k * g k = b k₀ * g k₀ := fun g =>
-    Finset.sum_eq_single k₀ (fun k hk hne => by rw [hbz k hk hne, zero_mul])
-      (fun h => absurd hk₀F h)
-  set δ : ℕ → ℝ := fun n => ∑ k ∈ F, ((k : ℝ) + 1) * |B n k - b k|
-  have hδ : Tendsto δ atTop (𝓝 0) := by
-    have := tendsto_finsetSum F
-      (fun k hk => (((hB k hk).sub_const (b k)).abs).const_mul ((k : ℝ) + 1))
-    simpa using this
-  have hb0 : 0 < |b k₀| := abs_pos.mpr hbk₀
+    rw [Complex.ofReal_zero] at e
+    rwa [e, Complex.ofReal_re] at h
+  have hs := fun n => sum_abs_pos_of_sum_mul_pos (hpos n)
+  obtain ⟨φ, b, k₀, -, hB, hk₀F, hbk₀, hη, hbz⟩ := exists_subseq_tendsto_single
+    (u := fun k x => Real.cos (k * x)) (v := fun k x => Real.sin (k * x))
+    (w := fun x => -Real.sin (2 * x)) (q := fun x => p * Real.cos (2 * x))
+    (η := fun n => inceA p m (ξs n)) (fun c hc k hk => eq_zero_of_sum_cos hc hk) hs hξ
+    fun n x => by
+      linear_combination cos_sum_identity (hA n) (hC (ξs n)).isInceSolution x
   have hmk : m = k₀ := by
-    obtain ⟨n, hn⟩ := (hδ.eventually (gt_mem_nhds (show 0 < |b k₀| / 4 by positivity))).exists
+    obtain ⟨n, hn⟩ := (eventually_ncard_zeros_sum_cos_sub_eq (θ := 0) (Or.inl rfl)
+      (by norm_num) hk₀F hbk₀ hbz hB).exists
     have hz := (hC (ξs (φ n))).zerosIco_eq
-    set G : ℝ → ℝ := fun x => ∑ k ∈ F, B n k * Real.cos (k * x)
-    have hZ : {x : ℝ | x ∈ Ico 0 Real.pi ∧ inceC p m x (ξs (φ n)) = 0} =
-        {x | x ∈ Ico 0 Real.pi ∧ G x = 0} := by
-      refine Set.ext fun x => and_congr_right fun _ => ?_
-      rw [hreal, Complex.ofReal_eq_zero]
-      simp only [G, hdiv n (fun k => Real.cos (k * x)), div_eq_zero_iff, (hs _).ne', or_false]
-    rw [zerosIco_def, hZ] at hz
-    have hδn : ∀ g : ℕ → ℝ, (∀ k, |g k| ≤ (k : ℝ) + 1) →
-        |∑ k ∈ F, B n k * g k - b k₀ * g k₀| ≤ δ n := by
-      intro g hg
-      rw [← hcol g, ← Finset.sum_sub_distrib]
-      refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun k _ => ?_)
-      rw [← sub_mul, abs_mul, mul_comm]
-      exact mul_le_mul_of_nonneg_right (hg k) (abs_nonneg _)
-    have h1 : ∀ x : ℝ, |G x - b k₀ * Real.cos (k₀ * x - 0 * Real.pi)| ≤ δ n := by
-      intro x
-      rw [zero_mul, sub_zero]
-      refine hδn (fun k => Real.cos (k * x)) fun k => ?_
-      have := Real.abs_cos_le_one (k * x); linarith
-    rcases Nat.eq_zero_or_pos k₀ with h0 | hpos
-    · subst h0
-      have : {x | x ∈ Ico 0 Real.pi ∧ G x = 0} = ∅ := by
-        refine Set.eq_empty_of_forall_notMem fun x ⟨_, hx⟩ => ?_
-        have := h1 x
-        simp only [CharP.cast_eq_zero, zero_mul, sub_zero, Real.cos_zero, mul_one, hx,
-          zero_sub, abs_neg] at this
-        linarith
-      rw [this, Set.ncard_empty] at hz
-      exact hz.symm
-    · have hg : ∀ x, HasDerivAt G (∑ k ∈ F, B n k * -(k * Real.sin (k * x))) x := by
-        intro x
-        refine HasDerivAt.fun_sum fun k _ => ?_
-        have := (((hasDerivAt_id' x).const_mul (k : ℝ)).cos).const_mul (B n k)
-        convert this using 1; ring
-      have h2 : ∀ x : ℝ, |∑ k ∈ F, B n k * -(k * Real.sin (k * x)) +
-          b k₀ * k₀ * Real.sin (k₀ * x - 0 * Real.pi)| ≤ δ n := by
-        intro x
-        rw [zero_mul, sub_zero]
-        have := hδn (fun k => -(k * Real.sin (k * x))) fun k => by
-          rw [abs_neg, abs_mul, Nat.abs_cast]
-          have := Real.abs_sin_le_one (k * x)
-          nlinarith [Nat.cast_nonneg (α := ℝ) k]
-        convert this using 2; ring
-      have := ncard_zeros_eq (θ := 0) hpos (Or.inl rfl) (by linarith) hg h1 h2 (by norm_num)
-      rw [this] at hz
-      exact hz.symm
+    rw [zerosIco_def] at hz
+    rw [← hz, ← hn]
+    congr 1; ext x
+    refine and_congr_right fun _ => ?_
+    simp only [hreal, Complex.ofReal_eq_zero, zero_mul, sub_zero, div_mul_eq_mul_div,
+      ← Finset.sum_div, div_eq_zero_iff, (hs _).ne', or_false]
   subst hmk
-  refine ⟨φ, hηs ▸ hη, fun x => ?_⟩
-  set c : ℕ → ℝ := fun k => if k = 0 then 2 else 1
-  have hc0 : 0 < c m := by simp only [c]; split_ifs <;> norm_num
-  -- the sign of `b m`
-  have hbpos : 0 < b m := by
-    have hpos : ∀ n, 0 < ∑ k ∈ F, B n k * Real.cos (k * 0) := by
-      intro n
-      have h := (hC (ξs (φ n))).pos
-      have e := hreal (φ n) 0
-      rw [Complex.ofReal_zero] at e
-      rw [e, Complex.ofReal_re] at h
-      rw [hdiv]; exact div_pos h (hs _)
-    have := ge_of_tendsto' (hT (fun k => Real.cos (k * 0))) fun n => (hpos n).le
-    rw [hcol] at this
-    simp only [mul_zero, Real.cos_zero, mul_one] at this
-    exact lt_of_le_of_ne this (Ne.symm hbk₀)
-  -- the normalization
-  have hN : ∀ n, s (φ n) ^ 2 * ∑ k ∈ F, B n k * (B n k * c k) = 1 := by
-    intro n
-    have h := (hC (ξs (φ n))).normalized
-    simp_rw [hreal, ← Complex.ofReal_pow, intervalIntegral.integral_ofReal,
-      integral_sum_cos_sq] at h
-    have h' : ∑ k ∈ F, A (φ n) k ^ 2 * (if k = 0 then 2 * Real.pi else Real.pi) = Real.pi := by
-      have : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast hp.ne'
-      field_simp at h
-      exact_mod_cast h
-    have e : ∑ k ∈ F, B n k * (B n k * c k) =
-        (∑ k ∈ F, A (φ n) k ^ 2 * (if k = 0 then 2 * Real.pi else Real.pi)) /
-          (Real.pi * s (φ n) ^ 2) := by
-      rw [Finset.sum_div]
-      refine Finset.sum_congr rfl fun k _ => ?_
-      have := (hs (φ n)).ne'
-      simp only [B, c]; split_ifs <;> field_simp
-    rw [e, h']
-    have := (hs (φ n)).ne'
-    field_simp
-  set Ns := ∑ k ∈ F, b k * (b k * c k)
-  have hNs : Ns = b m ^ 2 * c m := by simp only [Ns]; rw [hcol]; ring
-  have hNpos : 0 < Ns := by rw [hNs]; positivity
-  have hNl : Tendsto (fun n => ∑ k ∈ F, B n k * (B n k * c k)) atTop (𝓝 Ns) :=
-    tendsto_finsetSum F fun k hk => (hB k hk).mul ((hB k hk).mul_const _)
-  have es : ∀ n, s (φ n) = 1 / Real.sqrt (∑ k ∈ F, B n k * (B n k * c k)) := by
-    intro n
-    have h := hN n
-    have hsn := (hs (φ n)).ne'
-    have : ∑ k ∈ F, B n k * (B n k * c k) = (1 / s (φ n)) ^ 2 := by
-      rw [div_pow, one_pow, eq_div_iff (pow_ne_zero 2 hsn)]; linear_combination h
-    rw [this, Real.sqrt_sq (by have := hs (φ n); positivity)]; field_simp
-  have hsl : Tendsto (fun n => s (φ n)) atTop (𝓝 (1 / Real.sqrt Ns)) := by
-    simp_rw [es]
-    exact tendsto_const_nhds.div hNl.sqrt (Real.sqrt_ne_zero'.mpr hNpos)
-  have hval : ∀ n, inceC p m x (ξs (φ n)) =
-      ((s (φ n) * ∑ k ∈ F, B n k * Real.cos (k * x) : ℝ) : ℂ) := by
-    intro n
-    rw [hreal, hdiv n (fun k => Real.cos (k * x)), mul_div_cancel₀ _ (hs (φ n)).ne']
-  simp_rw [hval]
-  refine (Complex.continuous_ofReal.tendsto _).comp ?_
-  convert hsl.mul (hT (fun k => Real.cos (k * x))) using 2
-  rw [hcol, hNs, Real.sqrt_mul (by positivity), Real.sqrt_sq hbpos.le]
-  have := Real.sqrt_pos.mpr hc0
-  field_simp
-  rfl
+  refine ⟨φ, hη, fun x => ?_⟩
+  have hbpos := pos_of_forall_sum_mul_pos (fun n => hs (φ n)) hk₀F hbk₀ hbz hB
+    (g := fun k => Real.cos (k * 0)) (by simp) fun n => hpos (φ n)
+  have hP := fun n => sum_sq_mul_eq_one_of_normalized_cos
+    (f := fun z => inceC p m z (ξs (φ n))) (hreal (φ n)) (hC (ξs (φ n))).normalized
+  simp_rw [hreal]
+  exact (Complex.continuous_ofReal.tendsto _).comp (tendsto_sum_mul_of_parseval
+    (fun n => hs (φ n)) hk₀F hbpos hbz hB (fun k => by split_ifs <;> norm_num) hP
+    (fun k => Real.cos (k * x)))
 
 /-- Ince's equation for a sine sum, in terms of the coefficients, on the real line. -/
 private lemma sin_sum_identity {F : Finset ℕ} {A : ℕ → ℝ} {f : ℂ → ℂ} {ξ η : ℝ} {p : ℕ}
@@ -788,6 +909,7 @@ private lemma sin_sum_identity {F : Finset ℕ} {A : ℕ → ℝ} {f : ℂ → �
   simp only [Finset.sum_neg_distrib] at h
   linear_combination -h
 
+
 /-- The subsequence step for `b_p^m` and `S_p^m` as `ξ → 0`. -/
 private lemma exists_subseq_tendsto_sin {p m : ℕ}
     (hS : ∀ ξ : ℝ, IsInceSinSpec p m ξ)
@@ -796,7 +918,6 @@ private lemma exists_subseq_tendsto_sin {p m : ℕ}
       ∀ x : ℝ, Tendsto (fun n => inceS p m x (ξs (φ n))) atTop
         (𝓝 ((Real.sin (m * x) : ℝ) : ℂ)) := by
   classical
-  have hp := Real.pi_pos
   set F := (inceFrequencies p).erase 0
   have hF0 : 0 ∉ F := Finset.notMem_erase 0 _
   choose A hA using fun n => (hS (ξs n)).isPoly
@@ -804,220 +925,54 @@ private lemma exists_subseq_tendsto_sin {p m : ℕ}
     intro n z
     rw [Finset.sum_erase _ (by simp)]
     exact hA n z
-  set s : ℕ → ℝ := fun n => ∑ k ∈ F, |A n k|
   have hreal : ∀ n (x : ℝ),
       inceS p m x (ξs n) = ((∑ k ∈ F, A n k * Real.sin (k * x) : ℝ) : ℂ) := by
     intro n x; rw [hA n]; push_cast; rfl
-  have hder : ∀ n, deriv (fun z => inceS p m z (ξs n)) 0 = ((∑ k ∈ F, A n k * k : ℝ) : ℂ) := by
+  have hpos : ∀ n, 0 < ∑ k ∈ F, A n k * k := by
     intro n
+    have h := (hS (ξs n)).pos
     have hfe : (fun z => inceS p m z (ξs n)) =
         fun z => ∑ k ∈ F, (A n k : ℂ) * Complex.sin (k * z) := funext (hA n)
-    rw [hfe]
-    have : HasDerivAt (fun z : ℂ => ∑ k ∈ F, (A n k : ℂ) * Complex.sin (k * z))
+    have hd : HasDerivAt (fun z : ℂ => ∑ k ∈ F, (A n k : ℂ) * Complex.sin (k * z))
         (∑ k ∈ F, (A n k : ℂ) * (Complex.cos (k * 0) * (k * 1))) 0 :=
       HasDerivAt.fun_sum fun k _ =>
         (((hasDerivAt_id' (0 : ℂ)).const_mul (k : ℂ)).csin).const_mul (A n k : ℂ)
-    rw [this.deriv]; push_cast; simp
-  have hs : ∀ n, 0 < s n := by
-    intro n
-    refine lt_of_le_of_ne (Finset.sum_nonneg fun _ _ => abs_nonneg _) (fun h => ?_)
-    have h0 : ∀ k ∈ F, A n k = 0 := fun k hk => abs_eq_zero.mp
-      ((Finset.sum_eq_zero_iff_of_nonneg (fun _ _ => abs_nonneg _)).mp h.symm k hk)
-    have := (hS (ξs n)).pos
-    rw [hder, Finset.sum_eq_zero (fun k hk => by rw [h0 k hk, zero_mul])] at this
-    simp at this
-  set Bv : ℕ → (F → ℝ) := fun n k => A n k / s n
-  have hBv : ∀ n, Bv n ∈ Metric.closedBall (0 : F → ℝ) 1 := by
-    intro n; rw [mem_closedBall_zero_iff, pi_norm_le_iff_of_nonneg zero_le_one]
-    intro k; rw [Real.norm_eq_abs, abs_div, abs_of_pos (hs n), div_le_one (hs n)]
-    exact Finset.single_le_sum (f := fun k => |A n k|) (fun _ _ => abs_nonneg _) k.2
-  obtain ⟨bv, -, φ, hφ, hlim⟩ := tendsto_subseq_of_bounded Metric.isBounded_closedBall hBv
-  set b : ℕ → ℝ := fun k => if h : k ∈ F then bv ⟨k, h⟩ else 0
-  set B : ℕ → ℕ → ℝ := fun n k => A (φ n) k / s (φ n)
-  have hB : ∀ k ∈ F, Tendsto (fun n => B n k) atTop (𝓝 (b k)) := by
-    intro k hk
-    have := tendsto_pi_nhds.mp hlim ⟨k, hk⟩
-    simpa [b, hk, Bv, B, Function.comp_def] using this
-  have hsum1 : ∑ k ∈ F, |b k| = 1 := by
-    have h1 : ∀ n, ∑ k ∈ F, |B n k| = 1 := by
-      intro n; simp only [B, abs_div, abs_of_pos (hs _)]
-      rw [← Finset.sum_div]; exact div_self (hs _).ne'
-    have := tendsto_finsetSum F (fun k hk => (hB k hk).abs)
-    simp only [h1] at this
-    exact (tendsto_nhds_unique tendsto_const_nhds this).symm
-  have hdiv : ∀ n (g : ℕ → ℝ), ∑ k ∈ F, B n k * g k = (∑ k ∈ F, A (φ n) k * g k) / s (φ n) := by
-    intro n g; rw [Finset.sum_div]; exact Finset.sum_congr rfl fun k _ => by simp only [B]; ring
-  have hE : ∀ n (x : ℝ), ∑ k ∈ F, B n k * (k ^ 2 * Real.sin (k * x)) =
-      ξs (φ n) * Real.sin (2 * x) * ∑ k ∈ F, B n k * (k * Real.cos (k * x)) +
-        (inceB p m (ξs (φ n)) - p * ξs (φ n) * Real.cos (2 * x)) *
-          ∑ k ∈ F, B n k * Real.sin (k * x) := by
-    intro n x
-    have h := sin_sum_identity (hA (φ n)) (hS (ξs (φ n))).isInceSolution x
-    rw [hdiv, hdiv, hdiv n (fun k => Real.sin (k * x))]
-    simp only [← mul_assoc]
-    rw [h]; field_simp
-  have hξφ : Tendsto (fun n => ξs (φ n)) atTop (𝓝 0) := hξ.comp hφ.tendsto_atTop
-  have hT : ∀ g : ℕ → ℝ, Tendsto (fun n => ∑ k ∈ F, B n k * g k) atTop
-      (𝓝 (∑ k ∈ F, b k * g k)) := fun g =>
-    tendsto_finsetSum F fun k hk => (hB k hk).mul_const _
-  have hk0 : ∀ k ∈ F, k ≠ 0 := fun k hk h => hF0 (h ▸ hk)
-  obtain ⟨x₀, hx₀⟩ : ∃ x₀ : ℝ, ∑ k ∈ F, b k * Real.sin (k * x₀) ≠ 0 := by
-    by_contra h; push Not at h
-    rw [Finset.sum_eq_zero (fun k hk => by
-      rw [eq_zero_of_sum_sin h hk (hk0 k hk), abs_zero])] at hsum1
-    exact zero_ne_one hsum1
-  set ηs := (∑ k ∈ F, b k * (k ^ 2 * Real.sin (k * x₀))) / ∑ k ∈ F, b k * Real.sin (k * x₀)
-  have hη : Tendsto (fun n => inceB p m (ξs (φ n))) atTop (𝓝 ηs) := by
-    have hden := hT (fun k => Real.sin (k * x₀))
-    have hlimit := (((hT (fun k => k ^ 2 * Real.sin (k * x₀))).sub
-      ((hξφ.mul_const (Real.sin (2 * x₀))).mul (hT (fun k => k * Real.cos (k * x₀))))).div
-        hden hx₀).add ((hξφ.const_mul (p : ℝ)).mul_const (Real.cos (2 * x₀)))
-    simp only [zero_mul, sub_zero, add_zero, mul_zero] at hlimit
-    refine hlimit.congr' ?_
-    filter_upwards [hden.eventually_ne hx₀] with n hn
-    have := hE n x₀
-    simp only [Pi.div_apply]
-    rw [div_add' _ _ _ hn, div_eq_iff hn]
-    simp only [← mul_assoc] at this ⊢
-    linear_combination this
-  have hlimid : ∀ x : ℝ, ∑ k ∈ F, (b k * k ^ 2 - ηs * b k) * Real.sin (k * x) = 0 := by
-    intro x
-    have L := (hT (fun k => k ^ 2 * Real.sin (k * x))).congr (fun n => hE n x)
-    have R := ((hξφ.mul_const (Real.sin (2 * x))).mul
-      (hT (fun k => k * Real.cos (k * x)))).add
-        ((hη.sub ((hξφ.const_mul (p : ℝ)).mul_const (Real.cos (2 * x)))).mul
-          (hT (fun k => Real.sin (k * x))))
-    have e := tendsto_nhds_unique L R
-    simp only [zero_mul, mul_zero, sub_zero, zero_add] at e
-    simp only [sub_mul, Finset.sum_sub_distrib, mul_assoc, ← Finset.mul_sum]
-    rw [e]; ring
-  obtain ⟨k₀, hk₀F, hbk₀⟩ : ∃ k ∈ F, b k ≠ 0 := by
-    by_contra h; push Not at h
-    rw [Finset.sum_eq_zero (fun k hk => by rw [h k hk, abs_zero])] at hsum1
-    exact zero_ne_one hsum1
-  have hcoef : ∀ k ∈ F, b k * ((k : ℝ) ^ 2 - ηs) = 0 := fun k hk => by
-    have := eq_zero_of_sum_sin hlimid hk (hk0 k hk); linear_combination this
-  have hηs : ηs = (k₀ : ℝ) ^ 2 := by
-    rcases mul_eq_zero.mp (hcoef k₀ hk₀F) with h | h
-    · exact absurd h hbk₀
-    · linarith
-  have hbz : ∀ k ∈ F, k ≠ k₀ → b k = 0 := by
-    intro k hk hne
-    rcases mul_eq_zero.mp (hcoef k hk) with h | h
-    · exact h
-    · rw [hηs, sub_eq_zero] at h
-      have h2 : k ^ 2 = k₀ ^ 2 := by exact_mod_cast h
-      exact absurd (Nat.pow_left_injective two_ne_zero h2) hne
-  have hcol : ∀ g : ℕ → ℝ, ∑ k ∈ F, b k * g k = b k₀ * g k₀ := fun g =>
-    Finset.sum_eq_single k₀ (fun k hk hne => by rw [hbz k hk hne, zero_mul])
-      (fun h => absurd hk₀F h)
-  set δ : ℕ → ℝ := fun n => ∑ k ∈ F, ((k : ℝ) + 1) * |B n k - b k|
-  have hδ : Tendsto δ atTop (𝓝 0) := by
-    have := tendsto_finsetSum F
-      (fun k hk => (((hB k hk).sub_const (b k)).abs).const_mul ((k : ℝ) + 1))
-    simpa using this
-  have hb0 : 0 < |b k₀| := abs_pos.mpr hbk₀
-  have hk₀1 : 1 ≤ k₀ := Nat.one_le_iff_ne_zero.mpr (hk0 k₀ hk₀F)
+    rw [hfe, hd.deriv] at h
+    simpa using h
+  have hs := fun n => sum_abs_pos_of_sum_mul_pos (hpos n)
+  obtain ⟨φ, b, k₀, -, hB, hk₀F, hbk₀, hη, hbz⟩ := exists_subseq_tendsto_single
+    (u := fun k x => Real.sin (k * x)) (v := fun k x => Real.cos (k * x))
+    (w := fun x => Real.sin (2 * x)) (q := fun x => p * Real.cos (2 * x))
+    (η := fun n => inceB p m (ξs n))
+    (fun c hc k hk => eq_zero_of_sum_sin hc hk fun h => hF0 (h ▸ hk)) hs hξ
+    fun n x => by
+      linear_combination sin_sum_identity (hA n) (hS (ξs n)).isInceSolution x
+  have hk₀1 : 1 ≤ k₀ := Nat.one_le_iff_ne_zero.mpr fun h => hF0 (h ▸ hk₀F)
   have hmk : m = k₀ := by
-    obtain ⟨n, hn⟩ := (hδ.eventually (gt_mem_nhds (show 0 < |b k₀| / 4 by positivity))).exists
+    obtain ⟨n, hn⟩ := (eventually_ncard_zeros_sum_cos_sub_eq (θ := 1 / 2) (Or.inr rfl)
+      (fun _ => hk₀1) hk₀F hbk₀ hbz hB).exists
     have hz := (hS (ξs (φ n))).zerosIco_eq
-    set G : ℝ → ℝ := fun x => ∑ k ∈ F, B n k * Real.sin (k * x)
-    have hZ : {x : ℝ | x ∈ Ico 0 Real.pi ∧ inceS p m x (ξs (φ n)) = 0} =
-        {x | x ∈ Ico 0 Real.pi ∧ G x = 0} := by
-      refine Set.ext fun x => and_congr_right fun _ => ?_
-      rw [hreal, Complex.ofReal_eq_zero]
-      simp only [G, hdiv n (fun k => Real.sin (k * x)), div_eq_zero_iff, (hs _).ne', or_false]
-    rw [zerosIco_def, hZ] at hz
-    have hδn : ∀ g : ℕ → ℝ, (∀ k, |g k| ≤ (k : ℝ) + 1) →
-        |∑ k ∈ F, B n k * g k - b k₀ * g k₀| ≤ δ n := by
-      intro g hg
-      rw [← hcol g, ← Finset.sum_sub_distrib]
-      refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun k _ => ?_)
-      rw [← sub_mul, abs_mul, mul_comm]
-      exact mul_le_mul_of_nonneg_right (hg k) (abs_nonneg _)
-    have h1 : ∀ x : ℝ, |G x - b k₀ * Real.cos (k₀ * x - 1 / 2 * Real.pi)| ≤ δ n := by
-      intro x
-      rw [show k₀ * x - 1 / 2 * Real.pi = k₀ * x - Real.pi / 2 by ring, Real.cos_sub_pi_div_two]
-      refine hδn (fun k => Real.sin (k * x)) fun k => ?_
-      have := Real.abs_sin_le_one (k * x); linarith
-    have hg : ∀ x, HasDerivAt G (∑ k ∈ F, B n k * (k * Real.cos (k * x))) x := by
-      intro x
-      refine HasDerivAt.fun_sum fun k _ => ?_
-      have := (((hasDerivAt_id' x).const_mul (k : ℝ)).sin).const_mul (B n k)
-      convert this using 1; ring
-    have h2 : ∀ x : ℝ, |∑ k ∈ F, B n k * (k * Real.cos (k * x)) +
-        b k₀ * k₀ * Real.sin (k₀ * x - 1 / 2 * Real.pi)| ≤ δ n := by
-      intro x
-      rw [show k₀ * x - 1 / 2 * Real.pi = k₀ * x - Real.pi / 2 by ring, Real.sin_sub_pi_div_two]
-      have := hδn (fun k => k * Real.cos (k * x)) fun k => by
-        rw [abs_mul, Nat.abs_cast]
-        have := Real.abs_cos_le_one (k * x)
-        nlinarith [Nat.cast_nonneg (α := ℝ) k]
-      convert this using 2; ring
-    have hend : (1 / 2 : ℝ) = 1 / 2 → G 0 = 0 ∧ G Real.pi = 0 := fun _ => by
-      refine ⟨by simp [G], Finset.sum_eq_zero fun k _ => ?_⟩
-      rw [Real.sin_nat_mul_pi, mul_zero]
-    have := ncard_zeros_eq (θ := 1 / 2) hk₀1 (Or.inr rfl) (by linarith) hg h1 h2 hend
-    rw [this] at hz
-    exact hz.symm
+    rw [zerosIco_def] at hz
+    rw [← hz, ← hn]
+    congr 1; ext x
+    refine and_congr_right fun _ => ?_
+    have hcs : ∀ t : ℝ, Real.cos (t - 1 / 2 * Real.pi) = Real.sin t := fun t => by
+      rw [← Real.cos_sub_pi_div_two]; ring_nf
+    simp only [hcs]
+    simp only [hreal, Complex.ofReal_eq_zero, div_mul_eq_mul_div, ← Finset.sum_div,
+      div_eq_zero_iff, (hs _).ne', or_false]
   subst hmk
-  refine ⟨φ, hηs ▸ hη, fun x => ?_⟩
-  have hm0 : (0 : ℝ) < m := by exact_mod_cast hk₀1
-  -- the sign of `b m`
-  have hbpos : 0 < b m := by
-    have hpos : ∀ n, 0 < ∑ k ∈ F, B n k * k := by
-      intro n
-      have h := (hS (ξs (φ n))).pos
-      rw [hder, Complex.ofReal_re] at h
-      rw [hdiv]; exact div_pos h (hs _)
-    have := ge_of_tendsto' (hT (fun k => (k : ℝ))) fun n => (hpos n).le
-    rw [hcol] at this
-    rcases (mul_nonneg_iff_of_pos_right hm0).mp this |>.lt_or_eq with h | h
-    · exact h
-    · exact absurd h.symm hbk₀
-  -- the normalization
-  have hN : ∀ n, s (φ n) ^ 2 * ∑ k ∈ F, B n k * B n k = 1 := by
-    intro n
-    have h := (hS (ξs (φ n))).normalized
-    simp_rw [hreal, ← Complex.ofReal_pow, intervalIntegral.integral_ofReal,
-      integral_sum_sin_sq F _ hF0] at h
-    have h' : ∑ k ∈ F, A (φ n) k ^ 2 * Real.pi = Real.pi := by
-      have : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast hp.ne'
-      field_simp at h
-      exact_mod_cast h
-    have e : ∑ k ∈ F, B n k * B n k =
-        (∑ k ∈ F, A (φ n) k ^ 2 * Real.pi) / (Real.pi * s (φ n) ^ 2) := by
-      rw [Finset.sum_div]
-      refine Finset.sum_congr rfl fun k _ => ?_
-      have := (hs (φ n)).ne'
-      simp only [B]; field_simp
-    rw [e, h']
-    have := (hs (φ n)).ne'
-    field_simp
-  set Ns := ∑ k ∈ F, b k * b k
-  have hNs : Ns = b m ^ 2 := by simp only [Ns]; rw [hcol]; ring
-  have hNpos : 0 < Ns := by rw [hNs]; positivity
-  have hNl : Tendsto (fun n => ∑ k ∈ F, B n k * B n k) atTop (𝓝 Ns) :=
-    tendsto_finsetSum F fun k hk => (hB k hk).mul (hB k hk)
-  have es : ∀ n, s (φ n) = 1 / Real.sqrt (∑ k ∈ F, B n k * B n k) := by
-    intro n
-    have h := hN n
-    have hsn := (hs (φ n)).ne'
-    have : ∑ k ∈ F, B n k * B n k = (1 / s (φ n)) ^ 2 := by
-      rw [div_pow, one_pow, eq_div_iff (pow_ne_zero 2 hsn)]; linear_combination h
-    rw [this, Real.sqrt_sq (by have := hs (φ n); positivity)]; field_simp
-  have hsl : Tendsto (fun n => s (φ n)) atTop (𝓝 (1 / Real.sqrt Ns)) := by
-    simp_rw [es]
-    exact tendsto_const_nhds.div hNl.sqrt (Real.sqrt_ne_zero'.mpr hNpos)
-  have hval : ∀ n, inceS p m x (ξs (φ n)) =
-      ((s (φ n) * ∑ k ∈ F, B n k * Real.sin (k * x) : ℝ) : ℂ) := by
-    intro n
-    rw [hreal, hdiv n (fun k => Real.sin (k * x)), mul_div_cancel₀ _ (hs (φ n)).ne']
-  simp_rw [hval]
-  refine (Complex.continuous_ofReal.tendsto _).comp ?_
-  convert hsl.mul (hT (fun k => Real.sin (k * x))) using 2
-  rw [hcol, hNs, Real.sqrt_sq hbpos.le]
-  field_simp
+  refine ⟨φ, hη, fun x => ?_⟩
+  have hbpos := pos_of_forall_sum_mul_pos (fun n => hs (φ n)) hk₀F hbk₀ hbz hB
+    (g := fun k => (k : ℝ)) (by exact_mod_cast hk₀1) fun n => hpos (φ n)
+  have hP := fun n =>
+    sum_sq_mul_eq_one_of_normalized_sin hF0
+    (f := fun z => inceS p m z (ξs (φ n))) (hreal (φ n)) (hS (ξs (φ n))).normalized
+  have := tendsto_sum_mul_of_parseval (fun n => hs (φ n)) hk₀F hbpos hbz hB
+    (w := fun _ => 1) (fun _ => one_pos) hP (fun k => Real.sin (k * x))
+  rw [Real.sqrt_one, div_one] at this
+  simp_rw [hreal]
+  exact (Complex.continuous_ofReal.tendsto _).comp this
 
 
 /-- **Limits as `ξ → 0`** (DLMF 28.31.13), given the characterizations

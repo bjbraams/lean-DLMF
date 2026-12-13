@@ -117,6 +117,101 @@ theorem linearODERegularSingularAt_iff (f g : ℂ → ℂ) (z₀ : ℂ) :
   · rintro ⟨h0, h1, h2⟩
     exact ⟨h0, h2, by simpa using h1⟩
 
+/-- If `∑ cₛ (z - z₀)^s` converges for every `z ≠ z₀` with `|z - z₀| < R`, then the power
+series `∑ cₙ tⁿ` converges for every `|t| < R` (at `t = 0` trivially). -/
+private lemma summable_mul_pow_of_hasSum {cs : ℕ → ℂ} {F : ℂ → ℂ} {z₀ : ℂ} {R : ℝ}
+    (h : ∀ z, z ≠ z₀ → ‖z - z₀‖ < R → HasSum (fun s => cs s * (z - z₀) ^ s) (F z)) :
+    ∀ t : ℂ, ‖t‖ < R → Summable (fun n => cs n * t ^ n) := by
+  intro t ht
+  by_cases ht0 : t = 0
+  · subst t
+    convert (hasSum_ite_eq 0 (cs 0)).summable using 1
+    funext n
+    cases n <;> simp
+  · have hne : z₀ + t ≠ z₀ := by intro he; exact ht0 (by linear_combination he)
+    have hs := (h (z₀ + t) hne (by simpa only [add_sub_cancel_left] using ht)).summable
+    simpa only [add_sub_cancel_left] using hs
+
+/-- Two roots `α₁, α₂` of the indicial equation `Q(α) = 0` with `α₁ - α₂ = N ∈ ℕ` satisfy
+`α₁ + α₂ = 1 - f₀`; for `N = 0` this needs the double-root condition `2α₁ + f₀ - 1 = 0`. -/
+private lemma indices_add_eq_of_sub_eq_natCast {f₀ g₀ α₁ α₂ : ℂ} {N : ℕ}
+    (h₁ : indicialPoly f₀ g₀ α₁ = 0) (h₂ : indicialPoly f₀ g₀ α₂ = 0) (hN : α₁ - α₂ = N)
+    (hdouble : N = 0 → 2 * α₁ + f₀ - 1 = 0) : α₁ + α₂ = 1 - f₀ := by
+  by_cases hn : N = 0
+  · have hd := hdouble hn
+    simp only [hn, Nat.cast_zero] at hN
+    linear_combination hd - hN
+  · have hne : α₁ - α₂ ≠ 0 := by
+      rw [hN]
+      exact_mod_cast hn
+    have he : (α₁ - α₂) * (α₁ + α₂ + f₀ - 1) = 0 := by
+      dsimp only [indicialPoly] at h₁ h₂
+      linear_combination h₁ - h₂
+    have hs := (mul_eq_zero.mp he).resolve_left hne
+    linear_combination hs
+
+/-- If `α₁` is an indicial root with `2α₁ + f₀ - 1 = N ∈ ℕ`, then `Q(α₁ + n) = n (n + N) ≠ 0`
+for `n ≥ 1`: the larger root is nonresonant. -/
+private lemma indicialPoly_add_natCast_ne_zero {f₀ g₀ α₁ : ℂ} {N : ℕ}
+    (h₁ : indicialPoly f₀ g₀ α₁ = 0) (hsource : 2 * α₁ + f₀ - 1 = (N : ℂ)) :
+    ∀ n : ℕ, 1 ≤ n → indicialPoly f₀ g₀ (α₁ + n) ≠ 0 := by
+  intro n hn
+  have he : indicialPoly f₀ g₀ (α₁ + n) = (n : ℂ) * ((n : ℂ) + N) := by
+    dsimp only [indicialPoly] at h₁ ⊢
+    linear_combination h₁ + (n : ℂ) * hsource
+  rw [he]
+  apply mul_ne_zero (Nat.cast_ne_zero.mpr (by omega))
+  rw [← Nat.cast_add]
+  exact Nat.cast_ne_zero.mpr (by omega)
+
+/-- The logarithmic Frobenius pair solves the equation: let `Y`, `B` be analytic on `|u| < R`,
+`α₁ - α₂ = N ∈ ℕ`, `Y` satisfy the normalized equation for the index `α₁` and `B` the
+normalized equation for `α₂` with the resonant source `-c uᴺ (2u Y' + (2α₁ + u f - 1) Y)`.
+Then `w₂(z) = (z - z₀)^{α₂} B(z - z₀) + c (z - z₀)^{α₁} Y(z - z₀) ln(z - z₀)` solves
+`w'' + f w' + g w = 0` on the slit disc. -/
+private lemma isLinearODE2SolutionOn_cpow_log_pair {f g Y B : ℂ → ℂ} {z₀ α₁ α₂ c : ℂ} {N : ℕ}
+    {R : ℝ} (hYa : AnalyticOnNhd ℂ Y (Metric.ball 0 R)) (hBa : AnalyticOnNhd ℂ B (Metric.ball 0 R))
+    (hN : α₁ - α₂ = N)
+    (hYn : ∀ z ∈ slitDisc z₀ R, (z - z₀) ^ 2 * deriv (deriv Y) (z - z₀) +
+      (z - z₀) * (2 * α₁ + (z - z₀) * f z) * deriv Y (z - z₀) +
+      (α₁ * (α₁ - 1) + α₁ * (z - z₀) * f z + (z - z₀) ^ 2 * g z) * Y (z - z₀) = 0)
+    (hBn : ∀ z ∈ slitDisc z₀ R, (z - z₀) ^ 2 * deriv (deriv B) (z - z₀) +
+      (z - z₀) * (2 * α₂ + (z - z₀) * f z) * deriv B (z - z₀) +
+      (α₂ * (α₂ - 1) + α₂ * (z - z₀) * f z + (z - z₀) ^ 2 * g z) * B (z - z₀) =
+        -c * (z - z₀) ^ N * (2 * (z - z₀) * deriv Y (z - z₀) +
+          (2 * α₁ + (z - z₀) * f z - 1) * Y (z - z₀))) :
+    AlgebraicAnalytic.IsLinearODE2SolutionOn f g 0
+      (fun z => (z - z₀) ^ α₂ * B (z - z₀) + c * ((z - z₀) ^ α₁ * Y (z - z₀)) * log (z - z₀))
+      (slitDisc z₀ R) := by
+  let W₂ := fun z => (z - z₀) ^ α₂ * B (z - z₀) +
+    c * ((z - z₀) ^ α₁ * Y (z - z₀)) * log (z - z₀)
+  have hWa : AnalyticOnNhd ℂ W₂ (slitDisc z₀ R) := by
+    intro z hz
+    have hball : z - z₀ ∈ Metric.ball 0 R := by
+      simpa only [Metric.mem_ball, dist_zero_right] using hz.2
+    have hφ : AnalyticAt ℂ (fun t : ℂ => t - z₀) z := analyticAt_id.sub analyticAt_const
+    have hw₁ : AnalyticAt ℂ (fun t => (t - z₀) ^ α₁ * Y (t - z₀)) z :=
+      (hφ.cpow analyticAt_const hz.1).mul ((hYa _ hball).comp (f := fun t => t - z₀) hφ)
+    exact ((hφ.cpow analyticAt_const hz.1).mul
+      ((hBa _ hball).comp (f := fun t => t - z₀) hφ)).add
+      (((analyticAt_const (v := c)).mul hw₁).mul (hφ.clog hz.1))
+  refine AlgebraicAnalytic.IsLinearODE2SolutionOn.of_homogeneous
+    (fun z hz => (hWa z hz).differentiableAt) ?_
+  intro z hz
+  have hball : z - z₀ ∈ Metric.ball 0 R := by
+    simpa only [Metric.mem_ball, dist_zero_right] using hz.2
+  have he := (Complex.cpow_log_pair_residual (c := c) (p := f z) (q := g z)
+    (hYa _ hball) (hBa _ hball) hz.1 hN).1
+  dsimp only at he
+  have hpower : (z - z₀) ^ α₁ = (z - z₀) ^ α₂ * (z - z₀) ^ N := by
+    have he : α₁ = α₂ + (N : ℂ) := by linear_combination hN
+    rw [he, cpow_add _ _ (slitPlane_ne_zero hz.1), cpow_natCast]
+  have hres : deriv (deriv W₂) z + f z * deriv W₂ z + g z * W₂ z = 0 := by
+    rw [he, hYn z hz, hBn z hz, hpower]
+    ring
+  exact ((hWa z hz).deriv.differentiableAt.hasDerivAt).congr_deriv
+    (by linear_combination hres)
+
 /-- DLMF 2.7.4–2.7.5 (with 2.7.2, 2.7.3 and the radius statement 2.7.i.p5): at a regular
 singularity with `f(z) = ∑ f_s (z-z₀)^{s-1}`, `g(z) = ∑ g_s (z-z₀)^{s-2}` for
 `0 < |z - z₀| < R` and indices `α₁, α₂` (roots of `Q(α) = 0`) with `α₁ - α₂ ∉ ℤ`, the series
@@ -139,26 +234,10 @@ theorem frobenius_solutions {f g : ℂ → ℂ} {z₀ : ℂ} {R : ℝ} (hR : 0 <
     ¬ ∃ c : ℂ, ∀ z ∈ slitDisc z₀ R,
       (z - z₀) ^ α₁ * ∑' s, frobeniusCoeff fs gs α₁ s * (z - z₀) ^ s =
         c * ((z - z₀) ^ α₂ * ∑' s, frobeniusCoeff fs gs α₂ s * (z - z₀) ^ s) := by
-  have hfs : ∀ t : ℂ, ‖t‖ < R → Summable (fun n => fs n * t ^ n) := by
-    intro t ht
-    by_cases ht0 : t = 0
-    · subst t
-      convert (hasSum_ite_eq 0 (fs 0)).summable using 1
-      funext n
-      cases n <;> simp
-    · have hne : z₀ + t ≠ z₀ := by intro he; exact ht0 (by linear_combination he)
-      have hs := (hf (z₀ + t) hne (by simpa only [add_sub_cancel_left] using ht)).summable
-      simpa only [add_sub_cancel_left] using hs
-  have hgs : ∀ t : ℂ, ‖t‖ < R → Summable (fun n => gs n * t ^ n) := by
-    intro t ht
-    by_cases ht0 : t = 0
-    · subst t
-      convert (hasSum_ite_eq 0 (gs 0)).summable using 1
-      funext n
-      cases n <;> simp
-    · have hne : z₀ + t ≠ z₀ := by intro he; exact ht0 (by linear_combination he)
-      have hs := (hg (z₀ + t) hne (by simpa only [add_sub_cancel_left] using ht)).summable
-      simpa only [add_sub_cancel_left] using hs
+  have hfs : ∀ t : ℂ, ‖t‖ < R → Summable (fun n => fs n * t ^ n) :=
+    summable_mul_pow_of_hasSum hf
+  have hgs : ∀ t : ℂ, ‖t‖ < R → Summable (fun n => gs n * t ^ n) :=
+    summable_mul_pow_of_hasSum hg
   have hne : α₁ ≠ α₂ := sub_ne_zero.mp (by simpa only [Int.cast_zero] using h₁₂ 0)
   have hsum : α₁ + α₂ = 1 - fs 0 := by
     have ht : (α₁ - α₂) * (α₁ + α₂ + fs 0 - 1) = 0 := by
@@ -298,50 +377,15 @@ theorem frobenius_log_solution {f g : ℂ → ℂ} {z₀ : ℂ} {R : ℝ} (hR : 
       ¬ ∃ d : ℂ, ∀ z ∈ slitDisc z₀ R, (z - z₀) ^ α₂ *
           ∑' s, (if s = N then 0 else b s) * (z - z₀) ^ s + c * w₁ z * log (z - z₀) =
         d * w₁ z := by
-  have hindices : α₁ + α₂ = 1 - fs 0 := by
-    by_cases hn : N = 0
-    · have hd := hdouble hn
-      simp only [hn, Nat.cast_zero] at hN
-      linear_combination hd - hN
-    · have hne : α₁ - α₂ ≠ 0 := by
-        rw [hN]
-        exact_mod_cast hn
-      have he : (α₁ - α₂) * (α₁ + α₂ + fs 0 - 1) = 0 := by
-        dsimp only [indicialPoly] at h₁ h₂
-        linear_combination h₁ - h₂
-      have hs := (mul_eq_zero.mp he).resolve_left hne
-      linear_combination hs
+  have hindices : α₁ + α₂ = 1 - fs 0 := indices_add_eq_of_sub_eq_natCast h₁ h₂ hN hdouble
   intro w₁
-  have hfs : ∀ t : ℂ, ‖t‖ < R → Summable (fun n => fs n * t ^ n) := by
-    intro t ht
-    by_cases ht0 : t = 0
-    · subst t
-      convert (hasSum_ite_eq 0 (fs 0)).summable using 1
-      funext n
-      cases n <;> simp
-    · have hne : z₀ + t ≠ z₀ := by intro he; exact ht0 (by linear_combination he)
-      have hs := (hf (z₀ + t) hne (by simpa only [add_sub_cancel_left] using ht)).summable
-      simpa only [add_sub_cancel_left] using hs
-  have hgs : ∀ t : ℂ, ‖t‖ < R → Summable (fun n => gs n * t ^ n) := by
-    intro t ht
-    by_cases ht0 : t = 0
-    · subst t
-      convert (hasSum_ite_eq 0 (gs 0)).summable using 1
-      funext n
-      cases n <;> simp
-    · have hne : z₀ + t ≠ z₀ := by intro he; exact ht0 (by linear_combination he)
-      have hs := (hg (z₀ + t) hne (by simpa only [add_sub_cancel_left] using ht)).summable
-      simpa only [add_sub_cancel_left] using hs
+  have hfs : ∀ t : ℂ, ‖t‖ < R → Summable (fun n => fs n * t ^ n) :=
+    summable_mul_pow_of_hasSum hf
+  have hgs : ∀ t : ℂ, ‖t‖ < R → Summable (fun n => gs n * t ^ n) :=
+    summable_mul_pow_of_hasSum hg
   have hsource : 2 * α₁ + fs 0 - 1 = (N : ℂ) := by linear_combination hindices + hN
-  have hnonres : ∀ n : ℕ, 1 ≤ n → indicialPoly (fs 0) (gs 0) (α₁ + n) ≠ 0 := by
-    intro n hn
-    have he : indicialPoly (fs 0) (gs 0) (α₁ + n) = (n : ℂ) * ((n : ℂ) + N) := by
-      dsimp only [indicialPoly] at h₁ ⊢
-      linear_combination h₁ + (n : ℂ) * hsource
-    rw [he]
-    apply mul_ne_zero (Nat.cast_ne_zero.mpr (by omega))
-    rw [← Nat.cast_add]
-    exact Nat.cast_ne_zero.mpr (by omega)
+  have hnonres : ∀ n : ℕ, 1 ≤ n → indicialPoly (fs 0) (gs 0) (α₁ + n) ≠ 0 :=
+    indicialPoly_add_natCast_ne_zero h₁ hsource
   let a := frobeniusCoeff fs gs α₁
   let Y := frobeniusAnalyticFactor fs gs α₁ 0
   let S := sourceCoefficient fs a α₁
@@ -387,52 +431,17 @@ theorem frobenius_log_solution {f g : ℂ → ℂ} {z₀ : ℂ} {R : ℝ} (hR : 
       (fun z => (z - z₀) ^ α₂ * B (z - z₀) + c * w₁ z * log (z - z₀))
       (slitDisc z₀ R) := by
     rw [hw₁fun]
-    let W₂ := fun z => (z - z₀) ^ α₂ * B (z - z₀) +
-      c * ((z - z₀) ^ α₁ * Y (z - z₀)) * log (z - z₀)
-    have hWa : AnalyticOnNhd ℂ W₂ (slitDisc z₀ R) := by
-      intro z hz
-      have hball : z - z₀ ∈ Metric.ball 0 R := by
-        simpa only [Metric.mem_ball, dist_zero_right] using hz.2
-      have hφ : AnalyticAt ℂ (fun t : ℂ => t - z₀) z := analyticAt_id.sub analyticAt_const
-      have hw₁ : AnalyticAt ℂ (fun t => (t - z₀) ^ α₁ * Y (t - z₀)) z :=
-        (hφ.cpow analyticAt_const hz.1).mul ((hYa _ hball).comp (f := fun t => t - z₀) hφ)
-      exact ((hφ.cpow analyticAt_const hz.1).mul
-        ((hBa _ hball).comp (f := fun t => t - z₀) hφ)).add
-        (((analyticAt_const (v := c)).mul hw₁).mul (hφ.clog hz.1))
-    refine AlgebraicAnalytic.IsLinearODE2SolutionOn.of_homogeneous
-      (fun z hz => (hWa z hz).differentiableAt) ?_
-    intro z hz
-    have hball : z - z₀ ∈ Metric.ball 0 R := by
-      simpa only [Metric.mem_ball, dist_zero_right] using hz.2
-    have hne : z ≠ z₀ := sub_ne_zero.mp (slitPlane_ne_zero hz.1)
-    have hP := (hf z hne hz.2).tsum_eq
-    have hQ := (hg z hne hz.2).tsum_eq
-    have hYn := frobeniusAnalyticFactor_normalized_equation hR hfs hgs h₁ hnonres hz.2
-    have hBn := normalized_equation hfs hgs hY ha h₂ hindices hN hz.2
-    dsimp only at hYn hBn
-    rw [hP, hQ] at hYn hBn
-    have he := (Complex.cpow_log_pair_residual (c := c) (p := f z) (q := g z)
-      (hYa _ hball) (hBa _ hball) hz.1 hN).1
-    dsimp only at he
-    have hpower : (z - z₀) ^ α₁ = (z - z₀) ^ α₂ * (z - z₀) ^ N := by
-      have he : α₁ = α₂ + (N : ℂ) := by linear_combination hN
-      rw [he, cpow_add _ _ (slitPlane_ne_zero hz.1), cpow_natCast]
-    have hres : deriv (deriv W₂) z + f z * deriv W₂ z + g z * W₂ z = 0 := by
-      rw [he]
-      have hYn' : (z - z₀) ^ 2 * deriv (deriv Y) (z - z₀) +
-          (z - z₀) * (2 * α₁ + (z - z₀) * f z) * deriv Y (z - z₀) +
-          (α₁ * (α₁ - 1) + α₁ * (z - z₀) * f z + (z - z₀) ^ 2 * g z) * Y (z - z₀) = 0 := by
-        linear_combination hYn
-      have hBn' : (z - z₀) ^ 2 * deriv (deriv B) (z - z₀) +
-          (z - z₀) * (2 * α₂ + (z - z₀) * f z) * deriv B (z - z₀) +
-          (α₂ * (α₂ - 1) + α₂ * (z - z₀) * f z + (z - z₀) ^ 2 * g z) * B (z - z₀) =
-            -c * (z - z₀) ^ N * (2 * (z - z₀) * deriv Y (z - z₀) +
-              (2 * α₁ + (z - z₀) * f z - 1) * Y (z - z₀)) := by
-        linear_combination hBn
-      rw [hYn', hBn', hpower]
-      ring
-    exact ((hWa z hz).deriv.differentiableAt.hasDerivAt).congr_deriv
-      (by linear_combination hres)
+    refine isLinearODE2SolutionOn_cpow_log_pair hYa hBa hN (fun z hz => ?_) (fun z hz => ?_)
+    · have hne : z ≠ z₀ := sub_ne_zero.mp (slitPlane_ne_zero hz.1)
+      have hYn := frobeniusAnalyticFactor_normalized_equation hR hfs hgs h₁ hnonres hz.2
+      dsimp only at hYn
+      rw [(hf z hne hz.2).tsum_eq, (hg z hne hz.2).tsum_eq] at hYn
+      linear_combination hYn
+    · have hne : z ≠ z₀ := sub_ne_zero.mp (slitPlane_ne_zero hz.1)
+      have hBn := normalized_equation hfs hgs hY ha h₂ hindices hN hz.2
+      dsimp only at hBn
+      rw [(hf z hne hz.2).tsum_eq, (hg z hne hz.2).tsum_eq] at hBn
+      linear_combination hBn
   refine ⟨frobeniusAnalyticFactor_isLinearODE2SolutionOn hR hf hg h₁ hnonres,
     b, c, hc, ?_, ?_, ?_, ?_⟩
   · intro hn
@@ -853,6 +862,7 @@ private theorem eqOn_recessive_logPlane_solution
   rw [mul_one, mul_zero, add_zero] at hsum
   have hh : Tendsto (fun r => F (γ r) / S r) atTop (𝓝 s) := by
     refine hsum.congr' (hγ.mono fun r hr => ?_)
+    -- beta-reduce the right side so that `add_div` applies
     change _ = F (γ r) / S r
     rw [hUV hr, add_div, mul_div_assoc, mul_div_assoc]
   have hs : s = 0 := tendsto_nhds_unique hh hF

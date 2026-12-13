@@ -68,7 +68,6 @@ theorem integral_one_sub_cos_div_sq : ∫ x : ℝ, (1 - cos x) / x ^ 2 = π := b
     funext x; simp only [hgdef, cos_abs, sq_abs]
   have habs := integral_comp_abs (f := g)
   rw [hev] at habs
-  change ∫ x, g x = π
   rw [habs]
   -- the half-line integral as a limit
   set h : ℝ → ℝ := fun x => (1 - cos x) / x with hhdef

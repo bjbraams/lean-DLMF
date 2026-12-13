@@ -159,7 +159,6 @@ private lemma windingNumber_squaredLoop {c r : ℝ} (hr : 0 ≤ r) (hc : r < c)
   have hA (u : ℝ) (hu : u ∈ Icc 0 1) (t : ℝ) : H u t ≠ 0 := by
     apply mul_ne_zero (sub_ne_zero.mpr (havoid t))
     have h := circularLoop_re_lower (c := c) hr t
-    change c - r ≤ (L t).re at h
     have hre : 0 < ((c : ℂ) + q + (u : ℂ) * (L t - (c : ℂ))).re := by
       simp only [add_re, ofReal_re, mul_re, ofReal_im, sub_re, zero_mul, sub_zero]
       have h₁ := mul_le_mul_of_nonneg_left h hu.1

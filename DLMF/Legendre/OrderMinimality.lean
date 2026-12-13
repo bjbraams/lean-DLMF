@@ -47,7 +47,6 @@ private lemma eventually_re_pos (c : ℂ) :
   filter_upwards [(tendsto_natCast_atTop_atTop :
     Tendsto (fun n : ℕ => (n : ℝ)) atTop atTop).eventually (eventually_gt_atTop (-c.re))]
       with n hn
-  change -c.re < (n : ℝ) at hn
   simp only [add_re, natCast_re]
   linarith
 
@@ -90,7 +89,6 @@ private lemma eventually_norm_shift_div_le (b c : ℂ) {q : ℝ} (hq : 1 < q) :
   filter_upwards [(tendsto_natCast_atTop_atTop :
     Tendsto (fun n : ℕ => (n : ℝ)) atTop atTop).eventually (eventually_ge_atTop (M - c.re))]
       with n hn k
-  change M - c.re ≤ (n : ℝ) at hn
   let d := (n : ℂ) + c + k
   have hd : M ≤ d.re := by
     simp only [d, add_re, natCast_re]
@@ -105,13 +103,11 @@ private lemma eventually_norm_shift_div_le (b c : ℂ) {q : ℝ} (hq : 1 < q) :
     congr 1
     dsimp [d]
     ring
-  change ‖((n : ℂ) + b + k) / d‖ ≤ q
   rw [he]
   refine (norm_add_le _ _).trans ?_
   rw [norm_one, norm_div]
   have hd' : ‖b - c‖ / ‖d‖ ≤ q - 1 :=
     (div_le_iff₀ (lt_of_lt_of_le hM hdn)).mpr (by
-      change (‖b - c‖ + 1) / (q - 1) ≤ ‖d‖ at hdn
       have hh := (div_le_iff₀ (sub_pos.mpr hq)).mp hdn
       linarith)
   linarith
@@ -168,7 +164,6 @@ private lemma tendsto_gauss_of_shift (a b c : ℂ) {z : ℂ} (hz : ‖z‖ < 1) 
   refine tendsto_tsum_of_dominated_convergence hsum (fun k => ?_) ?_
   · simpa only [mul_one] using (tendsto_pochhammer_ratio b c k).const_mul (g z k)
   · filter_upwards [norm_pochhammer_ratio_le b c hq] with n hn k
-    change ‖g z k * (pochhammer ((n : ℂ) + b) k / pochhammer ((n : ℂ) + c) k)‖ ≤ _
     rw [norm_mul]
     refine (mul_le_mul_of_nonneg_left (hn k) (norm_nonneg _)).trans_eq ?_
     simp only [g, w, norm_mul, norm_pow, mul_pow, norm_real,
@@ -207,7 +202,6 @@ private lemma q_cosh_as_gauss (ν μ : ℂ) {ξ : ℝ} (hξ : 0 < ξ) :
   dsimp only
   let w : ℂ := Real.exp (-2 * ξ)
   have hw : ‖w‖ < 1 := by
-    change ‖((Real.exp (-2 * ξ) : ℝ) : ℂ)‖ < 1
     rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
     exact Real.exp_lt_one_iff.mpr (by linarith)
   filter_upwards [eventually_re_pos (ν + 3 / 2)] with n hn
@@ -217,7 +211,6 @@ private lemma q_cosh_as_gauss (ν μ : ℂ) {ξ : ℝ} (hξ : 0 < ξ) :
     show (n : ℂ) + ν + 1 / 2 + 1 / 2 = (n : ℂ) + ν + 1 by ring,
     show (n : ℂ) + ν + 1 / 2 + μ + 1 / 2 = (n : ℂ) + (ν + μ + 1) by ring,
     show (n : ℂ) + ν + 1 / 2 + 1 = (n : ℂ) + (ν + 3 / 2) by ring] at ht
-  change associatedQ ((n : ℂ) + ν) μ (Real.cosh ξ) = _
   rw [associatedQ_def, ht, regularizedGaussHypergeometric_eq_regularizedGaussHypergeometricFun
     _ _ _ hw, regularizedGaussHypergeometricFun_eq_div_Gamma hr, Complex.exp_neg]
   simp only [div_eq_mul_inv]

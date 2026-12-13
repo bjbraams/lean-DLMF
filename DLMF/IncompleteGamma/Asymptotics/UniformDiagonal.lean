@@ -620,7 +620,6 @@ private theorem diagonalUniform_neg {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π) 
   have hexp' := hexp.smul_scale (κ := fun _ => -I) (ψ := fun k w =>
     exp (-((k : ℂ) + 1 / 2) * w) / Real.sqrt (2 * π))
     (fun k => Eventually.of_forall fun w => by
-      change exp (-((k : ℂ) + 1 / 2) * w) * (-I / S) = _
       ring)
   refine hexp'.congr_coeff fun k => ?_
   rw [smul_eq_mul, coeff_rescale, centralCoefficientSeries_coeff]

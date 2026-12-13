@@ -318,7 +318,6 @@ theorem watson_transformation_rational {a b c d e q : ℂ} (n : ℕ) (ha : a ≠
     apply ContinuousAt.sub
     · refine tendsto_finsetSum _ fun k hk => ?_
       have hkn : k ≤ n := by simpa [Nat.lt_succ_iff] using hk
-      show ContinuousAt (fun t => watsonR8 t b c d e q n k) a
       simp only [watsonR8]
       refine ContinuousAt.mul (ContinuousAt.div ?_ ?_ ?_) ?_
       · exact ((continuous_unitD q k).mul continuous_const).continuousAt
@@ -339,7 +338,6 @@ theorem watson_transformation_rational {a b c d e q : ℂ} (n : ℕ) (ha : a ≠
           (cP _ ((continuous_id.mul continuous_const).div_const e) n)).continuousAt
       · refine tendsto_finsetSum _ fun k hk => ?_
         have hkn : k ≤ n := by simpa [Nat.lt_succ_iff] using hk
-        show ContinuousAt (fun t => watsonR4 t b c d e q n k) a
         simp only [watsonR4]
         refine ContinuousAt.mul (ContinuousAt.div ?_ ?_ ?_) continuousAt_const
         · exact (continuous_const.mul
@@ -778,7 +776,6 @@ theorem hasSum_unitAlpha_pow {q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0) (k : �
   have h0 := hS.zero_add
   simp only [hexp, add_assoc] at hJ
   rw [hJ]
-  change HasSum _ ((∑' m, gp m) + ∑' m, gn m)
   rw [hs₁.tsum_eq_zero_add]
   have hzero : T 0 = gp 0 := by simp [T, gp, E, unitAlpha_def, unitD]
   rw [hzero] at h0

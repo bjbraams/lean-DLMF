@@ -79,7 +79,6 @@ private theorem injective_heunPolynomialDerivative {a γ δ ε : ℂ} (ha : a �
   by_contra hn
   let k := p.natTrailingDegree
   have H := congrArg (fun q : ℂ[X] => q.coeff k) hp
-  change (heunPolynomialDerivative a γ δ ε p).coeff k = 0 at H
   rw [coeff_heunPolynomialDerivative] at H
   have h₀ : (if 2 ≤ k then (((k - 2 : ℕ) : ℂ) + (γ + δ + ε)) * p.coeff (k - 2) else 0) = 0 := by
     split_ifs with hk

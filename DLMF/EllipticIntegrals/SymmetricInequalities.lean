@@ -269,7 +269,6 @@ theorem symmetricEllipticRG_zero_sq_bounds {y z : ℝ} (hy : 0 < y) (hz : 0 < z)
   have hzn : 0 < z ^ 2 := by positivity
   have hRE := Carlson.carlsonRE_eq_compEllIntEk hyn (pow_le_pow_left₀ hy.le hyz 2)
   rw [← div_pow, Real.sqrt_sq hz.le] at hRE
-  change _ = 2 / π * (z : ℂ) * Carlson.Real.compEllIntEk k at hRE
   rw [← completeEllipticE_ofReal hk₂_le] at hRE
   have hR : symmetricEllipticRG 0 (y ^ 2 : ℝ) (z ^ 2 : ℝ) =
       ((z / 2 : ℝ) : ℂ) * completeEllipticE k := by
@@ -287,7 +286,6 @@ theorem symmetricEllipticRG_zero_sq_bounds {y z : ℝ} (hy : 0 < y) (hz : 0 < z)
   have hlower : ((y ^ (3 / 2 : ℝ) + z ^ (3 / 2 : ℝ)) / 2) ^ (2 / 3 : ℝ) =
       z * (((1 + r ^ (3 / 2 : ℝ)) / 2) ^ (2 / 3 : ℝ)) := by
     have hyP := congrArg (fun u : ℝ => u ^ (3 / 2 : ℝ)) hy'
-    change y ^ (3 / 2 : ℝ) = (r * z) ^ (3 / 2 : ℝ) at hyP
     rw [Real.mul_rpow hr.le hz.le] at hyP
     rw [hyP, show (r ^ (3 / 2 : ℝ) * z ^ (3 / 2 : ℝ) + z ^ (3 / 2 : ℝ)) / 2 =
         z ^ (3 / 2 : ℝ) * ((1 + r ^ (3 / 2 : ℝ)) / 2) by ring,

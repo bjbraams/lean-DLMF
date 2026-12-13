@@ -230,7 +230,6 @@ theorem isAdmissible6j_permute (v : Fin 6 → ℚ)
   have hsum : ∑ i, (alpha v ∘ ρ) i = ∑ k, (beta v ∘ π) k := by
     exact (Equiv.sum_comp ρ (alpha v)).trans
       ((sum_alpha_eq_sum_beta v).trans (Equiv.sum_comp π (beta v)).symm)
-  change IsAdmissible6j _ _ _ _ _ _
   refine (isAdmissible6j_iff_array (labels (alpha v ∘ ρ) (beta v ∘ π))).mpr fun i k => ?_
   unfold array
   rw [alpha_labels _ _ hsum, beta_labels _ _ hsum]
@@ -626,7 +625,6 @@ theorem wigner6j_set_one (v : Fin 6 → ℚ)
   let U := parametersOfFin (fun i : Fin 4 => ((alpha v i - beta v k : ℚ) : ℂ))
   let L : Multiset ℂ := {((-beta v k - 1 : ℚ) : ℂ)} +
     ((univ.erase k).val.map (fun j => ((1 + beta v j - beta v k : ℚ) : ℂ)))
-  change _ = _ * generalizedHypergeometricTruncated _ U L 1
   have hsum : (∑ r ∈ range (b k - a 0 + 1), coordinateTerm a b (b k - r)) =
       setOneFactor a b k *
         generalizedHypergeometricTruncated ⌊beta v k - alpha v 0⌋.toNat U L 1 := by
@@ -671,7 +669,6 @@ theorem wigner6j_set_two (v : Fin 6 → ℚ)
   let U : Multiset ℂ := {((alpha v l + 2 : ℚ) : ℂ)} +
     parametersOfFin (fun j : Fin 3 => ((alpha v l - beta v j : ℚ) : ℂ))
   let L : Multiset ℂ := (univ.erase l).val.map (fun i => ((1 + alpha v l - alpha v i : ℚ) : ℂ))
-  change _ = _ * generalizedHypergeometricTruncated _ U L 1
   have hsum : (∑ r ∈ range (b 0 - a l + 1), coordinateTerm a b (a l + r)) =
       setTwoFactor a b l *
         generalizedHypergeometricTruncated ⌊beta v 0 - alpha v l⌋.toNat U L 1 := by

@@ -539,7 +539,6 @@ theorem bessel_kummerU {a b ν x : ℂ} (hx : 0 < x.re) (hxi : x.im = 0)
         ‖f s‖ * CK * (t ^ σ * (1 + t) ^ (-p) * Real.exp (-(s * t))) := by
       intro t ht
       have ht0 : (0:ℝ) < t := ht
-      show ‖K t * (exp (-(s * t : ℂ)) * f s)‖ ≤ _
       rw [norm_mul (K t), norm_mul (exp _), Complex.norm_exp]
       have : (-(↑s * ↑t : ℂ)).re = -(s * t) := by simp
       rw [this]

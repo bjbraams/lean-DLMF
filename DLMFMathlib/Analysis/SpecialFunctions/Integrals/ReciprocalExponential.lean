@@ -181,7 +181,6 @@ theorem integral_rpow_neg_half_mul_exp_neg_mul_sub_div {a b : ℝ}
     apply (integrableOn_Ioi_comp_rpow_iff f (by norm_num : (2 : ℝ) ≠ 0)).mp
     exact (integrableOn_congr_fun hex measurableSet_Ioi).mpr (hreduce.1.const_mul 2)
   refine ⟨hf, ?_⟩
-  change (∫ u in Ioi 0, f u) = _
   rw [← integral_comp_rpow_Ioi f (by norm_num : (2 : ℝ) ≠ 0),
     setIntegral_congr_fun measurableSet_Ioi hex, integral_const_mul, hreduce.2]
   ring

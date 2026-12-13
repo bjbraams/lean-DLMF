@@ -126,7 +126,6 @@ private theorem product_eq_sum_update {n : ℕ} (hn : 0 < n) (a : Fin n → ℕ)
   let ψ := algebraMap (Laurent (K := K) n) (FractionRing (Laurent (K := K) n))
   have hs := sum_inv_map_row (K := K) hn
   apply IsFractionRing.injective (Laurent (K := K) n) (FractionRing (Laurent (K := K) n))
-  change ψ (product a) = ψ (∑ i, product (Function.update a i (a i - 1)))
   rw [map_sum, ← one_mul (ψ (product a)), ← hs.1, sum_mul]
   refine sum_congr rfl fun i _ => ?_
   rw [mul_comm, ← div_eq_mul_inv, eq_comm, eq_div_iff (hs.2 i), ← map_mul]

@@ -448,7 +448,6 @@ private lemma sup_coe_list_eq_headD (L : List ℕ) (hL : L.Pairwise (· ≥ ·))
   cases L with
   | nil => rfl
   | cons a t =>
-    change Multiset.sup (↑(a :: t) : Multiset ℕ) = a
     apply le_antisymm
     · refine Multiset.sup_le.mpr fun b hb => ?_
       rcases List.mem_cons.mp (Multiset.mem_coe.mp hb) with rfl | hb
@@ -528,7 +527,6 @@ theorem card_partsDiffer_exactLength_largest (k s m j n : ℕ) (hs : 1 ≤ s) :
           Finset n.Partition) :=
         ⟨p, by simp only [mem_filter, mem_univ, true_and] at hp ⊢
                exact ⟨hp.1, hp.2.1, hp.2.2.1⟩⟩
-      change (e p₀).val ∈ _
       have hcard := (mem_filter.mp (e p₀).property).2
       simp only [mem_filter, mem_univ, true_and] at hp ⊢
       exact ⟨hcard, (hmax' p₀).symm.trans hp.2.2.2⟩
@@ -536,7 +534,6 @@ theorem card_partsDiffer_exactLength_largest (k s m j n : ℕ) (hs : 1 ≤ s) :
       let q₀ : ↥({q : N.Partition | q.parts.card ≤ m} : Finset N.Partition) :=
         ⟨q, by simp only [mem_filter, mem_univ, true_and] at hq ⊢
                exact hq.1⟩
-      change (e.symm q₀).val ∈ _
       have H := (mem_filter.mp (e.symm q₀).property).2
       simp only [mem_filter, mem_univ, true_and] at hq ⊢
       exact ⟨H.1, H.2.1, H.2.2, (hmax q₀).trans hq.2⟩

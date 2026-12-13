@@ -7,6 +7,7 @@ module
 
 public import DLMF.SphericalHarmonics.Basic
 import DLMF.SphericalHarmonics.ZonalTools
+import DLMF.SphericalHarmonics.ZonalBasics
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Spin.Real.Three
 import TauCeti.LinearAlgebra.CliffordAlgebra.Spin.Real.Basic
 public import TauCeti.LinearAlgebra.QuadraticForm.SpecialOrthogonal.WeightedSumSquares
@@ -43,8 +44,9 @@ the Poisson kernel of the disk and `Matrix.specialUnitaryGroup`, but not these r
   dimensions.
 * `funk_hecke`: the Funk–Hecke formula (AAR Theorem 9.7.1) in three dimensions.
 * `ultrasphericalPolynomial_addition`: Gegenbauer's addition theorem (AAR (9.8.5')) for `λ > 1/2`.
-* `poissonKernelBall_reproduces`, `ballPoissonIntegral_reproduces`: Poisson representation of
-  a harmonic function continuous on the closed unit ball.
+* `poissonKernelBall_reproduces`: Poisson representation of a harmonic function continuous on
+  the closed unit ball (the Tau Ceti form is `ballPoissonIntegral_eq_of_harmonicOnNhd` in
+  `DLMF.SphericalHarmonics.ZonalBasics`).
 * `realSpinThreeEquivSpecialUnitary_negOne`: the distinguished negative Spin scalar has
   special unitary matrix `-1`.
 
@@ -285,7 +287,6 @@ private lemma GegenbauerAddition.integral_ultrasphericalPolynomial {lam : ℝ} (
   set L : ℝ → ℂ := fun t => ultrasphericalPolynomial lam m ((A + B * t : ℝ)) with hL
   set ρ : ℝ → ℂ := fun s => ((Real.sin s ^ (2 * lam - 1) : ℝ) : ℂ) with hρ
   set mC : ℂ := ((Real.sqrt π * Real.Gamma lam / Real.Gamma (lam + 1 / 2) : ℝ) : ℂ) with hmC
-  show ∫ s : ℝ in (0 : ℝ)..π, L (Real.cos s) * ρ s = _
   have hG1 : 0 < Real.Gamma (lam + 1 / 2) := Real.Gamma_pos_of_pos (by linarith)
   have hG2 : 0 < Real.Gamma lam := Real.Gamma_pos_of_pos hlam0
   have hsq : 0 < Real.sqrt π := Real.sqrt_pos.mpr Real.pi_pos
@@ -480,15 +481,6 @@ def poissonKernelBall {n : ℕ} (x y : Fin n → ℝ) : ℝ :=
 theorem poissonKernelBall_def {n : ℕ} (x y : Fin n → ℝ) :
     poissonKernelBall x y = (1 - ∑ i, x i ^ 2) / (∑ i, (x i - y i) ^ 2) ^ (n / 2 : ℝ) := rfl
 
-/-- The Poisson extension of existing harmonic boundary data is the original function. -/
-theorem ballPoissonIntegral_reproduces {n : ℕ} (hn : n ≠ 0)
-    {f : EuclideanSpace ℝ (Fin n) → ℝ}
-    (hf : HarmonicOnNhd f (ball 0 1)) (hcont : ContinuousOn f (closedBall 0 1))
-    {x : EuclideanSpace ℝ (Fin n)} (hx : ‖x‖ < 1) :
-    TauCeti.ballPoissonIntegral
-        (fun y : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 => f y) x = f x := by
-  exact ballPoissonIntegral_eq_of_harmonicOnNhd hn hf hcont hx
-
 /-- The unnormalized AAR kernel is sphere area times the Tau Ceti kernel. -/
 theorem poissonKernelBall_eq_area_mul {n : ℕ} (hn : n ≠ 0) (x y : EuclideanSpace ℝ (Fin n)) :
     poissonKernelBall (fun i => x i) (fun i => y i) =
@@ -499,10 +491,8 @@ theorem poissonKernelBall_eq_area_mul {n : ℕ} (hn : n ≠ 0) (x y : EuclideanS
     (EuclideanSpace.real_norm_sq_eq (x - y)).symm
   rw [hsq]
   have hpow : (‖x - y‖ ^ 2) ^ (n / 2 : ℝ) = ‖x - y‖ ^ n := by
-    rw [← Real.rpow_natCast (‖x - y‖) 2]
-    change (‖x - y‖ ^ (2 : ℝ)) ^ (n / 2 : ℝ) = _
-    rw [← Real.rpow_mul (norm_nonneg _)]
-    rw [show (2 : ℝ) * (n / 2 : ℝ) = n by ring, Real.rpow_natCast]
+    rw [← Real.rpow_natCast (‖x - y‖) 2, ← Real.rpow_mul (norm_nonneg _),
+      show ((2 : ℕ) : ℝ) * (n / 2 : ℝ) = n by push_cast; ring, Real.rpow_natCast]
   rw [hpow]
   rw [Measure.toSphere_real_apply_univ, finrank_euclideanSpace_fin, TauCeti.ballPoissonKernel_def]
   have hp := TauCeti.volume_real_unitBall_pos n
@@ -520,7 +510,7 @@ theorem poissonKernelBall_reproduces {n : ℕ} (hn : 2 ≤ n)
   have hn0 : n ≠ 0 := by omega
   simp_rw [poissonKernelBall_eq_area_mul hn0 x, mul_assoc]
   rw [MeasureTheory.integral_const_mul, ← TauCeti.ballPoissonIntegral_def,
-      ballPoissonIntegral_reproduces hn0 hf hcont hx]
+      ballPoissonIntegral_eq_of_harmonicOnNhd hn0 hf hcont hx]
 
 /-- Special unitary group `SU(2)`. -/
 abbrev specialUnitaryGroupTwo := specialUnitaryGroup (Fin 2) ℂ
@@ -570,6 +560,7 @@ private lemma exists_doubleCover_SU2 :
   intro g
   have hker : Φ g = 1 ↔ E.symm g = 1 ∨ E.symm g =
       spinGroup.negOne (realCliffordForm 3 0) (nondegenerate_realCliffordForm 3 0).ne_zero := by
+    -- unfold the composite `Φ` to apply injectivity of `C`
     change C (P (E.symm g)) = 1 ↔ _
     rw [← C.map_one, C.injective.eq_iff]
     exact mem_ker_spinToSpecialOrthogonal_iff _ (nondegenerate_realCliffordForm 3 0) _

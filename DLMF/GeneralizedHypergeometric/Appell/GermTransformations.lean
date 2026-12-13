@@ -134,7 +134,6 @@ theorem appellF1_pfaff_second (a b b' c : ℂ) (hc : AppellRegular c) :
     (by rw [hT0]; exact hU)
   filter_upwards [hU, hUT] with p hp ht
   rcases p with ⟨x, y⟩
-  change ‖x / (x - 1)‖ < 1 ∧ ‖(y - x) / (1 - x)‖ < 1 at ht
   simp only at hp ⊢
   exact appellF1_pfaff_second_of_norm_lt_one a b b' c hc hp.1 hp.2 ht.1 ht.2
 

@@ -478,7 +478,6 @@ theorem integral_kernel_div_eq {a b c d : ℂ} (C : BarnesContour ![a, b] ![c, d
     (by simp only [add_re, natCast_re, ofReal_re]; linarith)
     (by simp only [add_re, sub_re, natCast_re, ofReal_re]; linarith)
     (by simp only [add_re, sub_re, natCast_re, ofReal_re]; linarith)
-  change C.integral (kernel a b c d) / normalizingFactor = value a b c d
   rw [H]
   exact mul_div_cancel_left₀ _ (by simp [Real.pi_ne_zero, I_ne_zero])
 

@@ -256,7 +256,6 @@ theorem aomoto_two_expand {α β : ℂ} (hα : 0 < α.re) (hβ : 0 < β.re) (k :
     have : (Fin.castLE (by norm_num : 1 ≤ 2) (0 : Fin 1)) = 0 := rfl
     rw [this, pow_succ]
     ring
-  change ∫ t in unitCube 2, _ = _
   rw [setIntegral_congr_fun (measurableSet_unitCube 2) fun t _ => hpt t]
   rw [integral_finsetSum]
   · refine Finset.sum_congr rfl fun r _ => ?_

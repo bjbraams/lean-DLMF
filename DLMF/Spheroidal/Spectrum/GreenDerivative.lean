@@ -76,7 +76,6 @@ theorem hasDerivAt_spheroidalEigenvalue_greenIntegral {n m : ℕ} (hmn : m ≤ n
   have hG (k : ℕ) : Continuous (G k) :=
     (continuous_frobeniusRealGreenIntegral m k γ2 (l γ2)).comp (continuous_id.prodMk hl)
   have hG₀ : 0 < G m γ2 := frobeniusRealGreenIntegral_pos m m γ2 (l γ2)
-  change HasDerivAt l (-G (m + 1) γ2 / G m γ2) γ2
   rw [hasDerivAt_iff_tendsto_slope]
   have hR : Tendsto (fun g => -G (m + 1) g / G m g) (𝓝[≠] γ2)
       (𝓝 (-G (m + 1) γ2 / G m γ2)) :=

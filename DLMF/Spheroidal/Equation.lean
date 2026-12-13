@@ -214,7 +214,6 @@ private theorem frobeniusReal_spheroidal_solution (m : ℕ) (γ2 lam : ℝ) :
     simpa using (hasDerivAt_id x).const_mul (m : ℝ)
   have hd := (hInv.mul hJ).sub (hmx.mul (hg x hx))
   refine (hd.congr_of_eventuallyEq heq).congr_deriv ?_
-  change _ = -(lam + γ2 * p x - (m : ℝ)^2 / p x) * g x
   dsimp only [J, g]
   rw [pow_succ, ← hH₂ x hx]
   simp only [← show p x = 1 - x ^ 2 from rfl]
@@ -263,11 +262,182 @@ private theorem spheroidalSolution_eq_zero_of_initial {lam γ2 μ : ℝ} {f : �
   refine (((hf.hasDerivAt t ht).div hp₂ (hp t ht)).congr_of_eventuallyEq ?_).congr_deriv ?_
   · filter_upwards [isOpen_Ioo.mem_nhds ht] with x hx
     exact (mul_div_cancel_left₀ _ (hp x hx)).symm
-  · change _ = P t * deriv f t + Q t * f t
+  · -- the goal is stated with the ODE's coefficient functions; name them `P` and `Q`
+    change _ = P t * deriv f t + Q t * f t
     dsimp only [P, Q]
     simp only [← show p t = 1 - t ^ 2 from rfl]
     field_simp [hp t ht]
     ring
+
+/-- The Wronskian of a solution of the real spheroidal equation with the regular Frobenius
+solution `(1 - x²)^{m/2} Y(x)` at `x = 1` is constant on `(-1/2, 1)`. -/
+private theorem sturmWronskian_frobeniusReal_eqOn {m : ℕ} {γ2 lam : ℝ} {f : ℝ → ℝ}
+    (hf : DLMF.Spheroidal.Real.IsSpheroidalSolution lam γ2 m f) :
+    let g : ℝ → ℝ := fun x => (1 - x ^ 2) ^ ((m : ℝ) / 2) * frobeniusSolutionReal m γ2 lam x
+    EqOn (ODE.sturmWronskian (fun x => 1 - x ^ 2) f (deriv f) g (deriv g))
+      (fun _ => ODE.sturmWronskian (fun x => 1 - x ^ 2) f (deriv f) g (deriv g) 0)
+      (Ioo (-1 / 2 : ℝ) 1) := by
+  intro g
+  let p : ℝ → ℝ := fun x => 1 - x ^ 2
+  let V : ℝ → ℝ := fun x => lam + γ2 * p x - (m : ℝ) ^ 2 / p x
+  have hI : Ioo (-1 / 2 : ℝ) 1 ⊆ Ioo (-1 : ℝ) 1 := Ioo_subset_Ioo_left (by norm_num)
+  have hW (x : ℝ) (hx : x ∈ Ioo (-1 / 2 : ℝ) 1) :
+      HasDerivAt (ODE.sturmWronskian p f (deriv f) g (deriv g)) 0 x := by
+    have hg := frobeniusReal_spheroidal_solution m γ2 lam x hx
+    have hfx := hf.hasDerivAt x (hI hx)
+    have hgx := hg.2
+    rw [neg_mul] at hfx hgx
+    simpa only [sub_self, zero_mul] using ODE.hasDerivAt_sturmWronskian
+      (p := p) (q₁ := V) (q₂ := V) (v := g)
+      (hf.differentiableAt x (hI hx)).hasDerivAt hfx hg.1.differentiableAt.hasDerivAt hgx
+  exact isOpen_Ioo.eqOn_of_deriv_eq (convex_Ioo _ _).isPreconnected
+    (fun x hx => (hW x hx).differentiableAt.differentiableWithinAt) (differentiableOn_const _)
+    (fun x hx => by rw [(hW x hx).deriv]; simp) (by norm_num) rfl
+
+/-- The regular Frobenius solution at `x = 1` takes values in `(1/2, 2)` on a left
+neighbourhood `(b, 1)` of `1`, with `0 ≤ b`. -/
+private theorem exists_frobeniusSolutionReal_mem_Ioo (m : ℕ) (γ2 lam : ℝ) :
+    ∃ b : ℝ, 0 ≤ b ∧ b < 1 ∧
+      ∀ x ∈ Ioo b 1, frobeniusSolutionReal m γ2 lam x ∈ Ioo (1 / 2 : ℝ) 2 := by
+  have hY₁ : frobeniusSolutionReal m γ2 lam 1 = 1 := frobeniusReal_one m γ2 lam
+  have hYc : ContinuousAt (frobeniusSolutionReal m γ2 lam) 1 :=
+    (hasDerivAt_frobeniusReal m γ2 lam (x := 1) (by norm_num)).continuousAt
+  obtain ⟨ε, hε, hεY⟩ : ∃ ε > 0, ∀ x : ℝ, dist x 1 < ε →
+      frobeniusSolutionReal m γ2 lam x ∈ Ioo (1 / 2 : ℝ) 2 := by
+    have hmem : ∀ᶠ x in 𝓝 (1 : ℝ), frobeniusSolutionReal m γ2 lam x ∈ Ioo (1 / 2 : ℝ) 2 :=
+      hYc.eventually (Ioo_mem_nhds (by rw [hY₁]; norm_num) (by rw [hY₁]; norm_num))
+    exact Metric.eventually_nhds_iff_ball.mp hmem
+  refine ⟨max 0 (1 - ε / 2), le_max_left _ _, max_lt (by norm_num) (by linarith),
+    fun x hx => hεY x ?_⟩
+  rw [Real.dist_eq, abs_of_neg (sub_neg.2 hx.2)]
+  have hbx := (le_max_right 0 (1 - ε / 2)).trans_lt hx.1
+  linarith
+
+/-- If the Sturm Wronskian `p (f' g - f g')` equals `w` at `x` and `g x ≠ 0`, `p x ≠ 0`, then
+`w f/g` has derivative `w² / (p g²)` at `x`. -/
+private theorem hasDerivAt_mul_div_of_sturmWronskian {p f g : ℝ → ℝ} {w x : ℝ}
+    (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) (hgx : g x ≠ 0)
+    (hpx : p x ≠ 0) (hW : ODE.sturmWronskian p f (deriv f) g (deriv g) x = w) :
+    HasDerivAt (fun x => w * (f x / g x)) (w ^ 2 / (p x * g x ^ 2)) x := by
+  refine (hf.hasDerivAt.div hg.hasDerivAt hgx).const_mul w |>.congr_deriv ?_
+  rw [ODE.sturmWronskian_def] at hW
+  have hnum : w * (deriv f x * g x - f x * deriv g x) = w ^ 2 / p x := by
+    apply (eq_div_iff hpx).2
+    linear_combination w * hW
+  rw [← mul_div_assoc, hnum, div_div]
+
+/-- The scale `M` of the comparison primitive: `1` for `m = 0` and `m` otherwise. -/
+private noncomputable def comparisonScale (m : ℕ) : ℝ := if m = 0 then 1 else m
+
+/-- The comparison primitive: `-log(1 - x²)` for `m = 0` and `(1 - x²)^{-m}` otherwise. -/
+private noncomputable def comparisonPrimitive (m : ℕ) (x : ℝ) : ℝ :=
+  if m = 0 then -Real.log (1 - x ^ 2) else ((1 - x ^ 2) ^ m)⁻¹
+
+/-- For `m = 0` the comparison primitive is `-log(1 - x²)`. -/
+private theorem comparisonPrimitive_zero :
+    comparisonPrimitive 0 = fun x => -Real.log (1 - x ^ 2) := by
+  funext x; simp [comparisonPrimitive]
+
+/-- The comparison scale is positive. -/
+private theorem comparisonScale_pos (m : ℕ) : 0 < comparisonScale m := by
+  unfold comparisonScale
+  split_ifs with hm
+  · norm_num
+  · exact_mod_cast Nat.pos_of_ne_zero hm
+
+/-- The comparison primitive has derivative `2 M x / ((1 - x²)(1 - x²)^m)` where
+`1 - x² > 0`. -/
+private theorem hasDerivAt_comparisonPrimitive (m : ℕ) {x : ℝ} (hx : 0 < 1 - x ^ 2) :
+    HasDerivAt (comparisonPrimitive m)
+      (2 * comparisonScale m * x / ((1 - x ^ 2) * (1 - x ^ 2) ^ m)) x := by
+  let p : ℝ → ℝ := fun x => 1 - x ^ 2
+  have hpder : HasDerivAt p (-(2 * x)) x := by
+    simpa [p] using (hasDerivAt_pow 2 x).const_sub (1 : ℝ)
+  have hpx : p x ≠ 0 := hx.ne'
+  by_cases hm : m = 0
+  · subst hm
+    rw [comparisonPrimitive_zero]
+    simpa [comparisonScale, Pi.neg_def, neg_div, p] using (hpder.log hpx).neg
+  · have hpow : p x ^ m ≠ 0 := pow_ne_zero m hpx
+    have hd := (hpder.pow m).inv hpow
+    have hfun : (p ^ m)⁻¹ = comparisonPrimitive m := by
+      ext t; simp [comparisonPrimitive, hm, p]
+    rw [hfun] at hd
+    refine hd.congr_deriv ?_
+    have hpw : p x ^ m = p x ^ (m - 1) * p x := by
+      conv_lhs => rw [show m = m - 1 + 1 by omega, pow_succ]
+    have hdiv : p x ^ (m - 1) = p x ^ m / p x := (eq_div_iff hpx).2 hpw.symm
+    simp only [Pi.pow_apply, comparisonScale, hm, ite_false]
+    rw [hdiv]
+    field_simp [hpx, hpow]
+    simp only [p]
+    ring
+
+/-- The comparison inequality `(w²/(8M)) (2 M x / P) ≤ w² / (P Y²)` for `P > 0`, `x ≤ 1` and
+`0 < Y < 2`. -/
+private theorem comparison_mul_le {w M x P Y : ℝ} (hM : 0 < M) (hP : 0 < P) (hx : x ≤ 1)
+    (hY0 : 0 < Y) (hY2 : Y < 2) :
+    w ^ 2 / (8 * M) * (2 * M * x / P) ≤ w ^ 2 / (P * Y ^ 2) := by
+  have hy := sq_pos_of_ne_zero hY0.ne'
+  have hy₄ : Y ^ 2 ≤ 4 := by nlinarith
+  calc
+    w ^ 2 / (8 * M) * (2 * M * x / P) = w ^ 2 * x / (4 * P) := by
+      field_simp [hM.ne', hP.ne']
+      ring
+    _ ≤ w ^ 2 / (4 * P) := by
+      apply div_le_div_of_nonneg_right _ (by positivity)
+      simpa only [mul_one] using mul_le_mul_of_nonneg_left hx (sq_nonneg w)
+    _ ≤ w ^ 2 / (P * Y ^ 2) := by
+      apply div_le_div_of_nonneg_left (sq_nonneg _) (mul_pos hP hy)
+      rw [mul_comm 4]
+      exact mul_le_mul_of_nonneg_left hy₄ hP.le
+
+/-- Comparison of primitives near `1`: if `Φ' = φ`, `G' = γ` and `K γ ≤ φ` on `(b, 1)`, then
+`K G + D ≤ Φ` on a left neighbourhood of `1` for some constant `D`. -/
+private theorem exists_eventually_mul_add_le {Φ G φ γ : ℝ → ℝ} {b K : ℝ} (hb : b < 1)
+    (hΦ : ∀ x ∈ Ioo b 1, HasDerivAt Φ (φ x) x) (hG : ∀ x ∈ Ioo b 1, HasDerivAt G (γ x) x)
+    (hle : ∀ x ∈ Ioo b 1, K * γ x ≤ φ x) :
+    ∃ D : ℝ, ∀ᶠ x : ℝ in 𝓝[<] 1, K * G x + D ≤ Φ x := by
+  have hd (x : ℝ) (hx : x ∈ Ioo b 1) : HasDerivAt (fun t => Φ t - K * G t)
+      (φ x - K * γ x) x := (hΦ x hx).sub ((hG x hx).const_mul K)
+  have hmono : MonotoneOn (fun x => Φ x - K * G x) (Ioo b 1) := by
+    apply monotoneOn_of_deriv_nonneg (convex_Ioo _ _)
+    · exact fun x hx => (hd x hx).continuousAt.continuousWithinAt
+    · rw [isOpen_Ioo.interior_eq]
+      exact fun x hx => (hd x hx).differentiableAt.differentiableWithinAt
+    · rw [isOpen_Ioo.interior_eq]
+      intro x hx
+      rw [(hd x hx).deriv]
+      exact sub_nonneg.2 (hle x hx)
+  have hx₀ : (b + 1) / 2 ∈ Ioo b 1 := ⟨by linarith, by linarith⟩
+  refine ⟨Φ ((b + 1) / 2) - K * G ((b + 1) / 2), ?_⟩
+  filter_upwards [Ioo_mem_nhdsLT hx₀.2] with x hx
+  have := hmono hx₀ ⟨hx₀.1.trans hx.1, hx.2⟩ hx.1.le
+  linarith
+
+/-- No function bounded above near `1` can dominate `K G + D` with `K > 0` and `G → ∞`. -/
+private theorem false_of_tendsto_atTop_of_le {Φ G : ℝ → ℝ} {K D B : ℝ} (hK : 0 < K)
+    (hG : Tendsto G (𝓝[<] 1) atTop) (hcmp : ∀ᶠ x : ℝ in 𝓝[<] 1, K * G x + D ≤ Φ x)
+    (hΦ : ∀ᶠ x : ℝ in 𝓝[<] 1, Φ x ≤ B) : False := by
+  have hbig := (hG.const_mul_atTop hK).eventually_gt_atTop (B - D)
+  obtain ⟨x, h₁, h₂, h₃⟩ := (hcmp.and (hΦ.and hbig)).exists
+  linarith
+
+/-- Let `H → 0` near `1` with `H² G = 1`, `|H² Φ| ≤ H B` and `K G + D ≤ Φ` near `1`. Then
+`K ≤ 0`. -/
+private theorem le_zero_of_tendsto_sq_mul {Φ G H : ℝ → ℝ} {K D B : ℝ}
+    (hH : Tendsto H (𝓝[<] 1) (𝓝 0)) (hprod : ∀ᶠ x : ℝ in 𝓝[<] 1, H x ^ 2 * G x = 1)
+    (hHΦ : ∀ᶠ x : ℝ in 𝓝[<] 1, ‖H x ^ 2 * Φ x‖ ≤ H x * B)
+    (hcmp : ∀ᶠ x : ℝ in 𝓝[<] 1, K * G x + D ≤ Φ x) : K ≤ 0 := by
+  have hΦn : Tendsto (fun x => H x ^ 2 * Φ x) (𝓝[<] 1) (𝓝 0) :=
+    squeeze_zero_norm' hHΦ (by simpa using hH.mul_const B)
+  have ht : Tendsto (fun x => K + H x ^ 2 * D) (𝓝[<] 1) (𝓝 K) := by
+    simpa using (tendsto_const_nhds (x := K)).add ((hH.pow 2).mul_const D)
+  refine le_of_tendsto_of_tendsto ht hΦn ?_
+  filter_upwards [hcmp, hprod] with x hx hp
+  calc
+    K + H x ^ 2 * D = H x ^ 2 * (K * G x + D) := by rw [mul_add, mul_left_comm, hp, mul_one]
+    _ ≤ H x ^ 2 * Φ x := mul_le_mul_of_nonneg_left hx (sq_nonneg (H x))
 
 /-- Boundedness at the right endpoint forces the Wronskian with the regular
 Frobenius solution there to vanish. -/
@@ -292,125 +462,36 @@ private theorem spheroidalSolution_wronskian_eq_zero_of_bounded {m : ℕ} {γ2 l
   have hH₂ (x : ℝ) (hx : x ∈ I) : H x ^ 2 = p x ^ m := sq_rpow_natCast_half (hpos x hx).le m
   have hg (x : ℝ) (hx : x ∈ I) := frobeniusReal_spheroidal_solution m γ2 lam x hx
   have hw : w = deriv f 0 * Y 0 - f 0 * frobeniusSolutionRealDeriv m γ2 lam 0 := by
-    have he := (hg 0 (by norm_num [I])).1.deriv
-    change deriv g 0 = _ at he
+    have he : deriv g 0 = _ := (hg 0 (by norm_num [I])).1.deriv
     simp [w, W, ODE.sturmWronskian, p, g, H, he]
   rw [← hw]
   by_contra hw₀
-  let V : ℝ → ℝ := fun x => lam + γ2 * p x - (m : ℝ) ^ 2 / p x
-  have hW (x : ℝ) (hx : x ∈ I) : HasDerivAt W 0 x := by
-    have hfx := hf.hasDerivAt x (hI hx)
-    have hgx := (hg x hx).2
-    rw [neg_mul] at hfx hgx
-    simpa only [sub_self, zero_mul] using ODE.hasDerivAt_sturmWronskian
-      (p := p) (q₁ := V) (q₂ := V) (v := g)
-      (hf.differentiableAt x (hI hx)).hasDerivAt hfx
-      ((hg x hx).1.differentiableAt.hasDerivAt) hgx
-  have hWc : EqOn W (fun _ => w) I := isOpen_Ioo.eqOn_of_deriv_eq
-    (convex_Ioo _ _).isPreconnected (fun x hx => (hW x hx).differentiableAt.differentiableWithinAt)
-    (differentiableOn_const w) (fun x hx => by rw [(hW x hx).deriv]; simp) (by norm_num [I]) rfl
-  have hY₁ : Y 1 = 1 := frobeniusReal_one m γ2 lam
-  have hYc : ContinuousAt Y 1 :=
-    (hasDerivAt_frobeniusReal m γ2 lam (x := 1) (by norm_num)).continuousAt
-  obtain ⟨ε, hε, hεY⟩ : ∃ ε > 0, ∀ x : ℝ, dist x 1 < ε → Y x ∈ Ioo (1 / 2 : ℝ) 2 := by
-    have hmem : ∀ᶠ x in 𝓝 (1 : ℝ), Y x ∈ Ioo (1 / 2 : ℝ) 2 :=
-      hYc.eventually (Ioo_mem_nhds (by rw [hY₁]; norm_num) (by rw [hY₁]; norm_num))
-    exact Metric.eventually_nhds_iff_ball.mp hmem
-  let b := max 0 (1 - ε / 2)
+  have hWc : EqOn W (fun _ => w) I := sturmWronskian_frobeniusReal_eqOn hf
+  obtain ⟨b, hb₀, hb₁, hY⟩ := exists_frobeniusSolutionReal_mem_Ioo m γ2 lam
   let J := Ioo b 1
-  have hb₀ : 0 ≤ b := le_max_left _ _
-  have hb₁ : b < 1 := max_lt (by norm_num) (by linarith)
   have hJI : J ⊆ I := Ioo_subset_Ioo_left (by linarith)
-  have hY (x : ℝ) (hx : x ∈ J) : Y x ∈ Ioo (1 / 2 : ℝ) 2 := by
-    apply hεY x
-    rw [Real.dist_eq, abs_of_neg (sub_neg.2 hx.2)]
-    have hbx := (le_max_right 0 (1 - ε / 2)).trans_lt hx.1
-    linarith
   have hYpos (x : ℝ) (hx : x ∈ J) : 0 < Y x := (by norm_num : (0 : ℝ) < 1 / 2).trans (hY x hx).1
+  have hg₂ (x : ℝ) : g x ^ 2 = H x ^ 2 * Y x ^ 2 := mul_pow _ _ _
   let Φ : ℝ → ℝ := fun x => w * (f x / g x)
-  have hΦ (x : ℝ) (hx : x ∈ J) :
-      HasDerivAt Φ (w ^ 2 / (p x * H x ^ 2 * Y x ^ 2)) x := by
-    have hxI := hJI hx
-    have hgx : g x ≠ 0 := (mul_pos (hH x hxI) (hYpos x hx)).ne'
-    have h := ((hf.differentiableAt x (hI hxI)).hasDerivAt.div
-      ((hg x hxI).1.differentiableAt.hasDerivAt) hgx).const_mul w
-    refine h.congr_deriv ?_
-    have hwx := hWc hxI
-    change ODE.sturmWronskian p f (deriv f) g (deriv g) x = w at hwx
-    rw [ODE.sturmWronskian_def] at hwx
-    change w * ((deriv f x * g x - f x * deriv g x) / g x ^ 2) = _
-    have hnum : w * (deriv f x * g x - f x * deriv g x) = w ^ 2 / p x := by
-      apply (eq_div_iff (hpos x hxI).ne').2
-      linear_combination w * hwx
-    rw [← mul_div_assoc, hnum, div_div, show g x ^ 2 = H x ^ 2 * Y x ^ 2 from mul_pow _ _ _]
-    rw [mul_assoc]
+  have hΦ (x : ℝ) (hx : x ∈ J) : HasDerivAt Φ (w ^ 2 / (p x * g x ^ 2)) x :=
+    hasDerivAt_mul_div_of_sturmWronskian (hf.differentiableAt x (hI (hJI hx)))
+      (hg x (hJI hx)).1.differentiableAt (mul_pos (hH x (hJI hx)) (hYpos x hx)).ne'
+      (hpos x (hJI hx)).ne' (hWc (hJI hx))
   -- A comparison primitive grows logarithmically for `m = 0`, and as `p⁻ᵐ` otherwise.
-  let M : ℝ := if m = 0 then 1 else m
-  let G : ℝ → ℝ := fun x => if m = 0 then -Real.log (p x) else (p x ^ m)⁻¹
+  let M : ℝ := comparisonScale m
+  let G : ℝ → ℝ := comparisonPrimitive m
   let K := w ^ 2 / (8 * M)
-  have hM : 0 < M := by
-    dsimp only [M]
-    split_ifs with hm
-    · norm_num
-    · exact_mod_cast Nat.pos_of_ne_zero hm
+  have hM : 0 < M := comparisonScale_pos m
   have hK : 0 < K := div_pos (sq_pos_of_ne_zero hw₀) (mul_pos (by norm_num) hM)
-  have hpder (x : ℝ) : HasDerivAt p (-(2 * x)) x := by
-    simpa [p] using (hasDerivAt_pow 2 x).const_sub (1 : ℝ)
   have hG (x : ℝ) (hx : x ∈ J) : HasDerivAt G (2 * M * x / (p x * H x ^ 2)) x := by
-    have hpx := (hpos x (hJI hx)).ne'
     rw [hH₂ x (hJI hx)]
-    by_cases hm : m = 0
-    · simpa [G, M, hm, Pi.neg_def, neg_div] using ((hpder x).log hpx).neg
-    · have hpow : p x ^ m ≠ 0 := pow_ne_zero m hpx
-      have hd := ((hpder x).pow m).inv hpow
-      have hfun : (p ^ m)⁻¹ = fun t => (p t ^ m)⁻¹ := by ext t; simp
-      rw [hfun] at hd
-      simp only [G, M, ite_eq_right hm]
-      refine hd.congr_deriv ?_
-      have hpw : p x ^ m = p x ^ (m - 1) * p x := by
-        conv_lhs => rw [show m = m - 1 + 1 by omega, pow_succ]
-      have hdiv : p x ^ (m - 1) = p x ^ m / p x := (eq_div_iff hpx).2 hpw.symm
-      simp only [Pi.pow_apply]
-      rw [hdiv]
-      field_simp [hpx, hpow]
+    exact hasDerivAt_comparisonPrimitive m (hpos x (hJI hx))
   have hD (x : ℝ) (hx : x ∈ J) :
-      K * (2 * M * x / (p x * H x ^ 2)) ≤ w ^ 2 / (p x * H x ^ 2 * Y x ^ 2) := by
-    have hp := mul_pos (hpos x (hJI hx)) (sq_pos_of_ne_zero (hH x (hJI hx)).ne')
-    have hy := sq_pos_of_ne_zero (hYpos x hx).ne'
-    have hy₄ : Y x ^ 2 ≤ 4 := by nlinarith [(hY x hx).2, hYpos x hx]
-    calc
-      K * (2 * M * x / (p x * H x ^ 2)) = w ^ 2 * x / (4 * (p x * H x ^ 2)) := by
-        dsimp only [K]
-        field_simp [hM.ne', hp.ne']
-        ring
-      _ ≤ w ^ 2 / (4 * (p x * H x ^ 2)) := by
-        apply div_le_div_of_nonneg_right _ (by positivity)
-        simpa only [mul_one] using mul_le_mul_of_nonneg_left hx.2.le (sq_nonneg w)
-      _ ≤ w ^ 2 / (p x * H x ^ 2 * Y x ^ 2) := by
-        apply div_le_div_of_nonneg_left (sq_nonneg _) (mul_pos hp hy)
-        rw [mul_comm 4]
-        exact mul_le_mul_of_nonneg_left hy₄ hp.le
-  have hmono : MonotoneOn (fun x => Φ x - K * G x) J := by
-    have hd (x : ℝ) (hx : x ∈ J) : HasDerivAt (fun t => Φ t - K * G t)
-        (w ^ 2 / (p x * H x ^ 2 * Y x ^ 2) - K * (2 * M * x / (p x * H x ^ 2))) x :=
-      (hΦ x hx).sub ((hG x hx).const_mul K)
-    apply monotoneOn_of_deriv_nonneg (convex_Ioo _ _)
-    · exact fun x hx => (hd x hx).continuousAt.continuousWithinAt
-    · rw [isOpen_Ioo.interior_eq]
-      exact fun x hx => (hd x hx).differentiableAt.differentiableWithinAt
-    · rw [isOpen_Ioo.interior_eq]
-      intro x hx
-      rw [(hd x hx).deriv]
-      exact sub_nonneg.2 (hD x hx)
-  let x₀ := (b + 1) / 2
-  have hx₀ : x₀ ∈ J := ⟨by dsimp [x₀]; linarith, by dsimp [x₀]; linarith⟩
-  let D := Φ x₀ - K * G x₀
-  have hcmp : ∀ᶠ x : ℝ in 𝓝[<] 1, K * G x + D ≤ Φ x := by
-    filter_upwards [Ioo_mem_nhdsLT hx₀.2] with x hx
-    have hxJ : x ∈ J := ⟨hx₀.1.trans hx.1, hx.2⟩
-    have := hmono hx₀ hxJ hx.1.le
-    dsimp only [D]
-    linarith
+      K * (2 * M * x / (p x * H x ^ 2)) ≤ w ^ 2 / (p x * g x ^ 2) := by
+    rw [hg₂, ← mul_assoc]
+    exact comparison_mul_le hM (mul_pos (hpos x (hJI hx)) (sq_pos_of_ne_zero
+      (hH x (hJI hx)).ne')) hx.2.le (hYpos x hx) (hY x hx).2
+  obtain ⟨D, hcmp⟩ := exists_eventually_mul_add_le hb₁ hΦ hG hD
   have hJ : ∀ᶠ x : ℝ in 𝓝[<] 1, x ∈ J := Ioo_mem_nhdsLT hb₁
   have hpn : Tendsto p (𝓝[<] 1) (𝓝 0) := by
     have hpC : Continuous p := by fun_prop
@@ -429,40 +510,27 @@ private theorem spheroidalSolution_wronskian_eq_zero_of_bounded {m : ℕ} {γ2 l
   · have hGlim : Tendsto G (𝓝[<] 1) atTop := by
       have hp' : Tendsto p (𝓝[<] 1) (𝓝[≠] 0) := tendsto_nhdsWithin_iff.2 ⟨hpn,
         hJ.mono fun x hx => (hpos x (hJI hx)).ne'⟩
-      simpa only [G, hm, ite_true, Function.comp_def] using
+      simpa only [G, hm, comparisonPrimitive_zero, Function.comp_def] using
         tendsto_neg_atBot_atTop.comp (Real.tendsto_log_nhdsNE_zero.comp hp')
-    have hbig := ((hGlim.const_mul_atTop hK).eventually_gt_atTop (2 * |w| * C - D))
-    have hfalse : ∀ᶠ x : ℝ in 𝓝[<] 1, False := by
-      filter_upwards [hcmp, hJ, hbig] with x hx hxJ hgt
-      have heq : Φ x = w * f x / Y x := by simp [Φ, g, H, hm, mul_div_assoc]
-      have hle := (le_abs_self (w * f x / Y x)).trans (hquot x hxJ)
-      linarith
-    obtain ⟨_, hf⟩ := hfalse.exists
-    exact hf
+    refine false_of_tendsto_atTop_of_le hK hGlim hcmp (B := 2 * |w| * C) ?_
+    filter_upwards [hJ] with x hxJ
+    have heq : Φ x = w * f x / Y x := by simp [Φ, g, H, hm, mul_div_assoc]
+    exact heq ▸ (le_abs_self (w * f x / Y x)).trans (hquot x hxJ)
   · have hHn : Tendsto H (𝓝[<] 1) (𝓝 0) := by
       have he : 0 < (m : ℝ) / 2 := by positivity
       have hpw := Real.continuous_rpow_const he.le
       simpa [H, Function.comp_def, Real.zero_rpow he.ne'] using hpw.continuousAt.tendsto.comp hpn
-    have hΦn : Tendsto (fun x => H x ^ 2 * Φ x) (𝓝[<] 1) (𝓝 0) := by
-      refine squeeze_zero_norm' (a := fun x => H x * (2 * |w| * C)) ?_ ?_
-      · filter_upwards [hJ] with x hx
-        have he : H x ^ 2 * Φ x = H x * (w * f x / Y x) := by
-          dsimp only [Φ, g]
-          field_simp [(hH x (hJI hx)).ne', (hYpos x hx).ne']
-        rw [he, Real.norm_eq_abs, abs_mul, abs_of_pos (hH x (hJI hx))]
-        exact mul_le_mul_of_nonneg_left (hquot x hx) (hH x (hJI hx)).le
-      · simpa using hHn.mul_const (2 * |w| * C)
-    have ht : Tendsto (fun x => K + H x ^ 2 * D) (𝓝[<] 1) (𝓝 K) := by
-      simpa using (tendsto_const_nhds (x := K)).add ((hHn.pow 2).mul_const D)
-    have hle : K ≤ 0 := le_of_tendsto_of_tendsto ht hΦn (by
-      filter_upwards [hcmp, hJ] with x hx hxJ
-      have h₀ := mul_le_mul_of_nonneg_left hx (sq_nonneg (H x))
-      have hprod : H x ^ 2 * G x = 1 := by
-        simp [G, hm, hH₂ x (hJI hxJ), pow_ne_zero m (hpos x (hJI hxJ)).ne']
-      calc
-        K + H x ^ 2 * D = H x ^ 2 * (K * G x + D) := by rw [mul_add, mul_left_comm, hprod, mul_one]
-        _ ≤ H x ^ 2 * Φ x := h₀)
-    exact hK.not_ge hle
+    refine hK.not_ge (le_zero_of_tendsto_sq_mul hHn ?_ ?_ hcmp (B := 2 * |w| * C))
+    · filter_upwards [hJ] with x hxJ
+      rw [hH₂ x (hJI hxJ)]
+      simp only [G, comparisonPrimitive, hm, ite_false]
+      exact mul_inv_cancel₀ (pow_ne_zero m (hpos x (hJI hxJ)).ne')
+    · filter_upwards [hJ] with x hx
+      have he : H x ^ 2 * Φ x = H x * (w * f x / Y x) := by
+        dsimp only [Φ, g]
+        field_simp [(hH x (hJI hx)).ne', (hYpos x hx).ne']
+      rw [he, Real.norm_eq_abs, abs_mul, abs_of_pos (hH x (hJI hx))]
+      exact mul_le_mul_of_nonneg_left (hquot x hx) (hH x (hJI hx)).le
 
 /-- **Bounded solutions** (DLMF §30.3(i)): for real `λ`, 30.2.1 with `μ = m` has a nonzero
 solution bounded on `(-1, 1)` iff `λ` lies in the spectrum, i.e. iff it has a nonzero solution

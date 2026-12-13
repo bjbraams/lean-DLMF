@@ -300,13 +300,11 @@ theorem hurwitzZetaComplex_eq_kernel_of_one_lt_re {a s : ℂ}
   have hCval : (∫ t in Ioi (0 : ℝ), C t) = Gamma s * a ^ (-s) :=
     integral_cpow_mul_cexp_neg_mul_Ioi hs0 ha
   have hPval : (∫ t in Ioi (0 : ℝ), P t) = Gamma (s - 1) * a ^ (1 - s) := by
-    change (∫ t in Ioi (0 : ℝ), (t : ℂ) ^ (s - 2) * exp (-(a * t))) = _
     convert integral_cpow_mul_cexp_neg_mul_Ioi hsminus ha using 1 <;> congr 2
     · rw [sub_sub, one_add_one_eq_two]
     · ring
   rw [hCval, hPval] at hW
   have hF := gamma_mul_integral_kernel ha hs0
-  change Gamma s * (∫ x in Ioi (0 : ℝ), kernel s a x) = (∫ t in Ioi (0 : ℝ), B t) / 2 at hF
   have hG : Gamma s = (s - 1) * Gamma (s - 1) := by
     simpa only [sub_add_cancel] using Complex.Gamma_add_one (s - 1) hsminus0
   have hA : Gamma (s - 1) * a ^ (1 - s) = Gamma s * (a ^ (1 - s) / (s - 1)) := by

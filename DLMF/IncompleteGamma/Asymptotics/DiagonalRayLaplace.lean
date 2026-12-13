@@ -366,7 +366,6 @@ theorem integrableOn_exp_neg_mul_diagonalRayDensity {y : ℝ} (hy : |y| < 3 * π
     (by norm_num : (0 : ℝ) < 1 / 2) (z := 1) (by norm_num) hC0 h0 hinf
   apply h.congr_fun _ measurableSet_Ioi
   intro r hr
-  change exp (-((1 : ℂ) * r)) * diagonalChartDensity y (r * exp ((0 : ℝ) * I)) = _
   have hθ : |(0 : ℝ)| < π := by simpa using Real.pi_pos
   simp only [diagonalChartDensity, diagonalRayChart_apply hθ hr, add_zero,
     diagonalRayDensity, real_smul, ofReal_exp, ofReal_neg, one_mul, neg_mul]

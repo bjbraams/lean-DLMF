@@ -208,7 +208,6 @@ private theorem integral_first_moment {q a b y : ℂ} (hq : ‖q‖ < 1) (hy : y
       _ = 0 := by rw [h1, hy', sub_self, mul_zero]
   have he := integral_linear (y := y) (q := q) (a - 1 + (b - 1) * y) (1 - a * b)
     (f := K) (g := fun x => x * K x) (fun x _ => hK x) (fun x _ => hM x)
-  change integral q y f = _ at he
   rw [hz] at he
   linear_combination -he
 
@@ -250,7 +249,6 @@ private theorem clearedIntegral_shift {q a b y : ℂ} (hq : ‖q‖ < 1) (hy : y
   have he : (1 - a) * (1 - a / y) * integral q y K =
       (1 - a * b) * integral q y (kernel q y (a * q) b) := by
     rw [hi]
-    change (1 - a * b) * integral q y (fun t => t * K t) = _ at hm
     linear_combination (norm := (field_simp; ring)) (a / y) * hm
   simp only [clearedIntegral]
   rw [qPochhammerInf_shift hq (a := a), qPochhammerInf_shift hq (a := a / y),
@@ -551,7 +549,6 @@ theorem jacksonBeta_integral_qGamma (q : ℝ) (hq0 : 0<q) (hq1 : q<1)
   have hQ0 : Q ≠ 0 := ofReal_ne_zero.mpr hq0.ne'
   have hQ1 : 1 - Q ≠ 0 := one_sub_ne_zero_of_norm_lt_one hQ
   have hp (x : ℂ) (hx : 0 < x.re) : ‖Q ^ x‖ < 1 := by
-    change ‖(q : ℂ) ^ x‖ < 1
     rw [norm_cpow_eq_rpow_re_of_pos hq0]
     exact Real.rpow_lt_one hq0.le hq1 hx
   have hnorm (x : ℂ) (hx : 0 < x.re) (n : ℕ) : Q ^ x * Q ^ n ≠ 1 :=
@@ -591,7 +588,6 @@ theorem jacksonBeta_integral_qGamma (q : ℝ) (hq0 : 0<q) (hq1 : q<1)
     generalize (1 - Q) ^ (1 - (α + β)) = Z at hn hf ⊢
     field_simp
     linear_combination hf
-  change _ = DLMF.Gamma.qBeta Q α β * _ * _ * _ / _
   rw [hbeta, cpow_add _ _ hQ0]
   simp only [div_eq_mul_inv, mul_inv_rev]
   ring

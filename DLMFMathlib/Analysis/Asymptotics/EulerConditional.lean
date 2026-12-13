@@ -699,17 +699,13 @@ theorem eq_of_tendsto_sum_eulerCoefficientTransform {a : ℕ → ℂ} {k z s t :
   let u := z / (R : ℂ)
   let v := (z - k) / (S : ℂ)
   have hu : ‖u‖ = 1 := by
-    change ‖z / (R : ℂ)‖ = 1
     rw [norm_div, norm_real, Real.norm_of_nonneg hR.le, show ‖z‖ = R from rfl, div_self hR.ne']
   have hv : ‖v‖ = 1 := by
-    change ‖(z - k) / (S : ℂ)‖ = 1
     rw [norm_div, norm_real, Real.norm_of_nonneg hS.le,
       show ‖z - k‖ = S from rfl, div_self hS.ne']
   have hze : z = (R : ℂ) * u := by
-    change z = (R : ℂ) * (z / (R : ℂ))
     rw [mul_comm, div_mul_cancel₀ _ (ofReal_ne_zero.mpr hR.ne')]
   have hzke : z - k = (S : ℂ) * v := by
-    change z - k = (S : ℂ) * ((z - k) / (S : ℂ))
     rw [mul_comm, div_mul_cancel₀ _ (ofReal_ne_zero.mpr hS.ne')]
   let d := u + v
   by_cases hd : d = 0

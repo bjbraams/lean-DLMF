@@ -166,7 +166,6 @@ private theorem exists_argument_phase {a x : ℝ} (hx : 0 < x) (hΓ : 0 < Real.G
     have ht : Tendsto (fun z : ℂ => z - A) (𝓝 A) (𝓝 0) := by
       simpa only [sub_self] using hcont.tendsto
     filter_upwards [ht.eventually hEeq] with z hz
-    change U (A + (z - A)) - U A = (z - A) ^ 2 * g z at hz
     rw [show A + (z - A) = z by ring, show U A = 0 from hzero, sub_zero] at hz
     exact hz
   let b : ℂ → ℂ := fun z => dslope (fun w => F (z, w)) X (χ z)
@@ -200,21 +199,17 @@ private theorem exists_argument_phase {a x : ℝ} (hx : 0 < x) (hΓ : 0 < Real.G
     have hbne : ∀ᶠ z in 𝓝 A, b z ≠ 0 := hb.continuousAt.eventually_ne hb_ne
     filter_upwards [hχz, hg_eq, hbne] with z hz hz' hbz
     have hsub := sub_smul_dslope (fun u => F (z, u)) X (χ z)
-    change (χ z - X) * b z = F (z, χ z) - F (z, X) at hsub
     rw [hz, hz', zero_sub] at hsub
     have hpow : (S z) ^ 2 = P z := by
       dsimp [S]
       rw [← Complex.cpow_mul_nat, show (1 / 2 : ℂ) * (2 : ℕ) = 1 by norm_num, cpow_one]
-    change χ z = X - ((z - A) * S z) ^ 2
     rw [mul_pow, hpow]
-    change χ z = X - (z - A) ^ 2 * (g z / b z)
     have hq := (eq_div_iff hbz).mpr hsub
     calc
       χ z = X + (χ z - X) := by ring
       _ = _ := by rw [hq]; ring
   refine ⟨c, hc, w, hw, hw0, hwD, ?_⟩
   filter_upwards [hSq, hχz] with z hq hz
-  change F (z, X - w z ^ 2) = 0
   rw [← hq]
   exact hz
 

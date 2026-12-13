@@ -48,7 +48,6 @@ private theorem hasSum_periodicMathieu_closedStrip {f : ℂ → ℂ} {c s : ℝ}
   let E := periodicModeEvaluation hz
   have hterm (n : ℤ) :
       E (L n x • V n) = periodicMathieuExpansionCoeff q f n * periodicMathieuMode q n z := by
-    change E (periodicMathieuRow hs q n x • periodicNormalizedMathieuMode hs q n) = _
     rw [map_smul, smul_eq_mul, hL, show E (V n) = _ from
       periodicModeEvaluation_normalized hs q n hz]
     field_simp [periodicModeAmplitude_ne_zero]

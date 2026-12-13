@@ -635,8 +635,6 @@ private lemma BuchholzExpansion.sum_eq_normalized (κ μ z : ℂ)
     dsimp only [d]
     have heS := BuchholzExpansion.sum_ode κ μ w
     have heH := BuchholzExpansion.normalized_confluent_ode κ μ w
-    change w*deriv (deriv H) w+(2*μ+1)*deriv H w+(κ-w/4)*H w=0 at heH
-    change w*deriv (deriv S) w+(2*μ+1)*deriv S w+(κ-w/4)*S w=0 at heS
     linear_combination heS-heH
   have hd0 : d 0=0 := by dsimp only [d]; rw [hS0,hH0,sub_self]
   have he := BuchholzExpansion.normalized_ode_zero (hs.fun_sub hh)

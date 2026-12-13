@@ -188,7 +188,6 @@ private theorem coeff_eq_eval_div_gridProduct {n : ℕ} (P : MvPolynomial (Fin n
     rw [hR, map_sub, map_mul, eval_C, heval]
     by_cases h : y = x
     · subst y
-      change eval x P - (eval x P / D) * D = 0
       rw [div_mul_cancel₀ _ hD, sub_self]
     · obtain ⟨i, hi⟩ : ∃ i, y i ≠ x i := by
         by_contra! h'

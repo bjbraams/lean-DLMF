@@ -120,7 +120,6 @@ private theorem regularizedGamma_ofReal {a x : ℝ} (ha : 0 < a) (hx : 0 < x) :
   have he : TauCeti.lowerIncompleteGamma a x =
       x ^ a * ∫ t in (0 : ℝ)..1, t ^ (a - 1) * Real.exp (-(x * t)) := by
     rw [TauCeti.lowerIncompleteGamma_eq_integral hx.le]
-    change (∫ t in (0 : ℝ)..x, g t) = _
     have hs := intervalIntegral.smul_integral_comp_mul_left (a := (0 : ℝ)) (b := 1) g x
     simp only [mul_zero, mul_one, smul_eq_mul] at hs
     rw [← hs, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]

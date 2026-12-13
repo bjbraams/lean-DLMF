@@ -440,7 +440,6 @@ private lemma spheroidalFourierMoment_lowest_scaled {n m : ℕ} (hmn : m ≤ n) 
   have hd : (d : ℤ) = n + 2 * k := by dsimp [d, r, k]; omega
   have hp := radialIntegral_phase (show m ≤ d by dsimp [d]; omega) hd
   have hphase : I ^ (m + n) * (-I) ^ r = σ := by
-    change I ^ (m + n) * (-1 : ℂ) ^ k * (-1 : ℂ) ^ m * (-I) ^ (d - m) = 1 at hp
     rw [show d - m = r by dsimp [d]; omega] at hp
     linear_combination σ * hp - (I ^ (m + n) * (-I) ^ r) * hσ
   let M := spheroidalLowestMoment n m γ2
@@ -580,7 +579,6 @@ private lemma spheroidalFourierMoment_scaled_eq {n m : ℕ} (hmn : m ≤ n) {γ 
     rw [(hasDerivAt_spheroidalPs_zero hmn γ2).deriv]
     exact Complex.ext (by simp [G]) (by simpa [G] using
       (im_deriv_eq_zero_of_im_eq_zero hg.factor.differentiable hg.real 0).symm)
-  change C * F z = D * G z
   refine spheroidalFactor_scaled_eq_of_data hg.factor hf C D ?_ ?_ z
   by_cases he : Even (n - m)
   · have hr : (n - m) % 2 = 0 := by obtain ⟨s, hs⟩ := he; omega
@@ -591,14 +589,12 @@ private lemma spheroidalFourierMoment_scaled_eq {n m : ℕ} (hmn : m ≤ n) {γ 
     have hd :=
       (hasDerivAt_spheroidalFourierMoment γ m hg.factor.differentiable.continuous 0 0).deriv
     rw [← hd] at hm
-    change C * deriv F 0 = D * deriv G 0 at hm
     have heq : deriv G 0 * (C * F 0 - D * G 0) = 0 := by
       linear_combination G 0 * hm - C * hW
     exact sub_eq_zero.mp ((mul_eq_zero.mp heq).resolve_left hS)
   · by_cases he : Even (n - m)
     · have hr : (n - m) % 2 = 0 := by obtain ⟨s, hs⟩ := he; omega
       simp only [hr, he, ↓reduceIte, hG0] at hm hS
-      change C * F 0 = D * G 0 at hm
       have heq : G 0 * (C * deriv F 0 - D * deriv G 0) = 0 := by
         linear_combination deriv G 0 * hm + C * hW
       exact sub_eq_zero.mp ((mul_eq_zero.mp heq).resolve_left hS)

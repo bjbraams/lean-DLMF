@@ -295,7 +295,6 @@ theorem favard {p : ℕ → ℝ[X]} {a b c : ℕ → ℝ}
   let ψ n := N + φ n
   have hψ : Tendsto ψ atTop atTop :=
     (show StrictMono ψ from fun i j hij => Nat.add_lt_add_left (hφ hij) _).tendsto_atTop
-  change Tendsto (μ ∘ ψ) atTop (𝓝 ν) at hlim
   have hl (j k : ℕ) : Integrable (fun x => ((p j).eval x * (p k).eval x) ^ 2) (ν : Measure ℝ) ∧
       (∫ x, (p j).eval x * (p k).eval x ∂(ν : Measure ℝ)) =
         if j = k then (eigenvectorScale a c r j) ^ 2 else 0 := by

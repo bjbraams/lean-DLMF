@@ -350,7 +350,6 @@ theorem hasSum_laguerreExtended_generating_function {α x t : ℂ} (ht : ‖t‖
     apply tsum_congr
     intro n
     rw [tsum_fintype]
-    change (∑ b : ↥(Finset.antidiagonal n), L b.val) = _
     exact (Finset.sum_finset_coe L (Finset.antidiagonal n)).trans
       (Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk L n)
   have hd : Summable (fun n : ℕ => ∑ k ∈ Finset.range (n+1), L (k,n-k)) := by

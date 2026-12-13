@@ -397,7 +397,6 @@ theorem mul_deriv_basis {c d : ℂ} (hc : ∀ k : ℕ, c ≠ -(k : ℂ)) (n : �
     apply mul_left_cancel₀ hL
     rw [huv, hm]
     simp only [derivativeUpperCoefficient, Nat.cast_succ, Nat.succ_sub_one]
-    change _ = L * (N * upperCoefficient c d (k + 1) * _ + _ + _)
     linear_combination jacobiBasis c d (k + 1) z * hmid + jacobiBasis c d k z * hlow
 
 /-- Kristensson, Lemma 8.2, pp. 151–153: the lower-row denominator of the

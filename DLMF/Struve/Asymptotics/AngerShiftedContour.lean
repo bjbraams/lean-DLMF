@@ -115,7 +115,6 @@ private theorem re_exponent_horizontalPoint_lower {ν z : ℂ} {θ x : ℝ} {a B
 private theorem eventually_quadratic_le_sinh : ∀ᶠ x : ℝ in atTop, x ^ 2 ≤ Real.sinh x := by
   filter_upwards [eventually_ge_atTop (1 : ℝ),
     (Real.tendsto_exp_div_pow_atTop 2).eventually (eventually_ge_atTop (3 : ℝ))] with x hx h
-  change 3 ≤ Real.exp x / x ^ 2 at h
   have hp : 0 < x ^ 2 := pow_pos (by linarith) 2
   have h₁ := (le_div_iff₀ hp).mp h
   have h₂ : Real.exp (-x) ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
@@ -857,7 +856,6 @@ private theorem positive_bound_left {l δ : ℝ} (hl : 1 ≤ l) (hδ : 0 < δ) (
     gcongr
   have hwh : w * ν ∈ halfPlane (-φ / 2) := by
     refine mem_halfPlane_mul_near hν₀ hl₀ hd ?_ hrd hw
-    change d ≤ Real.cos (φ + -φ / 2)
     rw [show φ + -φ / 2 = φ / 2 by ring, ← Real.cos_abs (φ / 2), abs_div, abs_two]
     exact Real.cos_le_cos_of_nonneg_of_le_pi (by positivity)
       (by linarith [Real.pi_pos]) (by linarith)
@@ -940,7 +938,6 @@ private theorem profile_ode {ν w : ℂ} {θ : ℝ} (hθ : |θ| < π / 2) (hw : 
       filter_upwards [hU.mem_nhds hw] with u hu using he u hu)
     rw [hdd.deriv]
     ring
-  change w ^ 2 * iteratedDeriv 2 f w + w * deriv f w + ν ^ 2 * (w ^ 2 - 1) * f w = _
   rw [he₂, he w hw]
   have h := odeExpression_eq ν hθ hw
   dsimp only [odeExpression, f] at h ⊢

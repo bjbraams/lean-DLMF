@@ -254,6 +254,177 @@ theorem factorial_le_norm_pochhammer_natCast {n : ℕ} (hn : 0 < n) (k : ℕ) :
     (k.factorial : ℝ) ≤ ‖pochhammer (n : ℂ) k‖ :=
   factorial_le_norm_ascPochhammer_eval (by simp; exact_mod_cast hn) k
 
+/-- `ψ(1 + p - (k+1)) = ψ(1 + p - k) - (p - k)⁻¹` for `k < p`. -/
+theorem digamma_one_add_sub_succ {p k : ℕ} (hk : k < p) :
+    digamma (1 + p - ((k + 1 : ℕ) : ℂ)) = digamma (1 + p - k) - ((p : ℂ) - k)⁻¹ ∧
+      ((p : ℂ) - k) * ((p : ℂ) - k)⁻¹ = 1 := by
+  have hxpos : ∀ j : ℕ, ((p - k - 1 : ℕ) : ℂ) + 1 ≠ -(j : ℂ) := by
+    intro j hj
+    have := congrArg re hj
+    simp at this
+    linarith [(Nat.cast_nonneg j : (0 : ℝ) ≤ j), (Nat.cast_nonneg (p - k - 1) : (0 : ℝ) ≤ _)]
+  have hmk : ((p - k - 1 : ℕ) : ℂ) + 1 = (p : ℂ) - k := by
+    rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega)]; push_cast; ring
+  refine ⟨?_, mul_inv_cancel₀ (by rw [← hmk]; simpa using hxpos 0)⟩
+  rw [show (1 : ℂ) + p - ((k + 1 : ℕ) : ℂ) = ((p - k - 1 : ℕ) : ℂ) + 1 by rw [hmk]; push_cast; ring,
+    show (1 : ℂ) + p - k = ((p - k - 1 : ℕ) : ℂ) + 1 + 1 by rw [hmk]; ring,
+    digamma_apply_add_one _ hxpos, hmk]
+  ring
+
+/-- The coefficients of the power-series part of the logarithmic solution 15.10.9 with
+`a = -m`, `c = n`: `(-m)ₖ (b)ₖ/((n)ₖ k!) (ψ(1+m-k) + ψ(b+k) - ψ(1+k) - ψ(n+k))` for `k ≤ m`
+and `(-1)^m m! (k-m-1)! (b)ₖ/((n)ₖ k!)` for `k > m`. -/
+private def terminatingLogCoeff (b : ℂ) (m n k : ℕ) : ℂ :=
+  if k ≤ m then gaussHypergeometricCoeff (-(m : ℂ)) b n k *
+    (digamma (1 + m - k) + digamma (b + k) - digamma (1 + k) - digamma (n + k)) else
+    (-1) ^ m * (m.factorial : ℂ) * ((k - m - 1).factorial : ℂ) * pochhammer b k /
+      (pochhammer n k * (k.factorial : ℂ))
+
+/-- The coefficients `terminatingLogCoeff` give a power series of radius at least one. -/
+private theorem one_le_radius_terminatingLogCoeff (b : ℂ) (m : ℕ) {n : ℕ} (hn : 0 < n) :
+    1 ≤ (ofScalars ℂ (terminatingLogCoeff b m n)).radius := by
+  refine one_le_radius_of_le_gaussHypergeometricCoeff b 1 1 (C := m.factorial)
+      (m + 1) fun k hk => ?_
+  have hkm : ¬ k ≤ m := by omega
+  simp only [terminatingLogCoeff, ite_eq_right_iff.mpr (fun h => absurd h hkm)]
+  have hfk : (0 : ℝ) < k.factorial := by positivity
+  have hpn := factorial_le_norm_pochhammer_natCast hn k
+  have hkf : (((k - m - 1).factorial : ℕ) : ℝ) ≤ k.factorial :=
+    by exact_mod_cast Nat.factorial_le (by omega)
+  rw [gaussHypergeometricCoeff_self_right]
+  simp only [norm_div, norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul,
+    Complex.norm_natCast]
+  have hQ : (0 : ℝ) < ‖pochhammer (n : ℂ) k‖ := lt_of_lt_of_le hfk hpn
+  rw [div_le_iff₀ (mul_pos hQ hfk)]
+  have e : (m.factorial : ℝ) * (k + 1) * (‖pochhammer b k‖ / k.factorial) *
+      (‖pochhammer (n : ℂ) k‖ * k.factorial)
+      = m.factorial * ‖pochhammer b k‖ * ((k + 1) * ‖pochhammer (n : ℂ) k‖) := by
+    field_simp
+  rw [e]
+  have h1 : (k.factorial : ℝ) ≤ (k + 1) * ‖pochhammer (n : ℂ) k‖ := by
+    nlinarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
+  have h2 : (0 : ℝ) ≤ m.factorial * ‖pochhammer b k‖ := by positivity
+  calc (m.factorial : ℝ) * ((k - m - 1).factorial : ℝ) * ‖pochhammer b k‖
+      ≤ m.factorial * k.factorial * ‖pochhammer b k‖ := by gcongr
+    _ = m.factorial * ‖pochhammer b k‖ * k.factorial := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left h1 h2
+
+/-- The recurrence for `terminatingLogCoeff` in the finite range `k < m`, from the shifts of
+the digamma values. -/
+private theorem terminatingLogCoeff_recurrence_of_lt {b : ℂ} {m n k : ℕ} (hn : 0 < n)
+    (hb' : ∀ j : ℕ, b ≠ -(j : ℂ)) (hkm : k < m) :
+    (k + 1) * (n + k) * terminatingLogCoeff b m n (k + 1) -
+      (k + -(m : ℂ)) * (k + b) * terminatingLogCoeff b m n k +
+      2 * (k + 1) * gaussHypergeometricCoeff (-(m : ℂ)) b n (k + 1) -
+      (2 * k + -(m : ℂ) + b) * gaussHypergeometricCoeff (-(m : ℂ)) b n k +
+      (n - 1) * gaussHypergeometricCoeff (-(m : ℂ)) b n (k + 1) = 0 := by
+  have hnc := natCast_not_neg_nat hn
+  have h1c : ∀ m : ℕ, (1 : ℂ) ≠ -(m : ℂ) := fun m => by
+    simpa using natCast_not_neg_nat (n := 1) one_pos m
+  have hrec0 := gaussHypergeometricCoeff_recurrence (a := -(m : ℂ)) (b := b) hnc k
+  set f := gaussHypergeometricCoeff (-(m : ℂ)) b n
+  have hk1 : k + 1 ≤ m := hkm
+  simp only [terminatingLogCoeff, ite_eq_left_iff.mpr (fun h => absurd hk1 h),
+    ite_eq_left_iff.mpr (fun h => absurd hkm.le h)]
+  have hshift : ∀ x : ℂ, (∀ j : ℕ, x ≠ -(j : ℂ)) →
+      digamma (x + ((k + 1 : ℕ) : ℂ)) = digamma (x + k) + (x + k)⁻¹ := by
+    intro x hx
+    rw [show x + ((k + 1 : ℕ) : ℂ) = (x + k) + 1 by push_cast; ring]
+    exact digamma_apply_add_one _ (not_neg_nat_add_nat hx k)
+  have hne : ∀ x : ℂ, (∀ j : ℕ, x ≠ -(j : ℂ)) → (x + k) * (x + k)⁻¹ = 1 := fun x hx =>
+    mul_inv_cancel₀ (by simpa using not_neg_nat_add_nat hx k 0)
+  obtain ⟨hdm, hx⟩ := digamma_one_add_sub_succ hkm
+  rw [hshift b hb', hshift 1 h1c, hshift n hnc, hdm]
+  linear_combination (digamma (1 + m - k) + digamma (b + k) - digamma (1 + k) -
+      digamma (n + k) -
+      ((m : ℂ) - k)⁻¹ + (b + k)⁻¹) * hrec0 +
+    (b + k) * f k * hx + (-(m : ℂ) + k) * f k * hne b hb' -
+    (n + k) * f (k + 1) * hne 1 h1c - (k + 1) * f (k + 1) * hne n hnc
+
+/-- The three-term recurrence satisfied by `terminatingLogCoeff`, as required by
+`gaussOperator_logSolution`. -/
+private theorem terminatingLogCoeff_recurrence {b : ℂ} {m n : ℕ} (hn : 0 < n)
+    (hb' : ∀ j : ℕ, b ≠ -(j : ℂ)) (k : ℕ) :
+    (k + 1) * (n + k) * terminatingLogCoeff b m n (k + 1) -
+      (k + -(m : ℂ)) * (k + b) * terminatingLogCoeff b m n k +
+      2 * (k + 1) * gaussHypergeometricCoeff (-(m : ℂ)) b n (k + 1) -
+      (2 * k + -(m : ℂ) + b) * gaussHypergeometricCoeff (-(m : ℂ)) b n k +
+      (n - 1) * gaussHypergeometricCoeff (-(m : ℂ)) b n (k + 1) = 0 := by
+  have hnc := natCast_not_neg_nat hn
+  have hf0 : ∀ k, m < k → gaussHypergeometricCoeff (-(m : ℂ)) b n k = 0 := fun k hk => by
+    simp only [gaussHypergeometricCoeff, pochhammer_neg_nat_eq_zero hk, zero_mul, zero_div]
+  rcases Nat.lt_trichotomy k m with hkm | rfl | hkm
+  · exact terminatingLogCoeff_recurrence_of_lt hn hb' hkm
+  · -- the transition `k = m`
+    simp only [terminatingLogCoeff, ite_eq_left_iff.mpr (fun h => absurd le_rfl h),
+        ite_eq_right_iff.mpr (fun h => absurd h (by omega : ¬ k + 1 ≤ k)),
+      hf0 (k + 1) (by omega), show k + 1 - k - 1 = 0 by omega, Nat.factorial_zero]
+    have hfm : gaussHypergeometricCoeff (-(k : ℂ)) b n k =
+        (-1) ^ k * pochhammer b k / pochhammer (n : ℂ) k := by
+      rw [gaussHypergeometricCoeff_neg_nat, Nat.choose_self]; simp
+    rw [hfm, pochhammer_succ b k, pochhammer_succ (n : ℂ) k, Nat.factorial_succ]
+    have hpn : pochhammer (n : ℂ) k ≠ 0 := pochhammer_ne_zero_of_not_neg_nat hnc k
+    have hnk : (n : ℂ) + k ≠ 0 := by simpa using not_neg_nat_add_nat hnc k 0
+    have hkf : (k.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr k.factorial_ne_zero
+    push_cast
+    field_simp
+    ring
+  · -- both coefficients come from the series part
+    have hk1 : ¬ k + 1 ≤ m := by omega
+    have hk : ¬ k ≤ m := by omega
+    simp only [terminatingLogCoeff, ite_eq_right_iff.mpr (fun h => absurd h hk1),
+      ite_eq_right_iff.mpr (fun h => absurd h hk), hf0 k hkm, hf0 (k + 1) (by omega)]
+    obtain ⟨j, rfl⟩ : ∃ j, k = m + 1 + j := ⟨k - m - 1, by omega⟩
+    rw [show m + 1 + j + 1 - m - 1 = j + 1 by omega, show m + 1 + j - m - 1 = j by omega,
+      pochhammer_succ b, pochhammer_succ (n : ℂ), Nat.factorial_succ (m + 1 + j),
+          Nat.factorial_succ j]
+    have hpn : pochhammer (n : ℂ) (m + 1 + j) ≠ 0 := pochhammer_ne_zero_of_not_neg_nat hnc _
+    have hnk : (n : ℂ) + ((m + 1 + j : ℕ) : ℂ) ≠ 0 := by
+      simpa using not_neg_nat_add_nat hnc (m + 1 + j) 0
+    have hkf : ((m + 1 + j).factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
+    have h2 : ((m + 1 + j + 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+    push_cast at hnk h2 ⊢
+    field_simp
+    ring
+
+/-- Near a point of the unit disk, `logarithmicSecondTerminating` is the logarithmic series
+`₂F₁ · log - logSing + H` with power-series part `H` of coefficients `terminatingLogCoeff`. -/
+private theorem logarithmicSecondTerminating_eventuallyEq {b : ℂ} {m n : ℕ} {H : ℂ → ℂ}
+    (hH : HasFPowerSeriesOnBall H (ofScalars ℂ (terminatingLogCoeff b m n)) 0 1) {z : ℂ}
+    (hz : ‖z‖ < 1) :
+    logarithmicSecondTerminating b m n =ᶠ[𝓝 z]
+      fun v => ₂F₁ (-(m : ℂ)) b (n : ℂ) v * log v - logSing (-(m : ℂ)) b n v + H v := by
+  filter_upwards [Metric.isOpen_ball.mem_nhds (show z ∈ Metric.ball (0 : ℂ) 1 by simpa using hz)]
+    with v hv
+  have hv' : v ∈ Metric.eball (0 : ℂ) 1 := mem_eball_one_of_norm_lt_one (by simpa using hv)
+  have hsum := hH.hasSum_mul_pow hv'
+  rw [← hsum.tsum_eq, ← hsum.summable.sum_add_tsum_nat_add (m + 1)]
+  have hS : logSing (-(m : ℂ)) b n v = ∑ j ∈ Finset.range (n - 1),
+      ((n - 1).factorial : ℂ) * (j.factorial : ℂ) /
+        (((n - j - 2).factorial : ℂ) * pochhammer (m + 1) (j + 1) * pochhammer (1 - b) (j + 1)) *
+          ((-v)⁻¹) ^ (j + 1) := by
+    simp only [logSing, show (1 : ℂ) - -(m : ℂ) = m + 1 by ring]
+  have hP : ∑ k ∈ Finset.range (m + 1), terminatingLogCoeff b m n k * v ^ k =
+      ∑ k ∈ Finset.range (m + 1), gaussHypergeometricCoeff (-m) b n k * v ^ k *
+        (digamma (1 + m - k) + digamma (b + k) - digamma (1 + k) - digamma (n + k)) := by
+    refine Finset.sum_congr rfl fun k hk => ?_
+    rw [Finset.mem_range] at hk
+    simp only [terminatingLogCoeff, ite_eq_left_iff.mpr (fun h => absurd (Nat.lt_succ_iff.mp hk) h)]
+    ring
+  have hT : ∑' j : ℕ, terminatingLogCoeff b m n (j + (m + 1)) * v ^ (j + (m + 1)) =
+      (-1 : ℂ) ^ m * (m.factorial : ℂ) * ∑' j : ℕ,
+        (j.factorial : ℂ) * pochhammer b (m + 1 + j) /
+          (pochhammer n (m + 1 + j) * ((m + 1 + j).factorial : ℂ)) * v ^ (m + 1 + j) := by
+    rw [← tsum_mul_left]
+    refine tsum_congr fun j => ?_
+    rw [show j + (m + 1) = m + 1 + j by omega]
+    simp only [terminatingLogCoeff,
+      ite_eq_right_iff.mpr (fun h => absurd h (by omega : ¬ m + 1 + j ≤ m)),
+      show m + 1 + j - m - 1 = j by omega]
+    ring
+  rw [logarithmicSecondTerminating, hS, hP, hT]
+  ring
+
 /-- The logarithmic second solution at `0` for `c = n` a positive integer and `a = -m`,
 DLMF 15.10.9: for `b` not an integer, `‖z‖ < 1` off the cut `(-∞, 0]`,
 `logarithmicSecondTerminating b m n` solves the Gauss equation and its Wronskian with
@@ -271,114 +442,8 @@ theorem logarithmic_second_terminating_fundamental
     gaussOperator (-m) b n (logarithmicSecondTerminating b m n) z = 0 ∧
       ODE.wronskian (₂F₁ (-m : ℂ) b (n : ℂ)) (logarithmicSecondTerminating b m n) z ≠ 0 := by
   have hb' := not_neg_nat_of_not_int hb
-  have hnc := natCast_not_neg_nat hn
-  have h1c : ∀ m : ℕ, (1 : ℂ) ≠ -(m : ℂ) := fun m => by
-    simpa using natCast_not_neg_nat (n := 1) one_pos m
-  set f : ℕ → ℂ := gaussHypergeometricCoeff (-(m : ℂ)) b n with hf
-  set δ : ℕ → ℂ := fun k => digamma (1 + m - k) + digamma (b + k) - digamma (1 + k) -
-    digamma (n + k) with hδ
-  set h : ℕ → ℂ := fun k => if k ≤ m then f k * δ k else
-    (-1) ^ m * (m.factorial : ℂ) * ((k - m - 1).factorial : ℂ) * pochhammer b k /
-      (pochhammer n k * (k.factorial : ℂ)) with hh
-  have hf0 : ∀ k, m < k → f k = 0 := fun k hk => by
-    simp only [hf, gaussHypergeometricCoeff, pochhammer_neg_nat_eq_zero hk, zero_mul, zero_div]
-  have hr : 1 ≤ (ofScalars ℂ h).radius := by
-    refine one_le_radius_of_le_gaussHypergeometricCoeff b 1 1 (C := m.factorial)
-        (m + 1) fun k hk => ?_
-    have hkm : ¬ k ≤ m := by omega
-    simp only [hh, ite_eq_right_iff.mpr (fun h => absurd h hkm)]
-    have hfk : (0 : ℝ) < k.factorial := by positivity
-    have hpn := factorial_le_norm_pochhammer_natCast hn k
-    have hkf : (((k - m - 1).factorial : ℕ) : ℝ) ≤ k.factorial :=
-      by exact_mod_cast Nat.factorial_le (by omega)
-    rw [gaussHypergeometricCoeff_self_right]
-    simp only [norm_div, norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul,
-      Complex.norm_natCast]
-    have hQ : (0 : ℝ) < ‖pochhammer (n : ℂ) k‖ := lt_of_lt_of_le hfk hpn
-    rw [div_le_iff₀ (mul_pos hQ hfk)]
-    have e : (m.factorial : ℝ) * (k + 1) * (‖pochhammer b k‖ / k.factorial) *
-        (‖pochhammer (n : ℂ) k‖ * k.factorial)
-        = m.factorial * ‖pochhammer b k‖ * ((k + 1) * ‖pochhammer (n : ℂ) k‖) := by
-      field_simp
-    rw [e]
-    have h1 : (k.factorial : ℝ) ≤ (k + 1) * ‖pochhammer (n : ℂ) k‖ := by
-      nlinarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
-    have h2 : (0 : ℝ) ≤ m.factorial * ‖pochhammer b k‖ := by positivity
-    calc (m.factorial : ℝ) * ((k - m - 1).factorial : ℝ) * ‖pochhammer b k‖
-        ≤ m.factorial * k.factorial * ‖pochhammer b k‖ := by gcongr
-      _ = m.factorial * ‖pochhammer b k‖ * k.factorial := by ring
-      _ ≤ _ := mul_le_mul_of_nonneg_left h1 h2
-  have hH := hasFPowerSeriesOnBall_ofScalars_sum hr
-  set H := (ofScalars ℂ h).sum with hHdef
-  have hrec : ∀ k : ℕ, (k + 1) * (n + k) * h (k + 1) - (k + -(m : ℂ)) * (k + b) * h k +
-      2 * (k + 1) * f (k + 1) - (2 * k + -(m : ℂ) + b) * f k + (n - 1) * f (k + 1) = 0 := by
-    intro k
-    have hrec0 := gaussHypergeometricCoeff_recurrence (a := -(m : ℂ)) (b := b) hnc k
-    rw [← hf] at hrec0
-    rcases Nat.lt_trichotomy k m with hkm | rfl | hkm
-    · -- both coefficients come from the finite part
-      have hk1 : k + 1 ≤ m := hkm
-      simp only [hh, ite_eq_left_iff.mpr (fun h => absurd hk1 h),
-        ite_eq_left_iff.mpr (fun h => absurd hkm.le h), hδ]
-      have hshift : ∀ x : ℂ, (∀ j : ℕ, x ≠ -(j : ℂ)) →
-          digamma (x + ((k + 1 : ℕ) : ℂ)) = digamma (x + k) + (x + k)⁻¹ := by
-        intro x hx
-        rw [show x + ((k + 1 : ℕ) : ℂ) = (x + k) + 1 by push_cast; ring]
-        exact digamma_apply_add_one _ (not_neg_nat_add_nat hx k)
-      have hne : ∀ x : ℂ, (∀ j : ℕ, x ≠ -(j : ℂ)) → (x + k) * (x + k)⁻¹ = 1 := fun x hx =>
-        mul_inv_cancel₀ (by simpa using not_neg_nat_add_nat hx k 0)
-      have hxpos : ∀ j : ℕ, ((m - k - 1 : ℕ) : ℂ) + 1 ≠ -(j : ℂ) := by
-        intro j hj
-        have := congrArg re hj
-        simp at this
-        linarith [(Nat.cast_nonneg j : (0 : ℝ) ≤ j), (Nat.cast_nonneg (m - k - 1) : (0 : ℝ) ≤ _)]
-      have hmk : ((m - k - 1 : ℕ) : ℂ) + 1 = (m : ℂ) - k := by
-        rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega)]; push_cast; ring
-      have hdm : digamma (1 + m - k) = digamma (1 + m - ((k + 1 : ℕ) : ℂ)) + ((m : ℂ) - k)⁻¹ := by
-        rw [show (1 : ℂ) + m - ((k + 1 : ℕ) : ℂ) = ((m - k - 1 : ℕ) : ℂ) + 1 by rw [hmk];
-                                                                                push_cast; ring,
-          show (1 : ℂ) + m - k = ((m - k - 1 : ℕ) : ℂ) + 1 + 1 by rw [hmk]; ring,
-          digamma_apply_add_one _ hxpos, hmk]
-      have hx : ((m : ℂ) - k) * ((m : ℂ) - k)⁻¹ = 1 :=
-        mul_inv_cancel₀ (by rw [← hmk]; simpa using hxpos 0)
-      rw [hshift b hb', hshift 1 h1c, hshift n hnc,
-        show digamma (1 + m - ((k + 1 : ℕ) : ℂ)) = digamma (1 + m - k) - ((m : ℂ) - k)⁻¹ by
-          rw [hdm]; ring]
-      linear_combination (digamma (1 + m - k) + digamma (b + k) - digamma (1 + k) -
-          digamma (n + k) -
-          ((m : ℂ) - k)⁻¹ + (b + k)⁻¹) * hrec0 +
-        (b + k) * f k * hx + (-(m : ℂ) + k) * f k * hne b hb' -
-        (n + k) * f (k + 1) * hne 1 h1c - (k + 1) * f (k + 1) * hne n hnc
-    · -- the transition `k = m`
-      simp only [hh, ite_eq_left_iff.mpr (fun h => absurd le_rfl h),
-          ite_eq_right_iff.mpr (fun h => absurd h (by omega : ¬ k + 1 ≤ k)),
-        hf0 (k + 1) (by omega), show k + 1 - k - 1 = 0 by omega, Nat.factorial_zero]
-      have hfm : f k = (-1) ^ k * pochhammer b k / pochhammer (n : ℂ) k := by
-        rw [hf, gaussHypergeometricCoeff_neg_nat, Nat.choose_self]; simp
-      rw [hfm, pochhammer_succ b k, pochhammer_succ (n : ℂ) k, Nat.factorial_succ]
-      have hpn : pochhammer (n : ℂ) k ≠ 0 := pochhammer_ne_zero_of_not_neg_nat hnc k
-      have hnk : (n : ℂ) + k ≠ 0 := by simpa using not_neg_nat_add_nat hnc k 0
-      have hkf : (k.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr k.factorial_ne_zero
-      push_cast
-      field_simp
-      ring
-    · -- both coefficients come from the series part
-      have hk1 : ¬ k + 1 ≤ m := by omega
-      have hk : ¬ k ≤ m := by omega
-      simp only [hh, ite_eq_right_iff.mpr (fun h => absurd h hk1),
-        ite_eq_right_iff.mpr (fun h => absurd h hk), hf0 k hkm, hf0 (k + 1) (by omega)]
-      obtain ⟨j, rfl⟩ : ∃ j, k = m + 1 + j := ⟨k - m - 1, by omega⟩
-      rw [show m + 1 + j + 1 - m - 1 = j + 1 by omega, show m + 1 + j - m - 1 = j by omega,
-        pochhammer_succ b, pochhammer_succ (n : ℂ), Nat.factorial_succ (m + 1 + j),
-            Nat.factorial_succ j]
-      have hpn : pochhammer (n : ℂ) (m + 1 + j) ≠ 0 := pochhammer_ne_zero_of_not_neg_nat hnc _
-      have hnk : (n : ℂ) + ((m + 1 + j : ℕ) : ℂ) ≠ 0 := by
-        simpa using not_neg_nat_add_nat hnc (m + 1 + j) 0
-      have hkf : ((m + 1 + j).factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-      have h2 : ((m + 1 + j + 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-      push_cast at hnk h2 ⊢
-      field_simp
-      ring
+  have hH := hasFPowerSeriesOnBall_ofScalars_sum (one_le_radius_terminatingLogCoeff b m hn)
+  have hrec := terminatingLogCoeff_recurrence (m := m) hn hb'
   have hpa : pochhammer (1 - -(m : ℂ)) (n - 1) ≠ 0 := by
     refine pochhammer_ne_zero_of_not_neg_nat (fun k hk => ?_) _
     have := congrArg re hk
@@ -386,59 +451,12 @@ theorem logarithmic_second_terminating_fundamental
     linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k), (Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
   have hpb : pochhammer (1 - b) (n - 1) ≠ 0 := pochhammer_ne_zero_of_not_neg_nat
     (fun k hk => hb (k + 1) (by push_cast; linear_combination -hk)) _
-  have hev : logarithmicSecondTerminating b m n =ᶠ[𝓝 z]
-      fun v => ₂F₁ (-(m : ℂ)) b (n : ℂ) v * log v - logSing (-(m : ℂ)) b n v + H v := by
-    filter_upwards [Metric.isOpen_ball.mem_nhds (show z ∈ Metric.ball (0 : ℂ) 1 by simpa using hz)]
-      with v hv
-    have hv' : v ∈ Metric.eball (0 : ℂ) 1 := mem_eball_one_of_norm_lt_one (by simpa using hv)
-    have hsum := hH.hasSum_mul_pow hv'
-    rw [← hsum.tsum_eq, ← hsum.summable.sum_add_tsum_nat_add (m + 1)]
-    have hS : logSing (-(m : ℂ)) b n v = ∑ j ∈ Finset.range (n - 1),
-        ((n - 1).factorial : ℂ) * (j.factorial : ℂ) /
-          (((n - j - 2).factorial : ℂ) * pochhammer (m + 1) (j + 1) * pochhammer (1 - b) (j + 1)) *
-            ((-v)⁻¹) ^ (j + 1) := by
-      simp only [logSing, show (1 : ℂ) - -(m : ℂ) = m + 1 by ring]
-    have hP : ∑ k ∈ Finset.range (m + 1), h k * v ^ k =
-        ∑ k ∈ Finset.range (m + 1), gaussHypergeometricCoeff (-m) b n k * v ^ k *
-          (digamma (1 + m - k) + digamma (b + k) - digamma (1 + k) - digamma (n + k)) := by
-      refine Finset.sum_congr rfl fun k hk => ?_
-      rw [Finset.mem_range] at hk
-      simp only [hh, ite_eq_left_iff.mpr (fun h => absurd (Nat.lt_succ_iff.mp hk) h), hδ, hf]
-      ring
-    have hT : ∑' j : ℕ, h (j + (m + 1)) * v ^ (j + (m + 1)) =
-        (-1 : ℂ) ^ m * (m.factorial : ℂ) * ∑' j : ℕ,
-          (j.factorial : ℂ) * pochhammer b (m + 1 + j) /
-            (pochhammer n (m + 1 + j) * ((m + 1 + j).factorial : ℂ)) * v ^ (m + 1 + j) := by
-      rw [← tsum_mul_left]
-      refine tsum_congr fun j => ?_
-      rw [show j + (m + 1) = m + 1 + j by omega]
-      simp only [hh, ite_eq_right_iff.mpr (fun h => absurd h (by omega : ¬ m + 1 + j ≤ m)),
-        show m + 1 + j - m - 1 = j by omega]
-      ring
-    rw [logarithmicSecondTerminating, hS, hP, hT]
-    ring
+  have hev := logarithmicSecondTerminating_eventuallyEq hH hz
   refine ⟨?_, ?_⟩
   · rw [gaussOperator_congr hev]
     exact gaussOperator_logSolution hn hpa hpb hH hrec hz hs
   · rw [solutionWronskian_congr hev]
     exact wronskian_logSolution_ne_zero hn hpa hpb hH hrec hz hs
-
-/-- `ψ(1 + p - (k+1)) = ψ(1 + p - k) - (p - k)⁻¹` for `k < p`. -/
-theorem digamma_one_add_sub_succ {p k : ℕ} (hk : k < p) :
-    digamma (1 + p - ((k + 1 : ℕ) : ℂ)) = digamma (1 + p - k) - ((p : ℂ) - k)⁻¹ ∧
-      ((p : ℂ) - k) * ((p : ℂ) - k)⁻¹ = 1 := by
-  have hxpos : ∀ j : ℕ, ((p - k - 1 : ℕ) : ℂ) + 1 ≠ -(j : ℂ) := by
-    intro j hj
-    have := congrArg re hj
-    simp at this
-    linarith [(Nat.cast_nonneg j : (0 : ℝ) ≤ j), (Nat.cast_nonneg (p - k - 1) : (0 : ℝ) ≤ _)]
-  have hmk : ((p - k - 1 : ℕ) : ℂ) + 1 = (p : ℂ) - k := by
-    rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega)]; push_cast; ring
-  refine ⟨?_, mul_inv_cancel₀ (by rw [← hmk]; simpa using hxpos 0)⟩
-  rw [show (1 : ℂ) + p - ((k + 1 : ℕ) : ℂ) = ((p - k - 1 : ℕ) : ℂ) + 1 by rw [hmk]; push_cast; ring,
-    show (1 : ℂ) + p - k = ((p - k - 1 : ℕ) : ℂ) + 1 + 1 by rw [hmk]; ring,
-    digamma_apply_add_one _ hxpos, hmk]
-  ring
 
 /-- The logarithmic second solution at `0` for `c = n` a positive integer and `a = -m`, `b = -l`
 with `l ≤ m`, DLMF 15.10.10: for `‖z‖ < 1` off the cut `(-∞, 0]`,

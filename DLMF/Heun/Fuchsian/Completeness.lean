@@ -96,7 +96,6 @@ private theorem span_stieltjesProduct_eq_symmetricSpan {N : ℕ} {a γ : Fin (N 
     (linearIndependent_stieltjesProducts ha hγ (injective_stieltjesIndexOfSym N d))
   have hcard : Fintype.card ι = Module.finrank ℂ S := le_antisymm hli.fintype_card_le_finrank
     ((finrank_stieltjesSymmetricSpan_le N d).trans_eq (card_stieltjesSymmetricIndices N d).symm)
-  change Submodule.span ℂ (Set.range P) = S
   rw [show Set.range P = S.subtype '' Set.range p from Set.range_comp S.subtype p,
     Submodule.span_image, hli.span_eq_top_of_card_eq_finrank' hcard,
     Submodule.map_top, Submodule.range_subtype]

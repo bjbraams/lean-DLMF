@@ -312,7 +312,6 @@ private theorem analyticAt_threeF2_parameters {A B C D E : ℂ → ℂ} {z : ℂ
   have hr : P z ∈ UnitParameterSeries.convergenceRegion := by
     rw [UnitParameterSeries.convergenceRegion_def]
     refine ⟨?_, hs⟩
-    change LowerParametersRegular {D z, E z}
     intro u hu
     simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hu
     rcases hu with rfl | rfl <;> assumption

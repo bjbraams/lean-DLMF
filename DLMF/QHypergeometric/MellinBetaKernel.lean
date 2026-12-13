@@ -314,7 +314,6 @@ private theorem norm_kernel_le_rpow_neg {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) {s
     have h := hFsum.tsum_le_tsum hF hs
     rwa [tsum_mul_left, tsum_geometric_of_lt_one hρ0 hρ1] at h
   have he := congrArg norm (pow_mul_kernel_eq_tsum hq0 hq1 hp0 ht ν hm)
-  change ‖(t : ℂ) ^ ν * kernel q p t‖ = ‖(-1 : ℂ) ^ ν * K * ∑' n, F n‖ at he
   simp only [norm_mul, norm_pow, norm_real, Real.norm_eq_abs, abs_of_pos ht, norm_neg,
     norm_one, one_pow, one_mul] at he
   have ht' : t ^ (-a) * t ^ ν = t ^ (-θ) := by

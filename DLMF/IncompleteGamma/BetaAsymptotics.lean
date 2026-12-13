@@ -87,7 +87,6 @@ private theorem tendsto_betaEndpoint_erfc {u : ℝ} (hu : 0 < u) :
     refine squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) ?_ hi
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with v hv
     have he := DLMF.Confluent.Real.erfc_asymptotic_remainder_strict hv 1
-    change 0 < _ ∧ _ < _ at he
     norm_num [Finset.sum_range_one, ascPochhammer_one, G] at he
     have hsign : G v - 1 ≤ 0 := by
       dsimp [G]

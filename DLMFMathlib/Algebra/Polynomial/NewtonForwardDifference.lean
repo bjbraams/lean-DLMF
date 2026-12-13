@@ -65,7 +65,6 @@ theorem taylor_eq_sum_fwdDiff_mul_descPochhammer {K : Type*} [Field K] [CharZero
       rw [Nat.descFactorial_eq_factorial_mul_choose]
       have : (n.factorial : K) ≠ 0 := by exact_mod_cast n.factorial_ne_zero
       push_cast; field_simp
-  change ∑ n ∈ range (t + 1), (t.choose n : K) * d n = _
   rw [e1, ← e2]
 
 end Polynomial

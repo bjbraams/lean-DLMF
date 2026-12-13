@@ -128,7 +128,6 @@ theorem kummer_pair_wronskian_core {a b : ℂ} (hb : ∀ k : ℕ, b ≠ -k)
   have hF0 : F 0 = 1 - b := by simp [hF, hu, hv, kummerM_zero]
   simp only [neg_zero, exp_zero, mul_one, hF0] at hc
   have hez : exp (-z) * exp z = 1 := by rw [← exp_add]; simp
-  change F z = (1 - b) * exp z
   linear_combination exp z * hc - F z * hez
 
 /-- The Wronskian of Kummer's pair `M(a,b,z)`, `z^{1-b} M(a-b+1,2-b,z)`, at regular

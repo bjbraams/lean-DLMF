@@ -446,7 +446,6 @@ private theorem integral_eq_residue_sum_add_rightLine (a b : Multiset ℂ) (w : 
     filter_upwards [hRes, hv, tendsto_neg_atTop_atBot.eventually hu] with T hT hTop hBot
     have hl : L (-T) = point u (-T) := hBot
     have hh : L T = point v T := hTop
-    change (∫ t in -T..T, deriv L t * f (L t)) + returnIntegral f (L T) (L (-T)) r = _ at hT
     rw [returnIntegral_eq_coordinates, hh, hl] at hT
     simp only [point_re, point_im, intervalIntegral.integral_symm (-T) T,
       intervalIntegral.integral_const_mul] at hT
@@ -502,7 +501,6 @@ private theorem tendsto_rightLineIntegral_at_halfIntegers (a b : Multiset ℂ) (
   let P := meijerHypergeomData a.toList b.toList
   have hP : P.Valid := valid_meijerHypergeomData (by simpa using ha)
   have hgap : 0 < P.verticalGap w := by
-    change 0 < (meijerHypergeomData a.toList b.toList).verticalGap w
     rw [verticalGap_meijerHypergeomData]
     exact sub_pos.mpr hw
   have hReg := meijerHypergeomData_right_region a b w h
@@ -692,7 +690,6 @@ private theorem exists_rightLineIntegral_norm_le_of_angle (a b : Multiset ℂ)
   refine ⟨∫ t, g t, integral_nonneg fun _ => add_nonneg (norm_nonneg _) (norm_nonneg _), ?_⟩
   intro w hw
   have hIf := integrable_rightLineKernel a b w ha N hFar (hw.trans_lt hgap)
-  change ‖∫ t, f w t‖ ≤ (∫ t, g t) * Real.exp (R * w.re)
   apply (norm_integral_le_integral_norm (f w)).trans
   rw [mul_comm, ← integral_const_mul]
   apply integral_mono hIf.norm (hIg.const_mul _)
@@ -770,7 +767,6 @@ theorem generalizedHypergeometric_barnes_formal_asymptotic (a b : Multiset ℂ)
   let c := gammaProduct b / (2 * π * I * gammaProduct a)
   let d (k : ℕ) := generalizedHypergeometricCoeff a b k
   let A : ℝ := ∑ k ∈ Finset.Ico N (M + 1), ‖d k‖
-  change Asymptotics.IsBigO (generalizedZeroLogSector θ) _ _
   refine Asymptotics.IsBigO.of_bound (A + ‖c‖ * C) ?_
   have hRe : ∀ᶠ w : ℂ in generalizedZeroLogSector θ, w.re ≤ 0 := by
     apply Filter.Eventually.filter_mono inf_le_left
@@ -809,7 +805,6 @@ theorem generalizedHypergeometric_barnes_formal_asymptotic (a b : Multiset ℂ)
     change barnesHypergeometricLog a b L w = (∑ k ∈ Finset.range (M + 1), d k * (-exp w) ^ k) +
       c * rightLineIntegral a b w ((M : ℝ) + 1 / 2) at hS
     rw [hS, add_sub_right_comm, hTerms]
-  change ‖barnesHypergeometricLog a b L w - ∑ k ∈ Finset.range N, d k * (-exp w) ^ k‖ ≤ _
   rw [he, Real.norm_of_nonneg (Real.exp_pos _).le, add_mul]
   exact (norm_add_le _ _).trans (add_le_add hSumBound hError)
 

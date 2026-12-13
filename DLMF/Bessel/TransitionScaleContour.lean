@@ -317,7 +317,6 @@ private theorem norm_vertical_le_exp {A m B : ℝ} (hA : 0 ≤ A) (hm : 0 < m)
         (mul_nonneg hA hm.le)
     rw [norm_mul, norm_I, one_mul, norm_exp, exponent, add_re, ← ofReal_pow, re_ofReal_mul]
     apply Real.exp_le_exp.mpr
-    change m ^ 3 * (sinh u - u).re + (a * m * sinh u).re ≤ _
     have hh := mul_le_mul_of_nonneg_left hu (pow_nonneg hm.le 3)
     linarith only [hh, hP, hscale]
   calc
@@ -378,7 +377,6 @@ private theorem primitive_sub_saddleRay_eq {m : ℝ} {a : ℂ} (s : Bool) :
     simpa only [mul_one, one_mul, ofReal_zero, add_zero, zero_add, add_comm w, P, zv]
       using integral_affineLine he w 1 0 saddleAbscissa
   rw [hg, hv, hh]
-  change P w - P zg = _
   ring
 
 /-- Simultaneous error bounds for the two saddle contours. -/
@@ -545,7 +543,6 @@ theorem exists_norm_besselJ_cubicOrder_sub_airy_le {A : ℝ} (hA : 0 ≤ A) :
         mul_le_mul (div_le_div_of_nonneg_right hsin Real.pi_pos.le) hR (norm_nonneg _)
           (by positivity)
       _ = _ := by ring
-  change ‖besselJ ((m : ℂ) ^ 3) z - (c / m : ℝ) * DLMF.Airy.airyAi (-c * a)‖ ≤ _
   rw [hform, ← hG]
   have he : (P (π * I) - P (-(π * I))) / (2 * π * I) -
       sin ((m : ℂ) ^ 3 * π) / π * R - (G true - G false) / (2 * π * I) =
@@ -711,7 +708,6 @@ private theorem airySaddleMoment_eq_reidRay (n : ℕ) (z : ℂ) (θ : ℝ) :
   let v := exp (u ^ 3 / 3 - z * u)
   change exp (θ * I) * u ^ n * v =
     (-1 : ℂ) ^ (n + 1) * (exp (((θ + π : ℝ) : ℂ) * I) * DLMF.Airy.reidKernel z (-n) w)
-  change DLMF.Airy.reidKernel z (-n) w = (-u) ^ n * v at hK
   rw [DLMF.Airy.exp_add_pi_mul_I, hK, neg_eq_neg_one_mul u, mul_pow, pow_succ]
   have hsign : (-1 : ℂ) ^ n * (-1) ^ n = 1 := by rw [← mul_pow]; norm_num
   calc
@@ -968,7 +964,6 @@ theorem exists_norm_besselJ_quinticOrder_sub_airy_le {A : ℝ} (hA : 0 ≤ A) :
       (F true - F false) / (2 * π * I) := besselJ_eq_compensated_primitives hz
   have hG := quinticModel_eq_airy hm0 ha
   dsimp only at hG
-  change _ ≤ (C + L) / π / m ^ 5
   rw [hJ, ← hG]
   change ‖(F true - F false) / (2 * π * I) -
     (G true - G false) / (2 * π * I)‖ ≤ _

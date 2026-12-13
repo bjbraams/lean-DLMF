@@ -202,7 +202,6 @@ lemma expansion {a b q z : ℂ} (hb0 : b ≠ 0) (hq0 : q ≠ 0)
     simpa [weight] using (tendsto_const_nhds (x := series a b q z)).sub hrem
   have he := hs.tsum_eq
   rw [tsum_mul_left] at he
-  change series a b q z = K * (∑' n, term a b q z n) + H * series 0 b q z
   linear_combination -he
 
 end DLMF.QHypergeometric.FineFirstExpansion

@@ -1119,6 +1119,106 @@ private lemma tendsto_ratio_transfer {F G D D' : ℝ → ℂ} {l : Filter ℝ} {
     Tendsto (fun y => F y / D' y) l (𝓝 (τ * C)) :=
   (h.const_mul τ).congr fun y => by rw [hFG, hD, mul_div_assoc]
 
+/-- `hc_p^m(·, -ξ)` or `hs_p^m(·, -ξ)` at `½π + iy` is a nonzero multiple of `hc_p^m(iy, ξ)` or
+`hs_p^m(iy, ξ)` (DLMF 28.31.19–28.31.20 and parity). -/
+private lemma exists_paraboloidal_neg_xi_reflect
+    (hC : ∀ {p m : ℕ}, m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ, IsInceCosSpec p m ξ)
+    (hS : ∀ {p m : ℕ}, 1 ≤ m → m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ, IsInceSinSpec p m ξ)
+    {p m : ℕ} (hm : m ≤ p) (hpm : m % 2 = p % 2) {ξ : ℝ} {F : ℂ → ℂ}
+    (hF : (F = fun z => paraboloidalHc p m z (-ξ)) ∨
+      (1 ≤ m ∧ F = fun z => paraboloidalHs p m z (-ξ))) :
+    ∃ G : ℂ → ℂ, ((G = fun z => paraboloidalHc p m z ξ) ∨
+      (1 ≤ m ∧ G = fun z => paraboloidalHs p m z ξ)) ∧
+      ∃ τ : ℂ, τ ≠ 0 ∧ ∀ y : ℝ, F (Real.pi / 2 + I * y) = τ * G (I * y) := by
+  have e : ∀ y : ℝ, (Real.pi : ℂ) / 2 - (Real.pi / 2 + I * y) = -(I * y) := fun y => by ring
+  rcases hF with rfl | ⟨hm1, rfl⟩
+  · obtain ⟨σ, hσ, h | ⟨hm1, h⟩⟩ := paraboloidalHc_neg_xi_eq hC hS hm hpm ξ
+    · exact ⟨_, Or.inl rfl, σ, hσ, fun y => by dsimp only; rw [h, e, paraboloidalHc_neg]⟩
+    · refine ⟨_, Or.inr ⟨hm1, rfl⟩, -σ, neg_ne_zero.mpr hσ, fun y => ?_⟩
+      dsimp only
+      rw [h, e, paraboloidalHs_neg]
+      ring
+  · obtain ⟨σ, hσ, h | h⟩ := paraboloidalHs_neg_xi_eq hC hS hm1 hm hpm ξ
+    · exact ⟨_, Or.inl rfl, σ, hσ, fun y => by dsimp only; rw [h, e, paraboloidalHc_neg]⟩
+    · refine ⟨_, Or.inr ⟨hm1, rfl⟩, -σ, neg_ne_zero.mpr hσ, fun y => ?_⟩
+      dsimp only
+      rw [h, e, paraboloidalHs_neg]
+      ring
+
+/-- The reflection `V(z) = W(½π - z)` of a nonzero `2π`-periodic, even or odd solution `W` of
+the Whittaker–Hill equation is nonzero, `2π`-periodic, and even or odd. -/
+private lemma IsWhittakerHillSolution.reflect_periodic_parity {A B k c : ℂ} {W : ℂ → ℂ}
+    (hW : IsWhittakerHillSolution A B k c W) (hper : Function.Periodic W (2 * Real.pi))
+    (hne : W ≠ 0) (hpar : (∀ z, W (-z) = W z) ∨ (∀ z, W (-z) = -W z)) :
+    Function.Periodic (fun z => W (Real.pi / 2 - z)) (2 * Real.pi) ∧
+      (fun z => W (Real.pi / 2 - z)) ≠ 0 ∧
+      ∃ t : ℂ, (t = 1 ∨ t = -1) ∧ ∀ z, W (Real.pi / 2 - -z) = t * W (Real.pi / 2 - z) := by
+  refine ⟨fun z => ?_, fun h => hne (funext fun z => ?_), ?_⟩
+  · dsimp only
+    rw [show (Real.pi : ℂ) / 2 - (z + 2 * Real.pi) = Real.pi / 2 - z - 2 * Real.pi by ring]
+    exact hper.sub_eq _
+  · have := congrFun h (Real.pi / 2 - z)
+    simpa only [sub_sub_cancel, Pi.zero_apply] using this
+  obtain ⟨s, hs, hsW⟩ := hW.add_pi_eq hper hne hpar
+  have hrot : ∀ z, W (Real.pi / 2 - -z) = s * W (-(Real.pi / 2 - z)) := fun z => by
+    rw [← hsW]; congr 1; ring
+  rcases hpar with he | ho
+  · exact ⟨s, hs, fun z => by rw [hrot, he]⟩
+  · refine ⟨-s, by rcases hs with rfl | rfl <;> norm_num, fun z => ?_⟩
+    rw [hrot, ho]; ring
+
+/-- If `V = c f` and `f(½π - w) = σ g(w)`, then `W(z) = V(½π - z)` equals `cσ g(z)`. -/
+private lemma eq_mul_of_reflect {V W f g : ℂ → ℂ} {c σ : ℂ}
+    (hVW : ∀ z, V (Real.pi / 2 - z) = W z) (hV : V = fun z => c * f z)
+    (h : ∀ w, f (Real.pi / 2 - w) = σ * g w) : W = fun z => c * σ * g z :=
+  funext fun z => by rw [← hVW z, hV]; dsimp only; rw [h]; ring
+
+/-- The reflection `V(z) = W(½π - z)` of a function `W` that is no multiple of any
+`hc_p^{m'}(·, -ξ)` or `hs_p^{m'}(·, -ξ)` is no multiple of any `hc_p^{m'}(·, ξ)`
+(DLMF 28.31.19–28.31.20). -/
+private lemma reflect_ne_mul_paraboloidalHc
+    (hC : ∀ {p m : ℕ}, m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ, IsInceCosSpec p m ξ)
+    (hS : ∀ {p m : ℕ}, 1 ≤ m → m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ, IsInceSinSpec p m ξ)
+    {p : ℕ} {ξ : ℝ} {V W : ℂ → ℂ} (hVW : ∀ z, V (Real.pi / 2 - z) = W z) (hVne : V ≠ 0)
+    (hnc : ∀ (m' : ℕ) (c : ℂ), W ≠ fun z => c * paraboloidalHc p m' z (-ξ))
+    (hns : ∀ (m' : ℕ) (c : ℂ), W ≠ fun z => c * paraboloidalHs p m' z (-ξ))
+    (m' : ℕ) (c : ℂ) : V ≠ fun z => c * paraboloidalHc p m' z ξ := by
+  intro hVc
+  rcases inceC_eq_zero_or_admissible hC p m' ξ with h0 | ⟨m'', hm'', hpm'', heq⟩
+  · exact hVne (funext fun z => by rw [hVc]; simp [paraboloidalHc_def, h0])
+  have hf : ∀ z, paraboloidalHc p m' z ξ = paraboloidalHc p m'' z ξ := fun z => by
+    simp only [paraboloidalHc_def, heq]
+  obtain ⟨σ, -, h | ⟨-, h⟩⟩ := paraboloidalHc_neg_xi_eq hC hS hm'' hpm'' (-ξ)
+  · refine hnc m'' (c * σ) (eq_mul_of_reflect hVW hVc fun w => ?_)
+    have e := h (Real.pi / 2 - w)
+    rwa [neg_neg, sub_sub_cancel, ← hf] at e
+  · refine hns m'' (c * σ) (eq_mul_of_reflect hVW hVc fun w => ?_)
+    have e := h (Real.pi / 2 - w)
+    rwa [neg_neg, sub_sub_cancel, ← hf] at e
+
+/-- The reflection `V(z) = W(½π - z)` of a function `W` that is no multiple of any
+`hc_p^{m'}(·, -ξ)` or `hs_p^{m'}(·, -ξ)` is no multiple of any `hs_p^{m'}(·, ξ)`
+(DLMF 28.31.19–28.31.20). -/
+private lemma reflect_ne_mul_paraboloidalHs
+    (hC : ∀ {p m : ℕ}, m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ, IsInceCosSpec p m ξ)
+    (hS : ∀ {p m : ℕ}, 1 ≤ m → m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ, IsInceSinSpec p m ξ)
+    {p : ℕ} {ξ : ℝ} {V W : ℂ → ℂ} (hVW : ∀ z, V (Real.pi / 2 - z) = W z) (hVne : V ≠ 0)
+    (hnc : ∀ (m' : ℕ) (c : ℂ), W ≠ fun z => c * paraboloidalHc p m' z (-ξ))
+    (hns : ∀ (m' : ℕ) (c : ℂ), W ≠ fun z => c * paraboloidalHs p m' z (-ξ))
+    (m' : ℕ) (c : ℂ) : V ≠ fun z => c * paraboloidalHs p m' z ξ := by
+  intro hVc
+  rcases inceS_eq_zero_or_admissible hS p m' ξ with h0 | ⟨m'', hm1, hm'', hpm'', heq⟩
+  · exact hVne (funext fun z => by rw [hVc]; simp [paraboloidalHs_def, h0])
+  have hf : ∀ z, paraboloidalHs p m' z ξ = paraboloidalHs p m'' z ξ := fun z => by
+    simp only [paraboloidalHs_def, heq]
+  obtain ⟨σ, -, h | h⟩ := paraboloidalHs_neg_xi_eq hC hS hm1 hm'' hpm'' (-ξ)
+  · refine hnc m'' (c * σ) (eq_mul_of_reflect hVW hVc fun w => ?_)
+    have e := h (Real.pi / 2 - w)
+    rwa [neg_neg, sub_sub_cancel, ← hf] at e
+  · refine hns m'' (c * σ) (eq_mul_of_reflect hVW hVc fun w => ?_)
+    have e := h (Real.pi / 2 - w)
+    rwa [neg_neg, sub_sub_cancel, ← hf] at e
+
 /-- **Asymptotic behaviour, `-ξ < 0`** (DLMF §28.31(iii), second paragraph, corrected form of
 `paraboloidal_asymptotic_neg`), from the first paragraph (`hpos`, the statement of
 `paraboloidal_asymptotic_pos`) and the reflection formulas 28.31.19–28.31.20. The hypotheses
@@ -1176,30 +1276,7 @@ theorem paraboloidal_asymptotic_neg_of_spec
             Complex.sin (Real.pi / 2 + I * y) ^ (-(p : ℤ) - 2))) atBot (𝓝 C₂) := by
   obtain ⟨hpos₁, hpos₂⟩ := hpos
   refine ⟨fun F hF => ?_, fun η W hW hper hne hpar hnc hns => ?_⟩
-  · obtain ⟨G, hG, τ, hτ, hFG⟩ : ∃ G : ℂ → ℂ, ((G = fun z => paraboloidalHc p m z ξ) ∨
-        (1 ≤ m ∧ G = fun z => paraboloidalHs p m z ξ)) ∧
-        ∃ τ : ℂ, τ ≠ 0 ∧ ∀ y : ℝ, F (Real.pi / 2 + I * y) = τ * G (I * y) := by
-      rcases hF with rfl | ⟨hm1, rfl⟩
-      · obtain ⟨σ, hσ, h | ⟨hm1, h⟩⟩ := paraboloidalHc_neg_xi_eq hC hS hm hpm ξ
-        · refine ⟨_, Or.inl rfl, σ, hσ, fun y => ?_⟩
-          dsimp only
-          rw [h, show (Real.pi : ℂ) / 2 - (Real.pi / 2 + I * y) = -(I * y) by ring,
-            paraboloidalHc_neg]
-        · refine ⟨_, Or.inr ⟨hm1, rfl⟩, -σ, neg_ne_zero.mpr hσ, fun y => ?_⟩
-          dsimp only
-          rw [h, show (Real.pi : ℂ) / 2 - (Real.pi / 2 + I * y) = -(I * y) by ring,
-            paraboloidalHs_neg]
-          ring
-      · obtain ⟨σ, hσ, h | h⟩ := paraboloidalHs_neg_xi_eq hC hS hm1 hm hpm ξ
-        · refine ⟨_, Or.inl rfl, σ, hσ, fun y => ?_⟩
-          dsimp only
-          rw [h, show (Real.pi : ℂ) / 2 - (Real.pi / 2 + I * y) = -(I * y) by ring,
-            paraboloidalHc_neg]
-        · refine ⟨_, Or.inr ⟨hm1, rfl⟩, -σ, neg_ne_zero.mpr hσ, fun y => ?_⟩
-          dsimp only
-          rw [h, show (Real.pi : ℂ) / 2 - (Real.pi / 2 + I * y) = -(I * y) by ring,
-            paraboloidalHs_neg]
-          ring
+  · obtain ⟨G, hG, τ, hτ, hFG⟩ := exists_paraboloidal_neg_xi_reflect hC hS hm hpm hF
     obtain ⟨C₁, C₂, h₁, h₂, t₁, t₂⟩ := hpos₁ G hG
     have hD : ∀ y : ℝ, Complex.exp (ξ * Complex.cos (2 * (Real.pi / 2 + I * y)) / 4) *
         Complex.sin (Real.pi / 2 + I * y) ^ p =
@@ -1211,62 +1288,16 @@ theorem paraboloidal_asymptotic_neg_of_spec
     have hVW : ∀ z, V (Real.pi / 2 - z) = W z := fun z => by simp only [V, sub_sub_cancel]
     have hV : IsWhittakerHillSolution (η - (ξ : ℂ) ^ 2 / 8) (-((p : ℂ) + 1) * ξ) (I * ξ / 2) 1 V :=
       by simpa only [neg_mul] using hW.comp_pi_div_two_sub
-    have hVper : Function.Periodic V (2 * Real.pi) := fun z => by
-      simp only [V]
-      rw [show (Real.pi : ℂ) / 2 - (z + 2 * Real.pi) = Real.pi / 2 - z - 2 * Real.pi by ring]
-      exact hper.sub_eq _
-    have hVne : V ≠ 0 := fun h => hne (funext fun z => by
-      rw [← hVW z, h, Pi.zero_apply, Pi.zero_apply])
-    obtain ⟨s, hs, hsW⟩ := hW.add_pi_eq hper hne hpar
-    obtain ⟨t, ht, hVt⟩ : ∃ t : ℂ, (t = 1 ∨ t = -1) ∧ ∀ z, V (-z) = t * V z := by
-      have hrot : ∀ z, V (-z) = s * W (-(Real.pi / 2 - z)) := fun z => by
-        simp only [V]
-        rw [← hsW]; congr 1; ring
-      rcases hpar with he | ho
-      · exact ⟨s, hs, fun z => by rw [hrot, he]⟩
-      · refine ⟨-s, by rcases hs with rfl | rfl <;> norm_num, fun z => ?_⟩
-        rw [hrot, ho]; simp only [V]; ring
+    obtain ⟨hVper, hVne, t, ht, hVt⟩ := hW.reflect_periodic_parity hper hne hpar
     have hVpar : (∀ z, V (-z) = V z) ∨ (∀ z, V (-z) = -V z) := by
       rcases ht with rfl | rfl
-      · exact Or.inl fun z => by rw [hVt, one_mul]
-      · exact Or.inr fun z => by rw [hVt, neg_one_mul]
-    have hVc : ∀ (m' : ℕ) (c : ℂ), V ≠ fun z => c * paraboloidalHc p m' z ξ := by
-      intro m' c hVc
-      rcases inceC_eq_zero_or_admissible hC p m' ξ with h0 | ⟨m'', hm'', hpm'', heq⟩
-      · exact hVne (funext fun z => by rw [hVc]; simp [paraboloidalHc_def, h0])
-      · obtain ⟨σ, -, h | ⟨-, h⟩⟩ := paraboloidalHc_neg_xi_eq hC hS hm'' hpm'' (-ξ)
-        · refine hnc m'' (c * σ) (funext fun z => ?_)
-          have e := h (Real.pi / 2 - z)
-          rw [neg_neg, sub_sub_cancel] at e
-          rw [← hVW z, hVc]
-          simp only [paraboloidalHc_def, heq] at e ⊢
-          rw [e]; ring
-        · refine hns m'' (c * σ) (funext fun z => ?_)
-          have e := h (Real.pi / 2 - z)
-          rw [neg_neg, sub_sub_cancel] at e
-          rw [← hVW z, hVc]
-          simp only [paraboloidalHc_def, heq] at e ⊢
-          rw [e]; ring
-    have hVs : ∀ (m' : ℕ) (c : ℂ), V ≠ fun z => c * paraboloidalHs p m' z ξ := by
-      intro m' c hVc
-      rcases inceS_eq_zero_or_admissible hS p m' ξ with h0 | ⟨m'', hm1, hm'', hpm'', heq⟩
-      · exact hVne (funext fun z => by rw [hVc]; simp [paraboloidalHs_def, h0])
-      · obtain ⟨σ, -, h | h⟩ := paraboloidalHs_neg_xi_eq hC hS hm1 hm'' hpm'' (-ξ)
-        · refine hnc m'' (c * σ) (funext fun z => ?_)
-          have e := h (Real.pi / 2 - z)
-          rw [neg_neg, sub_sub_cancel] at e
-          rw [← hVW z, hVc]
-          simp only [paraboloidalHs_def, heq] at e ⊢
-          rw [e]; ring
-        · refine hns m'' (c * σ) (funext fun z => ?_)
-          have e := h (Real.pi / 2 - z)
-          rw [neg_neg, sub_sub_cancel] at e
-          rw [← hVW z, hVc]
-          simp only [paraboloidalHs_def, heq] at e ⊢
-          rw [e]; ring
-    obtain ⟨C₁, C₂, h₁, h₂, t₁, t₂⟩ := hpos₂ η V hV hVper hVne hVpar hVc hVs
+      · exact Or.inl fun z => by simp only [V, hVt, one_mul]
+      · exact Or.inr fun z => by simp only [V, hVt, neg_one_mul]
+    obtain ⟨C₁, C₂, h₁, h₂, t₁, t₂⟩ := hpos₂ η V hV hVper hVne hVpar
+      (reflect_ne_mul_paraboloidalHc hC hS hVW hVne hnc hns)
+      (reflect_ne_mul_paraboloidalHs hC hS hVW hVne hnc hns)
     have hWV : ∀ y : ℝ, W (Real.pi / 2 + I * y) = t * V (I * y) := fun y => by
-      rw [← hVt, ← hVW]; congr 1; ring
+      simp only [V, ← hVt]; congr 1; ring
     have hD : ∀ y : ℝ, Complex.exp (-(ξ * Complex.cos (2 * (Real.pi / 2 + I * y))) / 4) *
         Complex.sin (Real.pi / 2 + I * y) ^ (-(p : ℤ) - 2) =
         Complex.exp (ξ * Complex.cos (2 * (I * y)) / 4) * Complex.cos (I * y) ^ (-(p : ℤ) - 2) :=

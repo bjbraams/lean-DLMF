@@ -130,7 +130,6 @@ private theorem sum_hahnRacahTerm (a b β N L x : ℕ)
       simp [f, Nat.choose_eq_zero_of_lt hlt]
     · simp [f, Nat.choose_eq_zero_of_lt (by omega : x < k)]
   rw [hahnBernstein, mul_sum, ← hS]
-  change (∑ s ∈ S, hahnRacahTerm a b β N L x s) = ∑ k ∈ range (L + 1), f k
   rw [← hK]
   refine sum_bij (fun s _ => x - s) ?_ ?_ ?_ ?_
   · intro s hs

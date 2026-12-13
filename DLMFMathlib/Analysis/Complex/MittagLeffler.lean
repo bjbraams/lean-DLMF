@@ -104,7 +104,6 @@ private theorem exists_mittagLeffler_split (hz : ∀ n, zs n ≠ 0)
   have hsplit : (fun k => t k z) = fun k => (if k < N then t k z else 0) + F k z := by
     funext k
     by_cases hk : k < N <;> simp [hFdef, hk]
-  change ∑' k, t k z = _
   conv_lhs => rw [hsplit]
   rw [hfin.tsum_add hFs, tsum_eq_sum (f := fun k => if k < N then t k z else 0)
     (s := Finset.range N) (fun k hk => by

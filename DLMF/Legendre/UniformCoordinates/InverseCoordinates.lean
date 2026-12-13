@@ -542,7 +542,6 @@ theorem BesselSum.neg_small {ν : ℝ} (hν : 0 ≤ ν) :
     linarith
   rw [div_lt_iff₀ hj0] at h2
   rw [add_re]
-  change j x + y x < 0
   linarith
 
 /-- Existence of the first positive Bessel crossing used by the envelopes. -/

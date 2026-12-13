@@ -433,7 +433,6 @@ theorem laplace_whittakerW {κ μ ν z : ℂ}
     show (1 / 2 + μ - κ) + (1 / 2 + μ + ν) - (1 + 2 * μ) + 1 = ν - κ + 1 by ring,
     show 1 - (z + 1 / 2) = 1 / 2 - z by ring,
     DLMF.Hypergeometric.regularizedGaussHypergeometric_symm _ _ _ (by
-      change 1 - (1 / 2 - z) ∈ slitPlane
       left; simp; linarith)]
 
 /-- The Mellin transform (DLMF 13.23.5): for `|Re μ| - 1/2 < Re ν < -Re κ`,

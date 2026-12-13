@@ -514,7 +514,6 @@ theorem arctan_cut_limit {y : ℝ} (hy : 1< |y|) (right : Bool) :
       apply tendsto_nhdsWithin_iff.mpr ⟨hcont.tendsto.mono_left nhdsWithin_le_nhds, ?_⟩
       filter_upwards [self_mem_nhdsWithin] with z hz
       have hz' : z.re < 0 := by simpa using hz
-      show ((1+z*I)/(1-z*I)).im < 0
       rw [im_one_add_mul_I_div_one_sub_mul_I]
       exact div_neg_of_neg_of_pos (by linarith) (hD z hz'.ne)
     have h := ((Complex.tendsto_log_nhdsWithin_im_neg_of_re_neg_of_im_zero hw0re hw0im).comp
@@ -530,7 +529,6 @@ theorem arctan_cut_limit {y : ℝ} (hy : 1< |y|) (right : Bool) :
       apply tendsto_nhdsWithin_iff.mpr ⟨hcont.tendsto.mono_left nhdsWithin_le_nhds, ?_⟩
       filter_upwards [self_mem_nhdsWithin] with z hz
       have hz' : 0 < z.re := by simpa using hz
-      show 0 ≤ ((1+z*I)/(1-z*I)).im
       rw [im_one_add_mul_I_div_one_sub_mul_I]
       exact (div_pos (by linarith) (hD z hz'.ne')).le
     have h := ((Complex.tendsto_log_nhdsWithin_im_nonneg_of_re_neg_of_im_zero hw0re hw0im).comp
@@ -618,7 +616,6 @@ private lemma Trigonometric.sine_fiber_forms (A w : ℂ) :
 @[dlmf 4.23.E31]
 theorem arcsin_general_values (z w : ℂ) :
     w∈arcsinGeneral z ↔ ∃ k : ℤ,w=(-1:ℂ)^k*arcsinPrincipal z+k*π := by
-  change Complex.sin w=z ↔ _
   have hb:=sin_arcsin_principal z
   constructor
   · intro h

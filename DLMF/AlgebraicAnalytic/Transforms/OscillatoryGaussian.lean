@@ -239,7 +239,6 @@ theorem tendsto_fourierTransform_sin_cos_sq {a : ℝ} (ha : 0 < a) (x : ℝ) :
         ((show Continuous (fun t => conj (n t)) by dsimp [n]; fun_prop).intervalIntegrable _ _),
       ← intervalIntegral.integral_mul_const]
     -- Expose the pointwise kernel before applying its sine or cosine identity.
-    change N * (∫ t in -R..R, (p t - conj (n t)) * (2 * I)⁻¹) = _
     simp_rw [← div_eq_mul_inv, hsin]
     simp only [N]
   · refine hr.congr (fun R => ?_)
@@ -251,7 +250,6 @@ theorem tendsto_fourierTransform_sin_cos_sq {a : ℝ} (ha : 0 < a) (x : ℝ) :
         ((show Continuous (fun t => conj (n t)) by dsimp [n]; fun_prop).intervalIntegrable _ _),
       ← intervalIntegral.integral_mul_const]
     -- Expose the pointwise kernel before applying its sine or cosine identity.
-    change N * (∫ t in -R..R, (p t + conj (n t)) * 2⁻¹) = _
     simp_rw [← div_eq_mul_inv, hcos]
     simp only [N]
 

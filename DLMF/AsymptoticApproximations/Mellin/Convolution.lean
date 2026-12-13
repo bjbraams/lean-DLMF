@@ -288,7 +288,6 @@ theorem mellinInv_shift {G : ℂ → ℂ} {c d x : ℝ} (hdc : d < c) (hx : 0 < 
     refine Finset.sum_congr rfl fun p hp => ?_
     rw [← hr p hp, DLMF.AlgebraicAnalytic.laurentCoeff]
     simp
-  change mellinInv c G x = ∑ p ∈ P, DLMF.AlgebraicAnalytic.residueAt f p + mellinInv d G x
   rw [hres', ← hsum]
   unfold mellinInv
   simp only [smul_eq_mul]

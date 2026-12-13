@@ -547,7 +547,6 @@ private lemma differentiableOn_integral_bdd_div_cpow {f : ℝ → ℝ} (hf : Mea
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht s hs
     have ht1 : 1 ≤ t := by linarith [mem_Ioi.mp ht]
     have ht0 : 0 < t := by linarith
-    change σ < (s + c).re at hs
     rw [norm_div, norm_cpow_eq_rpow_re_of_pos ht0, Complex.norm_real, Real.norm_eq_abs,
       div_eq_mul_inv, ← Real.rpow_neg ht0.le]
     exact mul_le_mul (hD t) (Real.rpow_le_rpow_of_exponent_le ht1 (by linarith))

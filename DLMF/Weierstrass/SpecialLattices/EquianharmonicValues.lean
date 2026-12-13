@@ -250,6 +250,127 @@ private lemma equianharmonic_e {H : HalfPeriods} (h3 : H.ω₃ = cexp (π * I / 
   refine ⟨e3, ?_⟩
   rw [e2, e3]; linear_combination (H.e 1) * hρ2
 
+/-- Lattice coordinates for an equianharmonic lattice with real `ω₁ = a > 0`: every lattice
+point `z` has `ℑz = n a√3` for an integer `n`, and if `ℑz = 0` then `ℜz ∈ 2aℤ`. -/
+private lemma equianharmonic_lattice_coords {H : HalfPeriods} (h1im : H.ω₁.im = 0)
+    (h1re : 0 < H.ω₁.re) (h3 : H.ω₃ = cexp (π * I / 3) * H.ω₁) :
+    ∀ z ∈ H.lattice, ∃ n : ℤ, z.im = n * (H.ω₁.re * Real.sqrt 3) ∧
+      (z.im = 0 → ∃ m : ℤ, z.re = m * (2 * H.ω₁.re)) := by
+  set a := H.ω₁.re with ha_def
+  have ha : 0 < a := h1re
+  have hω₁ : H.ω₁ = (a : ℂ) := Complex.ext rfl (by simp [h1im])
+  have hρv : cexp (π * I / 3) = (1 + Real.sqrt 3 * I) / 2 := exp_pi_I_div_three_eq
+  intro z hz
+  obtain ⟨m, n, rfl⟩ := H.mem_lattice_iff.mp hz
+  rw [h3, hω₁, hρv]
+  refine ⟨n, by simp; ring, fun h0 => ⟨m, ?_⟩⟩
+  have hn0 : (n : ℝ) = 0 := by
+    simp at h0
+    rcases h0 with h | h
+    · simp [h]
+    · exact absurd h ha.ne'
+  simp [hn0]; ring
+
+/-- An equianharmonic lattice with real `ω₁` is invariant under complex conjugation. -/
+private lemma equianharmonic_conj_mem_lattice {H : HalfPeriods} (h1im : H.ω₁.im = 0)
+    (h3 : H.ω₃ = cexp (π * I / 3) * H.ω₁) :
+    ∀ z, z ∈ H.periodPair.lattice → (starRingEnd ℂ) z ∈ H.periodPair.lattice := by
+  set ρ := cexp (π * I / 3) with hρ
+  set a := H.ω₁.re with ha_def
+  have hω₁ : H.ω₁ = (a : ℂ) := Complex.ext rfl (by simp [h1im])
+  have hρv : ρ = (1 + Real.sqrt 3 * I) / 2 := by rw [hρ]; exact exp_pi_I_div_three_eq
+  intro z hz
+  obtain ⟨m, n, rfl⟩ := H.mem_lattice_iff.mp hz
+  refine H.mem_lattice_iff.mpr ⟨m + n, -n, ?_⟩
+  have hcρ : (starRingEnd ℂ) ρ = 1 - ρ := by
+    rw [hρv, map_div₀, map_add, map_one, map_mul, conj_ofReal, conj_I, map_ofNat]; ring
+  rw [h3, hω₁]
+  simp only [map_add, map_mul, conj_ofReal, map_intCast, map_ofNat, hcρ]
+  push_cast; ring
+
+/-- For an equianharmonic lattice with real `ω₁ = a > 0`, `℘` does not vanish at a point
+`t₀ ∈ (0, a)` off the lattice: otherwise `℘(ρ t₀) = ρ⁻² ℘(t₀) = 0` with `ρ = e^{πi/3}`, and
+the duplication of `σ` produces a lattice point with imaginary part `±(√3/2) t₀`. -/
+private lemma equianharmonic_weierstrassP_ofReal_ne_zero {H : HalfPeriods}
+    (h1im : H.ω₁.im = 0) (h1re : 0 < H.ω₁.re) (h3 : H.ω₃ = cexp (π * I / 3) * H.ω₁) {t0 : ℝ}
+    (ht0 : t0 ∈ Ioo 0 H.ω₁.re) (hnt0 : (t0 : ℂ) ∉ H.lattice) : H.weierstrassP (t0 : ℂ) ≠ 0 := by
+  intro hP0
+  have hcoord := equianharmonic_lattice_coords h1im h1re h3
+  set ρ := cexp (π * I / 3) with hρ
+  set a := H.ω₁.re with ha_def
+  have hρv : ρ = (1 + Real.sqrt 3 * I) / 2 := by rw [hρ]; exact exp_pi_I_div_three_eq
+  have hs3 : 0 < Real.sqrt 3 := by positivity
+  have hρ0 : ρ ≠ 0 := Complex.exp_ne_zero _
+  have himρ : ∀ t : ℝ, (ρ * (t : ℂ)).im = Real.sqrt 3 / 2 * t := fun t => by
+    rw [hρv]; simp
+  -- a lattice point with imaginary part `±(√3/2) t0` is impossible
+  have himpos : ∀ z ∈ H.lattice, z.im = Real.sqrt 3 / 2 * t0 ∨
+      z.im = -(Real.sqrt 3 / 2 * t0) → False := by
+    intro z hz hzim
+    obtain ⟨n, hn, -⟩ := hcoord z hz
+    rcases hzim with h | h
+    · have : Real.sqrt 3 * t0 = Real.sqrt 3 * (n * (2 * a)) := by linarith
+      exact false_of_eq_int_mul_of_lt (by linarith) (mul_left_cancel₀ hs3.ne' this) ht0.1
+        (by linarith [ht0.2])
+    · have : Real.sqrt 3 * t0 = Real.sqrt 3 * (((-n : ℤ) : ℝ) * (2 * a)) := by
+        push_cast; linarith
+      exact false_of_eq_int_mul_of_lt (by linarith) (mul_left_cancel₀ hs3.ne' this) ht0.1
+        (by linarith [ht0.2])
+  have hnρ : ρ * (t0 : ℂ) ∉ H.lattice := fun hm => himpos _ hm (Or.inl (himρ t0))
+  have hp := H.weierstrassP_mul_of_lattice_invariant ρ hρ0 (mem_lattice_iff_div_rho h3) t0
+  rw [hP0, mul_zero] at hp
+  have hσ := weierstrassSigma_add_mul_sub H.periodPair hnt0 hnρ
+  have hσ0 : DLMF.Weierstrass.weierstrassSigma H.periodPair (t0 + ρ * t0) *
+      DLMF.Weierstrass.weierstrassSigma H.periodPair (t0 - ρ * t0) = 0 := by
+    have hd : DLMF.Weierstrass.weierstrassSigma H.periodPair t0 ^ 2 *
+        DLMF.Weierstrass.weierstrassSigma H.periodPair (ρ * t0) ^ 2 ≠ 0 := by
+      have h1 := (DLMF.Weierstrass.weierstrassSigma_eq_zero_iff H.periodPair).not.mpr hnt0
+      have h2 := (DLMF.Weierstrass.weierstrassSigma_eq_zero_iff H.periodPair).not.mpr hnρ
+      exact mul_ne_zero (pow_ne_zero 2 h1) (pow_ne_zero 2 h2)
+    have : ℘[H.periodPair] (ρ * t0) - ℘[H.periodPair] t0 = 0 := by
+      -- unfold the `℘[·]` notation to the `HalfPeriods` form used by `hp` and `hP0`
+      change H.weierstrassP (ρ * t0) - H.weierstrassP t0 = 0
+      rw [hp, hP0, sub_zero]
+    rw [this, div_eq_zero_iff] at hσ
+    exact hσ.resolve_right hd
+  rcases mul_eq_zero.mp hσ0 with h | h
+  · refine himpos _ ((DLMF.Weierstrass.weierstrassSigma_eq_zero_iff H.periodPair).mp h)
+      (Or.inl ?_)
+    rw [add_im, himρ]; simp
+  · refine himpos _ ((DLMF.Weierstrass.weierstrassSigma_eq_zero_iff H.periodPair).mp h)
+      (Or.inr ?_)
+    rw [sub_im, himρ]; simp
+
+/-- The final algebra in DLMF 23.5.7: if `2^{2/3} Γ(1/3)³/(4π√c) = 2a` with `a, c > 0`, then
+`c = Γ(1/3)⁶/(2^{14/3} π² a²)`. -/
+private lemma eq_gamma_of_eq_integral {a c : ℝ} (ha : 0 < a) (hcpos : 0 < c)
+    (key : (2 : ℝ) ^ (2 / 3 : ℝ) * Real.Gamma (1 / 3) ^ 3 / (4 * π * Real.sqrt c) = 2 * a) :
+    (c : ℂ) = (Real.Gamma (1 / 3) : ℂ) ^ 6 / ((2 : ℂ) ^ (14 / 3 : ℂ) * π ^ 2 * (a : ℂ) ^ 2) := by
+  set p : ℝ := (2 : ℝ) ^ (2 / 3 : ℝ) with hp
+  have hp3 : p ^ 3 = 4 := by
+    rw [hp, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; norm_num
+  have hppos : 0 < p := by positivity
+  have h214 : (2 : ℂ) ^ (14 / 3 : ℂ) = ((16 * p : ℝ) : ℂ) := by
+    rw [show (14 / 3 : ℂ) = ((14 / 3 : ℝ) : ℂ) by push_cast; ring,
+      show (2 : ℂ) = ((2 : ℝ) : ℂ) by norm_num, ← ofReal_cpow (by norm_num : (0 : ℝ) ≤ 2),
+      show (14 / 3 : ℝ) = 4 + 2 / 3 by norm_num,
+      Real.rpow_add (by norm_num), hp]
+    norm_num
+  rw [h214]
+  have hsc := Real.sq_sqrt hcpos.le
+  have hsc0 := Real.sqrt_pos.mpr hcpos
+  have hG := Real.Gamma_pos_of_pos (by norm_num : (0 : ℝ) < 1 / 3)
+  have hreal : c = Real.Gamma (1 / 3) ^ 6 / (16 * p * π ^ 2 * a ^ 2) := by
+    rw [eq_div_iff (by positivity)]
+    have k2 : p * Real.Gamma (1 / 3) ^ 3 = 8 * π * a * Real.sqrt c := by
+      field_simp at key; linarith
+    apply mul_left_cancel₀ (pow_ne_zero 2 hppos.ne')
+    linear_combination (16 * π ^ 2 * a ^ 2 * c) * hp3 - (64 * π ^ 2 * a ^ 2) * hsc -
+      (p * Real.Gamma (1 / 3) ^ 3 + 8 * π * a * Real.sqrt c) * k2
+  rw [hreal]
+  push_cast
+  ring
+
 /-- DLMF 23.5.7: for an equianharmonic lattice
 `e₁ = e^{2πi/3}e₃ = e^{-2πi/3}e₂ = Γ(1/3)⁶/(2^{14/3}π²ω₁²)`. -/
 @[dlmf 23.5.E7]
@@ -273,34 +394,14 @@ theorem IsEquianharmonic.roots {H : HalfPeriods} (h : H.IsEquianharmonic) :
     exact mul_right_cancel₀ (pow_ne_zero 2 hρ0) (by rw [h1]; linear_combination -h2)
   refine ⟨by rw [hA, e3]; linear_combination (H.e 1 * (ρ + 1)) * hρ2,
     by rw [hB, e2]; linear_combination (H.e 1) * hρ2, ?_⟩
+  have hcoord := equianharmonic_lattice_coords h1im h1re h3
+  have hinv := equianharmonic_conj_mem_lattice h1im h3
   -- the real half-period `a`
   set a := H.ω₁.re with ha_def
   have ha : 0 < a := h1re
   have hω₁ : H.ω₁ = (a : ℂ) := Complex.ext rfl (by simp [h1im])
   have hρv : ρ = (1 + Real.sqrt 3 * I) / 2 := by rw [hρ]; exact exp_pi_I_div_three_eq
   have hs3 : 0 < Real.sqrt 3 := by positivity
-  -- lattice coordinates
-  have hcoord : ∀ z ∈ H.lattice, ∃ n : ℤ, z.im = n * (a * Real.sqrt 3) ∧
-      (z.im = 0 → ∃ m : ℤ, z.re = m * (2 * a)) := by
-    intro z hz
-    obtain ⟨m, n, rfl⟩ := H.mem_lattice_iff.mp hz
-    rw [h3, hω₁, hρv]
-    refine ⟨n, by simp; ring, fun h0 => ⟨m, ?_⟩⟩
-    have hn0 : (n : ℝ) = 0 := by
-      simp at h0
-      rcases h0 with h | h
-      · simp [h]
-      · exact absurd h ha.ne'
-    simp [hn0]; ring
-  have hinv : ∀ z, z ∈ H.periodPair.lattice → (starRingEnd ℂ) z ∈ H.periodPair.lattice := by
-    intro z hz
-    obtain ⟨m, n, rfl⟩ := H.mem_lattice_iff.mp hz
-    refine H.mem_lattice_iff.mpr ⟨m + n, -n, ?_⟩
-    have hcρ : (starRingEnd ℂ) ρ = 1 - ρ := by
-      rw [hρv, map_div₀, map_add, map_one, map_mul, conj_ofReal, conj_I, map_ofNat]; ring
-    rw [h3, hω₁]
-    simp only [map_add, map_mul, conj_ofReal, map_intCast, map_ofNat, hcρ]
-    push_cast; ring
   have hR : ∀ t : ℝ, (H.weierstrassP (t : ℂ)).im = 0 := fun t =>
     weierstrassP_im_eq_zero_of_conj hinv (zero_mem _) (Or.inl (by simp))
   have hnotR : ∀ t : ℝ, 0 < t → t < 2 * a → (t : ℂ) ∉ H.lattice := by
@@ -337,51 +438,13 @@ theorem IsEquianharmonic.roots {H : HalfPeriods} (h : H.IsEquianharmonic) :
     intro h0
     obtain ⟨-, -, d13⟩ := H.e_distinct
     apply d13; rw [e3, he1, h0]; simp
-  have himρ : ∀ t : ℝ, (ρ * (t : ℂ)).im = Real.sqrt 3 / 2 * t := fun t => by
-    rw [hρv]; simp
   have hcpos : 0 < c := by
     by_contra hneg
     have hneg' : c < 0 := lt_of_le_of_ne (not_lt.mp hneg) hc0
     have h0 : (0 : ℝ) ∈ f '' Ioo 0 a := by rw [himg a ⟨ha, le_rfl⟩, hfa]; exact hneg'
     obtain ⟨t0, ht0, hft0⟩ := h0
-    have hP0 : H.weierstrassP (t0 : ℂ) = 0 := Complex.ext hft0 (hR t0)
-    have hnt0 : (t0 : ℂ) ∉ H.lattice := (hL t0 ht0).1
-    -- a lattice point with imaginary part `±(√3/2) t0` is impossible
-    have himpos : ∀ z ∈ H.lattice, z.im = Real.sqrt 3 / 2 * t0 ∨
-        z.im = -(Real.sqrt 3 / 2 * t0) → False := by
-      intro z hz hzim
-      obtain ⟨n, hn, -⟩ := hcoord z hz
-      rcases hzim with h | h
-      · have : Real.sqrt 3 * t0 = Real.sqrt 3 * (n * (2 * a)) := by linarith
-        exact false_of_eq_int_mul_of_lt (by linarith) (mul_left_cancel₀ hs3.ne' this) ht0.1
-          (by linarith [ht0.2])
-      · have : Real.sqrt 3 * t0 = Real.sqrt 3 * (((-n : ℤ) : ℝ) * (2 * a)) := by
-          push_cast; linarith
-        exact false_of_eq_int_mul_of_lt (by linarith) (mul_left_cancel₀ hs3.ne' this) ht0.1
-          (by linarith [ht0.2])
-    have hnρ : ρ * (t0 : ℂ) ∉ H.lattice := fun hm => himpos _ hm (Or.inl (himρ t0))
-    have hp := H.weierstrassP_mul_of_lattice_invariant ρ hρ0 (mem_lattice_iff_div_rho h3) t0
-    rw [hP0, mul_zero] at hp
-    have hσ := weierstrassSigma_add_mul_sub H.periodPair hnt0 hnρ
-    have hσ0 : DLMF.Weierstrass.weierstrassSigma H.periodPair (t0 + ρ * t0) *
-        DLMF.Weierstrass.weierstrassSigma H.periodPair (t0 - ρ * t0) = 0 := by
-      have hd : DLMF.Weierstrass.weierstrassSigma H.periodPair t0 ^ 2 *
-          DLMF.Weierstrass.weierstrassSigma H.periodPair (ρ * t0) ^ 2 ≠ 0 := by
-        have h1 := (DLMF.Weierstrass.weierstrassSigma_eq_zero_iff H.periodPair).not.mpr hnt0
-        have h2 := (DLMF.Weierstrass.weierstrassSigma_eq_zero_iff H.periodPair).not.mpr hnρ
-        exact mul_ne_zero (pow_ne_zero 2 h1) (pow_ne_zero 2 h2)
-      have : ℘[H.periodPair] (ρ * t0) - ℘[H.periodPair] t0 = 0 := by
-        change H.weierstrassP (ρ * t0) - H.weierstrassP t0 = 0
-        rw [hp, hP0, sub_zero]
-      rw [this, div_eq_zero_iff] at hσ
-      exact hσ.resolve_right hd
-    rcases mul_eq_zero.mp hσ0 with h | h
-    · refine himpos _ ((DLMF.Weierstrass.weierstrassSigma_eq_zero_iff H.periodPair).mp h)
-        (Or.inl ?_)
-      rw [add_im, himρ]; simp
-    · refine himpos _ ((DLMF.Weierstrass.weierstrassSigma_eq_zero_iff H.periodPair).mp h)
-        (Or.inr ?_)
-      rw [sub_im, himρ]; simp
+    exact equianharmonic_weierstrassP_ofReal_ne_zero h1im h1re h3 ht0 (hL t0 ht0).1
+      (Complex.ext hft0 (hR t0))
   have hlt : ∀ t ∈ Ioo 0 a, c < f t := fun t ht => by
     have := hSA ⟨ht.1, ht.2.le⟩ ⟨ha, le_rfl⟩ ht.2
     rwa [hfa] at this
@@ -401,31 +464,8 @@ theorem IsEquianharmonic.roots {H : HalfPeriods} (h : H.IsEquianharmonic) :
         abs_of_pos (sub_pos.mpr (pow_lt_pow_left₀ (hlt t ht) hcpos.le (by norm_num)))])
   rw [himg a ⟨ha, le_rfl⟩, hfa, Real.volume_real_Ioo_of_le ha.le,
     integral_Ioi_one_div_sqrt_cube_sub_eq hcpos] at key
-  -- algebra
-  set p : ℝ := (2 : ℝ) ^ (2 / 3 : ℝ) with hp
-  have hp3 : p ^ 3 = 4 := by
-    rw [hp, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; norm_num
-  have hppos : 0 < p := by positivity
-  have h214 : (2 : ℂ) ^ (14 / 3 : ℂ) = ((16 * p : ℝ) : ℂ) := by
-    rw [show (14 / 3 : ℂ) = ((14 / 3 : ℝ) : ℂ) by push_cast; ring,
-      show (2 : ℂ) = ((2 : ℝ) : ℂ) by norm_num, ← ofReal_cpow (by norm_num : (0 : ℝ) ≤ 2),
-      show (14 / 3 : ℝ) = 4 + 2 / 3 by norm_num,
-      Real.rpow_add (by norm_num), hp]
-    norm_num
-  rw [he1, hω₁, h214]
-  have hsc := Real.sq_sqrt hcpos.le
-  have hsc0 := Real.sqrt_pos.mpr hcpos
-  have hG := Real.Gamma_pos_of_pos (by norm_num : (0 : ℝ) < 1 / 3)
-  have hreal : c = Real.Gamma (1 / 3) ^ 6 / (16 * p * π ^ 2 * a ^ 2) := by
-    rw [eq_div_iff (by positivity)]
-    have k2 : p * Real.Gamma (1 / 3) ^ 3 = 8 * π * a * Real.sqrt c := by
-      field_simp at key; linarith
-    apply mul_left_cancel₀ (pow_ne_zero 2 hppos.ne')
-    linear_combination (16 * π ^ 2 * a ^ 2 * c) * hp3 - (64 * π ^ 2 * a ^ 2) * hsc -
-      (p * Real.Gamma (1 / 3) ^ 3 + 8 * π * a * Real.sqrt c) * k2
-  rw [hreal]
-  push_cast
-  ring
+  rw [he1, hω₁]
+  exact eq_gamma_of_eq_integral ha hcpos (key.trans (by ring))
 
 /-- DLMF 23.5.8: for an equianharmonic lattice `g₂ = 0` and `g₃ = Γ(1/3)¹⁸/(4πω₁)⁶`. -/
 @[dlmf 23.5.E8]

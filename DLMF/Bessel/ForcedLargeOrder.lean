@@ -420,7 +420,6 @@ private lemma hasDerivAt_quadratic (z : ℂ) : HasDerivAt quadratic (2 * z) z :=
 private lemma hasDerivAt_profileVariable {z : ℂ} (hD : quadratic z ≠ 0) :
     HasDerivAt profileVariable (2 * z / quadratic z ^ 2) z := by
   have H := (hasDerivAt_pow 2 z).fun_div (hasDerivAt_quadratic z) hD
-  change HasDerivAt profileVariable _ z at H
   refine H.congr_deriv ?_
   simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
   unfold quadratic
@@ -432,7 +431,6 @@ private lemma hasDerivAt_profileFactor (m n : ℕ) {z : ℂ} (hz : z ≠ 0) (hD 
       (profileFactor m n z * ((m : ℂ) + 1 - 2 * ((n : ℂ) + 1) * profileVariable z) / z) z := by
   have H := (hasDerivAt_pow (m + 1) z).fun_div
     ((hasDerivAt_quadratic z).fun_pow (n + 1)) (pow_ne_zero _ hD)
-  change HasDerivAt (profileFactor m n) _ z at H
   refine H.congr_deriv ?_
   simp only [profileFactor, profileVariable, Nat.add_one_sub_one, Nat.cast_add, Nat.cast_one,
     pow_succ (quadratic z) n, pow_succ z m]
@@ -444,7 +442,6 @@ private lemma hasDerivAt_profile (m n : ℕ) (P : Polynomial ℂ) {z : ℂ}
     HasDerivAt (profile m n P) (profile m n (eulerPolynomial m n P) z / z) z := by
   have H := (hasDerivAt_profileFactor m n hz hD).fun_mul
     ((P.hasDerivAt (profileVariable z)).comp z (hasDerivAt_profileVariable hD))
-  change HasDerivAt (profile m n P) _ z at H
   refine H.congr_deriv ?_
   simp only [profile, eulerPolynomial, Polynomial.eval_add, Polynomial.eval_sub,
     Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X, Polynomial.eval_one,

@@ -69,11 +69,9 @@ private theorem meromorphic_polynomial_weierstrassP (L : PeriodPair) (C : Polyno
   induction C using Polynomial.induction_on' with
   | add p q hp hq =>
     simp only [Polynomial.eval_add]
-    change Meromorphic ((fun z => p.eval (℘[L] z)) + fun z => q.eval (℘[L] z))
     exact hp.add hq
   | monomial n a =>
     simp only [Polynomial.eval_monomial]
-    change Meromorphic ((fun _ : ℂ => a) * (℘[L] ^ n))
     exact (Meromorphic.const a).mul (L.meromorphic_weierstrassP.pow (n := n))
 
 /-- A polynomial in Weierstrass P is analytic away from lattice points. -/
@@ -453,7 +451,6 @@ theorem exists_polynomial_weierstrass_representation (L : PeriodPair) (f : ℂ �
         hCv).filter_mono nhdsWithin_le_nhds] with u hu ha hna hCvu
     exact hEq u hu ha hna hCvu
   rw [PeriodPair.deriv_weierstrassP]
-  change f z = R z
   exact tendsto_nhds_unique ((hA.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).congr' hE)
     (hR.continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
 

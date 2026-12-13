@@ -126,7 +126,6 @@ theorem integerSinePolynomial_eval_sin (k : ℕ) (x : ℝ) :
     eval₂_sub, eval₂_one]
   refine sum_congr rfl fun j hj => ?_
   have hjk : j ≤ k := by simpa only [mem_range, Nat.lt_succ_iff] using hj
-  change _ = (F (2 * j) + F (2 * j + 1)).im
   have hi (j : ℕ) : Complex.I ^ (2 * j) = (((-1 : ℝ) ^ j : ℝ) : ℂ) := by
     rw [pow_mul, Complex.I_sq, Complex.ofReal_pow, Complex.ofReal_neg, Complex.ofReal_one]
   have hi' : Complex.I ^ (2 * j + 1) = (((-1 : ℝ) ^ j : ℝ) : ℂ) * Complex.I := by

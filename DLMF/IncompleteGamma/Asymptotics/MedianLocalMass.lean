@@ -475,7 +475,6 @@ theorem medianLocalMass_printedOffset :
       exact (Real.continuous_exp.continuousAt.comp
         ((hl.const_mul (v⁻¹ - 1)).sub continuousAt_id)).continuousWithinAt
     have hg : Continuous (kernelPoly v) := by unfold kernelPoly exponent₁; fun_prop
-    change ‖medianLocalMass (v, d) - primitivePoly v d‖ ≤ C * ‖v ^ 4‖
     rw [medianLocalMass_eq_integral_exp hvpos hpos, ← integral_kernelPoly,
       ← intervalIntegral.integral_sub hf.intervalIntegrable (hg.intervalIntegrable _ _),
       Real.norm_of_nonneg (pow_nonneg hvpos.le _)]

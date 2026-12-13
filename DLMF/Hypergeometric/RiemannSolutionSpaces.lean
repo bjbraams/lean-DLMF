@@ -310,6 +310,122 @@ theorem exists_linearMap_bijOn_riemannNormalSolutions_gauge
     · simp only [hL, F, f, indicator_of_mem hz, ← mul_assoc, hproduct z hz, one_mul]
     · simp only [hL, F, indicator_of_notMem hz, hg.2.2 z hz]
 
+/-- The cross-ratio map `T z = (z - α)(β - γ)/((z - γ)(β - α))` used for the Gauss form of a
+Riemann equation and its inverse `S w = (wγ - kα)/(w - k)`, `k = (β - γ)/(β - α)`. -/
+private theorem riemannGaussMap_inverse {α β γ k : ℂ} {T S : ℂ → ℂ} (hαβ : α ≠ β)
+    (hαγ : α ≠ γ) (hβγ : β ≠ γ) (hT : ∀ z, T z = (z - α) * (β - γ) / ((z - γ) * (β - α)))
+    (hk : k = (β - γ) / (β - α)) (hS : ∀ w, S w = (w * γ - k * α) / (w - k)) :
+    (∀ z, z - γ ≠ 0 → T z - k ≠ 0 ∧ S (T z) = z) ∧ ∀ w, w - k ≠ 0 → T (S w) = w := by
+  have hbα := sub_ne_zero.mpr hαβ.symm
+  have hbγ := sub_ne_zero.mpr hβγ
+  have hk0 : k ≠ 0 := hk ▸ div_ne_zero hbγ hbα
+  have hTform (z : ℂ) : T z = k * (z - α) / (z - γ) := by
+    rw [hT, hk, div_mul_eq_mul_div, div_div, mul_comm (β - γ), mul_comm (β - α)]
+  have hTsub (z : ℂ) (hz : z - γ ≠ 0) : T z - k = k * (γ - α) / (z - γ) := by
+    rw [hTform]
+    field_simp
+    ring
+  have hTreg (z : ℂ) (hz : z - γ ≠ 0) : T z - k ≠ 0 := by
+    rw [hTsub z hz]
+    exact div_ne_zero (mul_ne_zero hk0 (sub_ne_zero.mpr hαγ.symm)) hz
+  refine ⟨fun z hz => ⟨hTreg z hz, ?_⟩, fun w hw => ?_⟩
+  · rw [hS]
+    apply (div_eq_iff (hTreg z hz)).mpr
+    rw [hTsub z hz, hTform]
+    field_simp
+    ring
+  · have hSsub : S w - γ = k * (γ - α) / (w - k) := by
+      rw [hS]
+      field_simp
+      ring
+    rw [hTform]
+    apply (div_eq_iff (by rw [hSsub]
+                          exact div_ne_zero (mul_ne_zero hk0 (sub_ne_zero.mpr hαγ.symm)) hw)).mpr
+    rw [hSsub, hS]
+    field_simp
+    ring
+
+/-- The image `T '' U` of an open set avoiding `γ` under the cross-ratio map of
+`riemannGaussMap_inverse` is open, avoids `k`, and is mapped back into `U` by `S`. -/
+private theorem isOpen_image_riemannGaussMap {α β γ k : ℂ} {T S : ℂ → ℂ} {U : Set ℂ}
+    (hαβ : α ≠ β) (hαγ : α ≠ γ) (hβγ : β ≠ γ)
+    (hT : ∀ z, T z = (z - α) * (β - γ) / ((z - γ) * (β - α)))
+    (hk : k = (β - γ) / (β - α)) (hS : ∀ w, S w = (w * γ - k * α) / (w - k))
+    (hU : IsOpen U) (hregular : ∀ z ∈ U, z ≠ γ) :
+    (∀ w ∈ T '' U, w - k ≠ 0 ∧ S w ∈ U) ∧ IsOpen (T '' U) := by
+  obtain ⟨hinv, hinv'⟩ := riemannGaussMap_inverse hαβ hαγ hβγ hT hk hS
+  have hV (w : ℂ) (hw : w ∈ T '' U) : w - k ≠ 0 ∧ S w ∈ U := by
+    obtain ⟨z, hz, rfl⟩ := hw
+    have hn := sub_ne_zero.mpr (hregular z hz)
+    exact ⟨(hinv z hn).1, by rwa [(hinv z hn).2]⟩
+  refine ⟨hV, ?_⟩
+  have he : T '' U = {w | w - k ≠ 0} ∩ S ⁻¹' U := by
+    ext w
+    exact ⟨hV w, fun ⟨hn, hu⟩ => ⟨S w, hu, hinv' w hn⟩⟩
+  have hc : ContinuousOn S {w | w - k ≠ 0} := by
+    intro w hw
+    have hn : w - k ≠ 0 := hw
+    exact (show ContinuousAt S w by rw [funext hS]; fun_prop).continuousWithinAt
+  rw [he]
+  exact hc.isOpen_inter_preimage (isOpen_ne_fun (by fun_prop) continuous_const) hU
+
+/-- The exponent gauge `W z = ((z - α)/(z - γ))^a₁ ((z - β)/(z - γ))^b₁` is twice
+differentiable and nonvanishing where both ratios lie in the slit plane. -/
+private theorem contDiffOn_riemannGaussWeight {α β γ a₁ b₁ : ℂ} {U : Set ℂ}
+    (hregular : ∀ z ∈ U, z ≠ γ)
+    (hbranch : ∀ z ∈ U, (z - α) / (z - γ) ∈ slitPlane ∧ (z - β) / (z - γ) ∈ slitPlane) :
+    ContDiffOn ℂ 2 (fun z => ((z - α) / (z - γ)) ^ a₁ * ((z - β) / (z - γ)) ^ b₁) U ∧
+      ∀ z ∈ U, ((z - α) / (z - γ)) ^ a₁ * ((z - β) / (z - γ)) ^ b₁ ≠ 0 := by
+  refine ⟨fun z hz => ?_, fun z hz => ?_⟩
+  · have hn := sub_ne_zero.mpr (hregular z hz)
+    obtain ⟨hslit₁, hslit₂⟩ := hbranch z hz
+    have h1 := ((analyticAt_id.sub analyticAt_const).div
+      (analyticAt_id.sub analyticAt_const) hn).cpow (g := fun _ : ℂ => a₁)
+        analyticAt_const hslit₁
+    have h2 := ((analyticAt_id.sub analyticAt_const).div
+      (analyticAt_id.sub analyticAt_const) hn).cpow (g := fun _ : ℂ => b₁)
+        analyticAt_const hslit₂
+    exact (h1.mul h2).contDiffAt.contDiffWithinAt
+  · obtain ⟨hslit₁, hslit₂⟩ := hbranch z hz
+    exact mul_ne_zero (fun h => slitPlane_ne_zero hslit₁ ((cpow_eq_zero_iff _ _).mp h).1)
+      (fun h => slitPlane_ne_zero hslit₂ ((cpow_eq_zero_iff _ _).mp h).1)
+
+/-- The scale factor `W (T')² / (T (1 - T))` relating the Papperitz operator to the Gauss
+operator under the cross-ratio map `T` is nonzero away from the marked points. -/
+private theorem riemannGaussScale_ne_zero {α β γ w z : ℂ} {T : ℂ → ℂ} (hαβ : α ≠ β)
+    (hαγ : α ≠ γ) (hβγ : β ≠ γ) (hT : ∀ z, T z = (z - α) * (β - γ) / ((z - γ) * (β - α)))
+    (hzα : z ≠ α) (hzβ : z ≠ β) (hzγ : z ≠ γ) (hw : w ≠ 0) :
+    w * (deriv T z) ^ 2 / (T z * (1 - T z)) ≠ 0 := by
+  have hbα := sub_ne_zero.mpr hαβ.symm
+  have haγ := sub_ne_zero.mpr hαγ
+  have hbγ := sub_ne_zero.mpr hβγ
+  set k := (β - γ) / (β - α) with hk
+  have hk0 : k ≠ 0 := div_ne_zero hbγ hbα
+  have hn := sub_ne_zero.mpr hzγ
+  have hd : HasDerivAt T (k * (α - γ) / (z - γ) ^ 2) z := by
+    have hTform : T = fun z => k * (z - α) / (z - γ) := by
+      funext z
+      rw [hT, hk, div_mul_eq_mul_div, div_div, mul_comm (β - γ), mul_comm (β - α)]
+    rw [hTform]
+    have h := (((hasDerivAt_id z).sub_const α).const_mul k).div
+      ((hasDerivAt_id z).sub_const γ) hn
+    refine h.congr_deriv ?_
+    simp only [id]
+    field_simp
+    ring
+  have hz₀ : T z ≠ 0 := by
+    rw [hT]
+    exact div_ne_zero (mul_ne_zero (sub_ne_zero.mpr hzα) hbγ) (mul_ne_zero hn hbα)
+  have hz₁ : 1 - T z = (γ - α) * (z - β) / ((z - γ) * (β - α)) := by
+    rw [hT]
+    field_simp
+    ring
+  rw [hd.deriv, hz₁]
+  exact div_ne_zero (mul_ne_zero hw
+    (pow_ne_zero _ (div_ne_zero (mul_ne_zero hk0 haγ) (pow_ne_zero _ hn))))
+    (mul_ne_zero hz₀ (div_ne_zero
+      (mul_ne_zero (sub_ne_zero.mpr hαγ.symm) (sub_ne_zero.mpr hzβ)) (mul_ne_zero hn hbα)))
+
 /-- Every finite-three-singularity Riemann equation is linearly equivalent to the
 Gauss equation after the explicit cross-ratio and exponent gauge. No nonresonance
 hypothesis is needed for an equivalence of differential-equation solution spaces.
@@ -345,51 +461,12 @@ theorem exists_linearMap_bijOn_riemannSolutions_gauss
   let B := a₁ + b₁ + c₂
   let C := 1 + a₁ - a₂
   have hbα := sub_ne_zero.mpr hαβ.symm
-  have haγ := sub_ne_zero.mpr hαγ
-  have hbγ := sub_ne_zero.mpr hβγ
-  have hk : k ≠ 0 := div_ne_zero hbγ hbα
-  have hTform (z : ℂ) : T z = k * (z - α) / (z - γ) := by
-    dsimp [T, k]
-    rw [div_mul_eq_mul_div, div_div, mul_comm (β - γ), mul_comm (β - α)]
-  have hTsub (z : ℂ) (hz : z - γ ≠ 0) :
-      T z - k = k * (γ - α) / (z - γ) := by
-    rw [hTform]
-    field_simp
-    ring
-  have hTreg (z : ℂ) (hz : z - γ ≠ 0) : T z - k ≠ 0 := by
-    rw [hTsub z hz]
-    exact div_ne_zero (mul_ne_zero hk (sub_ne_zero.mpr hαγ.symm)) hz
-  have hST (z : ℂ) (hz : z - γ ≠ 0) : S (T z) = z := by
-    apply (div_eq_iff (hTreg z hz)).mpr
-    rw [hTsub z hz, hTform]
-    field_simp
-    ring
-  have hSsub (w : ℂ) (hw : w - k ≠ 0) : S w - γ = k * (γ - α) / (w - k) := by
-    dsimp only [S]
-    field_simp
-    ring
-  have hTS (w : ℂ) (hw : w - k ≠ 0) : T (S w) = w := by
-    rw [hTform]
-    apply (div_eq_iff (by rw [hSsub w hw]
-                          exact div_ne_zero (mul_ne_zero hk (sub_ne_zero.mpr hαγ.symm)) hw)).mpr
-    rw [hSsub w hw]
-    dsimp only [S]
-    field_simp
-    ring
-  have hV (w : ℂ) (hw : w ∈ V) : w - k ≠ 0 ∧ S w ∈ U := by
-    obtain ⟨z, hz, rfl⟩ := hw
-    have hn := sub_ne_zero.mpr (hregular z hz).2.2
-    exact ⟨hTreg z hn, by rwa [hST z hn]⟩
-  have hVo : IsOpen V := by
-    have he : V = {w | w - k ≠ 0} ∩ S ⁻¹' U := by
-      ext w
-      exact ⟨hV w, fun ⟨hn, hu⟩ => ⟨S w, hu, hTS w hn⟩⟩
-    have hc : ContinuousOn S {w | w - k ≠ 0} := by
-      intro w hw
-      have hn : w - k ≠ 0 := hw
-      exact (show ContinuousAt S w by dsimp only [S]; fun_prop).continuousWithinAt
-    rw [he]
-    exact hc.isOpen_inter_preimage (isOpen_ne_fun (by fun_prop) continuous_const) hU
+  have hγ (z : ℂ) (hz : z ∈ U) : z ≠ γ := (hregular z hz).2.2
+  obtain ⟨hinv, hTS⟩ := riemannGaussMap_inverse (T := T) (S := S) hαβ hαγ hβγ
+    (fun _ => rfl) rfl (fun _ => rfl)
+  have hST (z : ℂ) (hz : z - γ ≠ 0) : S (T z) = z := (hinv z hz).2
+  obtain ⟨hV, hVo⟩ := isOpen_image_riemannGaussMap (T := T) (S := S) hαβ hαγ hβγ
+    (fun _ => rfl) rfl (fun _ => rfl) hU hγ
   have hTmap : MapsTo T U V := fun z hz => ⟨z, hz, rfl⟩
   have hSmap : MapsTo S V U := fun w hw => (hV w hw).2
   have hdT : ContDiffOn ℂ 2 T U := by
@@ -400,44 +477,12 @@ theorem exists_linearMap_bijOn_riemannSolutions_gauss
     intro w hw
     have hn := (hV w hw).1
     exact (show ContDiffAt ℂ 2 S w by dsimp only [S]; fun_prop).contDiffWithinAt
-  have hdW : ContDiffOn ℂ 2 W U := by
-    intro z hz
-    have hn := sub_ne_zero.mpr (hregular z hz).2.2
-    obtain ⟨hslit₁, hslit₂⟩ := hbranch z hz
-    have h1 := ((analyticAt_id.sub analyticAt_const).div
-      (analyticAt_id.sub analyticAt_const) hn).cpow (g := fun _ : ℂ => a₁)
-        analyticAt_const hslit₁
-    have h2 := ((analyticAt_id.sub analyticAt_const).div
-      (analyticAt_id.sub analyticAt_const) hn).cpow (g := fun _ : ℂ => b₁)
-        analyticAt_const hslit₂
-    exact (h1.mul h2).contDiffAt.contDiffWithinAt
-  have hW (z : ℂ) (hz : z ∈ U) : W z ≠ 0 := by
-    obtain ⟨hslit₁, hslit₂⟩ := hbranch z hz
-    exact mul_ne_zero (fun h => slitPlane_ne_zero hslit₁ ((cpow_eq_zero_iff _ _).mp h).1)
-      (fun h => slitPlane_ne_zero hslit₂ ((cpow_eq_zero_iff _ _).mp h).1)
+  obtain ⟨hdW, hW⟩ : ContDiffOn ℂ 2 W U ∧ ∀ z ∈ U, W z ≠ 0 :=
+    contDiffOn_riemannGaussWeight hγ hbranch
   have hscale (z : ℂ) (hz : z ∈ U) :
-      W z * (deriv T z) ^ 2 / (T z * (1 - T z)) ≠ 0 := by
-    obtain ⟨hzα, hzβ, hzγ⟩ := hregular z hz
-    have hn := sub_ne_zero.mpr hzγ
-    have hd : HasDerivAt T (k * (α - γ) / (z - γ) ^ 2) z := by
-      rw [funext hTform]
-      have h := (((hasDerivAt_id z).sub_const α).const_mul k).div
-        ((hasDerivAt_id z).sub_const γ) hn
-      refine h.congr_deriv ?_
-      simp only [id]
-      field_simp
-      ring
-    have hz₀ : T z ≠ 0 := div_ne_zero (mul_ne_zero (sub_ne_zero.mpr hzα) hbγ)
-      (mul_ne_zero hn hbα)
-    have hz₁ : 1 - T z = (γ - α) * (z - β) / ((z - γ) * (β - α)) := by
-      dsimp only [T]
-      field_simp
-      ring
-    rw [hd.deriv, hz₁]
-    exact div_ne_zero (mul_ne_zero (hW z hz)
-      (pow_ne_zero _ (div_ne_zero (mul_ne_zero hk haγ) (pow_ne_zero _ hn))))
-      (mul_ne_zero hz₀ (div_ne_zero
-        (mul_ne_zero (sub_ne_zero.mpr hαγ.symm) (sub_ne_zero.mpr hzβ)) (mul_ne_zero hn hbα)))
+      W z * (deriv T z) ^ 2 / (T z * (1 - T z)) ≠ 0 :=
+    riemannGaussScale_ne_zero hαβ hαγ hβγ (fun _ => rfl) (hregular z hz).1 (hregular z hz).2.1
+      (hregular z hz).2.2 (hW z hz)
   let L : (ℂ → ℂ) →ₗ[ℂ] (ℂ → ℂ) :=
     { toFun := fun f => U.indicator (fun z => W z * f (T z))
       map_add' := fun f g => by

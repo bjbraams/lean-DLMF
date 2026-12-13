@@ -183,7 +183,6 @@ private theorem scaled_conicalP_eq_real_integral {μ τ u b : ℝ} (hμ : 0 ≤ 
   let a := μ - 1 / 2
   let F (t : ℝ) := Real.cosh (τ * t) * (Real.cos t - Real.cos u) ^ a
   have h := conicalP_eq_real_integral (τ := τ) hμ hu huπ
-  change conicalP τ μ (Real.cos u) = (↑(mehlerFactor μ u * ∫ t in (0 : ℝ)..u, F t) : ℂ) at h
   rw [h, ← Complex.ofReal_mul, ← Complex.ofReal_mul, Complex.ofReal_inj]
   have he := intervalIntegral.integral_comp_sub_left F (a := (0 : ℝ)) (b := u) u
   rw [sub_self, sub_zero] at he
@@ -225,7 +224,6 @@ private theorem scaled_conicalP_reflected {μ τ θ : ℝ} (hμ : 0 ≤ μ) (hθ
     show Real.sin L = Real.sin θ from Real.sin_pi_sub θ,
     laplaceFactor, mehlerFactor, Complex.ofReal_inj]
   let C := (π / 2) * (Real.sqrt 2 * Real.sin θ ^ (-μ) / (Real.sqrt π * Real.Gamma (μ + 1 / 2)))
-  change C * Real.exp (-(τ * θ)) * _ = C * (Real.sin θ / (2 * θ)) ^ a * Real.exp (-(τ * θ)) * _
   have hk : (∫ r in (0 : ℝ)..L, (Real.cos (L - r) - Real.cos L) ^ a *
       Real.exp (-(τ * r)) * foldedExponential τ L r) =
       (Real.sin θ / (2 * θ)) ^ a * ∫ r in (0 : ℝ)..L, reflectedKernel μ τ θ r := by
@@ -260,7 +258,6 @@ private theorem scaled_conicalP_direct {μ τ θ : ℝ} (hμ : 0 ≤ μ) (hθ : 
   let P := (Real.sin θ / (2 * θ)) ^ a
   let E := Real.exp (-(τ * θ))
   let Z := Real.exp (-(2 * τ * (π - θ)))
-  change C * (E * Z) * _ = C * P * E * (Z * _)
   have hk : (∫ r in (0 : ℝ)..θ, (Real.cos (θ - r) - Real.cos θ) ^ a *
       Real.exp (-(τ * r)) * foldedExponential τ θ r) =
       P * ∫ r in (0 : ℝ)..θ, directKernel μ τ θ r := by
@@ -544,7 +541,6 @@ private theorem reflected_kernel_error_bound {μ τ θ δ B : ℝ} (hμ : 0 ≤ 
     exact add_le_add le_rfl (div_le_div_of_nonneg_left (by positivity) hδ hδL)
   have hZ' : Z ≤ (τ * δ)⁻¹ := (Real.exp_neg_le_inv (mul_pos hτ hL)).trans
     (inv_anti₀ (mul_pos hτ hδ) (mul_le_mul_of_nonneg_left hδL hτ.le))
-  change |(∫ t in (0 : ℝ)..L, G t) - ∫ t in Ioi (0 : ℝ), F t| ≤ _
   have hsplit : (∫ t in Ioi (0 : ℝ), F t) - (∫ t in Ioi L, F t) = ∫ t in (0 : ℝ)..L, F t :=
     intervalIntegral.integral_Ioi_sub_Ioi hI hL.le
   calc
@@ -573,10 +569,8 @@ private theorem direct_weight_le (a : ℝ) {θ r : ℝ} (hθ : 0 < θ) (hr : r �
   have hy : 0 < y := mul_pos hr.1 (by linarith [hr.1])
   have hxy : x ≤ y := mul_le_mul_of_nonneg_left (by linarith [hr.1]) hr.1.le
   have hyx : (1 / 3) * y ≤ x := by
-    change (1 / 3) * (r * (2 * θ + r)) ≤ r * (2 * θ - r)
     rw [mul_left_comm]
     exact mul_le_mul_of_nonneg_left (by linarith [hr.2]) hr.1.le
-  change x ^ a ≤ _ * y ^ a
   rcases le_total 0 a with ha | ha
   · exact (Real.rpow_le_rpow hx.le hxy ha).trans
       (le_mul_of_one_le_left (Real.rpow_nonneg hy.le _)

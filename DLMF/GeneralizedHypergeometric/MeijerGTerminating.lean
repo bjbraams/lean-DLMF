@@ -499,10 +499,6 @@ private theorem meijerHypergeomBranch_eq_truncation_add_integral {A B : List ℂ
     · have h0 : P.b[0]! = 0 := by simp [P, meijerHypergeomData]
       simpa only [h0, zero_add] using hW
     · have hExp : -exp w = z := by dsimp only [w]; rw [exp_log (neg_ne_zero.mpr hz), neg_neg]
-      change meijerResidueUpper P 0 = ((a :: A) : Multiset ℂ) at hU
-      change meijerResidueLower P 0 = (B : Multiset ℂ) at hB'
-      change meijerResidueRegularCoeff P 0 w = GA at hC
-      change meijerParity P = -1 at hSign
       rw [hU, hB', hC, hSign, neg_one_mul, hExp] at hI
       exact hI
   have hI := meijerG_integral_vertical_sub_eq_residues hL hM hkL hkM

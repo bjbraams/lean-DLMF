@@ -141,7 +141,6 @@ private theorem differentiable_principal_parameters_upper_side (q : ℕ) {x : �
     let a := parametersOfFin P.1
     let b := parametersOfFin P.2
     let G := regularizedGeneralizedHypergeometric a b
-    change F P 1 (γ 1) = G x
     have hcard : a.card = b.card + 1 := by simp [a, b, parametersOfFin]
     have hGa : AnalyticOnNhd ℂ G cutPlane :=
       analyticOnNhd_regularizedGeneralizedHypergeometric hcard

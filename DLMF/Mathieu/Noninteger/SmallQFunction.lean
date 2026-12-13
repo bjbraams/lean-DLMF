@@ -58,7 +58,6 @@ private theorem norm_mathieuModeTail_le {f : ℤ → ℂ} {M r : ℝ}
   have hw : Summable w := CoefficientPath.summable_half_pow_natAbs
   have hC := hw.mul_left C
   have hg := hC.of_nonneg_of_le (fun m => norm_nonneg (g m)) he
-  change ‖∑' m, g m‖ ≤ C * ∑' m, w m
   rw [← tsum_mul_left]
   exact (norm_tsum_le_tsum_norm hg).trans (hg.tsum_le_tsum he hC)
 

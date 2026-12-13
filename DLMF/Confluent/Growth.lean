@@ -288,7 +288,6 @@ theorem integrableOn_rpow_mul_one_add_pow_mul_exp {s δ : ℝ}
   have hsum := integrable_finsetSum (Finset.range (N + 1)) (fun j _ => hG j)
   apply hsum.congr
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-  change 0 < t at ht
   rw [add_comm (1 : ℝ) t, add_pow, Finset.mul_sum, Finset.sum_mul]
   apply Finset.sum_congr rfl
   intro j _

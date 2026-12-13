@@ -747,7 +747,6 @@ lemma tendsto_eulerRealZero_two_mul_add_one {j : ℕ} (hj : 1 ≤ j) :
     lift l to ℕ using this
     exact ⟨l + 1, by omega, by rw [hx']; push_cast; ring⟩
   · have hi' : (1 : ℝ) ≤ i := by exact_mod_cast hi
-    show Real.cos (π * ((i : ℝ) - 1 / 2)) = 0
     rw [Real.cos_eq_zero_iff]
     obtain ⟨l, rfl⟩ : ∃ l, i = l + 1 := ⟨i - 1, by omega⟩
     exact ⟨l, by push_cast; ring⟩

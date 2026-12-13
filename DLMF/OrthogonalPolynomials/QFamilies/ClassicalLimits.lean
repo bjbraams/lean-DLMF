@@ -873,7 +873,6 @@ theorem askeyWilson_difference_equation {a b c d q : ℂ} (hq0 : q ≠ 0) (hq : 
     dsimp only [c₀,B]
     ring
   rw [hpoly,hpoly,hpoly,hPn]
-  change _ = e n*∑ k ∈ Finset.range (n+1),c₀ k*B k z
   have he : ∑ k ∈ Finset.range (n+1),c₀ k*R k =
       askeyWilsonDifferenceCoefficient a b c d q z*
         ((∑ k ∈ Finset.range (n+1),c₀ k*B k (q*z))-∑ k ∈ Finset.range (n+1),c₀ k*B k z) +

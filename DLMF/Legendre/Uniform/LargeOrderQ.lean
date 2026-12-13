@@ -151,7 +151,6 @@ private theorem quadratic_at_affine_argument (a b : ℝ) (hb : 0 < b) {x : ℝ} 
     rw [norm_div, norm_one, norm_pow, Complex.norm_real, Real.norm_of_nonneg hx0.le,
       div_lt_one (sq_pos_of_pos hx0)]
     nlinarith
-  change ₂F₁ (a : ℂ) (b : ℂ) (2 * (b : ℂ)) (z : ℂ) = _
   rw [quadratic_double_denominator hb' hc' hz, hxyz, hzz,
     ordinaryHypergeometric_eq_Gamma_mul_regularizedGaussHypergeometric hc' hzn]
 
@@ -204,7 +203,6 @@ private theorem regularizedGauss_at_inv_sq_eq_euler (ν μ : ℝ) (hν : -1 < ν
   rw [regularizedGaussHypergeometric_symm (((ν : ℂ) + μ + 2) / 2)
     (((ν : ℂ) + μ + 1) / 2) ((ν : ℂ) + 3 / 2) (mem_cutPlane_of_norm_lt_one hzn),
     show (ν : ℂ) + μ + 2 = (ν : ℂ) + μ + 1 + 1 by ring]
-  change (x : ℂ) ^ (-(a : ℂ)) * _ = _
   rw [← hpow, show (a : ℂ) = (ν : ℂ) + μ + 1 by unfold a; push_cast; ring]
   exact algebra_quadratic_normalization _ _ _ _ _ _ _ hG he
 
@@ -264,7 +262,6 @@ private theorem olverQ_eq_intervalKernel {ν μ x : ℝ} (hν : -1 < ν) (hx : 1
       ← Complex.ofReal_cpow hx'.le]
   have hF := regularizedGauss_at_inv_sq_eq_euler ν μ hν hx
   rw [← Complex.ofReal_neg] at hF
-  change (x : ℂ) ^ ((-a : ℝ) : ℂ) * H = _ at hF
   have h : olverQ ν μ x =
       ((Real.sqrt π * (x ^ 2 - 1) ^ (μ / 2) / ((2 : ℝ)^b) : ℝ) : ℂ) *
         ((x : ℂ) ^ ((-a : ℝ) : ℂ) * H) := by

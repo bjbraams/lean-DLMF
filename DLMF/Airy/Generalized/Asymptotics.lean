@@ -69,7 +69,6 @@ theorem tendsto_generalizedAiryZeta_sector (n : ℕ) {δ : ℝ} (hδ : 0 < δ)
   filter_upwards [hmem] with z hz
   set L : ℂ := (q : ℂ) * log z
   have hLim : L.im = q * arg z := by
-    change ((q : ℂ) * log z).im = q * arg z
     rw [im_ofReal_mul, log_im]
   have hL : |L.im| ≤ β := by
     rw [hLim, abs_mul, abs_of_pos hq]
@@ -82,7 +81,6 @@ theorem tendsto_generalizedAiryZeta_sector (n : ℕ) {δ : ℝ} (hδ : 0 < δ)
     dsimp only [L, q]
     push_cast
     ring
-  change Real.cos β * ‖generalizedAiryZeta n z‖ ≤ (generalizedAiryZeta n z).re
   rw [he, norm_mul, norm_real, Real.norm_of_nonneg (by positivity), norm_exp]
   simp only [mul_re, ofReal_re, ofReal_im, zero_mul, sub_zero, exp_re]
   nlinarith [mul_le_mul_of_nonneg_left hcos
@@ -116,11 +114,9 @@ theorem generalizedAiry_besselI_sector (n : ℕ) {z : ℂ} (hz : z ≠ 0)
     congr 1; ring
   constructor
   · simp only [generalizedAiryA]
-    change p ^ (1 - p) * _ - p ^ (p + 1) * _ = _
     rw [← hFp, ← hGp]
     linear_combination -p * hF + p * hG
   · simp only [generalizedAiryB]
-    change p ^ (-1 / 2 : ℂ) * (p ^ (1 - p) * _ + p ^ (p + 1) * _) = _
     rw [← hFp, ← hGp]
     rw [← hpp]
     linear_combination -(p ^ (-1 / 2 : ℂ) * p) * hF - (p ^ (-1 / 2 : ℂ) * p) * hG
@@ -264,7 +260,6 @@ theorem generalizedAiry_dominant_factor (n : ℕ) {z : ℂ} (hz : z ≠ 0)
     rw [← cpow_add _ _ hz]
     congr 1
     ring
-  change 2 * p ^ (1 / 2 : ℂ) * z ^ (1 / 2 : ℂ) * (2 * ζ) ^ (-1 / 2 : ℂ) = _
   rw [hfour, hfourval, hhalf]
   calc _ = (p ^ (1 / 2 : ℂ) * p ^ (-1 / 2 : ℂ)) *
         (z ^ (1 / 2 : ℂ) * z ^ (-((n : ℂ) + 2) / 2 / 2)) := by ring
@@ -446,7 +441,6 @@ theorem generalizedAiryA_negative_odd_asymptotic {n : ℕ} (hn : 1 ≤ n)  (hodd
       mem_slitPlane_iff_arg.mpr ⟨(lt_of_le_of_lt (le_abs_self _) (hz.2.trans_lt hαπ)).ne, hz.1⟩
     have hbridge := (generalizedAiry_negative_eq_besselJOnLog hodd hslit).1
     have hfactor := (generalizedAiry_oscillatory_factors n hz.1).1
-    change P z * E z = (p / π) ^ (1 / 2 : ℂ) * z ^ (-(n : ℂ) / 4) at hfactor
     have hmain : P z * (E z * cos (ζ z - -p * π / 2 - π / 4) +
         E z * cos (ζ z - p * π / 2 - π / 4)) =
         2 * (p / π) ^ (1 / 2 : ℂ) * cos (p * π / 2) *
@@ -609,7 +603,6 @@ theorem generalizedAiryB_negative_odd_asymptotic {n : ℕ} (hn : 1 ≤ n)  (hodd
       mem_slitPlane_iff_arg.mpr ⟨(lt_of_le_of_lt (le_abs_self _) (hz.2.trans_lt hαπ)).ne, hz.1⟩
     have hbridge := (generalizedAiry_negative_eq_besselJOnLog hodd hslit).2
     have hfactor := (generalizedAiry_oscillatory_factors n hz.1).2
-    change P z * E z = 1 / (π : ℂ) ^ (1 / 2 : ℂ) * z ^ (-(n : ℂ) / 4) at hfactor
     have hmain : P z * (E z * cos (ζ z - -p * π / 2 - π / 4) -
         E z * cos (ζ z - p * π / 2 - π / 4)) =
         -2 / (π : ℂ) ^ (1 / 2 : ℂ) * sin (p * π / 2) *

@@ -653,6 +653,109 @@ theorem fresnelAuxiliaryGComplex_remainder_integral {z : ℂ} (hz0 : z ≠ 0)
   rw [fresnel_remainder_eq true hz0 hz N]
   simp
 
+/-- Rotating `a = πz²/2` by `e^{-2i ph z}` gives the positive real `(π/2)‖z‖²`. -/
+private theorem fresnel_mul_exp_neg_two_arg (z : ℂ) :
+    (π:ℂ) * z^2 / 2 * exp (((-2 * arg z : ℝ) : ℂ) * I) = ((π/2 * ‖z‖^2 : ℝ) : ℂ) := by
+  have hzω : z * exp (((-arg z:ℝ):ℂ) * I) = (‖z‖ : ℂ) := by
+    conv_lhs => rw [← norm_mul_exp_arg_mul_I z]
+    rw [mul_assoc, ← Complex.exp_add]
+    push_cast
+    simp
+  have : exp (((-2 * arg z : ℝ) : ℂ) * I) = (exp (((-arg z:ℝ):ℂ) * I))^2 := by
+    rw [← Complex.exp_nat_mul]; push_cast; ring_nf
+  rw [this]
+  calc (π:ℂ) * z^2 / 2 * (exp (((-arg z:ℝ):ℂ) * I))^2
+      = π / 2 * (z * exp (((-arg z:ℝ):ℂ) * I))^2 := by ring
+    _ = _ := by rw [hzω]; push_cast; ring
+
+/-- `a = πz²/2` has positive real part for `z ≠ 0` in the sector `|ph z| < π/4`. -/
+private theorem fresnel_re_pos {z : ℂ} (hz0 : z ≠ 0) (hz : |arg z| < π/4) :
+    0 < ((π:ℂ) * z^2 / 2).re := by
+  have h' := abs_lt.mp (abs_im_lt_re_of_abs_arg_lt hz0 hz)
+  have : ((π:ℂ) * z^2 / 2).re = π/2 * (z.re^2 - z.im^2) := by simp [sq, mul_re]; ring
+  rw [this]
+  have : 0 < z.re ^ 2 - z.im ^ 2 := by nlinarith [abs_nonneg z.im]
+  positivity
+
+/-- `(r e^{iy})² + 1 = 1 + r² e^{2iy}`. -/
+private theorem ofReal_mul_exp_sq_add_one (r y : ℝ) :
+    ((r : ℂ) * exp (y * I)) ^ 2 + 1 = 1 + ((r ^ 2 : ℝ) : ℂ) * exp (((2 * y : ℝ) : ℂ) * I) := by
+  rw [ofReal_mul_exp_ofReal_mul_I_sq]; ring
+
+/-- Norm of the Fresnel remainder kernel `t^{M-1/2}/(t² + 1)` on the ray `t = r e^{iy}`,
+`r > 0`, `|y| < π`. -/
+private theorem norm_fresnel_kernel_ray {M : ℕ} {r y : ℝ} (hr : 0 < r) (hy : |y| < π) :
+    ‖((r : ℂ) * exp (y * I)) ^ ((M:ℂ) - 1/2) / (((r : ℂ) * exp (y * I)) ^ 2 + 1)‖ =
+      ‖((r : ℂ) * exp (y * I)) ^ 2 + 1‖⁻¹ * r ^ ((M:ℝ) - 1/2) := by
+  rw [abs_lt] at hy
+  rw [norm_div, ofReal_mul_exp_cpow hr hy.1 hy.2.le, norm_mul,
+    Complex.norm_cpow_eq_rpow_re_of_pos hr,
+    show (y : ℂ) * I * ((M:ℂ) - 1/2) = ((y * ((M:ℝ) - 1/2) : ℝ) : ℂ) * I by push_cast; ring,
+    norm_exp_ofReal_mul_I, mul_one]
+  have : ((M:ℂ) - 1/2).re = (M:ℝ) - 1/2 := by simp
+  rw [this, div_eq_inv_mul]
+
+/-- The sector constant of the Fresnel remainder bounds, `1` for `|α| ≤ π/8` and `|sin 4α|`
+otherwise, is positive and bounds `‖(r e^{-2iα})² + 1‖` from below, when `|α| < π/4`. -/
+private theorem fresnel_sectorConstant_spec {α : ℝ} (hα : |α| < π/4) :
+    0 < (if |α| ≤ π/8 then 1 else |Real.sin (4*α)|) ∧ ∀ r : ℝ,
+      (if |α| ≤ π/8 then 1 else |Real.sin (4*α)|) ≤
+        ‖((r : ℂ) * exp (((-2 * α : ℝ) : ℂ) * I)) ^ 2 + 1‖ := by
+  refine ⟨?_, fun r => ?_⟩
+  · split_ifs with h
+    · exact one_pos
+    · push Not at h
+      refine abs_pos.mpr (fun h0 => ?_)
+      have h4 : 0 < |4 * α| ∧ |4 * α| < π := by
+        rw [abs_mul, abs_of_pos (by norm_num : (0:ℝ) < 4)]
+        constructor <;> nlinarith [Real.pi_pos, abs_nonneg α]
+      have : Real.sin |4 * α| = 0 := by
+        rcases le_total 0 (4 * α) with hh | hh
+        · rw [abs_of_nonneg hh, h0]
+        · rw [abs_of_nonpos hh, Real.sin_neg, h0, neg_zero]
+      exact (Real.sin_pos_of_pos_of_lt_pi h4.1 h4.2).ne' this
+  rw [ofReal_mul_exp_sq_add_one r]; split_ifs with h
+  · refine one_le_norm_one_add_ofReal_mul_exp (sq_nonneg r) ?_
+    rw [← Real.cos_abs, abs_mul, abs_two, abs_mul, abs_neg, abs_two]
+    exact Real.cos_nonneg_of_mem_Icc ⟨by linarith [abs_nonneg α, Real.pi_pos], by linarith⟩
+  · have : |Real.sin (2 * (-2 * α))| = |Real.sin (4 * α)| := by
+      rw [show 2 * (-2 * α) = -(4 * α) by ring, Real.sin_neg, abs_neg]
+    rw [← this]; exact abs_sin_le_norm_one_add_ofReal_mul_exp _ _
+
+/-- Pointwise bound for the rotated Fresnel remainder integrand: with `0 < L ≤ ‖(r e^{iθ})² + 1‖`
+and `|θ| < π`, it is at most `L⁻¹ r^{M-1/2} e^{-A r}`. -/
+private theorem norm_fresnel_rotated_integrand_le {M : ℕ} {A θ L r : ℝ} (hr : 0 < r)
+    (hθ : |θ| < π) (hL0 : 0 < L) (hL : L ≤ ‖((r : ℂ) * exp (θ * I)) ^ 2 + 1‖) :
+    ‖cexp (-((A:ℂ) * r)) *
+      (((r : ℂ) * exp (θ * I)) ^ ((M:ℂ) - 1/2) / (((r : ℂ) * exp (θ * I)) ^ 2 + 1))‖ ≤
+      1 / L * (r ^ ((M:ℝ) + 1/2 - 1) * Real.exp (-(A * r))) := by
+  rw [norm_mul, show -((A:ℂ) * r) = ((-(A * r) : ℝ) : ℂ) by push_cast; ring,
+    Complex.norm_exp_ofReal, norm_fresnel_kernel_ray hr hθ,
+    show (M:ℝ) + 1/2 - 1 = (M:ℝ) - 1/2 by ring]
+  have h2 : ‖((r : ℂ) * exp (θ * I)) ^ 2 + 1‖⁻¹ ≤ 1 / L := by
+    rw [one_div]; exact inv_anti₀ hL0 hL
+  calc Real.exp (-(A * r)) * (‖((r : ℂ) * exp (θ * I)) ^ 2 + 1‖⁻¹ * r ^ ((M:ℝ) - 1/2))
+      ≤ Real.exp (-(A * r)) * (1 / L * r ^ ((M:ℝ) - 1/2)) := by gcongr
+    _ = _ := by ring
+
+/-- The Gamma-function bound of the Fresnel remainder equals the sector constant times the
+norm of the `N`-th term: `Γ(M+1/2)/(π√2 A^{M+1/2}) = Γ(M+1/2)/(√π π s A^M)` for
+`A = (π/2) s²`. -/
+private theorem fresnel_gamma_bound_eq {M : ℕ} {s L : ℝ} (hs0 : 0 < s) :
+    1 / (π * Real.sqrt 2) * (1 / L * ((1 / (π/2 * s^2)) ^ ((M:ℝ) + 1/2) *
+      Real.Gamma ((M:ℝ) + 1/2))) =
+      1 / L * (Real.Gamma ((M:ℝ) + 1/2) / Real.sqrt π / (π * s * (π/2 * s^2) ^ M)) := by
+  have hA0 : 0 < π/2 * s^2 := by positivity
+  have hAr : (π/2 * s^2) ^ ((M:ℝ) + 1/2) = (π/2 * s^2) ^ M * (Real.sqrt (π/2) * s) := by
+    rw [Real.rpow_add hA0, Real.rpow_natCast, ← Real.sqrt_eq_rpow,
+      Real.sqrt_mul (by positivity), Real.sqrt_sq hs0.le]
+  have hsq : Real.sqrt 2 * Real.sqrt (π/2) = Real.sqrt π := by
+    rw [← Real.sqrt_mul (by norm_num)]; congr 1; ring
+  rw [Real.div_rpow zero_le_one hA0.le, Real.one_rpow, hAr, ← hsq]
+  have : 0 < Real.sqrt (π/2) := Real.sqrt_pos.mpr (by positivity)
+  have : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+  field_simp
+
 /-- Sector-dependent Fresnel next-term bounds. -/
 lemma FresnelAuxiliary.remainder_bound (aux : Bool) {z : ℂ} (hz0 : z ≠ 0)
     (hz : |arg z| < π/4) (N : ℕ) :
@@ -662,58 +765,27 @@ lemma FresnelAuxiliary.remainder_bound (aux : Bool) {z : ℂ} (hz0 : z ≠ 0)
   set α := arg z with hα
   set θ : ℝ := -2*α with hθ
   have hθa : |θ| < π/2 := by rw [hθ, abs_mul, abs_neg, abs_two]; linarith
+  have hθπ : |θ| < π := by linarith [Real.pi_pos]
   set a : ℂ := π*z^2/2 with ha
   set s : ℝ := ‖z‖ with hs
   have hs0 : 0 < s := by rw [hs]; exact norm_pos_iff.mpr hz0
   set A : ℝ := π/2 * s^2 with hA
   have hA0 : 0 < A := by positivity
-  have hae : a * exp (θ * I) = (A : ℂ) := by
-    have hzω : z * exp (((-α:ℝ):ℂ) * I) = (s : ℂ) := by
-      conv_lhs => rw [← norm_mul_exp_arg_mul_I z]
-      rw [mul_assoc, ← Complex.exp_add]
-      push_cast
-      simp [hs, hα]
-    have : exp (θ * I) = (exp (((-α:ℝ):ℂ) * I))^2 := by
-      rw [← Complex.exp_nat_mul, hθ]; push_cast; ring_nf
-    rw [this, ha, hA]
-    calc (π:ℂ) * z^2 / 2 * (exp (((-α:ℝ):ℂ) * I))^2
-        = π / 2 * (z * exp (((-α:ℝ):ℂ) * I))^2 := by ring
-      _ = _ := by rw [hzω]; push_cast; ring
-  have hre : 0 < a.re := by
-    have h := abs_im_lt_re_of_abs_arg_lt hz0 hz
-    have : a.re = π/2 * (z.re^2 - z.im^2) := by rw [ha]; simp [sq, mul_re]; ring
-    rw [this]
-    have h' := abs_lt.mp h
-    have : 0 < z.re ^ 2 - z.im ^ 2 := by nlinarith [abs_nonneg z.im]
-    positivity
+  have hae : a * exp (θ * I) = (A : ℂ) := fresnel_mul_exp_neg_two_arg z
+  have hre : 0 < a.re := fresnel_re_pos hz0 hz
   have hreθ : 0 < (a * exp (θ * I)).re := by rw [hae, ofReal_re]; exact hA0
   -- lower bound for the denominator along the rotated rays
   obtain ⟨c, hc0, hc⟩ := exists_pos_le_norm_one_add_ofReal_mul_exp (Φ := 2 * |θ|)
     (by linarith)
-  have hden : ∀ r y : ℝ, ((r : ℂ) * exp (y * I)) ^ 2 + 1 =
-      1 + ((r ^ 2 : ℝ) : ℂ) * exp (((2 * y : ℝ) : ℂ) * I) := by
-    intro r y; rw [ofReal_mul_exp_ofReal_mul_I_sq]; ring
   have hdenc : ∀ r : ℝ, ∀ y : ℝ, |y| ≤ |θ| → c ≤ ‖((r : ℂ) * exp (y * I)) ^ 2 + 1‖ := by
     intro r y hy
-    rw [hden r y]
+    rw [ofReal_mul_exp_sq_add_one r y]
     exact hc _ (sq_nonneg r) _ (by rw [abs_mul, abs_two]; linarith)
-  have hFn : ∀ r : ℝ, 0 < r → ∀ y : ℝ, |y| ≤ |θ| →
-      ‖((r : ℂ) * exp (y * I)) ^ ((M:ℂ) - 1/2) / (((r : ℂ) * exp (y * I)) ^ 2 + 1)‖ ≤
-        ‖((r : ℂ) * exp (y * I)) ^ 2 + 1‖⁻¹ * r ^ ((M:ℝ) - 1/2) := by
-    intro r hr y hy
-    have hy' : |y| < π := by linarith [Real.pi_pos]
-    rw [abs_lt] at hy'
-    rw [norm_div, ofReal_mul_exp_cpow hr hy'.1 hy'.2.le, norm_mul,
-      Complex.norm_cpow_eq_rpow_re_of_pos hr,
-      show (y : ℂ) * I * ((M:ℂ) - 1/2) = ((y * ((M:ℝ) - 1/2) : ℝ) : ℂ) * I by push_cast; ring,
-      norm_exp_ofReal_mul_I, mul_one]
-    have : ((M:ℂ) - 1/2).re = (M:ℝ) - 1/2 := by simp
-    rw [this, div_eq_inv_mul]
   have hFc : ∀ r : ℝ, 0 < r → ∀ y : ℝ, |y| ≤ |θ| →
       ‖((r : ℂ) * exp (y * I)) ^ ((M:ℂ) - 1/2) / (((r : ℂ) * exp (y * I)) ^ 2 + 1)‖ ≤
         1 / c * r ^ ((M:ℝ) - 1/2) := by
     intro r hr y hy
-    refine (hFn r hr y hy).trans ?_
+    rw [norm_fresnel_kernel_ray hr (by linarith)]
     gcongr
     rw [one_div]; exact inv_anti₀ hc0 (hdenc r y hy)
   have hrot := integral_cexp_neg_mul_mul_eq_rotate
@@ -734,48 +806,9 @@ lemma FresnelAuxiliary.remainder_bound (aux : Bool) {z : ℂ} (hz0 : z ≠ 0)
   have hI : ∫ t in Ioi (0:ℝ), exp (-π*z^2*t/2) * (t:ℂ)^((M:ℂ) - 1/2) / ((t:ℂ)^2+1) =
       ∫ t : ℝ in Ioi 0, cexp (-(a * t)) * ((t:ℂ) ^ ((M:ℂ) - 1/2) / ((t:ℂ) ^ 2 + 1)) :=
     setIntegral_congr_fun measurableSet_Ioi fun t _ => by rw [ha]; ring_nf
-  -- the sector constant
+  -- the sector constant and the bound of the rotated integral
   set L : ℝ := if |α| ≤ π/8 then 1 else |Real.sin (4*α)| with hL
-  have hL0 : 0 < L := by
-    rw [hL]; split_ifs with h
-    · exact one_pos
-    · push Not at h
-      refine abs_pos.mpr (fun h0 => ?_)
-      have h4 : 0 < |4 * α| ∧ |4 * α| < π := by
-        rw [abs_mul, abs_of_pos (by norm_num : (0:ℝ) < 4)]
-        constructor <;> nlinarith [Real.pi_pos, abs_nonneg α]
-      have : Real.sin |4 * α| = 0 := by
-        rcases le_total 0 (4 * α) with hh | hh
-        · rw [abs_of_nonneg hh, h0]
-        · rw [abs_of_nonpos hh, Real.sin_neg, h0, neg_zero]
-      exact (Real.sin_pos_of_pos_of_lt_pi h4.1 h4.2).ne' this
-  have hLden : ∀ r : ℝ, L ≤ ‖((r : ℂ) * exp (θ * I)) ^ 2 + 1‖ := by
-    intro r
-    rw [hden r θ, hL]; split_ifs with h
-    · refine one_le_norm_one_add_ofReal_mul_exp (sq_nonneg r) ?_
-      rw [← Real.cos_abs, abs_mul, abs_two, hθ, abs_mul, abs_neg, abs_two]
-      exact Real.cos_nonneg_of_mem_Icc ⟨by linarith [abs_nonneg α, Real.pi_pos], by linarith⟩
-    · have : |Real.sin (2 * θ)| = |Real.sin (4 * α)| := by
-        rw [hθ, show 2 * (-2 * α) = -(4 * α) by ring, Real.sin_neg, abs_neg]
-      rw [← this]; exact abs_sin_le_norm_one_add_ofReal_mul_exp _ _
-  -- bound the rotated integral
-  have hbound : ∀ r ∈ Ioi (0 : ℝ), ‖cexp (-((A:ℂ) * r)) *
-      (((r : ℂ) * exp (θ * I)) ^ ((M:ℂ) - 1/2) / (((r : ℂ) * exp (θ * I)) ^ 2 + 1))‖ ≤
-      1 / L * (r ^ ((M:ℝ) + 1/2 - 1) * Real.exp (-(A * r))) := by
-    intro r hr
-    have hr : (0:ℝ) < r := hr
-    rw [norm_mul, show -((A:ℂ) * r) = ((-(A * r) : ℝ) : ℂ) by push_cast; ring,
-      Complex.norm_exp_ofReal]
-    have h1 := hFn r hr θ le_rfl
-    have h2 : ‖((r : ℂ) * exp (θ * I)) ^ 2 + 1‖⁻¹ ≤ 1 / L := by
-      rw [one_div]; exact inv_anti₀ hL0 (hLden r)
-    rw [show (M:ℝ) + 1/2 - 1 = (M:ℝ) - 1/2 by ring]
-    calc Real.exp (-(A * r)) * ‖((r : ℂ) * exp (θ * I)) ^ ((M:ℂ) - 1/2) /
-          (((r : ℂ) * exp (θ * I)) ^ 2 + 1)‖
-        ≤ Real.exp (-(A * r)) * (‖((r : ℂ) * exp (θ * I)) ^ 2 + 1‖⁻¹ * r ^ ((M:ℝ) - 1/2)) := by
-          gcongr
-      _ ≤ Real.exp (-(A * r)) * (1 / L * r ^ ((M:ℝ) - 1/2)) := by gcongr
-      _ = _ := by ring
+  obtain ⟨hL0, hLden⟩ := fresnel_sectorConstant_spec hz
   have hs1 : (0:ℝ) < (M:ℝ) + 1/2 := by positivity
   have hint : IntegrableOn (fun r : ℝ => 1 / L * (r ^ ((M:ℝ) + 1/2 - 1) *
       Real.exp (-A * r ^ (1:ℝ)))) (Ioi 0) :=
@@ -784,7 +817,8 @@ lemma FresnelAuxiliary.remainder_bound (aux : Bool) {z : ℂ} (hz0 : z ≠ 0)
   have hint' : IntegrableOn (fun r : ℝ => 1 / L * (r ^ ((M:ℝ) + 1/2 - 1) * Real.exp (-(A * r))))
       (Ioi 0) := hint.congr_fun (fun r _ => by simp [Real.rpow_one, neg_mul]) measurableSet_Ioi
   have hnorm := norm_integral_le_of_norm_le hint'
-    ((ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall hbound))
+    ((ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun r hr =>
+      norm_fresnel_rotated_integrand_le (M := M) hr hθπ hL0 (hLden r)))
   rw [integral_const_mul, Real.integral_rpow_mul_exp_neg_mul_Ioi hs1 hA0] at hnorm
   -- assemble
   rw [fresnel_remainder_eq aux hz0 hz N, ← hM, hI, hrot, hae, norm_mul, norm_mul,
@@ -808,22 +842,8 @@ lemma FresnelAuxiliary.remainder_bound (aux : Bool) {z : ℂ} (hz0 : z ≠ 0)
     rw [norm_pow, hna]
   have hc : (if |α| ≤ π/8 then (1:ℝ) else |1/Real.sin (4*α)|) = 1 / L := by
     rw [hL]; split_ifs <;> simp
-  rw [hterm, hc]
-  have hAr : A ^ ((M:ℝ) + 1/2) = A ^ M * (Real.sqrt (π/2) * s) := by
-    rw [Real.rpow_add hA0, Real.rpow_natCast, ← Real.sqrt_eq_rpow, hA,
-      Real.sqrt_mul (by positivity), Real.sqrt_sq hs0.le]
-  have hsq : Real.sqrt 2 * Real.sqrt (π/2) = Real.sqrt π := by
-    rw [← Real.sqrt_mul (by norm_num)]; congr 1; ring
-  have hG0 : 0 < Real.Gamma ((M:ℝ) + 1/2) := Real.Gamma_pos_of_pos hs1
-  calc 1 / (π * Real.sqrt 2) * ‖∫ r in Ioi (0:ℝ), cexp (-((A:ℂ) * r)) *
-        (((r : ℂ) * exp (θ * I)) ^ ((M:ℂ) - 1/2) / (((r : ℂ) * exp (θ * I)) ^ 2 + 1))‖
-      ≤ 1 / (π * Real.sqrt 2) * (1 / L * ((1 / A) ^ ((M:ℝ) + 1/2) * Real.Gamma ((M:ℝ) + 1/2))) := by
-        gcongr
-    _ = _ := by
-        rw [Real.div_rpow zero_le_one hA0.le, Real.one_rpow, hAr, ← hsq]
-        have : 0 < Real.sqrt (π/2) := Real.sqrt_pos.mpr (by positivity)
-        have : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
-        field_simp
+  rw [hterm, hc, ← fresnel_gamma_bound_eq hs0]
+  gcongr
 
 /-- Signed real Fresnel remainder. -/
 lemma FresnelAuxiliary.remainder_sign (aux : Bool) {x : ℝ} (hx : 0 < x) (N : ℕ) :

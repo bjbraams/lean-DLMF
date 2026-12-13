@@ -187,7 +187,6 @@ theorem frobeniusSolution_zero_eq_normalized_ultraspherical (m k : ℕ) (z : ℂ
     SpecialValues.ordinaryHypergeometric_eq_tsum]
   apply tsum_congr
   intro j
-  change frobeniusCoeff m 0 e j * (z - 1) ^ j = d j * ((1 - z) / 2) ^ j
   rw [hCoeff, mul_assoc, ← mul_pow]
   congr 2
   ring

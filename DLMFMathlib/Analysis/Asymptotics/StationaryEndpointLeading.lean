@@ -100,8 +100,7 @@ private theorem stationaryPhase_image_open {a : ℝ} {b : EReal} {p : ℝ → �
     let U := g '' stationaryDomain a b
     IsOpen U ∧ U ⊆ Ioi 0 ∧
       ∀ v w : ℝ, 0 < v → v < w → w ∈ U → v ∈ U := by
-  let g (t : ℝ) := p t - p a
-  let U := g '' stationaryDomain a b
+  intro g U
   have hEq : U = ⋃ T : stationaryDomain a b, Ioo 0 (g T) := by
     ext v
     constructor
@@ -115,8 +114,6 @@ private theorem stationaryPhase_image_open {a : ℝ} {b : EReal} {p : ℝ → �
       rw [← (stationaryPhase_image_Ioo T.2 hp hpositive hpa).2.2] at hT
       exact image_mono (fun t (ht : t ∈ Ioo a T) =>
         stationaryDomain_downward T.2 ht.1 ht.2.le) hT
-  change IsOpen U ∧ U ⊆ Ioi 0 ∧
-    ∀ v w : ℝ, 0 < v → v < w → w ∈ U → v ∈ U
   rw [hEq]
   exact ⟨isOpen_iUnion (fun _ => isOpen_Ioo), fun t ht => (mem_iUnion.mp ht).choose_spec.1,
     fun v w hv hVW hW => by
@@ -155,15 +152,13 @@ private theorem stationaryPhase_image_right {a : ℝ} {b : EReal} {p : ℝ → �
     (∀ pb : ℝ, Tendsto p (comap (fun t : ℝ => (t : EReal)) (𝓝[<] b)) (𝓝 pb) →
       0 < pb - p a ∧ U = Ioo 0 (pb - p a)) ∧
     (Tendsto p (comap (fun t : ℝ => (t : EReal)) (𝓝[<] b)) atTop → U = Ioi 0) := by
+  intro g U
   let D := stationaryDomain a b
-  let g (t : ℝ) := p t - p a
-  let U := g '' D
   have hU := stationaryPhase_image_open hp hpositive hpa
   have := stationaryPhase_right_neBot hab
   have hmono : StrictMonoOn p D := by
     refine strictMonoOn_of_deriv_pos (convex_stationaryDomain a b) hp.continuousOn ?_
     simpa [(isOpen_stationaryDomain a b).interior_eq] using hpositive
-  change (∀ pb : ℝ, _ → 0 < pb - p a ∧ U = Ioo 0 (pb - p a)) ∧ (_ → U = Ioi 0)
   constructor
   · intro pb hpb
     have hlt : ∀ t ∈ D, p t < pb := by
@@ -251,7 +246,6 @@ private theorem stationaryPhase_inverse {a : ℝ} {b : EReal} {p : ℝ → ℝ}
   have hevent : ∀ᶠ v : ℝ in 𝓝[>] 0, v ∈ Ioo 0 (g T) := Ioo_mem_nhdsGT hG
   have hSU : MapsTo id (Ioo 0 (g T)) U := by
     intro v hv
-    change v ∈ Ioo 0 (p T - p a) at hv
     rw [← hTImage] at hv
     exact image_mono (fun _ (ht : _ ∈ Ioo a T) => stationaryDomain_downward hT ht.1 ht.2.le) hv
   have hJZero : Tendsto J (𝓝[>] 0) (𝓝[>] a) := by
@@ -336,11 +330,171 @@ private theorem boundedVariationOn_indicator_Ioo_right {f : ℝ → ℂ} {K B : 
     rintro _ ⟨v, hv, rfl⟩ _ ⟨w, hw, rfl⟩
     rw [show F v = 0 from indicator_of_notMem (fun hv' : v ∈ Ioo 0 B => hv'.2.not_ge hv) _,
       show F w = 0 from indicator_of_notMem (fun hw' : w ∈ Ioo 0 B => hw'.2.not_ge hw) _]
+  -- Unfold `BoundedVariationOn` and fold the indicator into `F` for the rewrites below.
   change eVariationOn F (Ici K) ≠ ⊤
   rw [← Icc_union_Ici_eq_Ici hKB.le, eVariationOn.union F (isGreatest_Icc hKB.le)
     isLeast_Ici, hzero, add_zero]
   exact hvarC
 
+/-- For `a < t`, a real number is `(t - a) ^ r` times its ratio to `(t - a) ^ r`. -/
+private theorem eq_rpow_mul_div_rpow {a t : ℝ} (ht : a < t) (r x : ℝ) :
+    x = (t - a) ^ r * (x / (t - a) ^ r) :=
+  (mul_div_cancel₀ x (Real.rpow_pos_of_pos (sub_pos.mpr ht) r).ne').symm
+
+/-- For `a < t`, a complex number is `(t - a) ^ r` times its ratio to `(t - a) ^ r`. -/
+private theorem eq_ofReal_rpow_mul_div_rpow {a t : ℝ} (ht : a < t) (r : ℝ) (z : ℂ) :
+    z = (((t - a) ^ r : ℝ) : ℂ) * (z / (((t - a) ^ r : ℝ) : ℂ)) :=
+  (mul_div_cancel₀ z (Complex.ofReal_ne_zero.mpr
+    (Real.rpow_pos_of_pos (sub_pos.mpr ht) r).ne')).symm
+
+/-- If `x / (t - a) ^ μ` is positive for `a < t`, then
+`x ^ r = (t - a) ^ (μ r) (x / (t - a) ^ μ) ^ r`. -/
+private theorem rpow_eq_rpow_mul_ratio_rpow {a t μ x : ℝ} (ht : a < t)
+    (hx : 0 < x / (t - a) ^ μ) (r : ℝ) :
+    x ^ r = (t - a) ^ (μ * r) * (x / (t - a) ^ μ) ^ r := by
+  have hu := sub_pos.mpr ht
+  conv_lhs => rw [eq_rpow_mul_div_rpow ht μ x]
+  rw [Real.mul_rpow (Real.rpow_nonneg hu.le _) hx.le, ← Real.rpow_mul hu.le]
+
+/-- First amplitude ratio of the stationary-endpoint substitution: under the phase
+equivalents `p t - p a ∼ P (t - a) ^ μ`, `p' t ∼ μ P (t - a) ^ (μ - 1)` and the amplitude
+equivalent `q t ∼ Q (t - a) ^ (λ - 1)`, the ratio `(q / p') / (p - p a) ^ (λ / μ - 1)` tends to
+`Q / (μ P ^ (λ / μ))` as `t → a⁺`. -/
+private theorem tendsto_stationaryAmplitude_first_ratio {a μ lam P : ℝ} {Q : ℂ}
+    {p : ℝ → ℝ} {q : ℝ → ℂ} (hμ : 0 < μ) (hP : 0 < P)
+    (hp₀ : Tendsto (fun t => (p t - p a) / (t - a) ^ μ) (𝓝[>] a) (𝓝 P))
+    (hp₁ : Tendsto (fun t => deriv p t / (t - a) ^ (μ - 1))
+      (𝓝[>] a) (𝓝 (μ * P)))
+    (hq₀ : Tendsto (fun t => q t / ((t - a) ^ (lam - 1) : ℝ)) (𝓝[>] a) (𝓝 Q)) :
+    Tendsto (fun t => (q t / ((deriv p t : ℝ) : ℂ)) /
+      (((p t - p a) ^ (lam / μ - 1) : ℝ) : ℂ)) (𝓝[>] a)
+      (𝓝 (Q / ((μ * P ^ (lam / μ) : ℝ) : ℂ))) := by
+  let α := lam / μ
+  let A (t : ℝ) := (p t - p a) / (t - a) ^ μ
+  let B (t : ℝ) := deriv p t / (t - a) ^ (μ - 1)
+  let E (t : ℝ) := q t / ((t - a) ^ (lam - 1) : ℝ)
+  have hmul₁ : μ * P * P ^ (α - 1) = μ * P ^ α := by
+    rw [mul_assoc, mul_comm P, Real.rpow_sub_one hP.ne', div_mul_cancel₀ _ hP.ne']
+  have H₁ : Tendsto (fun t => E t / (((B t * A t ^ (α - 1) : ℝ) : ℂ))) (𝓝[>] a)
+      (𝓝 (Q / ((μ * P ^ α : ℝ) : ℂ))) := by
+    have ht := hp₁.mul ((Real.continuousAt_rpow_const P (α - 1) (Or.inl hP.ne')).tendsto.comp hp₀)
+    have htC := continuous_ofReal.continuousAt.tendsto.comp ht
+    rw [hmul₁] at htC
+    exact hq₀.div htC (Complex.ofReal_ne_zero.mpr (mul_pos hμ (Real.rpow_pos_of_pos hP α)).ne')
+  refine H₁.congr' ?_
+  filter_upwards [self_mem_nhdsWithin, hp₀.eventually (eventually_gt_nhds hP)]
+    with t (ht : a < t) hAt
+  have hu := sub_pos.mpr ht
+  have hg : (t - a) ^ (μ - 1) * (t - a) ^ (μ * (α - 1)) = (t - a) ^ (lam - 1) := by
+    rw [← Real.rpow_add hu]
+    congr 1
+    unfold α
+    field_simp [hμ.ne']
+    ring
+  have hden : (deriv p t) * (p t - p a) ^ (α - 1) =
+      (t - a) ^ (lam - 1) * (B t * A t ^ (α - 1)) := by
+    rw [eq_rpow_mul_div_rpow ht (μ - 1) (deriv p t), rpow_eq_rpow_mul_ratio_rpow ht hAt, ← hg]
+    ring
+  symm
+  calc
+    _ = q t / ((((t - a) ^ (lam - 1) : ℝ) : ℂ) *
+        ((B t * A t ^ (α - 1) : ℝ) : ℂ)) := by
+      rw [div_div, ← Complex.ofReal_mul, hden, Complex.ofReal_mul]
+    _ = _ := by
+      rw [eq_ofReal_rpow_mul_div_rpow ht (lam - 1) (q t), mul_div_mul_left _ _
+        (Complex.ofReal_ne_zero.mpr (Real.rpow_pos_of_pos hu _).ne')]
+
+/-- Second amplitude ratio of the stationary-endpoint substitution: under the phase
+equivalents for `p - p a`, `p'`, `p''` and the amplitude equivalents for `q`, `q'` at `a`,
+the derivative `(q' p' - q p'') / p'^3` of `q / p'` with respect to `p`, divided by
+`(p - p a) ^ (λ / μ - 2)`, tends to `(λ / μ - 1) Q / (μ P ^ (λ / μ))` as `t → a⁺`. -/
+private theorem tendsto_stationaryAmplitude_second_ratio {a μ lam P : ℝ} {Q : ℂ}
+    {p : ℝ → ℝ} {q : ℝ → ℂ} (hμ : 0 < μ) (hP : 0 < P)
+    (hp₀ : Tendsto (fun t => (p t - p a) / (t - a) ^ μ) (𝓝[>] a) (𝓝 P))
+    (hp₁ : Tendsto (fun t => deriv p t / (t - a) ^ (μ - 1))
+      (𝓝[>] a) (𝓝 (μ * P)))
+    (hp₂ : Tendsto (fun t => iteratedDeriv 2 p t / (t - a) ^ (μ - 2))
+      (𝓝[>] a) (𝓝 (μ * (μ - 1) * P)))
+    (hq₀ : Tendsto (fun t => q t / ((t - a) ^ (lam - 1) : ℝ)) (𝓝[>] a) (𝓝 Q))
+    (hq₁ : Tendsto (fun t => deriv q t / ((t - a) ^ (lam - 2) : ℝ))
+      (𝓝[>] a) (𝓝 ((lam - 1 : ℝ) * Q))) :
+    Tendsto (fun t => (((deriv q t) * ((deriv p t : ℝ) : ℂ) -
+        q t * ((iteratedDeriv 2 p t : ℝ) : ℂ)) / (((deriv p t : ℝ) : ℂ) ^ 3)) /
+      (((p t - p a) ^ (lam / μ - 2) : ℝ) : ℂ)) (𝓝[>] a)
+      (𝓝 (((lam / μ - 1 : ℝ) : ℂ) * (Q / ((μ * P ^ (lam / μ) : ℝ) : ℂ)))) := by
+  let α := lam / μ
+  let A (t : ℝ) := (p t - p a) / (t - a) ^ μ
+  let B (t : ℝ) := deriv p t / (t - a) ^ (μ - 1)
+  let D (t : ℝ) := iteratedDeriv 2 p t / (t - a) ^ (μ - 2)
+  let E (t : ℝ) := q t / ((t - a) ^ (lam - 1) : ℝ)
+  let H (t : ℝ) := deriv q t / ((t - a) ^ (lam - 2) : ℝ)
+  have hnum : Tendsto (fun t => H t * (B t : ℂ) - E t * (D t : ℂ)) (𝓝[>] a)
+      (𝓝 (((lam - 1 : ℝ) : ℂ) * Q * (μ * P : ℝ) - Q * (μ * (μ - 1) * P : ℝ))) :=
+    (hq₁.mul (continuous_ofReal.continuousAt.tendsto.comp hp₁)).sub
+      (hq₀.mul (continuous_ofReal.continuousAt.tendsto.comp hp₂))
+  have hden := (hp₁.pow 3).mul
+    ((Real.continuousAt_rpow_const P (α - 2) (Or.inl hP.ne')).tendsto.comp hp₀)
+  have hnonzero : ((((μ * P) ^ 3 * P ^ (α - 2) : ℝ)) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (mul_pos (pow_pos (mul_pos hμ hP) 3)
+      (Real.rpow_pos_of_pos hP _)).ne'
+  have hlim := hnum.div (continuous_ofReal.continuousAt.tendsto.comp hden) hnonzero
+  have he :
+      (((lam - 1 : ℝ) : ℂ) * Q * (μ * P : ℝ) - Q * (μ * (μ - 1) * P : ℝ)) /
+        (((μ * P) ^ 3 * P ^ (α - 2) : ℝ) : ℂ) =
+        ((α - 1 : ℝ) : ℂ) * (Q / ((μ * P ^ α : ℝ) : ℂ)) := by
+    have hmul₂ : (μ * P) ^ 3 * P ^ (α - 2) = μ ^ 3 * (P ^ α * P) := by
+      rw [mul_pow, mul_assoc, ← Real.rpow_natCast P 3, ← Real.rpow_add hP,
+        ← Real.rpow_add_one hP.ne']
+      congr 2
+      ring
+    rw [hmul₂]
+    unfold α
+    push_cast
+    have hμC := Complex.ofReal_ne_zero.mpr hμ.ne'
+    have hPC := Complex.ofReal_ne_zero.mpr hP.ne'
+    have hPowC := Complex.ofReal_ne_zero.mpr (Real.rpow_pos_of_pos hP (lam / μ)).ne'
+    field_simp [hμC, hPC, hPowC]
+    ring
+  rw [he] at hlim
+  refine hlim.congr' ?_
+  filter_upwards [self_mem_nhdsWithin, hp₀.eventually (eventually_gt_nhds hP)]
+    with t (ht : a < t) hAt
+  have hu := sub_pos.mpr ht
+  have hm (r s : ℝ) (hrs : r + s = lam + μ - 3) :
+      (t - a) ^ r * (t - a) ^ s = (t - a) ^ (lam + μ - 3) := by
+    rw [← Real.rpow_add hu, hrs]
+  have hm₃ : ((t - a) ^ (μ - 1)) ^ 3 * (t - a) ^ (μ * (α - 2)) =
+      (t - a) ^ (lam + μ - 3) := by
+    rw [← Real.rpow_mul_natCast hu.le, hm]
+    dsimp [α]
+    field_simp [hμ.ne']
+    ring
+  have hNum :
+      deriv q t * ((deriv p t : ℝ) : ℂ) - q t * ((iteratedDeriv 2 p t : ℝ) : ℂ) =
+      (((t - a) ^ (lam + μ - 3) : ℝ) : ℂ) * (H t * (B t : ℂ) - E t * (D t : ℂ)) := by
+    have hH : deriv q t = (((t - a) ^ (lam - 2) : ℝ) : ℂ) * H t :=
+      eq_ofReal_rpow_mul_div_rpow ht _ _
+    have hB : deriv p t = (t - a) ^ (μ - 1) * B t := eq_rpow_mul_div_rpow ht _ _
+    have hE : q t = (((t - a) ^ (lam - 1) : ℝ) : ℂ) * E t := eq_ofReal_rpow_mul_div_rpow ht _ _
+    have hD : iteratedDeriv 2 p t = (t - a) ^ (μ - 2) * D t := eq_rpow_mul_div_rpow ht _ _
+    rw [hH, hB, hE, hD, ← hm (lam - 2) (μ - 1) (by ring)]
+    have hpowC : (((t - a) ^ (lam - 1) : ℝ) : ℂ) * (((t - a) ^ (μ - 2) : ℝ) : ℂ) =
+        (((t - a) ^ (lam - 2) : ℝ) : ℂ) * (((t - a) ^ (μ - 1) : ℝ) : ℂ) := by
+      exact_mod_cast (hm _ _ (by ring)).trans (hm (lam - 2) (μ - 1) (by ring)).symm
+    push_cast
+    linear_combination -(E t * (D t : ℂ)) * hpowC
+  have hDen : (deriv p t) ^ 3 * (p t - p a) ^ (α - 2) =
+      (t - a) ^ (lam + μ - 3) * ((B t) ^ 3 * (A t) ^ (α - 2)) := by
+    rw [eq_rpow_mul_div_rpow ht (μ - 1) (deriv p t), rpow_eq_rpow_mul_ratio_rpow ht hAt,
+      mul_pow, ← hm₃]
+    ring
+  rw [div_div, ← Complex.ofReal_pow, ← Complex.ofReal_mul, hNum, hDen, Complex.ofReal_mul,
+    mul_div_mul_left _ _ (Complex.ofReal_ne_zero.mpr (Real.rpow_pos_of_pos hu _).ne')]
+  rfl
+
+/-- Both amplitude ratios of the stationary-endpoint substitution `v = p(t) - p(a)`: the
+transformed amplitude `q / p'` and its `v`-derivative behave like `C v ^ (α - 1)` and
+`(α - 1) C v ^ (α - 2)`, with `α = λ / μ` and `C = Q / (μ P ^ α)`. -/
 private theorem tendsto_stationaryAmplitude_ratios {a μ lam P : ℝ} {Q : ℂ}
     {p : ℝ → ℝ} {q : ℝ → ℂ} (hμ : 0 < μ) (hP : 0 < P)
     (hp₀ : Tendsto (fun t => (p t - p a) / (t - a) ^ μ) (𝓝[>] a) (𝓝 P))
@@ -357,145 +511,9 @@ private theorem tendsto_stationaryAmplitude_ratios {a μ lam P : ℝ} {Q : ℂ}
       (((p t - p a) ^ (α - 1) : ℝ) : ℂ)) (𝓝[>] a) (𝓝 C) ∧
     Tendsto (fun t => (((deriv q t) * ((deriv p t : ℝ) : ℂ) -
         q t * ((iteratedDeriv 2 p t : ℝ) : ℂ)) / (((deriv p t : ℝ) : ℂ) ^ 3)) /
-      (((p t - p a) ^ (α - 2) : ℝ) : ℂ)) (𝓝[>] a) (𝓝 (((α - 1 : ℝ) : ℂ) * C)) := by
-  let α := lam / μ
-  let C := Q / ((μ * P ^ α : ℝ) : ℂ)
-  let A (t : ℝ) := (p t - p a) / (t - a) ^ μ
-  let B (t : ℝ) := deriv p t / (t - a) ^ (μ - 1)
-  let D (t : ℝ) := iteratedDeriv 2 p t / (t - a) ^ (μ - 2)
-  let E (t : ℝ) := q t / ((t - a) ^ (lam - 1) : ℝ)
-  let H (t : ℝ) := deriv q t / ((t - a) ^ (lam - 2) : ℝ)
-  have hApos : ∀ᶠ t in 𝓝[>] a, 0 < A t := hp₀.eventually (eventually_gt_nhds hP)
-  have hcomp (r : ℝ) : Tendsto (fun t => A t ^ r) (𝓝[>] a) (𝓝 (P ^ r)) :=
-    (Real.continuousAt_rpow_const P r (Or.inl hP.ne')).tendsto.comp hp₀
-  have hPpow (r : ℝ) : 0 < P ^ r := Real.rpow_pos_of_pos hP r
-  have hBpow : 0 < μ * P := mul_pos hμ hP
-  have hmul₁ : μ * P * P ^ (α - 1) = μ * P ^ α := by
-    have hp : P * P ^ (α - 1) = P ^ α := by
-      calc
-        _ = P ^ (1 : ℝ) * P ^ (α - 1) := by rw [Real.rpow_one]
-        _ = _ := by rw [← Real.rpow_add hP]; congr 1; ring
-    rw [mul_assoc, hp]
-  have hmul₂ : (μ * P) ^ 3 * P ^ (α - 2) = μ ^ 3 * P ^ (α + 1) := by
-    rw [mul_pow, mul_assoc]
-    congr 1
-    rw [← Real.rpow_natCast, ← Real.rpow_add hP]
-    congr 1
-    ring
-  have hS (t : ℝ) (ht : a < t) (hAt : 0 < A t) (r : ℝ) :
-      (p t - p a) ^ r = (t - a) ^ (μ * r) * A t ^ r := by
-    have hu := sub_pos.mpr ht
-    have he : p t - p a = (t - a) ^ μ * A t := by
-      dsimp only [A]
-      rw [← mul_div_assoc, mul_div_cancel_left₀ _ (Real.rpow_pos_of_pos hu μ).ne']
-    rw [he, Real.mul_rpow (Real.rpow_nonneg hu.le _) hAt.le, ← Real.rpow_mul hu.le]
-  have hBn (t : ℝ) (ht : a < t) : deriv p t = (t - a) ^ (μ - 1) * B t := by
-    dsimp only [B]
-    rw [← mul_div_assoc, mul_div_cancel_left₀ _ (Real.rpow_pos_of_pos (sub_pos.mpr ht) _).ne']
-  have hDn (t : ℝ) (ht : a < t) : iteratedDeriv 2 p t = (t - a) ^ (μ - 2) * D t := by
-    dsimp only [D]
-    rw [← mul_div_assoc, mul_div_cancel_left₀ _ (Real.rpow_pos_of_pos (sub_pos.mpr ht) _).ne']
-  have hEn (t : ℝ) (ht : a < t) : q t = (((t - a) ^ (lam - 1) : ℝ) : ℂ) * E t := by
-    dsimp only [E]
-    rw [← mul_div_assoc, mul_div_cancel_left₀ _ (Complex.ofReal_ne_zero.mpr
-      (Real.rpow_pos_of_pos (sub_pos.mpr ht) _).ne')]
-  have hHn (t : ℝ) (ht : a < t) : deriv q t = (((t - a) ^ (lam - 2) : ℝ) : ℂ) * H t := by
-    dsimp only [H]
-    rw [← mul_div_assoc, mul_div_cancel_left₀ _ (Complex.ofReal_ne_zero.mpr
-      (Real.rpow_pos_of_pos (sub_pos.mpr ht) _).ne')]
-  constructor
-  · have H₁ : Tendsto (fun t => E t / (((B t * A t ^ (α - 1) : ℝ) : ℂ))) (𝓝[>] a)
-        (𝓝 C) := by
-      have ht := (hp₁.mul (hcomp (α - 1)))
-      have htC := continuous_ofReal.continuousAt.tendsto.comp ht
-      rw [hmul₁] at htC
-      exact hq₀.div htC (Complex.ofReal_ne_zero.mpr (mul_pos hμ (hPpow α)).ne')
-    refine H₁.congr' ?_
-    filter_upwards [self_mem_nhdsWithin, hApos] with t (ht : a < t) hAt
-    have hu := sub_pos.mpr ht
-    have hg : (t - a) ^ (μ - 1) * (t - a) ^ (μ * (α - 1)) = (t - a) ^ (lam - 1) := by
-      rw [← Real.rpow_add hu]
-      congr 1
-      unfold α
-      field_simp [hμ.ne']
-      ring
-    have hden : (deriv p t) * (p t - p a) ^ (α - 1) =
-        (t - a) ^ (lam - 1) * (B t * A t ^ (α - 1)) := by
-      rw [hBn t ht, hS t ht hAt, ← hg]
-      ring
-    change E t / ((B t * A t ^ (α - 1) : ℝ) : ℂ) =
-      (q t / ((deriv p t : ℝ) : ℂ)) / (((p t - p a) ^ (α - 1) : ℝ) : ℂ)
-    symm
-    calc
-      _ = q t / ((((t - a) ^ (lam - 1) : ℝ) : ℂ) *
-          ((B t * A t ^ (α - 1) : ℝ) : ℂ)) := by
-        rw [div_div, ← Complex.ofReal_mul, hden, Complex.ofReal_mul]
-      _ = _ := by
-        rw [hEn t ht, mul_div_mul_left _ _ (Complex.ofReal_ne_zero.mpr
-          (Real.rpow_pos_of_pos hu _).ne')]
-  · have hnum : Tendsto (fun t => H t * (B t : ℂ) - E t * (D t : ℂ)) (𝓝[>] a)
-        (𝓝 (((lam - 1 : ℝ) : ℂ) * Q * (μ * P : ℝ) - Q * (μ * (μ - 1) * P : ℝ))) :=
-      (hq₁.mul (continuous_ofReal.continuousAt.tendsto.comp hp₁)).sub
-        (hq₀.mul (continuous_ofReal.continuousAt.tendsto.comp hp₂))
-    have hden := (hp₁.pow 3).mul (hcomp (α - 2))
-    have hdenC := continuous_ofReal.continuousAt.tendsto.comp hden
-    have hnonzero :
-        ((((μ * P) ^ 3 * P ^ (α - 2) : ℝ)) : ℂ) ≠ 0 :=
-      Complex.ofReal_ne_zero.mpr (mul_pos (pow_pos hBpow 3) (hPpow _)).ne'
-    have hlim := hnum.div hdenC hnonzero
-    have he :
-        (((lam - 1 : ℝ) : ℂ) * Q * (μ * P : ℝ) - Q * (μ * (μ - 1) * P : ℝ)) /
-          (((μ * P) ^ 3 * P ^ (α - 2) : ℝ) : ℂ) = ((α - 1 : ℝ) : ℂ) * C := by
-      rw [hmul₂]
-      have hpadd : P ^ (α + 1) = P ^ α * P := by rw [Real.rpow_add hP, Real.rpow_one]
-      rw [hpadd]
-      unfold C α
-      push_cast
-      have hμC := Complex.ofReal_ne_zero.mpr hμ.ne'
-      have hPC := Complex.ofReal_ne_zero.mpr hP.ne'
-      have hPowC := Complex.ofReal_ne_zero.mpr (hPpow (lam / μ)).ne'
-      field_simp [hμC, hPC, hPowC]
-      ring
-    rw [he] at hlim
-    refine hlim.congr' ?_
-    filter_upwards [self_mem_nhdsWithin, hApos] with t (ht : a < t) hAt
-    have hu := sub_pos.mpr ht
-    have huP (r : ℝ) : 0 < (t - a) ^ r := Real.rpow_pos_of_pos hu r
-    have hm₁ : (t - a) ^ (lam - 2) * (t - a) ^ (μ - 1) = (t - a) ^ (lam + μ - 3) := by
-      rw [← Real.rpow_add hu]
-      congr 1
-      ring
-    have hm₂ : (t - a) ^ (lam - 1) * (t - a) ^ (μ - 2) = (t - a) ^ (lam + μ - 3) := by
-      rw [← Real.rpow_add hu]
-      congr 1
-      ring
-    have hm₃ : ((t - a) ^ (μ - 1)) ^ 3 * (t - a) ^ (μ * (α - 2)) =
-        (t - a) ^ (lam + μ - 3) := by
-      rw [← Real.rpow_mul_natCast hu.le, ← Real.rpow_add hu]
-      congr 1
-      dsimp [α]
-      field_simp [hμ.ne']
-      ring
-    have hNum :
-        deriv q t * ((deriv p t : ℝ) : ℂ) - q t * ((iteratedDeriv 2 p t : ℝ) : ℂ) =
-        (((t - a) ^ (lam + μ - 3) : ℝ) : ℂ) *
-          (H t * (B t : ℂ) - E t * (D t : ℂ)) := by
-      rw [hHn t ht, hBn t ht, hEn t ht, hDn t ht, ← hm₁]
-      have hpow : (t - a) ^ (lam - 1) * (t - a) ^ (μ - 2) =
-          (t - a) ^ (lam - 2) * (t - a) ^ (μ - 1) := hm₂.trans hm₁.symm
-      push_cast
-      have hpowC : (((t - a) ^ (lam - 1) : ℝ) : ℂ) * (((t - a) ^ (μ - 2) : ℝ) : ℂ) =
-          (((t - a) ^ (lam - 2) : ℝ) : ℂ) * (((t - a) ^ (μ - 1) : ℝ) : ℂ) := by
-        exact_mod_cast hpow
-      linear_combination -(E t * (D t : ℂ)) * hpowC
-    have hDen : (deriv p t) ^ 3 * (p t - p a) ^ (α - 2) =
-        (t - a) ^ (lam + μ - 3) * ((B t) ^ 3 * (A t) ^ (α - 2)) := by
-      rw [hBn t ht, hS t ht hAt, mul_pow, ← hm₃]
-      ring
-    change _ = (_ / (((deriv p t : ℝ) : ℂ) ^ 3)) / _
-    rw [div_div, ← Complex.ofReal_pow, ← Complex.ofReal_mul, hNum, hDen, Complex.ofReal_mul,
-      mul_div_mul_left _ _ (Complex.ofReal_ne_zero.mpr (huP _).ne')]
-    rfl
+      (((p t - p a) ^ (α - 2) : ℝ) : ℂ)) (𝓝[>] a) (𝓝 (((α - 1 : ℝ) : ℂ) * C)) :=
+  ⟨tendsto_stationaryAmplitude_first_ratio hμ hP hp₀ hp₁ hq₀,
+    tendsto_stationaryAmplitude_second_ratio hμ hP hp₀ hp₁ hp₂ hq₀ hq₁⟩
 
 private theorem stationaryPhase_amplitude_local {D U : Set ℝ} {p : ℝ → ℝ} {q : ℝ → ℂ}
     {J : ℝ → ℝ} {v : ℝ} (hD : IsOpen D) (hU : IsOpen U) (hv : v ∈ U) (ht : J v ∈ D)
@@ -516,6 +534,7 @@ private theorem stationaryPhase_amplitude_local {D U : Set ℝ} {p : ℝ → ℝ
   have hqc := (hqp _ ht).contDiffAt (hD.mem_nhds ht)
   have hG : ContDiffAt ℝ 1 G (J v) := by
     have H := (hd.inv hnz).smul hqc
+    -- Beta-reduce the scalar product so that `congr_of_eventuallyEq` sees the function.
     change ContDiffAt ℝ 1 (fun t => (deriv p t)⁻¹ • q t) (J v) at H
     exact H.congr_of_eventuallyEq (Eventually.of_forall fun t => by
       simp only [G, div_eq_mul_inv, Complex.real_smul, Complex.ofReal_inv, mul_comm])
@@ -528,7 +547,6 @@ private theorem stationaryPhase_amplitude_local {D U : Set ℝ} {p : ℝ → ℝ
   have h2 : iteratedDeriv 2 p = deriv (deriv p) := by
     rw [show (2 : ℕ) = 1 + 1 from rfl, iteratedDeriv_succ, iteratedDeriv_one]
   rw [h2]
-  change HasDerivAt f _ v at hcomp ⊢
   convert hcomp using 1
   norm_cast
   push_cast
@@ -571,13 +589,11 @@ private theorem stationaryPhase_remainder_isLittleO {α : ℝ} {C : ℂ} {f : �
     refine isLittleO_of_tendsto' ((hne _).mono fun v hv h => (hv h).elim) ?_
     let c : ℂ := ((α - 1 : ℝ) : ℂ) * C
     have H := hderiv.sub (tendsto_const_nhds (x := c))
-    change Tendsto _ _ (𝓝 (c - c)) at H
     rw [sub_self] at H
     refine H.congr' ?_
     filter_upwards [self_mem_nhdsWithin, hne (α - 2), hd] with v (hv : 0 < v) hv' hdv
     have hc := (Real.hasDerivAt_rpow_const (x := v) (p := α - 1) (Or.inl hv.ne')).ofReal_comp
     have he := (hdv.hasDerivAt.sub (hc.const_mul C)).deriv
-    change deriv f v / (v ^ (α - 2) : ℝ) - c = deriv r v / (v ^ (α - 2) : ℝ)
     rw [show deriv r v = _ from he, sub_div]
     have hp : α - 1 - 1 = α - 2 := by ring
     rw [hp, Complex.ofReal_mul, ← mul_assoc, mul_div_cancel_right₀ _ hv']
@@ -665,14 +681,7 @@ private theorem integral_stationaryPhase_change {a T x : ℝ} {D : Set ℝ}
     (g '' Ioo a T = Ioo 0 (g T)) → LeftInvOn J g D →
     (∫ t in a..T, exp (I * x * p t) * q t) =
       exp (I * x * p a) * (∫ v in (0 : ℝ)..g T, exp (I * x * v) * f v) := by
-  let g (t : ℝ) := p t - p a
-  let U := g '' D
-  let J := Function.invFunOn g D
-  let f := U.indicator (fun v => q (J v) / (deriv p (J v) : ℝ))
-  change (g '' Ioo a T = Ioo 0 (g T)) → LeftInvOn J g D →
-    (∫ t in a..T, exp (I * x * p t) * q t) =
-      exp (I * x * p a) * (∫ v in (0 : ℝ)..g T, exp (I * x * v) * f v)
-  intro himg hJL
+  intro g U J f himg hJL
   have hGT : 0 < g T := sub_pos.mpr
     (hmono (left_mem_Icc.mpr haT.le) (right_mem_Icc.mpr haT.le) haT)
   have hd : ∀ t ∈ Ioo a T, HasDerivWithinAt g (deriv p t) (Ioo a T) t := by
@@ -687,7 +696,6 @@ private theorem integral_stationaryPhase_change {a T x : ℝ} {D : Set ℝ}
   have h := integral_image_eq_integral_abs_deriv_smul measurableSet_Ioo hd hinj
     (fun v => exp (I * x * v) * f v)
   rw [himg] at h
-  change _ = exp (I * x * p a) * (∫ v in (0 : ℝ)..g T, exp (I * x * v) * f v)
   rw [intervalIntegral.integral_of_le haT.le, integral_Ioc_eq_integral_Ioo,
     intervalIntegral.integral_of_le hGT.le, integral_Ioc_eq_integral_Ioo, h, ← integral_const_mul]
   apply setIntegral_congr_fun measurableSet_Ioo
@@ -739,7 +747,228 @@ private theorem tendsto_intervalIntegral_of_const_after {f : ℝ → ℂ} {B : �
     rwa [uIcc_of_le hB.le]
   exact hcont.tendsto.comp hwithin
 
-set_option maxHeartbeats 1000000 in
+/-- If `(p t - p a) / (t - a) ^ μ` has a limit as `t → a⁺` and `μ > 0`, then `p` is
+right-continuous at `a`. -/
+private theorem tendsto_nhdsGT_of_tendsto_div_rpow {a μ P : ℝ} {p : ℝ → ℝ} (hμ : 0 < μ)
+    (hp₀ : Tendsto (fun t => (p t - p a) / (t - a) ^ μ) (𝓝[>] a) (𝓝 P)) :
+    Tendsto p (𝓝[>] a) (𝓝 (p a)) := by
+  have Hz : Tendsto (fun t : ℝ => t - a) (𝓝 a) (𝓝 0) := by
+    simpa using (tendsto_id (x := 𝓝 a)).sub_const a
+  have H := (Real.continuousAt_rpow_const 0 μ (Or.inr hμ.le)).tendsto.comp Hz
+  rw [Real.zero_rpow hμ.ne'] at H
+  have HP := (hp₀.mul (H.mono_left nhdsWithin_le_nhds)).add_const (p a)
+  simp only [mul_zero, zero_add] at HP
+  refine HP.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with t (ht : a < t)
+  dsimp
+  rw [div_mul_cancel₀ _ (Real.rpow_pos_of_pos (sub_pos.mpr ht) μ).ne', sub_add_cancel]
+
+/-- Let `U` be `(0, B)` or `(0, ∞)`. If `U.indicator h` is `C¹` at every point of `U` outside a
+finite set, then it is `C¹` at every positive point outside a (possibly larger) finite set. -/
+private theorem exists_finset_contDiffAt_indicator {U : Set ℝ} {h : ℝ → ℂ}
+    (hU : (∃ B, U = Ioo 0 B) ∨ U = Ioi 0) (singular : Finset ℝ)
+    (hh : ∀ v ∈ U, v ∉ singular → ContDiffAt ℝ 1 (U.indicator h) v) :
+    ∃ S : Finset ℝ, ∀ v ∈ (Ioi 0 \ (S : Set ℝ)), ContDiffAt ℝ 1 (U.indicator h) v := by
+  rcases hU with ⟨B, hUb⟩ | hUb
+  · refine ⟨insert B singular, fun v hv => ?_⟩
+    have hvS' : v ∉ insert B singular := hv.2
+    simp only [Finset.mem_insert, not_or] at hvS'
+    obtain ⟨hvB, hvS⟩ := hvS'
+    rcases lt_or_gt_of_ne hvB with h | h
+    · exact hh v (hUb.symm ▸ ⟨hv.1, h⟩) hvS
+    · refine (contDiffAt_const (c := (0 : ℂ))).congr_of_eventuallyEq ?_
+      filter_upwards [Ioi_mem_nhds h] with w hw
+      exact indicator_of_notMem (fun hwU : w ∈ U =>
+        (show w ∈ Ioo 0 B from hUb ▸ hwU).2.not_ge hw.le) _
+  · exact ⟨singular, fun v hv => hh v (hUb.symm ▸ hv.1) hv.2⟩
+
+/-- Let `U` be `(0, B)` or `(0, ∞)`. If `h` has bounded variation on every subset of `U`
+bounded below by a point of `U`, then `U.indicator h` has bounded variation on every
+`[K, ∞)` with `K > 0`; at a finite right end `B` the extension by zero adds one jump. -/
+private theorem boundedVariationOn_indicator_Ici {U : Set ℝ} {h : ℝ → ℂ}
+    (hU : (∃ B, U = Ioo 0 B) ∨ U = Ioi 0)
+    (hvar : ∀ K ∈ U, ∀ V ⊆ U, V ⊆ Ici K → BoundedVariationOn h V) :
+    ∀ K : ℝ, 0 < K → BoundedVariationOn (U.indicator h) (Ici K) := by
+  intro K hK
+  rcases hU with ⟨B, hUb⟩ | hUb
+  · subst hUb
+    by_cases hKB : K < B
+    · exact boundedVariationOn_indicator_Ioo_right hK hKB
+        (hvar K ⟨hK, hKB⟩ _ (fun v hv => ⟨hK.trans_le hv.1, hv.2⟩) Ico_subset_Ici_self)
+    · unfold BoundedVariationOn
+      suffices eVariationOn ((Ioo 0 B).indicator h) (Ici K) = 0 by
+        rw [this]
+        exact ENNReal.zero_ne_top
+      apply eVariationOn.constant_on
+      rintro _ ⟨v, hv, rfl⟩ _ ⟨w, hw, rfl⟩
+      have hBv : B ≤ v := (le_of_not_gt hKB).trans hv
+      have hBw : B ≤ w := (le_of_not_gt hKB).trans hw
+      simp only [indicator_of_notMem (fun H : v ∈ Ioo 0 B => H.2.not_ge hBv),
+        indicator_of_notMem (fun H : w ∈ Ioo 0 B => H.2.not_ge hBw)]
+  · have hKU : Ici K ⊆ U := hUb.symm ▸ (fun _ hw => hK.trans_le hw)
+    have hh := hvar K (hKU (self_mem_Ici : K ∈ Ici K)) _ hKU Subset.rfl
+    unfold BoundedVariationOn at hh ⊢
+    rw [eVariationOn.congr (f := U.indicator h) (g := h)
+      (fun _ hv => indicator_of_mem (hKU hv) _)]
+    exact hh
+
+/-- A strictly increasing inverse `J : U → D` of the phase increment `g`, with `U = (0, ∞)`,
+tends to the right end `b` of the stationary domain `D = (a, b)` along `atTop`. -/
+private theorem tendsto_inverse_atTop_stationaryRight {a : ℝ} {b : EReal} {U : Set ℝ}
+    {g J : ℝ → ℝ} (hab : (a : EReal) < b) (hUb : U = Ioi 0)
+    (hDRight : ∀ᶠ t : ℝ in comap (fun t : ℝ => (t : EReal)) (𝓝[<] b),
+      t ∈ stationaryDomain a b)
+    (hJMono : StrictMonoOn J U) (hJ : MapsTo J U (stationaryDomain a b))
+    (hJL : LeftInvOn J g (stationaryDomain a b)) (hgU : MapsTo g (stationaryDomain a b) U) :
+    Tendsto J atTop (comap (fun t : ℝ => (t : EReal)) (𝓝[<] b)) := by
+  have := stationaryPhase_right_neBot hab
+  have hev : ∀ᶠ v : ℝ in atTop, v ∈ U := hUb.symm ▸ eventually_gt_atTop 0
+  apply tendsto_comap_iff.mpr
+  refine tendsto_nhdsWithin_iff.mpr ⟨tendsto_order.mpr ⟨?_, ?_⟩, ?_⟩
+  · intro w hw
+    have hw' : ∀ᶠ t : ℝ in comap (fun t : ℝ => (t : EReal)) (𝓝[<] b), w < (t : EReal) :=
+      mem_comap.mpr ⟨Ioi w, nhdsWithin_le_nhds (Ioi_mem_nhds hw), Subset.rfl⟩
+    obtain ⟨T, HT, hWT⟩ := (hDRight.and hw').exists
+    filter_upwards [hev, eventually_gt_atTop (g T)] with v hv hTv
+    have HH := hJMono (hgU HT) hv hTv
+    rw [hJL HT] at HH
+    exact hWT.trans (EReal.coe_lt_coe_iff.mpr HH)
+  · intro w hw
+    filter_upwards [hev] with v hv
+    exact (hJ hv).2.trans hw
+  · filter_upwards [hev] with v hv
+    exact (hJ hv).2
+
+/-- Let `U` be `(0, B)` or `(0, ∞)`, let `f` vanish off `U`, and let the truncated Fourier
+integrals of `f` over `(0, T)` converge as `T → ∞`. If `g` tends to the right end of `U` along
+`l` and eventually takes values in `U`, then the Fourier integrals over `(0, g T)` converge
+along `l` to the same limit. -/
+private theorem tendsto_intervalIntegral_exp_mul_of_right_end {U : Set ℝ} {f : ℝ → ℂ}
+    {g : ℝ → ℝ} {l : Filter ℝ} {x : ℝ} {F : ℂ}
+    (hcases : (∃ B, 0 < B ∧ U = Ioo 0 B ∧ Tendsto g l (𝓝 B)) ∨ Tendsto g l atTop)
+    (hfU : ∀ v ∉ U, f v = 0) (hgU : ∀ᶠ T in l, g T ∈ U)
+    (hInt : ∀ T : ℝ, 0 < T → IntervalIntegrable f volume 0 T)
+    (hF : Tendsto (fun T => ∫ t in (0 : ℝ)..T, exp (I * x * t) * f t) atTop (𝓝 F)) :
+    Tendsto (fun T => ∫ v in (0 : ℝ)..g T, exp (I * x * v) * f v) l (𝓝 F) := by
+  rcases hcases with ⟨B, hB, hUb, hgB⟩ | hTop
+  · have hce : Continuous (fun t : ℝ => exp (I * x * t)) := by fun_prop
+    refine tendsto_intervalIntegral_of_const_after hB ?_
+      ((hInt B hB).continuousOn_mul hce.continuousOn) hF hgB ?_
+    · intro v hv
+      rw [hfU v (fun H => (hUb ▸ H).2.not_ge hv), mul_zero]
+    · filter_upwards [hgU] with T hT
+      exact Ioo_subset_Icc_self (hUb ▸ hT)
+  · exact hF.comp hTop
+
+/-- Removing the phase factor `exp (I x p(a))` from the leading oscillatory Gamma term
+`x ^ α F(x) → (Q / d) e^{iπα/2} Γ(α)` with `α = λ / μ`. -/
+private theorem tendsto_leading_mul_exp_neg_phase {μ lam pa d : ℝ} {Q : ℂ} {F : ℝ → ℂ}
+    (hμ : 0 < μ)
+    (hL : Tendsto (fun x : ℝ => ((x ^ (lam / μ) : ℝ) : ℂ) * F x) atTop
+      (𝓝 (Q / (d : ℂ) * exp (I * π * ((lam / μ : ℝ) : ℂ) / 2) * Real.Gamma (lam / μ)))) :
+    Tendsto (fun x : ℝ => ((x ^ (lam / μ) : ℝ) : ℂ) * exp (-I * x * pa) *
+      (exp (I * x * pa) * F x))
+        atTop (𝓝 (Q * Real.Gamma (lam / μ) * exp (I * Real.pi * lam / (2 * μ)) / (d : ℂ))) := by
+  have hphase (x : ℝ) : exp (-I * x * pa) * exp (I * x * pa) = 1 := by
+    have hz : -I * (x : ℂ) * (pa : ℂ) + I * (x : ℂ) * (pa : ℂ) = 0 := by ring
+    rw [← Complex.exp_add, hz, Complex.exp_zero]
+  have he (x : ℝ) : ((x ^ (lam / μ) : ℝ) : ℂ) * exp (-I * x * pa) *
+      (exp (I * x * pa) * F x) = ((x ^ (lam / μ) : ℝ) : ℂ) * F x := by
+    rw [mul_assoc, ← mul_assoc (exp (-I * x * pa)), hphase, one_mul]
+  simp_rw [he]
+  convert hL using 2
+  have hexp : I * π * ((lam / μ : ℝ) : ℂ) / 2 = I * π * lam / (2 * μ) := by
+    simp only [Complex.ofReal_div]
+    field_simp [Complex.ofReal_ne_zero.mpr hμ.ne']
+  rw [hexp]
+  ring
+/-- At the right end `b`, the transformed interval `g '' (a, b)`, with `g t = p t - p a`, is
+either `(0, B)` with `g → B`, or `(0, ∞)` with `g → ∞` and `q / p' → 0`, according to the two
+endpoint alternatives. -/
+private theorem stationaryPhase_right_cases {a : ℝ} {b : EReal} {p : ℝ → ℝ} {q : ℝ → ℂ}
+    (hab : (a : EReal) < b) (hp : ContDiffOn ℝ 1 p (stationaryDomain a b))
+    (hpositive : ∀ t ∈ stationaryDomain a b, 0 < deriv p t)
+    (hpa : Tendsto p (𝓝[>] a) (𝓝 (p a)))
+    (hend : (∃ pb : ℝ, Tendsto p (comap (fun t : ℝ => (t : EReal)) (𝓝[<] b)) (𝓝 pb)) ∨
+      (Tendsto p (comap (fun t : ℝ => (t : EReal)) (𝓝[<] b)) atTop ∧
+        Tendsto (fun t => q t / (deriv p t : ℝ))
+          (comap (fun t : ℝ => (t : EReal)) (𝓝[<] b)) (𝓝 0))) :
+    let g (t : ℝ) := p t - p a
+    let l := comap (fun t : ℝ => (t : EReal)) (𝓝[<] b)
+    (∃ B, 0 < B ∧ g '' stationaryDomain a b = Ioo 0 B ∧ Tendsto g l (𝓝 B)) ∨
+      (g '' stationaryDomain a b = Ioi 0 ∧ Tendsto g l atTop ∧
+        Tendsto (fun t => q t / (deriv p t : ℝ)) l (𝓝 0)) := by
+  have hImage := stationaryPhase_image_right hab hp hpositive hpa
+  rcases hend with ⟨pb, hpb⟩ | ⟨hTop, hqTop⟩
+  · exact Or.inl ⟨pb - p a, (hImage.1 pb hpb).1, (hImage.1 pb hpb).2, hpb.sub_const _⟩
+  · refine Or.inr ⟨hImage.2 hTop, ?_, hqTop⟩
+    simpa only [sub_eq_add_neg] using tendsto_atTop_add_const_right _ (-p a) hTop
+
+/-- The transformed amplitude `U.indicator (G ∘ J)` tends to `0` at `∞`: it vanishes beyond a
+finite right end of `U`, and for `U = (0, ∞)` it follows from `G → 0` at `b` and `J → b`. -/
+private theorem tendsto_indicator_comp_inverse_atTop {a : ℝ} {b : EReal} {U : Set ℝ}
+    {g J : ℝ → ℝ} {G : ℝ → ℂ} (hab : (a : EReal) < b)
+    (hcases : (∃ B, U = Ioo 0 B) ∨
+      (U = Ioi 0 ∧ Tendsto G (comap (fun t : ℝ => (t : EReal)) (𝓝[<] b)) (𝓝 0)))
+    (hDRight : ∀ᶠ t : ℝ in comap (fun t : ℝ => (t : EReal)) (𝓝[<] b),
+      t ∈ stationaryDomain a b)
+    (hJMono : StrictMonoOn J U) (hJ : MapsTo J U (stationaryDomain a b))
+    (hJL : LeftInvOn J g (stationaryDomain a b)) (hgU : MapsTo g (stationaryDomain a b) U) :
+    Tendsto (U.indicator (G ∘ J)) atTop (𝓝 0) := by
+  rcases hcases with ⟨B, hUb⟩ | ⟨hUb, hqTop⟩
+  · refine tendsto_const_nhds.congr' ?_
+    filter_upwards [eventually_ge_atTop B] with v hv
+    exact (indicator_of_notMem (fun h => (hUb ▸ h).2.not_ge hv) _).symm
+  · refine (hqTop.comp (tendsto_inverse_atTop_stationaryRight hab hUb hDRight hJMono hJ hJL
+      hgU)).congr' ?_
+    exact (hUb.symm ▸ eventually_gt_atTop 0 : ∀ᶠ v : ℝ in atTop, v ∈ U).mono
+      fun _ hv => (indicator_of_mem hv _).symm
+
+/-- Subtracting a multiple of the singular power `v ^ (α - 1)`, `α < 1`, preserves `C¹`
+regularity off a finite subset of `(0, ∞)`, bounded variation on each `[K, ∞)` with `K > 0`,
+and decay at `∞`. -/
+private theorem sub_endpointPower_properties {f : ℝ → ℂ} {α : ℝ} (C : ℂ) (hα₁ : α < 1)
+    {S : Finset ℝ} (hS : ∀ v ∈ (Ioi 0 \ (S : Set ℝ)), ContDiffAt ℝ 1 f v)
+    (hfvar : ∀ K : ℝ, 0 < K → BoundedVariationOn f (Ici K))
+    (hfInfty : Tendsto f atTop (𝓝 0)) :
+    let r (v : ℝ) := f v - C * (v ^ (α - 1) : ℝ)
+    ContDiffOn ℝ 1 r (Ioi 0 \ (S : Set ℝ)) ∧
+      (∀ K : ℝ, 0 < K → BoundedVariationOn r (Ici K)) ∧ Tendsto r atTop (𝓝 0) := by
+  refine ⟨fun v hv => ?_, fun K hK => boundedVariationOn_sub_complex (hfvar K hK)
+    (boundedVariationOn_const_mul_endpointPower C hα₁ hK), ?_⟩
+  · have hpow : ContDiffAt ℝ 1 (fun t : ℝ => (t ^ (α - 1) : ℝ)) v :=
+      Real.contDiffAt_rpow_const_of_ne (show 0 < v from hv.1).ne'
+    have hcomp := Complex.ofRealCLM.contDiff.contDiffAt.comp v hpow
+    exact ((hS v hv).sub (contDiffAt_const.mul hcomp)).contDiffWithinAt
+  · have hpower := tendsto_rpow_neg_atTop (show 0 < 1 - α by linarith)
+    rw [show -(1 - α) = α - 1 by ring] at hpower
+    simpa only [Function.comp_apply, Complex.ofReal_zero, mul_zero, sub_zero] using
+      hfInfty.sub ((Complex.continuous_ofReal.continuousAt.tendsto.comp hpower).const_mul C)
+
+/-- Near `0`, the transformed amplitude `f(v) = q(J v) / p'(J v)` of the substitution
+`v = p(t) - p(a)` satisfies `f v - C v ^ (α - 1) = o(v ^ (α - 1))`, together with the
+differentiated estimate, given the two amplitude ratio limits in the original variable. -/
+private theorem stationaryPhase_transformed_remainder {a α : ℝ} {C : ℂ} {p J : ℝ → ℝ}
+    {q f : ℝ → ℂ}
+    (hv₀ : Tendsto (fun t => (q t / ((deriv p t : ℝ) : ℂ)) /
+      (((p t - p a) ^ (α - 1) : ℝ) : ℂ)) (𝓝[>] a) (𝓝 C))
+    (hv₁ : Tendsto (fun t => (((deriv q t) * ((deriv p t : ℝ) : ℂ) -
+        q t * ((iteratedDeriv 2 p t : ℝ) : ℂ)) / (((deriv p t : ℝ) : ℂ) ^ 3)) /
+      (((p t - p a) ^ (α - 2) : ℝ) : ℂ)) (𝓝[>] a) (𝓝 (((α - 1 : ℝ) : ℂ) * C)))
+    (hJZero : Tendsto J (𝓝[>] 0) (𝓝[>] a))
+    (hgood : ∀ᶠ v : ℝ in 𝓝[>] 0, p (J v) - p a = v ∧
+      f v = q (J v) / (deriv p (J v) : ℝ) ∧ HasDerivAt f
+      ((deriv q (J v) * (deriv p (J v) : ℝ) - q (J v) * (iteratedDeriv 2 p (J v) : ℝ)) /
+        ((deriv p (J v) : ℝ) : ℂ) ^ 3) v) :
+    let r (v : ℝ) := f v - C * (v ^ (α - 1) : ℝ)
+    (r =o[𝓝[>] 0] fun v : ℝ => v ^ (α - 1)) ∧
+      (deriv r =o[𝓝[>] 0] fun v : ℝ => v ^ (α - 2)) := by
+  refine stationaryPhase_remainder_isLittleO
+    ((hv₀.comp hJZero).congr' (hgood.mono fun v hv => ?_))
+    ((hv₁.comp hJZero).congr' (hgood.mono fun v hv => ?_))
+    (hgood.mono fun v hv => hv.2.2.differentiableAt)
+  · simp only [Function.comp_apply, hv.1, hv.2.1]
+  · simp only [Function.comp_apply, hv.1, hv.2.2.deriv]
 /-- The leading oscillatory endpoint term under the source's weak regularity and variation
 hypotheses. Zero differentiated leading coefficients are expressed as limits to zero, so
 exponents equal to one cause no false nonzero equivalent. Olver, Chapter 3,
@@ -784,200 +1013,62 @@ theorem exists_stationaryEndpoint_leading_limit {a μ lam P : ℝ} {b : EReal} {
   let f := U.indicator (G ∘ J)
   let α := lam / μ
   let C := Q / ((μ * P ^ α : ℝ) : ℂ)
-  let r (v : ℝ) := f v - C * (v ^ (α - 1) : ℝ)
   let l := comap (fun t : ℝ => (t : EReal)) (𝓝[<] b)
-  have := stationaryPhase_right_neBot hab
   have hD : IsOpen D := isOpen_stationaryDomain a b
   have hα₀ : 0 < α := div_pos hlam hμ
   have hα₁ : α < 1 := (div_lt_iff₀ hμ).mpr (by simpa using hlamμ)
   have hpos : ∀ t ∈ D, 0 < deriv p t := fun t ht => hpositive t ht.1 ht.2
-  have hpa : Tendsto p (𝓝[>] a) (𝓝 (p a)) := by
-    have Hi : Tendsto (fun t : ℝ => t) (𝓝 a) (𝓝 a) := tendsto_id
-    have Hz : Tendsto (fun t : ℝ => t - a) (𝓝 a) (𝓝 0) := by simpa using Hi.sub_const a
-    have H := (Real.continuousAt_rpow_const 0 μ (Or.inr hμ.le)).tendsto.comp Hz
-    rw [Real.zero_rpow hμ.ne'] at H
-    have HP := (hp₀.mul (H.mono_left nhdsWithin_le_nhds)).add_const (p a)
-    simp only [mul_zero, zero_add] at HP
-    refine HP.congr' ?_
-    filter_upwards [self_mem_nhdsWithin] with t (ht : a < t)
-    dsimp
-    rw [div_mul_cancel₀ _ (Real.rpow_pos_of_pos (sub_pos.mpr ht) μ).ne', sub_add_cancel]
-  obtain ⟨hU, hUpos, hJMono, hJ, hJL, hJR, hdJ, hJc, hJZero, hUZero⟩ :=
+  have hpa := tendsto_nhdsGT_of_tendsto_div_rpow hμ hp₀
+  obtain ⟨hU, -, hJMono, hJ, hJL, hJR, hdJ, hJc, hJZero, hUZero⟩ :=
     stationaryPhase_inverse hab hp hpos hpa
-  change IsOpen U at hU
-  change U ⊆ Ioi 0 at hUpos
-  change StrictMonoOn J U at hJMono
-  change MapsTo J U D at hJ
-  change LeftInvOn J g D at hJL
-  change RightInvOn J g U at hJR
-  have hImage := stationaryPhase_image_right hab hp hpos hpa
-  change (∀ pb : ℝ, Tendsto p l (𝓝 pb) → 0 < pb - p a ∧ U = Ioo 0 (pb - p a)) ∧
-    (Tendsto p l atTop → U = Ioi 0) at hImage
   have hDRight : ∀ᶠ t : ℝ in l, t ∈ D := eventually_gt_at_stationaryRight hab
+  -- The transformed interval `U` is `(0, B)` or `(0, ∞)`.
+  have hcases : (∃ B, 0 < B ∧ U = Ioo 0 B ∧ Tendsto g l (𝓝 B)) ∨
+      (U = Ioi 0 ∧ Tendsto g l atTop ∧ Tendsto G l (𝓝 0)) :=
+    stationaryPhase_right_cases hab hp hpos hpa hend
+  have hUcases : (∃ B, U = Ioo 0 B) ∨ U = Ioi 0 :=
+    hcases.imp (fun ⟨B, _, hB, _⟩ => ⟨B, hB⟩) (·.1)
   have hplocal : ∀ v ∈ U, J v ∉ singular → ContDiffAt ℝ 1 f v ∧ HasDerivAt f
       ((deriv q (J v) * (deriv p (J v) : ℝ) - q (J v) * (iteratedDeriv 2 p (J v) : ℝ)) /
-        ((deriv p (J v) : ℝ) : ℂ) ^ 3) v := by
-    intro v hv hvs
-    have hDS : IsOpen (D \ (singular : Set ℝ)) := hD.sdiff singular.finite_toSet.isClosed
-    exact stationaryPhase_amplitude_local hDS hU hv ⟨hJ hv, hvs⟩
-      hpp hqp ((hJc v hv).contDiffAt (hU.mem_nhds hv)) (hdJ v hv) (hpos _ (hJ hv)).ne'
-  obtain ⟨S, hS⟩ : ∃ S : Finset ℝ, ∀ v ∈ (Ioi 0 \ (S : Set ℝ)),
-      ContDiffAt ℝ 1 f v := by
-    have hInside (v : ℝ) (hv : v ∈ U) (hvS : v ∉ singular.image g) : ContDiffAt ℝ 1 f v := by
-      refine (hplocal v hv ?_).1
-      intro hJs
-      exact hvS (Finset.mem_image.mpr ⟨J v, hJs, hJR hv⟩)
-    rcases hend with ⟨pb, hpb⟩ | ⟨hTop, _⟩
-    · let B := pb - p a
-      have hUb : U = Ioo 0 B := (hImage.1 pb hpb).2
-      refine ⟨insert B (singular.image g), fun v hv => ?_⟩
-      have hvS' : v ∉ insert B (singular.image g) := hv.2
-      simp only [Finset.mem_insert, not_or] at hvS'
-      obtain ⟨hvB, hvS⟩ := hvS'
-      rcases lt_or_gt_of_ne hvB with h | h
-      · exact hInside v (hUb.symm ▸ ⟨hv.1, h⟩) hvS
-      · have hc0 : ContDiffAt ℝ 1 (fun _ : ℝ => (0 : ℂ)) v := contDiffAt_const
-        refine hc0.congr_of_eventuallyEq ?_
-        filter_upwards [Ioi_mem_nhds h] with w hw
-        exact indicator_of_notMem (fun hwU : w ∈ U =>
-          (show w ∈ Ioo 0 B from hUb ▸ hwU).2.not_ge hw.le) _
-    · have hUb : U = Ioi 0 := hImage.2 hTop
-      exact ⟨singular.image g, fun v hv => hInside v (hUb.symm ▸ hv.1) hv.2⟩
-  have hc : ContDiffOn ℝ 1 r (Ioi 0 \ (S : Set ℝ)) := by
-    intro v hv
-    have hpow : ContDiffAt ℝ 1 (fun t : ℝ => (t ^ (α - 1) : ℝ)) v :=
-      Real.contDiffAt_rpow_const_of_ne (show 0 < v from hv.1).ne'
-    have hcomp := Complex.ofRealCLM.contDiff.contDiffAt.comp v hpow
-    exact ((hS v hv).sub (contDiffAt_const.mul hcomp)).contDiffWithinAt
-  -- At a finite transformed endpoint, extending by zero adds at most one jump.
+        ((deriv p (J v) : ℝ) : ℂ) ^ 3) v := fun v hv hvs =>
+    stationaryPhase_amplitude_local (hD.sdiff singular.finite_toSet.isClosed) hU hv
+      ⟨hJ hv, hvs⟩ hpp hqp ((hJc v hv).contDiffAt (hU.mem_nhds hv)) (hdJ v hv)
+      (hpos _ (hJ hv)).ne'
+  obtain ⟨S, hS⟩ := exists_finset_contDiffAt_indicator hUcases (singular.image g)
+    fun v hv hvS => (hplocal v hv fun hJs =>
+      hvS (Finset.mem_image.mpr ⟨J v, hJs, hJR hv⟩)).1
   have hfvar : ∀ K : ℝ, 0 < K → BoundedVariationOn f (Ici K) := by
-    have hvarSub {K : ℝ} (hK : K ∈ U) {V : Set ℝ} (hVU : V ⊆ U) (hVK : V ⊆ Ici K) :
-        BoundedVariationOn (G ∘ J) V := by
-      have hlow : J K ∈ D := hJ hK
-      have hmap : MapsTo J V {t : ℝ | J K ≤ t ∧ (t : EReal) < b} :=
-        fun v hv => ⟨hJMono.monotoneOn hK (hVU hv) (hVK hv), (hJ (hVU hv)).2⟩
-      exact ne_of_lt ((eVariationOn.comp_le_of_monotoneOn G J (hJMono.monotoneOn.mono hVU)
-        hmap).trans_lt (lt_top_iff_ne_top.mpr (hvar _ hlow.1 hlow.2)))
-    intro K hK
-    rcases hend with ⟨pb, hpb⟩ | ⟨hTop, _⟩
-    · let B := pb - p a
-      have hUb : U = Ioo 0 B := (hImage.1 pb hpb).2
-      change BoundedVariationOn (U.indicator (G ∘ J)) (Ici K)
-      rw [hUb]
-      by_cases hKB : K < B
-      · exact boundedVariationOn_indicator_Ioo_right hK hKB
-          (hvarSub (hUb.symm ▸ ⟨hK, hKB⟩)
-            (fun v hv => hUb.symm ▸ ⟨hK.trans_le hv.1, hv.2⟩) Ico_subset_Ici_self)
-      · unfold BoundedVariationOn
-        suffices eVariationOn ((Ioo 0 B).indicator (G ∘ J)) (Ici K) = 0 by
-          rw [this]
-          exact ENNReal.zero_ne_top
-        apply eVariationOn.constant_on
-        rintro _ ⟨v, hv, rfl⟩ _ ⟨w, hw, rfl⟩
-        have hBv : B ≤ v := (le_of_not_gt hKB).trans hv
-        have hBw : B ≤ w := (le_of_not_gt hKB).trans hw
-        simp only [indicator_of_notMem (fun H : v ∈ Ioo 0 B => H.2.not_ge hBv),
-          indicator_of_notMem (fun H : w ∈ Ioo 0 B => H.2.not_ge hBw)]
-    · have hUb : U = Ioi 0 := hImage.2 hTop
-      have hKU : Ici K ⊆ U := hUb.symm ▸ (fun _ hw => hK.trans_le hw)
-      have hh := hvarSub (hKU (self_mem_Ici : K ∈ Ici K)) hKU Subset.rfl
-      unfold BoundedVariationOn at hh ⊢
-      rw [eVariationOn.congr (f := f) (g := G ∘ J)
-        (fun _ hv => indicator_of_mem (hKU hv) _)]
-      exact hh
-  have hfInfty : Tendsto f atTop (𝓝 0) := by
-    rcases hend with ⟨pb, hpb⟩ | ⟨hTop, hqTop⟩
-    · have hUb : U = Ioo 0 (pb - p a) := (hImage.1 pb hpb).2
-      refine tendsto_const_nhds.congr' ?_
-      filter_upwards [eventually_ge_atTop (pb - p a)] with v hv
-      exact (indicator_of_notMem (fun h => (hUb ▸ h).2.not_ge hv) _).symm
-    · have hUb : U = Ioi 0 := hImage.2 hTop
-      have hev : ∀ᶠ v : ℝ in atTop, v ∈ U := hUb.symm ▸ eventually_gt_atTop 0
-      have hJTop : Tendsto J atTop l := by
-        apply tendsto_comap_iff.mpr
-        refine tendsto_nhdsWithin_iff.mpr ⟨tendsto_order.mpr ⟨?_, ?_⟩, ?_⟩
-        · intro w hw
-          have hw' : ∀ᶠ t : ℝ in l, w < (t : EReal) :=
-            mem_comap.mpr ⟨Ioi w, nhdsWithin_le_nhds (Ioi_mem_nhds hw), Subset.rfl⟩
-          obtain ⟨T, HT, hWT⟩ := (hDRight.and hw').exists
-          filter_upwards [hev, eventually_gt_atTop (g T)] with v hv hTv
-          have HH := hJMono (mem_image_of_mem g HT) hv hTv
-          rw [hJL HT] at HH
-          exact hWT.trans (EReal.coe_lt_coe_iff.mpr HH)
-        · intro w hw
-          filter_upwards [hev] with v hv
-          exact (hJ hv).2.trans hw
-        · filter_upwards [hev] with v hv
-          exact (hJ hv).2
-      refine (hqTop.comp hJTop).congr' ?_
-      exact hev.mono fun _ hv => (indicator_of_mem hv _).symm
-  have hvarR (K : ℝ) (hK : 0 < K) : BoundedVariationOn r (Ici K) :=
-    boundedVariationOn_sub_complex (hfvar K hK)
-      (boundedVariationOn_const_mul_endpointPower C hα₁ hK)
-  have hrTop : Tendsto r atTop (𝓝 0) := by
-    have hpower := tendsto_rpow_neg_atTop (show 0 < 1 - α by linarith)
-    rw [show -(1 - α) = α - 1 by ring] at hpower
-    simpa only [Function.comp_apply, Complex.ofReal_zero, mul_zero, sub_zero, r] using
-      hfInfty.sub ((Complex.continuous_ofReal.continuousAt.tendsto.comp hpower).const_mul C)
-  have hgood : ∀ᶠ v : ℝ in 𝓝[>] 0, v ∈ U ∧ J v ∉ singular := by
-    exact (show ∀ᶠ v : ℝ in 𝓝[>] 0, v ∈ U from hUZero).and
-      (hJZero.eventually (eventually_notMem_finset_nhdsGT singular))
+    refine boundedVariationOn_indicator_Ici hUcases fun K hK V hVU hVK => ?_
+    have hmap : MapsTo J V {t : ℝ | J K ≤ t ∧ (t : EReal) < b} :=
+      fun v hv => ⟨hJMono.monotoneOn hK (hVU hv) (hVK hv), (hJ (hVU hv)).2⟩
+    exact ne_of_lt ((eVariationOn.comp_le_of_monotoneOn G J (hJMono.monotoneOn.mono hVU)
+      hmap).trans_lt (lt_top_iff_ne_top.mpr (hvar _ (hJ hK).1 (hJ hK).2)))
+  have hfInfty : Tendsto f atTop (𝓝 0) :=
+    tendsto_indicator_comp_inverse_atTop hab
+      (hcases.imp (fun ⟨B, _, hB, _⟩ => ⟨B, hB⟩) fun h => ⟨h.1, h.2.2⟩) hDRight hJMono hJ hJL
+      fun _ ht => mem_image_of_mem g ht
+  obtain ⟨hc, hvarR, hrTop⟩ := sub_endpointPower_properties C hα₁ hS hfvar hfInfty
   -- Subtract the leading power and bound the Fourier transform of the remainder.
   obtain ⟨hv₀, hv₁⟩ := tendsto_stationaryAmplitude_ratios hμ hP hp₀ hp₁ hp₂ hq₀ hq₁
-  obtain ⟨hr₀, hr₁⟩ := stationaryPhase_remainder_isLittleO (f := f) (α := α) (C := C)
-    ((hv₀.comp hJZero).congr' (hgood.mono fun v hv => by
-      change (G (J v) / ((g (J v) ^ (α - 1) : ℝ) : ℂ)) = f v / (v ^ (α - 1) : ℝ)
-      rw [hJR hv.1, show f v = G (J v) from indicator_of_mem hv.1 _]))
-    ((hv₁.comp hJZero).congr' (hgood.mono fun v hv => by
-      let d := (deriv q (J v) * (deriv p (J v) : ℝ) -
-        q (J v) * (iteratedDeriv 2 p (J v) : ℝ)) / ((deriv p (J v) : ℝ) : ℂ) ^ 3
-      change d / ((g (J v) ^ (α - 2) : ℝ) : ℂ) = deriv f v / (v ^ (α - 2) : ℝ)
-      have hd : deriv f v = d := (hplocal v hv.1 hv.2).2.deriv
-      rw [hJR hv.1, hd]))
-    (hgood.mono fun v hv => (hplocal v hv.1 hv.2).2.differentiableAt)
+  have hgood : ∀ᶠ v : ℝ in 𝓝[>] 0, v ∈ U ∧ J v ∉ singular :=
+    (show ∀ᶠ v : ℝ in 𝓝[>] 0, v ∈ U from hUZero).and
+      (hJZero.eventually (eventually_notMem_finset_nhdsGT singular))
+  obtain ⟨hr₀, hr₁⟩ := stationaryPhase_transformed_remainder (f := f) hv₀ hv₁ hJZero
+    (hgood.mono fun v hv => ⟨hJR hv.1, indicator_of_mem hv.1 _, (hplocal v hv.1 hv.2).2⟩)
   obtain ⟨hint, F, hF, hL⟩ :=
     exists_fourier_leading_of_singular_remainder C hα₀ hα₁ S hc hr₀ hr₁ hvarR hrTop
-  have hInt : ∀ T : ℝ, 0 < T → IntervalIntegrable f volume 0 T := by
-    simpa only [r, sub_add_cancel] using hint
-  have hFcut (x : ℝ) (hx : 0 < x) :
-      Tendsto (fun T => ∫ t in (0 : ℝ)..T, exp (I * x * t) * f t) atTop (𝓝 (F x)) := by
-    simpa only [r, sub_add_cancel] using hF x hx
-  refine ⟨fun x => exp (I * x * p a) * F x, ?_, ?_⟩
-  · intro x hx
-    have hcut : Tendsto (fun T => ∫ v in (0 : ℝ)..g T, exp (I * x * v) * f v) l (𝓝 (F x)) := by
-      rcases hend with ⟨pb, hpb⟩ | ⟨hTop, _⟩
-      · let B := pb - p a
-        obtain ⟨hB, hUb⟩ := hImage.1 pb hpb
-        have hce : Continuous (fun t : ℝ => exp (I * x * t)) := by fun_prop
-        refine tendsto_intervalIntegral_of_const_after hB ?_
-          ((hInt B hB).continuousOn_mul hce.continuousOn) (hFcut x hx)
-          (hpb.sub_const _) ?_
-        · intro v hv
-          rw [show f v = 0 from indicator_of_notMem (fun H => (hUb ▸ H).2.not_ge hv) _, mul_zero]
-        · filter_upwards [hDRight] with T hT
-          have HT : g T ∈ Ioo 0 B := hUb ▸ mem_image_of_mem g hT
-          exact Ioo_subset_Icc_self HT
-      · refine (hFcut x hx).comp ?_
-        simpa only [g, sub_eq_add_neg] using tendsto_atTop_add_const_right l (-p a) hTop
-    refine (hcut.const_mul (exp (I * x * p a))).congr' ?_
-    filter_upwards [hDRight] with T hT
-    obtain ⟨_, hmono, himg⟩ := stationaryPhase_image_Ioo hT hp hpos hpa
-    exact (integral_stationaryPhase_change hT.1 hp hD
-      (fun _ ht => stationaryDomain_downward hT ht.1 ht.2.le) hpos hmono himg hJL).symm
-  · have hphase (x : ℝ) : exp (-I * x * p a) * exp (I * x * p a) = 1 := by
-      have hz : -I * (x : ℂ) * (p a : ℂ) + I * (x : ℂ) * (p a : ℂ) = 0 := by ring
-      rw [← Complex.exp_add, hz, Complex.exp_zero]
-    have he (x : ℝ) : ((x ^ α : ℝ) : ℂ) * exp (-I * x * p a) *
-        (exp (I * x * p a) * F x) = ((x ^ α : ℝ) : ℂ) * F x := by
-      rw [mul_assoc, ← mul_assoc (exp (-I * x * p a)), hphase, one_mul]
-    simp_rw [← show α = lam / μ from rfl, he]
-    convert hL using 2
-    have hexp : I * π * (α : ℂ) / 2 = I * π * lam / (2 * μ) := by
-      simp only [α, Complex.ofReal_div]
-      field_simp [Complex.ofReal_ne_zero.mpr hμ.ne']
-    rw [hexp]
-    simp only [C]
-    ring
-
+  refine ⟨fun x => exp (I * x * p a) * F x, fun x hx => ?_,
+    tendsto_leading_mul_exp_neg_phase hμ hL⟩
+  have hcut : Tendsto (fun T => ∫ v in (0 : ℝ)..g T, exp (I * x * v) * f v) l (𝓝 (F x)) :=
+    tendsto_intervalIntegral_exp_mul_of_right_end (hcases.imp_right fun h => h.2.1)
+      (fun v hv => indicator_of_notMem hv _)
+      (hDRight.mono fun _ hT => mem_image_of_mem g hT)
+      (by simpa only [sub_add_cancel] using hint)
+      (by simpa only [sub_add_cancel] using hF x hx)
+  refine (hcut.const_mul (exp (I * x * p a))).congr' ?_
+  filter_upwards [hDRight] with T hT
+  obtain ⟨_, hmono, himg⟩ := stationaryPhase_image_Ioo hT hp hpos hpa
+  exact (integral_stationaryPhase_change hT.1 hp hD
+    (fun _ ht => stationaryDomain_downward hT ht.1 ht.2.le) hpos hmono himg hJL).symm
 
 end Asymptotics

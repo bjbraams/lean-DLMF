@@ -562,10 +562,8 @@ theorem complexGreen_forcing_integral {D : Set ℂ} (hD : IsOpen D)
   obtain ⟨hb₀, hb₁⟩ := hrep _ (himage right_mem_uIcc)
   constructor
   · rw [hEq]
-    change ε (γ b) = c₁ (γ a) * U (γ b) + c₂ (γ a) * V (γ b) + _
     linear_combination hb₀
   · rw [hEq]
-    change deriv ε (γ b) = c₁ (γ a) * deriv U (γ b) + c₂ (γ a) * deriv V (γ b) + _
     linear_combination hb₁
 
 /-- The exact oriented Green residual equation and its normalized error bounds

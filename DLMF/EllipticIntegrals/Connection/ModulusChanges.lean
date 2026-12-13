@@ -561,7 +561,6 @@ theorem incompleteElliptic_imaginary_modulus {k φ α2 : ℝ} (hφ0 : 0 ≤ φ) 
     have hα' : α2 * Real.sin φ ^ 2 < 1 := by linarith [hden φ]
     have hα12 : α12 * Real.sin θ ^ 2 < 1 := by
       have h12 : α12 < 1 := by
-        show (α2 + k ^ 2) / (1 + k ^ 2) < 1
         rw [div_lt_one (by positivity)]; linarith
       rcases le_or_gt α12 0 with h | h
       · nlinarith [sq_nonneg (Real.sin θ)]

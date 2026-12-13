@@ -75,7 +75,6 @@ private theorem deriv_localCharacteristic_ne_zero {ν : ℂ} (hν : ∀ m : ℤ,
   rw [he] at h₁
   intro hz
   have hu := h₁.unique h₂
-  change deriv F (ν ^ 2) * _ = _ at hu
   rw [show deriv F (ν ^ 2) = 0 from hz, zero_mul] at hu
   have hp : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
   exact (mul_ne_zero (neg_ne_zero.mpr (sin_pi_mul_ne_zero hν)) hp) hu.symm
@@ -443,7 +442,6 @@ private theorem eqOn_mathieuCoeffPath {ν q : ℂ} (hν : ∀ m : ℤ, (m : ℂ)
   rcases hcase t ht with hs | hs
   · exact hs
   · have hh := he ht
-    change f t = 1 at hh
     simp only [f, hs, Pi.neg_apply, neg_div, div_self (hne t ht)] at hh
     norm_num at hh
 

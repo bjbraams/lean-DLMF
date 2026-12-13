@@ -162,8 +162,6 @@ private theorem normalized_error_integral_identities {D : Set ℂ} (hD : IsOpen 
     field_simp [hdn]
     ring
   obtain ⟨hb, hyb⟩ := integral_primitive_and_damped_eq hD hB hy hΘ hB' hy' hγt hγD
-  change (∫ s in a..t, P s) = _ at hb
-  change (∫ s in a..t, H s * P s) = _ at hyb
   refine ⟨hyb, ?_⟩
   simp_rw [sub_mul, one_mul]
   rw [intervalIntegral.integral_sub hfI (hfI.continuousOn_mul hHc)]
@@ -197,7 +195,6 @@ private theorem normalized_error_kernel_estimate {D : Set ℂ} (hD : IsOpen D)
   have hP (s : ℝ) (hs : s ∈ Icc a t) : ‖H s‖ ≤ 1 :=
     norm_progressive_propagator_le_one hprog (Icc_subset_Icc_right ht.2 hs) ht hs.2
   obtain ⟨h₂, h₃⟩ := normalized_error_integral_identities hD hdn hx hy hΘ hF hx' hy' hγt hγD
-  change (∫ s in a..t, H s * (F (γ s) * deriv γ s)) = H a * y (γ a) - y (γ t) at h₂
   change (∫ s in a..t, (1 - H s) * (F (γ s) * deriv γ s)) =
     d * x (γ a) + (1 - H a) * y (γ a) - d * x (γ t) at h₃
   have hHdiff (s : ℝ) (hs : s ∈ Icc a t) : ‖1 - H s‖ ≤ 2 := by
@@ -422,7 +419,6 @@ private theorem exists_liouvilleGreen_solution_with_relative_jet {D : Set ℂ} (
       ((hU b hb).differentiableAt.hasDerivAt) hUb).deriv
     change deriv (fun z => W z / U z) b =
       (deriv W b * U b - W b * deriv U b) / U b ^ 2 at H
-    change deriv (fun z => W z / U z) b = a₁
     rw [H, h₀, h₁]
     field_simp [hUb]
     ring
@@ -528,10 +524,8 @@ theorem exists_complexLiouvilleGreen_finite_reference
     mul_ne_zero (hd.amplitude_ne_zero hz) (exp_ne_zero _)
   have hε : AnalyticOnNhd ℂ ε D := (hW.div hU hn).sub analyticOnNhd_const
   have hε₀ : ε b = 0 := by
-    change W b / U b = 1 at h₀
     exact sub_eq_zero.mpr h₀
   have hε₁ : deriv ε b = 0 := by
-    change deriv (fun z => W z / U z - 1) b = 0
     rw [deriv_sub_const]
     exact h₁
   refine ⟨ε, hε, hε₀, hε₁, ?_, ?_⟩
@@ -1170,8 +1164,6 @@ private theorem liouvilleGreen_wronskian_eq_normalized {D : Set ℂ}
     ((hxPlus z hz).differentiableAt.hasDerivAt.const_add 1)).deriv
   have hm := ((hasDerivAt_liouvilleGreenReference hd u (-1) hz).fun_mul
     ((hxMinus z hz).differentiableAt.hasDerivAt.const_add 1)).deriv
-  change deriv WPlus z = _ at hp
-  change deriv WMinus z = _ at hm
   rw [ODE.wronskian_def, hp, hm]
   dsimp only [WPlus, WMinus, yPlus, yMinus, liouvilleGreenReference]
   simp only [one_mul, neg_mul, exp_neg]
@@ -1207,7 +1199,6 @@ private theorem liouvilleGreen_connection_constants_eq {D : Set ℂ}
     refine (ODE.hasDerivAt_wronskian (hAMinus z hz).differentiableAt.hasDerivAt
       (hAPlus z hz).differentiableAt.hasDerivAt (hAMinus.deriv z hz).differentiableAt.hasDerivAt
       (hAPlus.deriv z hz).differentiableAt.hasDerivAt).congr_deriv ?_
-    change WMinus z * deriv (deriv WPlus) z - WPlus z * deriv (deriv WMinus) z = _
     rw [show deriv (deriv WMinus) z = _ from hWMinus z hz,
       show deriv (deriv WPlus) z = _ from hWPlus z hz]
     ring

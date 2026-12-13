@@ -133,7 +133,6 @@ theorem norm_outerInverse_gt_one {z : ℂ} (hz : z ∉ segment ℝ (0 : ℂ) 1) 
   let w := Complex.sqrt (1 - z⁻¹)
   have hw : w - 1 ≠ 0 := sub_ne_zero.mpr (sqrt_one_sub_inv_ne_one hz₀)
   rw [outerInverse_def, norm_div, one_lt_div (norm_pos_iff.mpr hw)]
-  change ‖w - 1‖ < ‖w + 1‖
   apply (sq_lt_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
   simp only [Complex.sq_norm, normSq_apply, add_re, sub_re, one_re, add_im, sub_im, one_im,
     add_zero, sub_zero]
@@ -366,7 +365,6 @@ theorem focalRatio_eq_inv_norm_outerInverse {z : ℂ}
   have hval : Real.sqrt (((R + R⁻¹) / 2) ^ 2 - 1) = (R - R⁻¹) / 2 := by
     rw [← he, Real.sqrt_sq hpos]
   rw [focalRatio_def, norm_add_norm_sub_one hz]
-  change (R + R⁻¹) / 2 - Real.sqrt (((R + R⁻¹) / 2) ^ 2 - 1) = R⁻¹
   rw [hval]
   ring
 
@@ -419,7 +417,6 @@ theorem focalRatio_gt_iff {a : ℂ} (ha : a ∉ segment ℝ (0 : ℂ) 1) (z : �
     exact one_lt_outer_modulus_sum (norm_outerInverse_gt_one ha)
   have hZ : 1 ≤ Z := one_le_norm_sum z
   rw [focalRatio_eq_inv_sum, focalRatio_eq_inv_sum]
-  change (A + Real.sqrt (A ^ 2 - 1))⁻¹ < (Z + Real.sqrt (Z ^ 2 - 1))⁻¹ ↔ Z < A
   rw [inv_lt_inv₀ (by positivity) (by positivity)]
   exact hmono.lt_iff_lt hZ hA.le
 

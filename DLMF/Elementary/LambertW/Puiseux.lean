@@ -276,7 +276,6 @@ private theorem saddleParameter_norm_lt {p : ℂ} (hp : ‖p‖ < 1) (hre : |p.r
     rw [log_im] at h
     linarith [Real.pi_gt_three]
   have hSq := congrArg norm (saddleParameter_sq p)
-  change ‖saddleParameter p ^ 2‖ = ‖-2 * log q‖ at hSq
   simp only [norm_pow, norm_mul, norm_neg, Complex.norm_ofNat] at hSq
   by_contra h
   have hn := mul_le_mul_of_nonneg_right (le_of_not_gt h) (norm_nonneg (saddleParameter p))

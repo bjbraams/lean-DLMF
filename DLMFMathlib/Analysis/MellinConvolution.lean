@@ -149,7 +149,6 @@ theorem MellinConvergent.of_re_eq {f : ℝ → ℂ} {s t : ℂ}
       filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
       rw [Complex.norm_cpow_eq_rpow_re_of_pos hx]
       simp [sub_re, hst])
-  change IntegrableOn (fun x : ℝ => (x : ℂ) ^ (t - 1) * f x) (Ioi 0)
   refine hi.congr_fun (fun x hx => ?_) measurableSet_Ioi
   dsimp only
   rw [← mul_assoc, ← cpow_add _ _ (ofReal_ne_zero.mpr hx.ne')]

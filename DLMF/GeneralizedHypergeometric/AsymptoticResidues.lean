@@ -568,7 +568,6 @@ private theorem eq_neg_meijerDual_residue {p q : ℕ} (a : Fin p → ℂ) (b : F
         (-z) := by
   let P := meijerHypergeomData (parametersOfFin a).toList (parametersOfFin b).toList
   rw [generalizedHResidueLog]
-  change residue (barnesKernelLog (parametersOfFin a) (parametersOfFin b) w) z = _
   have he : barnesKernelLog (parametersOfFin a) (parametersOfFin b) w =
       (fun t => meijerGKernelLog P.dual (-w) ((-1 : ℂ) * t)) := by
     funext t

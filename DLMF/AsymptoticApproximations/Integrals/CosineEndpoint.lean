@@ -299,7 +299,6 @@ private theorem exists_inverse_analytic {a : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2
       show c ^ 2 = Real.cos a from Real.sq_sqrt hcos.le] at hw
     rw [Function.comp_apply, cosineQuadratic_eq (phase_saddle_ge_one ha)]
     field_simp [hcos.ne'] at hw
-    change phase a (g ((w - saddle a) / c)) = _
     linear_combination hw / 2
 
 /-- Local agreement of inverse coordinates from the phase identity. -/
@@ -897,7 +896,6 @@ private theorem continuousOn_inverse {a : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2)) 
     exact hm.injOn (mapsTo_inverse ha w.2) (e.symm w).2
       ((forwardChart_inverse ha w.2).trans hfw.symm)
   apply continuousOn_iff_continuous_domRestrict.mpr
-  change Continuous (S.domRestrict (inverse a))
   rw [hEq]
   exact continuous_subtype_val.comp he
 
@@ -923,7 +921,6 @@ private theorem exists_local_inverse_chart {a w : ℝ}
   · simpa only [htw] using hA.analyticAt_localInverse hnonzero
   · simpa only [htw, hD.deriv] using (hA.hasStrictDerivAt.to_localInverse hnonzero).hasDerivAt
   · filter_upwards [hT.eventually hlocal, self_mem_nhdsWithin] with u hu huS
-    change G (forwardChart a (inverse a u)) = inverse a u at hu
     rwa [forwardChart_inverse ha huS, eq_comm] at hu
 
 /-- Iterated derivative of the inverse Jacobian in local coordinates. -/
@@ -1067,7 +1064,6 @@ private theorem abs_inverseJacobian_sub_sum {a₀ : ℝ} (ha₀ : a₀ ∈ Ico 0
           iteratedDerivWithin_inverseJacobian ha' (n + 1) (Ioo_subset_Icc_self hv')]
         exact hbound a ha (inverse a v) (mapsTo_inverse ha' (Ioo_subset_Icc_self hv'))
       rw [taylorWithinEval_inverseJacobian_uIcc ha' hw h] at he
-      change |f w - _| ≤ _
       rw [he, abs_div, abs_mul, abs_pow, Nat.abs_cast]
       refine (div_le_self (mul_nonneg (abs_nonneg _) (pow_nonneg (abs_nonneg _) _)) ?_).trans ?_
       · exact_mod_cast (n + 1).factorial_pos
@@ -1222,7 +1218,6 @@ private theorem bleisteinG_one_le (N : ℕ) (y : ℝ) :
   simp_rw [he, mul_assoc]
   rw [integral_const_mul]
   apply mul_le_mul_of_nonneg_left _ (Real.exp_pos _).le
-  change _ ≤ (∫ u : ℝ, gaussianAbs N u) + 1
   apply h.trans
   rw [show (fun u : ℝ => gaussianAbs N (u - y)) = (fun u => gaussianAbs N (u + -y)) from
     funext fun _ => by rw [sub_eq_add_neg], integral_add_right_eq_self]

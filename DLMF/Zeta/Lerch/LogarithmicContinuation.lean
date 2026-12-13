@@ -84,7 +84,6 @@ theorem exp_mul_integral_rayKernel_eq_upperIncompleteGamma {a : ℂ} (ha : 0 < a
         rw [← cpow_add _ _ hc0, ← cpow_add _ _ hc0]
       _ = 1 := by rw [show (s - 1) + 1 + -s = 0 by ring, cpow_zero]
   simp only [← ofReal_neg]
-  change exp (a * r) * _ = (c : ℂ) ^ (s - 1) * _
   rw [← hscale]
   calc
     _ = ((c : ℂ) ^ (s - 1) * c * (c : ℂ) ^ (-s)) *

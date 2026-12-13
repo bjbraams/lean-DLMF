@@ -8,7 +8,7 @@ module
 import TauCeti.Analysis.Complex.SlitPlane
 
 public import DLMF.AsymptoticApproximations.Distributional.Basic
-import DLMF.AsymptoticApproximations.Distributional.Regularization
+import DLMF.AsymptoticApproximations.Distributional.StieltjesRemainderMellin
 import DLMF.AsymptoticApproximations.Distributional.StieltjesKernels
 public import DLMF.AsymptoticApproximations.Distributional.StieltjesPairings
 import DLMF.AsymptoticApproximations.Distributional.StieltjesTail

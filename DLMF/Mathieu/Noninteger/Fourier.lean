@@ -287,7 +287,6 @@ private lemma coeff_ratio_add_isBigO_atTop {ν q a : ℂ} {c : ℤ → ℂ} (hq0
   have hm0 : (m : ℂ) ≠ 0 := by exact_mod_cast (show m ≠ 0 by omega)
   have hcast : ((k : ℤ) : ℂ) = (m : ℂ) := by simp [k]
   have hcast' : ((k - 1 : ℤ) : ℂ) = (m : ℂ) - 1 := by push_cast [k]; ring
-  show ‖c k / c (k - 1) + q / (4 * (m : ℂ) ^ 2)‖ ≤ _
   rw [hratio]
   have hnum : ‖4 * (m : ℂ) ^ 2 + E‖ ≤ C1 * m := by
     have he : 4 * (m : ℂ) ^ 2 + E = (a - ν ^ 2) - 4 * ν * m - q * r := by

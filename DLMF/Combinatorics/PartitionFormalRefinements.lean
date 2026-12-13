@@ -272,7 +272,6 @@ private lemma hasSum_partitionCountExactGapLargest {q z : ℂ} (hq : ‖q‖ < 1
       rintro ⟨hn, hj⟩
       exact h ⟨(j - b, n - d), by simp [e, Nat.sub_add_cancel hj, Nat.sub_add_cancel hn]⟩
     simp only [F, hC, h', ite_false, Nat.cast_zero, zero_mul]
-  change HasSum F (z ^ b * q ^ d / qPochhammer (z * q) q m)
   rw [← he.hasSum_iff hzero, div_eq_mul_inv]
   refine ((hasSum_partitionCountAtMostPartsLargest hq hzq m).mul_left (z ^ b * q ^ d)).congr_fun
     ?_
@@ -359,7 +358,6 @@ private lemma lengthFactor_eq (distinct : Bool) (j : ℕ) :
       rw [pow_succ'])
     have hm : (1 - A) * (1 + s) = 1 := by linear_combination -hs
     have hcc : constantCoeff (1 - A) = (1 : Polynomial ℤ) := by simp [A]
-    change invOfUnit (1 - A) 1 = 1 + s
     calc invOfUnit (1 - A) 1 = invOfUnit (1 - A) 1 * ((1 - A) * (1 + s)) := by rw [hm, mul_one]
       _ = 1 + s := by rw [← mul_assoc, invOfUnit_mul _ 1 (by simpa using hcc), one_mul]
   · have h (c : ℕ) (hc : c ≠ 0) :
@@ -405,7 +403,6 @@ private lemma coeff_lengthFactor_prod (b : Bool) (n : ℕ) :
     | succ j hj ih =>
       rw [prod_range_succ, ← ih]
       let p := ∏ i ∈ range j, lengthFactor b i
-      change coeff n (p * lengthFactor b j) = coeff n p
       calc coeff n (p * lengthFactor b j) = coeff n (p * 1) := by
             simp only [coeff_mul]
             refine sum_congr rfl fun kl hkl => ?_
@@ -478,7 +475,6 @@ private lemma coeff_length_genFun (b : Bool) (n : ℕ) :
   change (∑ p : n.Partition, if PartsDifferAtLeast k p then
       (Polynomial.X : Polynomial ℤ) ^ p.parts.card else 0) = _
   rw [← sum_filter]
-  change (∑ p ∈ S, (Polynomial.X : Polynomial ℤ) ^ p.parts.card) = _
   rw [← sum_fiberwise_of_maps_to (g := fun p : n.Partition => p.parts.card)
     (t := range (n + 1)) (fun p _ => mem_range.mpr (Nat.lt_succ_of_le p.card_parts_le))]
   refine sum_congr rfl fun m _ => ?_
@@ -541,7 +537,6 @@ theorem coeff_length_gap_two_partition_sum (n : ℕ) {l : ℕ} (hl : 1 ≤ l) :
     simpa [M, D, h, map_prod] using H
   have heq : X ^ e * invOfUnit D 1 = M := by
     rw [← hmul, mul_assoc, mul_invOfUnit D 1 (by simpa using hD), mul_one]
-  change coeff n (C (Polynomial.X ^ m) * X ^ e * invOfUnit D 1) = _
   rw [mul_assoc, heq, coeff_C_mul]
   simp [M, mul_comm]
 

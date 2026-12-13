@@ -264,7 +264,6 @@ private lemma integral_kernelZZ_mul_deriv {q a : ℂ} {f f' : ℝ → ℂ}
         kernel q z t * (potentialDeriv q t * f t)) + df t := by
     unfold df
     linear_combination f' t * kernel_pde q a z t
-  change _ = _ + flux b - flux 0
   simp_rw [he]
   have h₁ := ((hK.mul hd).const_mul (potential q a z)).intervalIntegrable (μ := volume) 0 b
   have h₂ := (hK.mul ((continuous_potentialDeriv_real q).mul hfc)).intervalIntegrable

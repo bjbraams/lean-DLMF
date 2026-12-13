@@ -220,7 +220,6 @@ private theorem mem_cutPlane_norlund_argument {ζ t : ℂ} (hζ : ‖ζ - 1‖ <
     _ < ‖v‖ := by rw [hre, hnorm]; linarith
   have hmul : t * (v - ζ) = v := by
     have h := div_mul_cancel₀ (-ζ * t) hne
-    change v * (1 - t) = -ζ * t at h
     linear_combination -h
   apply lt_irrefl ‖v‖
   calc

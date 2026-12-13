@@ -682,7 +682,6 @@ theorem isSturmLiouvilleSolution_exists_strictMono_zeros_of_le_on {L R : ℝ}
       rw [ha0] at hxL
       rw [haN] at hxR
       have hb := hB x ⟨hxL, hxR⟩
-      change B + ω ^ 2 < h at hh
       linarith
     · show Real.sin (ω * (a j - L)) = 0
       rw [ha]; exact Real.sin_nat_mul_pi j

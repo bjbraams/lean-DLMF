@@ -164,7 +164,6 @@ private lemma multipliable_boundedPartFactor (S : Set ℕ) (r : ℕ) {q : ℂ}
   apply multipliable_one_add_of_summable
   refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun j => ?_)
     (((summable_geometric_of_lt_one (norm_nonneg q) hq).mul_right ‖q‖).mul_left (r : ℝ))
-  change ‖h j‖ ≤ (r : ℝ) * (‖q‖ ^ j * ‖q‖)
   rw [← pow_succ]
   by_cases hj : j + 1 ∈ S
   · rw [show h j = ∑ k ∈ range r, q ^ ((j + 1) * (k + 1)) by simp [h, hj]]
@@ -358,7 +357,6 @@ private lemma hasSum_partitionCountExactGap_bivariate {q z : ℂ} (hq : ‖q‖ 
     refine ((hasSum_partitionCountExactGap k m hl hq).mul_left (z ^ m)).congr_fun fun n => ?_
     dsimp only [F]
     ring
-  change HasSum F (∑' m : ℕ, z ^ m * q ^ e m / qPochhammer q q m)
   rw [(hF.hasSum.prod_fiberwise hrow).tsum_eq]
   exact hF.hasSum
 
@@ -381,7 +379,6 @@ private lemma summable_pow_choose_two_mul {r x : ℝ} (hr0 : 0 ≤ r) (hr : r < 
     rw [Nat.choose_two_right, Nat.le_div_iff_mul_le (by decide : 0 < 2)]
     calc M * m * 2 = m * (2 * M) := by ring
       _ ≤ m * (m - 1) := Nat.mul_le_mul_left m (by dsimp only [m]; omega)
-  change r ^ m.choose 2 * x ^ m ≤ (1 / 2 : ℝ) ^ m
   calc r ^ m.choose 2 * x ^ m ≤ r ^ (M * m) * x ^ m :=
         mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one hr0 hr.le hineq) (pow_nonneg hx _)
     _ = (r ^ M * x) ^ m := by rw [pow_mul, mul_pow]
@@ -468,7 +465,6 @@ private lemma durfeeTerm_zero (q : ℂ) (n : ℕ) :
 /-- The Durfee summand varies continuously with the auxiliary parameter. -/
 private lemma continuous_durfeeTerm (q : ℂ) (n : ℕ) :
     Continuous (fun t => durfeeTerm q t n) := by
-  change Continuous (fun t => (∏ j ∈ range n, (t - q ^ j)) ^ 2 * q ^ n / _)
   exact ((continuous_finsetProd _ fun _ _ => continuous_id.sub continuous_const).pow 2
     |>.mul_const _).div_const _
 

@@ -759,7 +759,6 @@ theorem tendsto_im_poissonCauchyIntegral {f : ℝ → ℝ} (hf : Integrable f) :
   have ht := ((Complex.continuous_re.tendsto _).comp hx).neg
   refine ht.congr' ?_
   filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with y hy
-  change 0 < y at hy
   rw [im_poissonCauchyIntegral hf x hy]
   dsimp only [Function.comp_apply, Pi.neg_apply]
   have hi :

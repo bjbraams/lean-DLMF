@@ -515,7 +515,6 @@ theorem regularizedIncompleteGammaQ_eq_gammaRawKernel_vertical {p q η c : ℝ}
     apply mul_left_cancel₀ hη₀
     rw [← mul_assoc]
     exact H
-  change _ = (if η < c then 1 else 0) - A / (2 * π) * U
   rw [show A / (2 * π) * U = (2 * π : ℂ)⁻¹ * (A * U) by ring, hEq]
   rw [← ofReal_mul p η]
   rcases lt_or_gt_of_ne hcη with hC | hC
@@ -549,7 +548,6 @@ private theorem tendsto_betaRawKernel_primitive_connector {p q x l r c d : ℝ}
   intro t ht
   let R := ‖z u‖
   let s := betaSegment (z u) (betaConnectorEndpoint c d (z u)) t
-  change ‖betaRawKernel p q x s‖ ≤ (8 : ℝ) ^ (p+q+1) * R ^ (-(p+q+1))
   have h8 : 8 ≤ R := (le_max_left _ _).trans hu
   have hC : |c| ≤ R := (le_max_right _ _).trans hu
   have hL : R / 4 ≤ ‖s‖ := norm_betaConnector_point_ge hd hI hC ht
@@ -575,7 +573,6 @@ private theorem tendsto_gammaRawKernel_primitive_connector {p q η l r c d : ℝ
   intro t ht
   let R := ‖z u‖
   let s := betaSegment (z u) (betaConnectorEndpoint c d (z u)) t
-  change ‖gammaRawKernel p q η s‖ ≤ Real.exp (p*c) * (8 : ℝ) ^ (q+1) * R ^ (-(q+1))
   have h8 : 8 * (|η| + 1) ≤ R := (le_max_left _ _).trans hu
   have hC : |c| ≤ R := (le_max_right _ _).trans hu
   have hL : R / 4 ≤ ‖s‖ := norm_betaConnector_point_ge hd hI hC ht

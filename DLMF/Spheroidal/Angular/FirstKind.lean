@@ -345,7 +345,6 @@ private lemma im_neg_one_pow_mul_iteratedDeriv_legendrePolynomialP (n m : ℕ) (
     (differentiable_const _).mul (differentiable_iteratedDeriv_legendrePolynomialP n m)
   set G := fun z => (-1) ^ m * iteratedDeriv m (DLMF.OrthogonalPolynomials.legendrePolynomialP n) z
     with hGdef
-  show (G x).im = 0
   have hIoo : ∀ x ∈ Ioo (-1 : ℝ) 1, (G x).im = 0 := by
     intro x hx
     have h1 := ferrersP_real (n : ℝ) (m : ℝ) hx
@@ -566,80 +565,113 @@ private theorem spheroidalPsFactor_frobenius {n m : ℕ} (hmn : m ≤ n) (γ2 : 
   have he : G 1 = c := by
     have e := heq (Metric.mem_ball_self (by norm_num : (0 : ℝ) < 5 / 3) : (1 : ℂ) ∈ U)
     simpa [Y, frobeniusSolution_one] using e
+  -- unfold the `let` names of the statement so that `he` can rewrite `G 1`
   change G 1 ≠ 0 ∧ EqOn G (fun z => G 1 * Y z) U
   rw [he]
   exact ⟨hc, heq⟩
 
-/-- **Zeros** (DLMF §30.4(ii)): `𝖯s^m_n(x, γ²)` has exactly `n - m` zeros in `-1 < x < 1`. -/
-@[dlmf 30.4.ii]
-theorem ncard_zeros_spheroidalPs {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
-    {x ∈ Ioo (-1 : ℝ) 1 | spheroidalPs n m x γ2 = 0}.ncard = n - m := by
+/-- The entire factor of `𝖯s^m_n(·, t)` normalized to `1` at `x = 1`, as a real function. -/
+private noncomputable def normalizedPsFactor (n m : ℕ) (t x : ℝ) : ℝ :=
+  (spheroidalPsFactor n m t x / spheroidalPsFactor n m t 1).re
+
+/-- The derivative of the normalized entire factor `normalizedPsFactor`. -/
+private noncomputable def normalizedPsFactorDeriv (n m : ℕ) (t x : ℝ) : ℝ :=
+  (deriv (spheroidalPsFactor n m t) x / spheroidalPsFactor n m t 1).re
+
+/-- The normalized entire factor has derivative `normalizedPsFactorDeriv`. -/
+private theorem hasDerivAt_normalizedPsFactor {n m : ℕ} (hmn : m ≤ n) (t x : ℝ) :
+    HasDerivAt (normalizedPsFactor n m t) (normalizedPsFactorDeriv n m t x) x :=
+  ((((spheroidalPsFactor_spec hmn t).factor.differentiable) (x : ℂ)).hasDerivAt.div_const
+    (spheroidalPsFactor n m t 1)).real_of_complex
+
+/-- Points of `(-1/2, 3/2)` lie in the Frobenius disk `|z - 1| < 5/3`. -/
+private theorem ofReal_mem_ball_one {x : ℝ} (hx : x ∈ Ioo (-1 / 2 : ℝ) (3 / 2)) :
+    (x : ℂ) ∈ Metric.ball (1 : ℂ) (5 / 3) := by
+  rw [Metric.mem_ball, dist_eq_norm, ← ofReal_one, ← ofReal_sub, Complex.norm_real,
+    Real.norm_eq_abs]
+  exact abs_lt.2 ⟨by linarith [hx.1], by linarith [hx.2]⟩
+
+/-- On `(-1/2, 3/2)` the normalized entire factor is the real regular Frobenius solution at
+`x = 1`. -/
+private theorem normalizedPsFactor_eq_frobeniusSolutionReal {n m : ℕ} (hmn : m ≤ n) (t : ℝ)
+    {x : ℝ} (hx : x ∈ Ioo (-1 / 2 : ℝ) (3 / 2)) :
+    normalizedPsFactor n m t x = frobeniusSolutionReal m t (spheroidalEigenvalue n m t) x := by
+  have hGen := spheroidalPsFactor_frobenius hmn t
+  rw [normalizedPsFactor, hGen.2 (ofReal_mem_ball_one hx), mul_div_cancel_left₀ _ hGen.1,
+    frobeniusSolution_ofReal, ofReal_re]
+
+/-- On `(-1/2, 3/2)` the derivative of the normalized entire factor is the derivative of the real
+regular Frobenius solution at `x = 1`. -/
+private theorem normalizedPsFactorDeriv_eq_frobeniusSolutionRealDeriv {n m : ℕ} (hmn : m ≤ n)
+    (t : ℝ) {x : ℝ} (hx : x ∈ Ioo (-1 / 2 : ℝ) (3 / 2)) :
+    normalizedPsFactorDeriv n m t x =
+      frobeniusSolutionRealDeriv m t (spheroidalEigenvalue n m t) x := by
+  have hGen := spheroidalPsFactor_frobenius hmn t
+  have he : spheroidalPsFactor n m t =ᶠ[𝓝 (x : ℂ)] (fun z => spheroidalPsFactor n m t 1 *
+      frobeniusSolution m t (shiftedEigenvalue m (spheroidalEigenvalue n m t)) z) := by
+    filter_upwards [Metric.isOpen_ball.mem_nhds (ofReal_mem_ball_one hx)] with z hz
+    exact hGen.2 hz
+  have hD := he.deriv_eq
+  rw [deriv_const_mul_field'] at hD
+  rw [normalizedPsFactorDeriv, hD, mul_div_cancel_left₀ _ hGen.1]
+  rfl
+
+/-- Parity of the entire factor: `G(-z) = (-1)^{n-m} G(z)`. -/
+private theorem spheroidalPsFactor_comp_neg {n m : ℕ} (hmn : m ≤ n) (t : ℝ) :
+    (fun z => spheroidalPsFactor n m t (-z)) =
+      fun z => (((-1 : ℝ) ^ (n - m) : ℝ) : ℂ) * spheroidalPsFactor n m t z := by
+  have hg₀ := spheroidalPsFactor_spec hmn t
+  have hu := (existsUnique_isSpheroidalPsFactor hmn t).unique
+    (isSpheroidalPsFactor_reflect hg₀) hg₀
+  funext z
+  have he := congrFun hu (-z)
+  simp only [neg_neg] at he
+  simpa only [ofReal_pow, ofReal_neg, ofReal_one] using he.symm
+
+/-- Parity of the normalized entire factor. -/
+private theorem normalizedPsFactor_neg {n m : ℕ} (hmn : m ≤ n) (t x : ℝ) :
+    normalizedPsFactor n m t (-x) = (-1) ^ (n - m) * normalizedPsFactor n m t x := by
+  have he := congrFun (spheroidalPsFactor_comp_neg hmn t) (x : ℂ)
+  simp only [normalizedPsFactor, ofReal_neg, he, mul_div_assoc, re_ofReal_mul]
+
+/-- Parity of the derivative of the normalized entire factor. -/
+private theorem normalizedPsFactorDeriv_neg {n m : ℕ} (hmn : m ≤ n) (t x : ℝ) :
+    normalizedPsFactorDeriv n m t (-x) = -(-1) ^ (n - m) * normalizedPsFactorDeriv n m t x := by
+  have he := congrFun (congrArg deriv (spheroidalPsFactor_comp_neg hmn t)) (x : ℂ)
+  simp only [deriv_comp_neg, deriv_const_mul_field'] at he
+  have he' : deriv (spheroidalPsFactor n m t) (-(x : ℂ)) =
+      (-(((-1 : ℝ) ^ (n - m) : ℝ) : ℂ)) * deriv (spheroidalPsFactor n m t) x := by
+    linear_combination -he
+  rw [normalizedPsFactorDeriv, normalizedPsFactorDeriv, ofReal_neg, he', mul_div_assoc,
+    ← ofReal_neg, re_ofReal_mul]
+
+/-- The normalized entire factor and its derivative are jointly continuous in `(t, x)` on
+`ℝ × (-3/2, 3/2)`: on `(-1/2, 3/2)` they are Frobenius solutions, and on `(-3/2, 1/2)` they
+are obtained from these by reflection. -/
+private theorem continuousOn_normalizedPsFactor {n m : ℕ} (hmn : m ≤ n) :
+    ContinuousOn (Function.uncurry (normalizedPsFactor n m))
+      ((univ : Set ℝ) ×ˢ Ioo (-3 / 2 : ℝ) (3 / 2)) ∧
+    ContinuousOn (Function.uncurry (normalizedPsFactorDeriv n m))
+      ((univ : Set ℝ) ×ˢ Ioo (-3 / 2 : ℝ) (3 / 2)) := by
   let L := spheroidalEigenvalue n m
-  let G := spheroidalPsFactor n m
   let s : ℝ := (-1 : ℝ) ^ (n - m)
-  let Y : ℝ → ℝ → ℝ := fun t x => (G t x / G t 1).re
-  let Y' : ℝ → ℝ → ℝ := fun t x => (deriv (G t) x / G t 1).re
-  let F (t : ℝ) := frobeniusSolution m (t : ℂ) (shiftedEigenvalue m (L t))
-  let U := Ioo (-3 / 2 : ℝ) (3 / 2)
   let Ur := Ioo (-1 / 2 : ℝ) (3 / 2)
   let Ul := Ioo (-3 / 2 : ℝ) (1 / 2)
-  have hs : s ≠ 0 := pow_ne_zero _ (by norm_num)
   have hL : Continuous L := continuous_iff_continuousAt.2
     fun t => (analyticAt_spheroidalEigenvalue hmn t).continuousAt
-  have hGen (t : ℝ) := spheroidalPsFactor_frobenius hmn t
-  have h₁ (t : ℝ) : G t 1 ≠ 0 := (hGen t).1
-  have hg (t : ℝ) : Differentiable ℂ (G t) := (spheroidalPsFactor_spec hmn t).factor.differentiable
-  have hdiff (t x : ℝ) : HasDerivAt (Y t) (Y' t x) x := by
-    have h := (((hg t) (x : ℂ)).hasDerivAt.div_const (G t 1)).real_of_complex
-    exact h
-  have hspace (x : ℝ) (hx : x ∈ Ur) : (x : ℂ) ∈ Metric.ball (1 : ℂ) (5 / 3) := by
-    rw [Metric.mem_ball, dist_eq_norm, ← ofReal_one, ← ofReal_sub, Complex.norm_real,
-      Real.norm_eq_abs]
-    exact abs_lt.2 ⟨by linarith [hx.1], by linarith [hx.2]⟩
-  have hYr (t x : ℝ) (hx : x ∈ Ur) : Y t x = frobeniusSolutionReal m t (L t) x := by
-    have he : G t x = G t 1 * F t x := (hGen t).2 (hspace x hx)
-    dsimp only [Y]
-    rw [he, mul_div_cancel_left₀ _ (h₁ t)]
-    dsimp only [F]
-    rw [frobeniusSolution_ofReal, ofReal_re]
-  have hY'r (t x : ℝ) (hx : x ∈ Ur) : Y' t x = frobeniusSolutionRealDeriv m t (L t) x := by
-    have he : G t =ᶠ[𝓝 (x : ℂ)] (fun z => G t 1 * F t z) := by
-      filter_upwards [Metric.isOpen_ball.mem_nhds (hspace x hx)] with z hz
-      exact (hGen t).2 hz
-    have hD := he.deriv_eq
-    rw [deriv_const_mul_field'] at hD
-    dsimp only [Y']
-    rw [hD, mul_div_cancel_left₀ _ (h₁ t)]
-    rfl
-  have hGneg (t : ℝ) : (fun z => G t (-z)) = fun z => (s : ℂ) * G t z := by
-    have hg₀ := spheroidalPsFactor_spec hmn t
-    have hu := (existsUnique_isSpheroidalPsFactor hmn t).unique
-      (isSpheroidalPsFactor_reflect hg₀) hg₀
-    funext z
-    have he := congrFun hu (-z)
-    change (-1 : ℂ) ^ (n - m) * G t (-(-z)) = G t (-z) at he
-    rw [neg_neg] at he
-    simpa only [s, ofReal_pow, ofReal_neg, ofReal_one] using he.symm
-  have hYneg (t x : ℝ) : Y t (-x) = s * Y t x := by
-    have he := congrFun (hGneg t) (x : ℂ)
-    change G t (-(x : ℂ)) = (s : ℂ) * G t x at he
-    simp only [Y, ofReal_neg, he, mul_div_assoc, re_ofReal_mul]
-  have hY'neg (t x : ℝ) : Y' t (-x) = -s * Y' t x := by
-    have he := congrFun (congrArg deriv (hGneg t)) (x : ℂ)
-    simp only [deriv_comp_neg, deriv_const_mul_field'] at he
-    have he' : deriv (G t) (-(x : ℂ)) = (-(s : ℂ)) * deriv (G t) x := by
-      linear_combination -he
-    dsimp only [Y']
-    rw [ofReal_neg, he', mul_div_assoc, ← ofReal_neg, re_ofReal_mul]
-  have hreflect (x : ℝ) (hx : x ∈ Ul) : -x ∈ Ur :=
-    ⟨by linarith [hx.2], by linarith [hx.1]⟩
-  have hYl (t x : ℝ) (hx : x ∈ Ul) : Y t x = s * frobeniusSolutionReal m t (L t) (-x) := by
-    rw [← hYr t (-x) (hreflect x hx), ← hYneg, neg_neg]
-  have hY'l (t x : ℝ) (hx : x ∈ Ul) : Y' t x = -s * frobeniusSolutionRealDeriv m t (L t) (-x) := by
-    rw [← hY'r t (-x) (hreflect x hx), ← hY'neg, neg_neg]
-  have hcover : ((univ : Set ℝ) ×ˢ Ur) ∪ ((univ : Set ℝ) ×ˢ Ul) = (univ : Set ℝ) ×ˢ U := by
+  have hreflect (x : ℝ) (hx : x ∈ Ul) : -x ∈ Ur := ⟨by linarith [hx.2], by linarith [hx.1]⟩
+  have hYl (t x : ℝ) (hx : x ∈ Ul) :
+      normalizedPsFactor n m t x = s * frobeniusSolutionReal m t (L t) (-x) := by
+    rw [← normalizedPsFactor_eq_frobeniusSolutionReal hmn t (hreflect x hx),
+      ← normalizedPsFactor_neg hmn, neg_neg]
+  have hY'l (t x : ℝ) (hx : x ∈ Ul) :
+      normalizedPsFactorDeriv n m t x = -s * frobeniusSolutionRealDeriv m t (L t) (-x) := by
+    rw [← normalizedPsFactorDeriv_eq_frobeniusSolutionRealDeriv hmn t (hreflect x hx),
+      ← normalizedPsFactorDeriv_neg hmn, neg_neg]
+  have hcover : ((univ : Set ℝ) ×ˢ Ur) ∪ ((univ : Set ℝ) ×ˢ Ul) =
+      (univ : Set ℝ) ×ˢ Ioo (-3 / 2 : ℝ) (3 / 2) := by
     ext ⟨t, x⟩
-    simp only [mem_union, mem_prod, mem_univ, true_and, U, Ur, Ul, mem_Ioo]
+    simp only [mem_union, mem_prod, mem_univ, true_and, Ur, Ul, mem_Ioo]
     constructor
     · rintro (h | h) <;> exact ⟨by linarith [h.1], by linarith [h.2]⟩
     · intro h
@@ -656,118 +688,157 @@ theorem ncard_zeros_spheroidalPs {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
   have hcontN : Continuous fun p : ℝ × ℝ => (p.1, L p.1, -p.2) :=
     continuous_fst.prodMk ((hL.comp continuous_fst).prodMk continuous_snd.neg)
   obtain ⟨hFc, hF'c⟩ := continuousOn_frobeniusReal_and_deriv_joint m
-  have hYc : ContinuousOn (Function.uncurry Y) (univ ×ˢ U) := by
-    rw [← hcover, continuousOn_union_iff_of_isOpen (isOpen_univ.prod isOpen_Ioo)
-      (isOpen_univ.prod isOpen_Ioo)]
-    exact ⟨(hFc.comp hcont.continuousOn hmaps).congr (fun p hp => hYr p.1 p.2 hp.2),
-      ((hFc.comp hcontN.continuousOn hmapsN).const_mul s).congr (fun p hp => hYl p.1 p.2 hp.2)⟩
-  have hY'c : ContinuousOn (Function.uncurry Y') (univ ×ˢ U) := by
-    rw [← hcover, continuousOn_union_iff_of_isOpen (isOpen_univ.prod isOpen_Ioo)
-      (isOpen_univ.prod isOpen_Ioo)]
-    exact ⟨(hF'c.comp hcont.continuousOn hmaps).congr (fun p hp => hY'r p.1 p.2 hp.2),
-      ((hF'c.comp hcontN.continuousOn hmapsN).const_mul (-s)).congr (fun p hp => hY'l p.1 p.2 hp.2)⟩
-  have hsimp (t x : ℝ) (hx : x ∈ U) (h0 : Y t x = 0) : Y' t x ≠ 0 := by
-    have hr (y : ℝ) (hy : y ∈ Ur) (h0 : Y t y = 0) : Y' t y ≠ 0 := by
-      rw [hY'r t y hy]
-      rw [hYr t y hy] at h0
-      exact frobeniusRealDeriv_ne_zero_of_frobeniusReal_eq_zero m t (L t) hy h0
-    by_cases h : 0 ≤ x
-    · exact hr x ⟨by linarith, hx.2⟩ h0
-    · have hnx : -x ∈ Ur := ⟨by linarith, by linarith [hx.1]⟩
-      have hn : Y t (-x) = 0 := by rw [hYneg, h0, mul_zero]
-      rw [hY'l t x ⟨hx.1, by linarith⟩]
-      have hd := hr (-x) hnx hn
-      rw [hY'r t _ hnx] at hd
-      exact mul_ne_zero (neg_ne_zero.mpr hs) hd
-  have hEnds (t : ℝ) : Y t (-1) ≠ 0 ∧ Y t 1 ≠ 0 := by
-    have hright : Y t 1 = 1 := by
-      rw [hYr t 1 (by norm_num [Ur]), frobeniusReal_one]
-    rw [hYneg, hright, mul_one]
-    exact ⟨hs, one_ne_zero⟩
-  have hIncl : Icc (-1 : ℝ) 1 ⊆ U := fun _ hx =>
-    ⟨by linarith [hx.1], by linarith [hx.2]⟩
-  have hn := ODE.SturmDeformation.ncard_eq_of_isPreconnected
-    (Y := Y) (Y' := Y') (Λ := univ) (U := U) isOpen_univ isOpen_Ioo hIncl hYc hY'c
-    (fun t _ x _ => hdiff t x) (fun t _ x hx => hsimp t x hx)
-    isPreconnected_univ (subset_univ (univ : Set ℝ)) (fun t _ => hEnds t) (mem_univ γ2) (mem_univ 0)
-  have hZeros (t : ℝ) : {x ∈ Ioo (-1 : ℝ) 1 | spheroidalPs n m x t = 0} =
-      {x | x ∈ Icc (-1 : ℝ) 1 ∧ Y t x = 0} := by
-    ext x
-    have hleft (hx : x ∈ Ioo (-1 : ℝ) 1) : spheroidalPs n m x t = 0 ↔ Y t x = 0 := by
-      have hp : (0 : ℝ) < 1 - x ^ 2 := by nlinarith [hx.1, hx.2]
-      have hs := spheroidalPsFactor_spec hmn t
-      have hx' : ((G t x).re : ℂ) = G t x := Complex.ext rfl (by simpa using (hs.real x).symm)
-      have h₁' : ((G t 1).re : ℂ) = G t 1 := Complex.ext rfl (by simpa using (hs.real 1).symm)
-      rw [show Y t x = (G t x).re / (G t 1).re by
-        dsimp only [Y]
-        rw [← hx', ← h₁', ← ofReal_div]
-        simp only [ofReal_re]]
-      have hnz : (G t 1).re ≠ 0 := by
-        intro h
-        apply h₁ t
-        rw [← h₁', h, ofReal_zero]
-      simp only [spheroidalPs, mul_eq_zero, div_eq_zero_iff, (Real.rpow_pos_of_pos hp _).ne',
-        hnz, false_or, or_false, G]
-    constructor
-    · rintro ⟨hx, hx₀⟩
-      exact ⟨Ioo_subset_Icc_self hx, (hleft hx).1 hx₀⟩
-    · rintro ⟨hx, hx₀⟩
-      have hv : x ∈ Ioo (-1 : ℝ) 1 := ⟨lt_of_le_of_ne hx.1 (fun h => (hEnds t).1 (h ▸ hx₀)),
-        lt_of_le_of_ne hx.2 (fun h => (hEnds t).2 (h ▸ hx₀))⟩
-      exact ⟨hv, (hleft hv).2 hx₀⟩
-  rw [hZeros γ2, hn]
-  -- At zero parameter the normalized entire factor is a Gegenbauer polynomial.
+  rw [← hcover, continuousOn_union_iff_of_isOpen (isOpen_univ.prod isOpen_Ioo)
+    (isOpen_univ.prod isOpen_Ioo), continuousOn_union_iff_of_isOpen
+    (isOpen_univ.prod isOpen_Ioo) (isOpen_univ.prod isOpen_Ioo)]
+  exact ⟨⟨(hFc.comp hcont.continuousOn hmaps).congr (fun p hp =>
+      normalizedPsFactor_eq_frobeniusSolutionReal hmn p.1 hp.2),
+    ((hFc.comp hcontN.continuousOn hmapsN).const_mul s).congr (fun p hp => hYl p.1 p.2 hp.2)⟩,
+    ⟨(hF'c.comp hcont.continuousOn hmaps).congr (fun p hp =>
+      normalizedPsFactorDeriv_eq_frobeniusSolutionRealDeriv hmn p.1 hp.2),
+    ((hF'c.comp hcontN.continuousOn hmapsN).const_mul (-s)).congr
+      (fun p hp => hY'l p.1 p.2 hp.2)⟩⟩
+
+/-- The zeros of the normalized entire factor in `(-3/2, 3/2)` are simple. -/
+private theorem normalizedPsFactorDeriv_ne_zero {n m : ℕ} (hmn : m ≤ n) (t : ℝ) {x : ℝ}
+    (hx : x ∈ Ioo (-3 / 2 : ℝ) (3 / 2)) (h0 : normalizedPsFactor n m t x = 0) :
+    normalizedPsFactorDeriv n m t x ≠ 0 := by
+  have hr (y : ℝ) (hy : y ∈ Ioo (-1 / 2 : ℝ) (3 / 2)) (h0 : normalizedPsFactor n m t y = 0) :
+      normalizedPsFactorDeriv n m t y ≠ 0 := by
+    rw [normalizedPsFactorDeriv_eq_frobeniusSolutionRealDeriv hmn t hy]
+    rw [normalizedPsFactor_eq_frobeniusSolutionReal hmn t hy] at h0
+    exact frobeniusRealDeriv_ne_zero_of_frobeniusReal_eq_zero m t _ hy h0
+  by_cases h : 0 ≤ x
+  · exact hr x ⟨by linarith, hx.2⟩ h0
+  · have hn : normalizedPsFactor n m t (-x) = 0 := by rw [normalizedPsFactor_neg hmn, h0, mul_zero]
+    have hd := hr (-x) ⟨by linarith, by linarith [hx.1]⟩ hn
+    rw [normalizedPsFactorDeriv_neg hmn] at hd
+    exact right_ne_zero_of_mul hd
+
+/-- The normalized entire factor does not vanish at the endpoints `x = ±1`. -/
+private theorem normalizedPsFactor_endpoints_ne_zero {n m : ℕ} (hmn : m ≤ n) (t : ℝ) :
+    normalizedPsFactor n m t (-1) ≠ 0 ∧ normalizedPsFactor n m t 1 ≠ 0 := by
+  have hright : normalizedPsFactor n m t 1 = 1 := by
+    rw [normalizedPsFactor_eq_frobeniusSolutionReal hmn t (by norm_num), frobeniusReal_one]
+  rw [normalizedPsFactor_neg hmn, hright, mul_one]
+  exact ⟨pow_ne_zero _ (by norm_num), one_ne_zero⟩
+
+/-- The zeros of `𝖯s^m_n(·, t)` in `(-1, 1)` are the zeros of the normalized entire factor in
+`[-1, 1]`. -/
+private theorem zeros_spheroidalPs_eq {n m : ℕ} (hmn : m ≤ n) (t : ℝ) :
+    {x ∈ Ioo (-1 : ℝ) 1 | spheroidalPs n m x t = 0} =
+      {x | x ∈ Icc (-1 : ℝ) 1 ∧ normalizedPsFactor n m t x = 0} := by
+  have hEnds := normalizedPsFactor_endpoints_ne_zero hmn t
+  ext x
+  have hleft (hx : x ∈ Ioo (-1 : ℝ) 1) :
+      spheroidalPs n m x t = 0 ↔ normalizedPsFactor n m t x = 0 := by
+    have hp : (0 : ℝ) < 1 - x ^ 2 := by nlinarith [hx.1, hx.2]
+    have hs := spheroidalPsFactor_spec hmn t
+    have hx' : ((spheroidalPsFactor n m t x).re : ℂ) = spheroidalPsFactor n m t x :=
+      Complex.ext rfl (by simpa using (hs.real x).symm)
+    have h₁' : ((spheroidalPsFactor n m t 1).re : ℂ) = spheroidalPsFactor n m t 1 :=
+      Complex.ext rfl (by simpa using (hs.real 1).symm)
+    rw [show normalizedPsFactor n m t x =
+        (spheroidalPsFactor n m t x).re / (spheroidalPsFactor n m t 1).re by
+      rw [normalizedPsFactor, ← hx', ← h₁', ← ofReal_div]
+      simp only [ofReal_re]]
+    have hnz : (spheroidalPsFactor n m t 1).re ≠ 0 := by
+      intro h
+      apply (spheroidalPsFactor_frobenius hmn t).1
+      rw [← h₁', h, ofReal_zero]
+    simp only [spheroidalPs, mul_eq_zero, div_eq_zero_iff, (Real.rpow_pos_of_pos hp _).ne',
+      hnz, false_or, or_false]
+  constructor
+  · rintro ⟨hx, hx₀⟩
+    exact ⟨Ioo_subset_Icc_self hx, (hleft hx).1 hx₀⟩
+  · rintro ⟨hx, hx₀⟩
+    have hv : x ∈ Ioo (-1 : ℝ) 1 := ⟨lt_of_le_of_ne hx.1 (fun h => hEnds.1 (h ▸ hx₀)),
+      lt_of_le_of_ne hx.2 (fun h => hEnds.2 (h ▸ hx₀))⟩
+    exact ⟨hv, (hleft hv).2 hx₀⟩
+
+/-- At `γ² = 0` the normalized entire factor vanishes in `(-3/2, 3/2)` exactly where the
+Gegenbauer polynomial `C^{(m+1/2)}_{n-m}` does. -/
+private theorem normalizedPsFactor_zero_eq_zero_iff {n m : ℕ} (hmn : m ≤ n) {x : ℝ}
+    (hx : x ∈ Ioo (-3 / 2 : ℝ) (3 / 2)) :
+    normalizedPsFactor n m 0 x = 0 ↔
+      ultrasphericalPolynomial (((m : ℝ) + 1 / 2 : ℝ) : ℂ) (n - m) x = 0 := by
   let k := n - m
   let a : ℝ := (m : ℝ) + 1 / 2
-  let P := DLMF.OrthogonalPolynomials.ultrasphericalPolynomial (a : ℂ) k
-  have ha : 0 < a := by dsimp [a]; positivity
+  let P := ultrasphericalPolynomial (a : ℂ) k
   have hac : (a : ℂ) = (m : ℂ) + 1 / 2 := by dsimp [a]; push_cast; ring
-  have hCoeff : shiftedEigenvalue m (L 0) = (k : ℂ) * ((k : ℂ) + 2 * m + 1) := by
-    dsimp only [L, shiftedEigenvalue]
+  have hCoeff : shiftedEigenvalue m (spheroidalEigenvalue n m 0) =
+      (k : ℂ) * ((k : ℂ) + 2 * m + 1) := by
+    dsimp only [shiftedEigenvalue]
     rw [spheroidalEigenvalue_gamma_zero hmn]
     push_cast
     rw [show (k : ℂ) = (n : ℂ) - m from Nat.cast_sub hmn]
     ring
-  have hYp (x : ℝ) (hx : x ∈ Ur) : Y 0 x = 0 ↔ P x = 0 := by
-    rw [hYr 0 x hx]
-    have he : (frobeniusSolutionReal m 0 (L 0) x : ℂ) = P x / P 1 := by
+  have hYp (x : ℝ) (hx : x ∈ Ioo (-1 / 2 : ℝ) (3 / 2)) :
+      normalizedPsFactor n m 0 x = 0 ↔ P x = 0 := by
+    rw [normalizedPsFactor_eq_frobeniusSolutionReal hmn 0 hx]
+    have he : (frobeniusSolutionReal m 0 (spheroidalEigenvalue n m 0) x : ℂ) = P x / P 1 := by
       rw [← frobeniusSolution_ofReal, ofReal_zero, hCoeff]
       dsimp only [P]
       rw [hac]
       exact frobeniusSolution_zero_eq_normalized_ultraspherical m k x
     have hne : P 1 ≠ 0 := by
-      have h := frobeniusSolution_zero_eq_normalized_ultraspherical m k 1
-      rw [frobeniusSolution_one, ← hac] at h
+      have h : 1 = P 1 / P 1 := by
+        have h := frobeniusSolution_zero_eq_normalized_ultraspherical m k 1
+        rwa [frobeniusSolution_one, ← hac] at h
       intro h0
-      change 1 = P 1 / P 1 at h
       rw [h0, div_zero] at h
       exact one_ne_zero h
     rw [← ofReal_eq_zero, he, div_eq_zero_iff]
     exact or_iff_left hne
-  have hPy (x : ℝ) (hx : x ∈ U) : Y 0 x = 0 ↔ P x = 0 := by
-    by_cases h : 0 ≤ x
-    · exact hYp x ⟨by linarith, hx.2⟩
-    · have hnx : -x ∈ Ur := ⟨by linarith, by linarith [hx.1]⟩
-      have hleft := hYl 0 x ⟨hx.1, by linarith⟩
-      rw [← hYr 0 (-x) hnx] at hleft
-      rw [hleft, mul_eq_zero, or_iff_right hs, hYp (-x) hnx]
-      dsimp only [P]
-      have hap : -1 / 2 < (a : ℂ).re := by rw [ofReal_re]; linarith
-      rw [ofReal_neg, DLMF.OrthogonalPolynomials.ultrasphericalPolynomial_reflection hap,
-        mul_eq_zero]
-      exact or_iff_right (pow_ne_zero _ (by norm_num))
-  obtain ⟨r, hr, hri, hroot⟩ := DLMF.OrthogonalPolynomials.ultrasphericalPolynomial_zeros_Ioo
-    (by linarith : -1 / 2 < a) ha.ne' k
-  have hSet : {x | x ∈ Icc (-1 : ℝ) 1 ∧ Y 0 x = 0} = range r := by
+  by_cases h : 0 ≤ x
+  · exact hYp x ⟨by linarith, hx.2⟩
+  · have hnx : -x ∈ Ioo (-1 / 2 : ℝ) (3 / 2) := ⟨by linarith, by linarith [hx.1]⟩
+    have hleft := normalizedPsFactor_neg hmn 0 (-x)
+    rw [neg_neg] at hleft
+    rw [hleft, mul_eq_zero, or_iff_right (pow_ne_zero _ (by norm_num)), hYp (-x) hnx]
+    dsimp only [P]
+    have hap : -1 / 2 < (a : ℂ).re := by rw [ofReal_re]; dsimp [a]; linarith
+    rw [ofReal_neg, ultrasphericalPolynomial_reflection hap, mul_eq_zero]
+    exact or_iff_right (pow_ne_zero _ (by norm_num))
+
+/-- At `γ² = 0` the normalized entire factor has exactly `n - m` zeros in `[-1, 1]`: those of the
+Gegenbauer polynomial `C^{(m+1/2)}_{n-m}`. -/
+private theorem ncard_zeros_normalizedPsFactor_zero {n m : ℕ} (hmn : m ≤ n) :
+    {x | x ∈ Icc (-1 : ℝ) 1 ∧ normalizedPsFactor n m 0 x = 0}.ncard = n - m := by
+  have ha : 0 < (m : ℝ) + 1 / 2 := by positivity
+  have hIncl : Icc (-1 : ℝ) 1 ⊆ Ioo (-3 / 2 : ℝ) (3 / 2) := fun _ hx =>
+    ⟨by linarith [hx.1], by linarith [hx.2]⟩
+  obtain ⟨r, hr, hri, hroot⟩ := ultrasphericalPolynomial_zeros_Ioo
+    (by linarith : -1 / 2 < (m : ℝ) + 1 / 2) ha.ne' (n - m)
+  have hSet : {x | x ∈ Icc (-1 : ℝ) 1 ∧ normalizedPsFactor n m 0 x = 0} = range r := by
     ext x
     constructor
     · rintro ⟨hx, hx₀⟩
-      obtain ⟨i, hi⟩ := (hroot (x : ℂ)).1 ((hPy x (hIncl hx)).1 hx₀)
+      obtain ⟨i, hi⟩ :=
+        (hroot (x : ℂ)).1 ((normalizedPsFactor_zero_eq_zero_iff hmn (hIncl hx)).1 hx₀)
       exact ⟨i, (ofReal_injective hi).symm⟩
     · rintro ⟨i, rfl⟩
       have hx := Ioo_subset_Icc_self (hri i)
-      exact ⟨hx, (hPy (r i) (hIncl hx)).2 ((hroot (r i : ℂ)).2 ⟨i, rfl⟩)⟩
+      exact ⟨hx, (normalizedPsFactor_zero_eq_zero_iff hmn (hIncl hx)).2
+        ((hroot (r i : ℂ)).2 ⟨i, rfl⟩)⟩
   rw [hSet, ncard_range_of_injective hr.injective, Nat.card_fin]
+
+/-- **Zeros** (DLMF §30.4(ii)): `𝖯s^m_n(x, γ²)` has exactly `n - m` zeros in `-1 < x < 1`. -/
+@[dlmf 30.4.ii]
+theorem ncard_zeros_spheroidalPs {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
+    {x ∈ Ioo (-1 : ℝ) 1 | spheroidalPs n m x γ2 = 0}.ncard = n - m := by
+  -- The zero count of the normalized factor is invariant under deformation of `γ²` (Sturm).
+  have hIncl : Icc (-1 : ℝ) 1 ⊆ Ioo (-3 / 2 : ℝ) (3 / 2) := fun _ hx =>
+    ⟨by linarith [hx.1], by linarith [hx.2]⟩
+  have hn := ODE.SturmDeformation.ncard_eq_of_isPreconnected
+    (Y := normalizedPsFactor n m) (Y' := normalizedPsFactorDeriv n m) (Λ := univ)
+    (U := Ioo (-3 / 2 : ℝ) (3 / 2)) isOpen_univ isOpen_Ioo hIncl
+    (continuousOn_normalizedPsFactor hmn).1 (continuousOn_normalizedPsFactor hmn).2
+    (fun t _ x _ => hasDerivAt_normalizedPsFactor hmn t x)
+    (fun t _ x hx => normalizedPsFactorDeriv_ne_zero hmn t hx) isPreconnected_univ
+    (subset_univ (univ : Set ℝ)) (fun t _ => normalizedPsFactor_endpoints_ne_zero hmn t)
+    (mem_univ γ2) (mem_univ 0)
+  rw [zeros_spheroidalPs_eq hmn γ2, hn, ncard_zeros_normalizedPsFactor_zero hmn]
 
 /-! ### Power series (§30.4(iii)) -/
 
@@ -842,6 +913,7 @@ theorem spheroidalPs_coeff_recurrence {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
     have hodd : Odd (n - m + k) := Nat.odd_iff.mpr (by omega)
     rw [hodd.neg_one_pow] at h1
     have h0 : iteratedDeriv k G 0 = 0 := by linear_combination -h1 / 2
+    -- expose the real part of the Taylor coefficient as a quotient
     show (iteratedDeriv k G 0).re / (k ! : ℝ) = 0
     rw [h0, Complex.zero_re, zero_div]
 
@@ -1035,6 +1107,7 @@ private theorem exists_spheroidalPsFactor_zero_eq_mul_ultraspherical (m j : ℕ)
   have he := congrFun hG (x : ℂ)
   rw [← hcast, ← hCP x, ← Complex.ofReal_one, ← hCP 1, ← Complex.ofReal_div,
     ← Complex.ofReal_mul] at he
+  -- unfold the normalized polynomial to the values of the entire factor
   change (G x).re = _
   rw [he, Complex.ofReal_re, Complex.ofReal_one]
   change (G 1).re * (P.eval x / P.eval 1) = ((G 1).re / P.eval 1) * P.eval x
@@ -1184,7 +1257,6 @@ private theorem orthonormal_signedAngularMode (m : ℕ) (t : ℝ) :
   · subst k
     rw [ite_eq_left (rfl : j = j)]
     let a := positiveInnerSign ⟪angularLegendreBasis m j, angularMode m t j⟫_ℝ
-    change a * (a * 1) = 1
     rw [mul_one, ← sq, ← sq_abs a, show |a| = 1 from abs_positiveInnerSign _, one_pow]
   · simp [h]
 
@@ -1260,7 +1332,6 @@ private theorem angularMode_projection_error_eq (m : ℕ) (t : ℝ) {f : ℝ →
   let X := hf.toLp f
   let P (j : ℕ) : AngularL2 := ⟪angularMode m t j, X⟫_ℝ • angularMode m t j
   let Y := ∑ j ∈ s, P j
-  change ‖X - Y‖ ^ 2 = _
   rw [← real_inner_self_eq_norm_sq, L2.inner_def, ← integral_angularMeasure]
   apply integral_congr_ae
   filter_upwards [Lp.coeFn_sub X Y, hf.coeFn_toLp, Lp.coeFn_finsetSum s P,
@@ -1302,6 +1373,7 @@ theorem tendsto_spheroidalExpansion_L2 (m : ℕ) (γ2 : ℝ) {f : ℝ → ℝ}
   have he (N : ℕ) : Finset.Icc m N = (Finset.range (N + 1 - m)).map e := by
     ext n
     simp only [Finset.mem_Icc, Finset.mem_map, Finset.mem_range]
+    -- unfold the finset membership to arithmetic for `omega`
     change (m ≤ n ∧ n ≤ N) ↔ ∃ j, j < N + 1 - m ∧ m + j = n
     constructor
     · rintro ⟨hm, hn⟩

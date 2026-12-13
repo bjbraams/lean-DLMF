@@ -103,7 +103,6 @@ theorem ExteriorGreen.isOpen_domain : IsOpen ExteriorGreen.domain :=
 
 /-- Every real `x > 1` lies in `ExteriorGreen.domain`. -/
 theorem ExteriorGreen.mem_domain {x : ℝ} (hx : 1 < x) : (x:ℂ) ∈ ExteriorGreen.domain := by
-  show (x:ℂ) - 1 ∈ slitPlane
   exact Or.inl (by simp; linarith)
 
 /-- Green's identity on `(1,∞)`: the improper integral of `f g` is given by the limits of the

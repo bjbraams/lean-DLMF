@@ -232,6 +232,163 @@ theorem sin_pi_mul_ne_zero_of_not_int {x : ℂ} (hx : ∀ k : ℤ, x ≠ (k : �
   field_simp at this
   linear_combination this
 
+/-- `x ↦ 1 - x` tends to `0` as `x → 1⁻`. -/
+private theorem tendsto_one_sub_ofReal_nhdsLT :
+    Tendsto (fun x : ℝ => (1 : ℂ) - x) (𝓝[<] 1) (𝓝 0) := by
+  have := ((show Continuous (fun x : ℝ => (1 : ℂ) - (x : ℂ)) by fun_prop).tendsto
+      (1 : ℝ)).mono_left (nhdsWithin_le_nhds (s := Set.Iio (1 : ℝ)))
+  simpa using this
+
+/-- `x ↦ 1 - x` maps `x → 0⁺` to `1 - x → 1⁻`. -/
+private theorem tendsto_one_sub_nhdsGT_zero :
+    Tendsto (fun x : ℝ => 1 - x) (𝓝[>] 0) (𝓝[<] 1) := by
+  apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
+  · have := ((show Continuous (fun x : ℝ => (1 : ℝ) - x) by fun_prop).tendsto (0 : ℝ)).mono_left
+      (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
+    simpa using this
+  · filter_upwards [self_mem_nhdsWithin] with x hx
+    simp only [Set.mem_Iio]
+    linarith [Set.mem_Ioi.mp hx]
+
+/-- If `₂F₁(a,b;c;x) = α H(1-x) + β (1-x)^{c-a-b} G(1-x)` on `(0,1)` with the two local
+solutions `H`, `G` at `1` and `Re(c-a-b) > 0`, then the limit `x → 1⁻` gives
+`α = ₂F₁(a,b;c;1)`. -/
+private theorem connection_coeff_eq_of_tendsto_one {a b c α β : ℂ} (hre : 0 < (c - a - b).re)
+    (hid : ∀ x : ℝ, 0 < x → x < 1 → ₂F₁ a b c (x : ℂ) =
+      α * ₂F₁ a b (a + b - c + 1) (1 - (x : ℂ)) +
+        β * ((1 - (x : ℂ)) ^ (c - a - b) * ₂F₁ (c - a) (c - b) (c - a - b + 1) (1 - (x : ℂ)))) :
+    α = ₂F₁ a b c 1 := by
+  have hF := tendsto_ordinaryHypergeometric_left_one hre
+  have hF1 : Tendsto (fun x : ℝ => ₂F₁ a b (a + b - c + 1) (1 - (x : ℂ))) (𝓝[<] 1) (𝓝 1) := by
+    have := (analyticAt_ordinaryHypergeometric (a := a) (b := b) (c := a + b - c + 1)
+      (by simp)).continuousAt.tendsto.comp tendsto_one_sub_ofReal_nhdsLT
+    simpa [Function.comp_def] using this
+  have hpow : Tendsto (fun x : ℝ => (1 - (x : ℂ)) ^ (c - a - b)) (𝓝[<] 1) (𝓝 0) := by
+    rw [tendsto_zero_iff_norm_tendsto_zero]
+    have hr : Tendsto (fun x : ℝ => (1 - x) ^ (c - a - b).re) (𝓝[<] 1) (𝓝 0) := by
+      have hc0 := (Real.continuousAt_rpow_const 0 (c - a - b).re (Or.inr hre.le)).tendsto
+      rw [Real.zero_rpow hre.ne'] at hc0
+      refine hc0.comp ?_
+      have := ((show Continuous (fun x : ℝ => (1 : ℝ) - x) by fun_prop).tendsto (1 : ℝ)).mono_left
+        (nhdsWithin_le_nhds (s := Set.Iio (1 : ℝ)))
+      simpa using this
+    refine hr.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with x hx
+    rw [← ofReal_one, ← ofReal_sub, norm_cpow_eq_rpow_re_of_pos (by linarith [Set.mem_Iio.mp hx])]
+  have hF2 : Tendsto (fun x : ℝ => (1 - (x : ℂ)) ^ (c - a - b) *
+      ₂F₁ (c - a) (c - b) (c - a - b + 1) (1 - (x : ℂ))) (𝓝[<] 1) (𝓝 (0 * 1)) := by
+    refine hpow.mul ?_
+    have := (analyticAt_ordinaryHypergeometric (a := c - a) (b := c - b)
+      (c := c - a - b + 1) (by simp)).continuousAt.tendsto.comp tendsto_one_sub_ofReal_nhdsLT
+    simpa [Function.comp_def] using this
+  have hR := (hF1.const_mul α).add (hF2.const_mul β)
+  rw [mul_one, zero_mul, mul_zero, add_zero] at hR
+  refine tendsto_nhds_unique (hR.congr' ?_) hF
+  filter_upwards [Ioo_mem_nhdsLT (show (0 : ℝ) < 1 by norm_num)] with x hx
+  exact (hid x hx.1 hx.2).symm
+
+/-- If `₂F₁(a,b;c;x) = α H(1-x) + β (1-x)^{c-a-b} G(1-x)` on `(0,1)` with the two local
+solutions `H`, `G` at `1` and `Re c < 1`, then the limit `x → 0⁺` gives
+`1 = α H(1) + β G(1)`. -/
+private theorem one_eq_connection_of_tendsto_zero {a b c α β : ℂ} (hre1 : c.re < 1)
+    (hid : ∀ x : ℝ, 0 < x → x < 1 → ₂F₁ a b c (x : ℂ) =
+      α * ₂F₁ a b (a + b - c + 1) (1 - (x : ℂ)) +
+        β * ((1 - (x : ℂ)) ^ (c - a - b) * ₂F₁ (c - a) (c - b) (c - a - b + 1) (1 - (x : ℂ)))) :
+    1 = α * ₂F₁ a b (a + b - c + 1) 1 + β * ₂F₁ (c - a) (c - b) (c - a - b + 1) 1 := by
+  have hre' : 0 < ((a + b - c + 1) - a - b).re := by
+    simp only [sub_re, add_re, one_re] at hre1 ⊢
+    linarith
+  have hre'' : 0 < ((c - a - b + 1) - (c - a) - (c - b)).re := by
+    simp only [sub_re, add_re, one_re] at hre1 ⊢
+    linarith
+  have hF : Tendsto (fun x : ℝ => ₂F₁ a b c (x : ℂ)) (𝓝[>] 0) (𝓝 1) := by
+    have := (analyticAt_ordinaryHypergeometric (a := a) (b := b) (c := c)
+      (by simp)).continuousAt.tendsto.comp ((continuous_ofReal.tendsto (0 : ℝ)).mono_left
+      (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ))))
+    simpa [Function.comp_def] using this
+  have hF1 : Tendsto (fun x : ℝ => ₂F₁ a b (a + b - c + 1) (1 - (x : ℂ))) (𝓝[>] 0)
+      (𝓝 (₂F₁ a b (a + b - c + 1) 1)) := by
+    have := (tendsto_ordinaryHypergeometric_left_one hre').comp tendsto_one_sub_nhdsGT_zero
+    simpa [Function.comp_def] using this
+  have hF2 : Tendsto (fun x : ℝ => (1 - (x : ℂ)) ^ (c - a - b) *
+      ₂F₁ (c - a) (c - b) (c - a - b + 1) (1 - (x : ℂ))) (𝓝[>] 0)
+      (𝓝 (1 * ₂F₁ (c - a) (c - b) (c - a - b + 1) 1)) := by
+    refine Tendsto.mul ?_ ?_
+    · have h1 := (continuousAt_cpow_const (b := c - a - b) one_mem_slitPlane).tendsto
+      rw [one_cpow] at h1
+      refine h1.comp ?_
+      have := ((show Continuous (fun x : ℝ => (1 : ℂ) - (x : ℂ)) by fun_prop).tendsto
+          (0 : ℝ)).mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
+      simpa using this
+    · have := (tendsto_ordinaryHypergeometric_left_one hre'').comp tendsto_one_sub_nhdsGT_zero
+      simpa [Function.comp_def] using this
+  have hR := (hF1.const_mul α).add (hF2.const_mul β)
+  rw [one_mul] at hR
+  refine tendsto_nhds_unique hF (hR.congr' ?_)
+  filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < 1 by norm_num)] with x hx
+  exact (hid x hx.1 hx.2).symm
+
+/-- If `x ∉ ℤ` then `x + m ∉ ℤ` for every integer `m`. -/
+private theorem add_intCast_ne_intCast {x : ℂ} (hx : ∀ k : ℤ, x ≠ (k : ℂ)) (m : ℤ) :
+    ∀ k : ℤ, x + m ≠ (k : ℂ) := fun k h => hx (k - m) (by push_cast; linear_combination h)
+
+/-- If `x ∉ ℤ` then `1 - x ∉ ℤ`. -/
+private theorem one_sub_ne_intCast {x : ℂ} (hx : ∀ k : ℤ, x ≠ (k : ℂ)) :
+    ∀ k : ℤ, 1 - x ≠ (k : ℂ) := fun k h => hx (1 - k) (by push_cast; linear_combination -h)
+
+/-- The Gauss value `₂F₁(c-a, c-b; c-a-b+1; 1)` is nonzero when no parameter is an integer. -/
+private theorem gamma_value_ne_zero {a b c : ℂ} (ha : ∀ k : ℤ, a ≠ (k : ℂ))
+    (hb : ∀ k : ℤ, b ≠ (k : ℂ)) (hc : ∀ k : ℤ, c ≠ (k : ℂ))
+    (hs : ∀ k : ℤ, c - a - b ≠ (k : ℂ)) :
+    Gamma (c - a - b + 1) * Gamma (1 - c) / (Gamma (1 - b) * Gamma (1 - a)) ≠ 0 := by
+  have hnz (x : ℂ) (hx : ∀ k : ℤ, x ≠ (k : ℂ)) : Gamma x ≠ 0 :=
+    Complex.Gamma_ne_zero (not_neg_nat_of_not_int hx)
+  have h1 : ∀ k : ℤ, c - a - b + 1 ≠ (k : ℂ) := by simpa using add_intCast_ne_intCast hs 1
+  exact div_ne_zero (mul_ne_zero (hnz _ h1) (hnz _ (one_sub_ne_intCast hc)))
+    (mul_ne_zero (hnz _ (one_sub_ne_intCast hb)) (hnz _ (one_sub_ne_intCast ha)))
+
+/-- The trigonometric identity behind 15.10.21: by Gauss's sum and the reflection formula,
+`1 = A · H(1) + B · G(1)` with the Gamma coefficients `A`, `B` of the connection formula. -/
+private theorem one_eq_gamma_connection_coeffs {a b c : ℂ} (ha : ∀ k : ℤ, a ≠ (k : ℂ))
+    (hb : ∀ k : ℤ, b ≠ (k : ℂ)) (hc : ∀ k : ℤ, c ≠ (k : ℂ)) (hca : ∀ k : ℤ, c - a ≠ (k : ℂ))
+    (hcb : ∀ k : ℤ, c - b ≠ (k : ℂ)) (hs : ∀ k : ℤ, c - a - b ≠ (k : ℂ)) :
+    1 = Gamma c * Gamma (c - a - b) / (Gamma (c - a) * Gamma (c - b)) *
+        (Gamma (a + b - c + 1) * Gamma (1 - c) / (Gamma (b - c + 1) * Gamma (a - c + 1))) +
+      Gamma c * Gamma (a + b - c) / (Gamma a * Gamma b) *
+        (Gamma (c - a - b + 1) * Gamma (1 - c) / (Gamma (1 - b) * Gamma (1 - a))) := by
+  have refl (x y : ℂ) (hxy : 1 - x = y) : Gamma x * Gamma y = π / Complex.sin (π * x) := by
+    rw [← hxy]
+    exact Complex.Gamma_mul_Gamma_one_sub x
+  have hsa := sin_pi_mul_ne_zero_of_not_int ha
+  have hsb := sin_pi_mul_ne_zero_of_not_int hb
+  have hsc := sin_pi_mul_ne_zero_of_not_int hc
+  have hsca := sin_pi_mul_ne_zero_of_not_int hca
+  have hscb := sin_pi_mul_ne_zero_of_not_int hcb
+  have hss := sin_pi_mul_ne_zero_of_not_int hs
+  have hπ : (π : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
+  have k1 : Gamma c * Gamma (c - a - b) / (Gamma (c - a) * Gamma (c - b)) *
+      (Gamma (a + b - c + 1) * Gamma (1 - c) / (Gamma (b - c + 1) * Gamma (a - c + 1))) =
+      (π / Complex.sin (π * c)) * (π / Complex.sin (π * (c - a - b))) /
+        ((π / Complex.sin (π * (c - a))) * (π / Complex.sin (π * (c - b)))) := by
+    rw [← refl c (1 - c) rfl, ← refl (c - a - b) (a + b - c + 1) (by ring),
+      ← refl (c - a) (a - c + 1) (by ring), ← refl (c - b) (b - c + 1) (by ring)]
+    ring
+  have k2 : Gamma c * Gamma (a + b - c) / (Gamma a * Gamma b) *
+      (Gamma (c - a - b + 1) * Gamma (1 - c) / (Gamma (1 - b) * Gamma (1 - a))) =
+      (π / Complex.sin (π * c)) * (π / Complex.sin (π * (a + b - c))) /
+        ((π / Complex.sin (π * a)) * (π / Complex.sin (π * b))) := by
+    rw [← refl c (1 - c) rfl, ← refl (a + b - c) (c - a - b + 1) (by ring), ← refl a (1 - a) rfl,
+      ← refl b (1 - b) rfl]
+    ring
+  have hsin5 : Complex.sin (π * (a + b - c)) = -Complex.sin (π * (c - a - b)) := by
+    rw [← Complex.sin_neg]
+    ring_nf
+  rw [k1, k2, hsin5]
+  field_simp
+  simp only [mul_sub, Complex.sin_sub, Complex.cos_sub]
+  linear_combination (-(Complex.sin (π * a) * Complex.sin (π * b))) *
+    Complex.sin_sq_add_cos_sq (π * c)
+
 /-- The connection formula 15.10.21 in a parameter region where every limit is available. -/
 theorem zero_first_connection_one_base {a b c : ℂ} (ha : ∀ k : ℤ, a ≠ (k : ℂ))
     (hb : ∀ k : ℤ, b ≠ (k : ℂ)) (hc : ∀ k : ℤ, c ≠ (k : ℂ)) (hca : ∀ k : ℤ, c - a ≠ (k : ℂ))
@@ -251,169 +408,40 @@ theorem zero_first_connection_one_base {a b c : ℂ} (ha : ∀ k : ℤ, a ≠ (k
     linear_combination h
   have hs0 : c - a - b ≠ 0 := by simpa using hs 0
   obtain ⟨α, β, hαβ⟩ := exists_connection_one hc' hC hS hs0
-  set H : ℂ → ℂ := ₂F₁ a b (a + b - c + 1) with hH
-  set G : ℂ → ℂ := ₂F₁ (c - a) (c - b) (c - a - b + 1) with hG
-  have hH0 : AnalyticAt ℂ H 0 := analyticAt_ordinaryHypergeometric (by simp)
-  have hG0 : AnalyticAt ℂ G 0 := analyticAt_ordinaryHypergeometric (by simp)
-  have hf0 : AnalyticAt ℂ (₂F₁ a b c : ℂ → ℂ) (0 : ℂ) :=
-    analyticAt_ordinaryHypergeometric (by simp)
-  have hmem : ∀ x : ℝ, 0 < x → x < 1 → (x : ℂ) ∈ connLens := by
+  have hid : ∀ x : ℝ, 0 < x → x < 1 → ₂F₁ a b c (x : ℂ) =
+      α * ₂F₁ a b (a + b - c + 1) (1 - (x : ℂ)) +
+        β * ((1 - (x : ℂ)) ^ (c - a - b) * ₂F₁ (c - a) (c - b) (c - a - b + 1) (1 - (x : ℂ))) := by
     intro x hx0 hx1
-    refine ⟨?_, ?_⟩
+    refine hαβ _ ⟨?_, ?_⟩
     · rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hx0]
       exact hx1
     · rw [← ofReal_one, ← ofReal_sub, Complex.norm_real, Real.norm_eq_abs,
         abs_of_pos (by linarith)]
       linarith
-  have hid : ∀ x : ℝ, 0 < x → x < 1 → ₂F₁ a b c (x : ℂ) =
-      α * H (1 - x) + β * ((1 - (x : ℂ)) ^ (c - a - b) * G (1 - x)) := by
-    intro x hx0 hx1
-    exact hαβ _ (hmem x hx0 hx1)
-  have hsub1 : Tendsto (fun x : ℝ => (1 : ℂ) - x) (𝓝[<] 1) (𝓝 0) := by
-    have := ((show Continuous (fun x : ℝ => (1 : ℂ) - (x : ℂ)) by fun_prop).tendsto
-        (1 : ℝ)).mono_left
-      (nhdsWithin_le_nhds (s := Set.Iio (1 : ℝ)))
-    simpa using this
-  have hsub0 : Tendsto (fun x : ℝ => 1 - x) (𝓝[>] 0) (𝓝[<] 1) := by
-    apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
-    · have := ((show Continuous (fun x : ℝ => (1 : ℝ) - x) by fun_prop).tendsto (0 : ℝ)).mono_left
-        (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
-      simpa using this
-    · filter_upwards [self_mem_nhdsWithin] with x hx
-      simp only [Set.mem_Iio]
-      linarith [Set.mem_Ioi.mp hx]
-  -- The limit `x → 1⁻`.
-  have hα : α = ₂F₁ a b c 1 := by
-    have hF := tendsto_ordinaryHypergeometric_left_one hre
-    have hF1 : Tendsto (fun x : ℝ => H (1 - x)) (𝓝[<] 1) (𝓝 1) := by
-      have := hH0.continuousAt.tendsto.comp hsub1
-      simpa [hH, Function.comp_def] using this
-    have hpow : Tendsto (fun x : ℝ => (1 - (x : ℂ)) ^ (c - a - b)) (𝓝[<] 1) (𝓝 0) := by
-      rw [tendsto_zero_iff_norm_tendsto_zero]
-      have hr : Tendsto (fun x : ℝ => (1 - x) ^ (c - a - b).re) (𝓝[<] 1) (𝓝 0) := by
-        have hc0 := (Real.continuousAt_rpow_const 0 (c - a - b).re (Or.inr hre.le)).tendsto
-        rw [Real.zero_rpow hre.ne'] at hc0
-        refine hc0.comp ?_
-        have := ((show Continuous (fun x : ℝ => (1 : ℝ) - x) by fun_prop).tendsto (1 : ℝ)).mono_left
-          (nhdsWithin_le_nhds (s := Set.Iio (1 : ℝ)))
-        simpa using this
-      refine hr.congr' ?_
-      filter_upwards [self_mem_nhdsWithin] with x hx
-      rw [← ofReal_one, ← ofReal_sub, norm_cpow_eq_rpow_re_of_pos (by linarith [Set.mem_Iio.mp hx])]
-    have hF2 : Tendsto (fun x : ℝ => (1 - (x : ℂ)) ^ (c - a - b) * G (1 - x)) (𝓝[<] 1)
-        (𝓝 (0 * 1)) := by
-      refine hpow.mul ?_
-      have := hG0.continuousAt.tendsto.comp hsub1
-      simpa [hG, Function.comp_def] using this
-    have hR := (hF1.const_mul α).add (hF2.const_mul β)
-    rw [mul_one, zero_mul, mul_zero, add_zero] at hR
-    refine tendsto_nhds_unique (hR.congr' ?_) hF
-    filter_upwards [Ioo_mem_nhdsLT (show (0 : ℝ) < 1 by norm_num)] with x hx
-    exact (hid x hx.1 hx.2).symm
-  -- The limit `x → 0⁺`.
+  have hα := connection_coeff_eq_of_tendsto_one hre hid
+  have h0 := one_eq_connection_of_tendsto_zero hre1 hid
   have hre' : 0 < ((a + b - c + 1) - a - b).re := by
     simp only [sub_re, add_re, one_re] at hre1 ⊢
     linarith
   have hre'' : 0 < ((c - a - b + 1) - (c - a) - (c - b)).re := by
     simp only [sub_re, add_re, one_re] at hre1 ⊢
     linarith
-  have h0 : 1 = α * H 1 + β * G 1 := by
-    have hF : Tendsto (fun x : ℝ => ₂F₁ a b c (x : ℂ)) (𝓝[>] 0) (𝓝 1) := by
-      have := hf0.continuousAt.tendsto.comp ((continuous_ofReal.tendsto (0 : ℝ)).mono_left
-        (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ))))
-      simpa [Function.comp_def] using this
-    have hF1 : Tendsto (fun x : ℝ => H (1 - x)) (𝓝[>] 0) (𝓝 (H 1)) := by
-      have := (tendsto_ordinaryHypergeometric_left_one hre').comp hsub0
-      simpa [hH, Function.comp_def] using this
-    have hF2 : Tendsto (fun x : ℝ => (1 - (x : ℂ)) ^ (c - a - b) * G (1 - x)) (𝓝[>] 0)
-        (𝓝 (1 * G 1)) := by
-      refine Tendsto.mul ?_ ?_
-      · have h1 := (continuousAt_cpow_const (b := c - a - b) one_mem_slitPlane).tendsto
-        rw [one_cpow] at h1
-        refine h1.comp ?_
-        have := ((show Continuous (fun x : ℝ => (1 : ℂ) - (x : ℂ)) by fun_prop).tendsto
-            (0 : ℝ)).mono_left
-          (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
-        simpa using this
-      · have := (tendsto_ordinaryHypergeometric_left_one hre'').comp hsub0
-        simpa [hG, Function.comp_def] using this
-    have hR := (hF1.const_mul α).add (hF2.const_mul β)
-    rw [one_mul] at hR
-    refine tendsto_nhds_unique hF (hR.congr' ?_)
-    filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < 1 by norm_num)] with x hx
-    exact (hid x hx.1 hx.2).symm
   -- Gauss's sums and the reflection formula.
   have hg1 := gauss_summation (a := a) (b := b) hc' hre
-  have hH1 : H 1 = Gamma (a + b - c + 1) * Gamma (1 - c) /
-      (Gamma (b - c + 1) * Gamma (a - c + 1)) := by
-    have := gauss_summation (a := a) (b := b) hC hre'
-    rw [show a + b - c + 1 - a - b = 1 - c by ring, show a + b - c + 1 - a = b - c + 1 by ring,
-      show a + b - c + 1 - b = a - c + 1 by ring] at this
-    exact this
-  have hG1 : G 1 = Gamma (c - a - b + 1) * Gamma (1 - c) / (Gamma (1 - b) * Gamma (1 - a)) := by
-    have := gauss_summation (a := c - a) (b := c - b) hS hre''
-    rw [show c - a - b + 1 - (c - a) - (c - b) = 1 - c by ring,
-      show c - a - b + 1 - (c - a) = 1 - b by ring,
-      show c - a - b + 1 - (c - b) = 1 - a by ring] at this
-    exact this
-  have refl (x y : ℂ) (hxy : 1 - x = y) : Gamma x * Gamma y = π / Complex.sin (π * x) := by
-    rw [← hxy]
-    exact Complex.Gamma_mul_Gamma_one_sub x
-  have hnz (x : ℂ) (hx : ∀ k : ℤ, x ≠ (k : ℂ)) : Gamma x ≠ 0 :=
-    Complex.Gamma_ne_zero (not_neg_nat_of_not_int hx)
-  have hshift (x : ℂ) (hx : ∀ k : ℤ, x ≠ (k : ℂ)) (m : ℤ) : ∀ k : ℤ, x + m ≠ (k : ℂ) := by
-    intro k h
-    exact hx (k - m) (by push_cast; linear_combination h)
-  have hneg (x : ℂ) (hx : ∀ k : ℤ, x ≠ (k : ℂ)) : ∀ k : ℤ, -x ≠ (k : ℂ) := by
-    intro k h
-    exact hx (-k) (by push_cast; linear_combination -h)
-  have hab : ∀ k : ℤ, a + b - c ≠ (k : ℂ) := by
-    simpa [show -(c - a - b) = a + b - c by ring] using hneg _ hs
-  have hsa := sin_pi_mul_ne_zero_of_not_int ha
-  have hsb := sin_pi_mul_ne_zero_of_not_int hb
-  have hsc := sin_pi_mul_ne_zero_of_not_int hc
-  have hsca := sin_pi_mul_ne_zero_of_not_int hca
-  have hscb := sin_pi_mul_ne_zero_of_not_int hcb
-  have hss := sin_pi_mul_ne_zero_of_not_int hs
-  have hπ : (π : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
-  have r1 := refl c (1 - c) rfl
-  have r2 := refl (c - a - b) (a + b - c + 1) (by ring)
-  have r3 := refl (c - a) (a - c + 1) (by ring)
-  have r4 := refl (c - b) (b - c + 1) (by ring)
-  have r5 := refl (a + b - c) (c - a - b + 1) (by ring)
-  have r6 := refl a (1 - a) rfl
-  have r7 := refl b (1 - b) rfl
-  have hsin5 : Complex.sin (π * (a + b - c)) = -Complex.sin (π * (c - a - b)) := by
-    rw [← Complex.sin_neg]
-    ring_nf
-  set β₀ := Gamma c * Gamma (a + b - c) / (Gamma a * Gamma b) with hβ₀
-  have hG1ne : G 1 ≠ 0 := by
-    rw [hG1]
-    have h1 : ∀ k : ℤ, c - a - b + 1 ≠ (k : ℂ) := by simpa using hshift _ hs 1
-    have h2 : ∀ k : ℤ, 1 - c ≠ (k : ℂ) := by
-      simpa [show -c + 1 = 1 - c by ring] using hshift _ (hneg _ hc) 1
-    have h3 : ∀ k : ℤ, 1 - b ≠ (k : ℂ) := by
-      simpa [show -b + 1 = 1 - b by ring] using hshift _ (hneg _ hb) 1
-    have h4 : ∀ k : ℤ, 1 - a ≠ (k : ℂ) := by
-      simpa [show -a + 1 = 1 - a by ring] using hshift _ (hneg _ ha) 1
-    exact div_ne_zero (mul_ne_zero (hnz _ h1) (hnz _ h2)) (mul_ne_zero (hnz _ h3) (hnz _ h4))
-  have k1 : α * H 1 = (π / Complex.sin (π * c)) * (π / Complex.sin (π * (c - a - b))) /
-      ((π / Complex.sin (π * (c - a))) * (π / Complex.sin (π * (c - b)))) := by
-    rw [hα, hg1, hH1, ← r1, ← r2, ← r3, ← r4]
-    ring
-  have k2 : β₀ * G 1 = (π / Complex.sin (π * c)) * (π / Complex.sin (π * (a + b - c))) /
-      ((π / Complex.sin (π * a)) * (π / Complex.sin (π * b))) := by
-    rw [hβ₀, hG1, ← r1, ← r5, ← r6, ← r7]
-    ring
-  have htrig : 1 = α * H 1 + β₀ * G 1 := by
-    rw [k1, k2, hsin5]
-    field_simp
-    simp only [mul_sub, Complex.sin_sub, Complex.cos_sub]
-    linear_combination (-(Complex.sin (π * a) * Complex.sin (π * b))) *
-      Complex.sin_sq_add_cos_sq (π * c)
-  have hβ : β = β₀ := by
-    have : (β - β₀) * G 1 = 0 := by linear_combination htrig - h0
-    exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_right hG1ne)
+  have hH1 := gauss_summation (a := a) (b := b) hC hre'
+  rw [show a + b - c + 1 - a - b = 1 - c by ring, show a + b - c + 1 - a = b - c + 1 by ring,
+    show a + b - c + 1 - b = a - c + 1 by ring] at hH1
+  have hG1 := gauss_summation (a := c - a) (b := c - b) hS hre''
+  rw [show c - a - b + 1 - (c - a) - (c - b) = 1 - c by ring,
+    show c - a - b + 1 - (c - a) = 1 - b by ring,
+    show c - a - b + 1 - (c - b) = 1 - a by ring] at hG1
+  rw [hα, hg1, hH1, hG1] at h0
+  have htrig := one_eq_gamma_connection_coeffs ha hb hc hca hcb hs
+  have hβ : β = Gamma c * Gamma (a + b - c) / (Gamma a * Gamma b) := by
+    have : (β - Gamma c * Gamma (a + b - c) / (Gamma a * Gamma b)) *
+        (Gamma (c - a - b + 1) * Gamma (1 - c) / (Gamma (1 - b) * Gamma (1 - a))) = 0 := by
+      linear_combination htrig - h0
+    exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_right (gamma_value_ne_zero ha hb hc hs))
   rw [hαβ z hz, hα, hg1, hβ]
 
 /-- Left side of the regularized form of 15.10.21, entire in each parameter. -/

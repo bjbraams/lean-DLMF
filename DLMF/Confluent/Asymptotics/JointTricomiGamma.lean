@@ -121,7 +121,6 @@ private theorem kummerU_eq_gamma_average {ν b : ℝ} (hν : 0 < ν) (hb : 0 < b
     dsimp only [c]
     rw [ofReal_div, div_mul_cancel₀ _ (ofReal_ne_zero.mpr hr.ne')]
   rw [kummerU_eq_rotated_of_re_pos (by simpa only [ofReal_re] using mul_pos hν hb) hα hz hze]
-  change _ * (e * ∫ r : ℝ in Ioi 0, F r) = _
   have hSub := integral_comp_mul_left_Ioi' F 0 hc
   rw [mul_zero, real_smul] at hSub
   rw [← hSub]
@@ -385,7 +384,6 @@ private def truncatedAmplitude (ν : ℝ) (z : ℂ) (b t : ℝ) : ℂ :=
 /-- The leading amplitude is analytic near the mean. -/
 private theorem analyticAt_leadingAmplitude (ν : ℝ) (z : ℂ) :
     AnalyticAt ℂ (leadingAmplitude ν z) 1 := by
-  change AnalyticAt ℂ (fun t => exp ((1 - (ν : ℂ)) * z / t)) 1
   exact (analyticAt_const.fun_div analyticAt_id one_ne_zero).cexp
 
 /-- The first amplitude correction is analytic near the mean. -/
@@ -895,7 +893,6 @@ private theorem isBigO_integral_amplitude_sub_truncatedAmplitude {ν : ℝ} (hν
     simp only [E, Pi.add_apply, ← mul_add, sub_add_cancel]
   rw [← integral_sub hA hP]
   simp only [← mul_sub]
-  change ‖∫ t : ℝ in Ioi 0, E t‖ ≤ _
   rw [norm_pow, norm_inv, norm_real, Real.norm_of_nonneg hb₀.le]
   refine (norm_integral_le_integral_norm E).trans ((integral_mono_ae hE.norm hG he_bound).trans ?_)
   have hI₀ : (∫ t : ℝ in Ioi 0, density b t) = 1 := by

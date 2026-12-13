@@ -314,7 +314,6 @@ private theorem cleared_eq_of_summable {a b q z : ℂ} (hq : ‖q‖ < 1)
     · exact Or.inr ⟨m, fun n hn _ => hm n hn⟩
   have hE0 : 0 ∈ E := Or.inl (by simp)
   have hEz : z ∈ E := by
-    change ‖z * q‖ < 1 ∨ T
     by_cases h : ‖z * q‖ < 1
     · exact Or.inl h
     · exact Or.inr (eventually_upper_eq_zero hQ hQ hJ (le_of_not_gt h) hR)

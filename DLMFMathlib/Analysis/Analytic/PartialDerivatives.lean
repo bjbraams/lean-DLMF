@@ -80,7 +80,6 @@ theorem AnalyticAt.isInvertible_fderiv_inr_of_deriv_ne_zero {𝕜 : Type*} [Nont
 theorem HasDerivAt.re_ofReal {x : ℝ} {S : ℂ → ℂ} {d : ℂ}
     (hS : HasDerivAt S d (x : ℂ)) : HasDerivAt (fun u : ℝ => (S (u : ℂ)).re) d.re x := by
   have h := Complex.reCLM.hasFDerivAt.comp_hasDerivAt x hS.comp_ofReal
-  change HasDerivAt (fun u : ℝ => (S (u : ℂ)).re) d.re x at h
   exact h
 
 /-- Derivatives of the real part of an analytic function restricted to the real axis. -/

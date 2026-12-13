@@ -99,7 +99,6 @@ private lemma circleMap_image_Icc_period (s : ℝ) :
     circleMap 0 1 '' Icc s (s + 2 * π) = sphere (0 : ℂ) 1 := by
   apply le_antisymm
   · intro z hz
-    change ∃ t ∈ Icc s (s + 2 * π), circleMap 0 1 t = z at hz
     obtain ⟨t, _, rfl⟩ := hz
     exact circleMap_mem_sphere _ zero_le_one _
   · intro z hz
@@ -108,7 +107,6 @@ private lemma circleMap_image_Icc_period (s : ℝ) :
       rwa [mem_sphere_zero_iff_norm, norm_div, hs, div_one, ← mem_sphere_zero_iff_norm]
     have hq' : z / circleMap 0 1 s ∈ circleMap 0 1 '' Ioc 0 (2 * π) := by
       simpa only [image_circleMap_Ioc, abs_one] using hq
-    change ∃ t ∈ Ioc 0 (2 * π), circleMap 0 1 t = z / circleMap 0 1 s at hq'
     obtain ⟨t, ht, he⟩ := hq'
     refine ⟨t + s, ⟨by linarith [ht.1], by linarith [ht.2]⟩, ?_⟩
     rw [circleMap_rotate, he, div_mul_cancel₀ _ (norm_ne_zero_iff.mp (by rw [hs]; norm_num))]
@@ -150,7 +148,6 @@ private lemma norm_radial_chord_le {g : ℂ → ℂ} (hg : DiffContOnCl ℂ g (b
   rw [← intervalIntegral.integral_sub ((hcont u₂).intervalIntegrable _ _)
     ((hcont u₁).intervalIntegrable _ _)]
   simp_rw [← smul_sub]
-  change ‖∫ t in 0..2 * π, K t • (f (t + u₂) - f (t + u₁))‖ ≤ _
   have hnorm : (fun t => ‖K t • (f (t + u₂) - f (t + u₁))‖) =
       fun t => K t * ‖f (t + u₂) - f (t + u₁)‖ :=
     funext fun t => by rw [norm_smul, Real.norm_of_nonneg (hKpos t)]

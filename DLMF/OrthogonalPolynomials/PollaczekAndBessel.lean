@@ -580,7 +580,6 @@ theorem bessel_product_integral_of_le {a : ℝ} (m n : ℕ) (hnm : n ≤ m) (ha 
                                   exact_mod_cast (Nat.le_of_lt_succ
                                     (Finset.mem_range.mp hk)).trans hnm
       linarith)
-  change (∫ x : ℝ in Ioi 0, besselPolynomial a m x * besselPolynomial a n x * W x) = _
   rw [heq, integral_finsetSum _ fun k hk => (hM k hk).1.const_mul _]
   simp only [integral_const_mul]
   rw [Finset.sum_congr rfl (g := fun k =>

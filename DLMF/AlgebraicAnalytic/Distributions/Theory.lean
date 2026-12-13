@@ -544,7 +544,6 @@ theorem fourierTransformTempered_one :
   have hF : ∫ t : ℝ, (𝓕⁻ φ) t = φ 0 := by
     have h := congrArg (fun ψ : 𝓢(ℝ, ℂ) => ψ 0)
       (FourierTransform.fourier_fourierInv_eq (F := 𝓢(ℝ, ℂ)) φ)
-    change (𝓕 (𝓕⁻ φ : 𝓢(ℝ, ℂ)) : 𝓢(ℝ, ℂ)) 0 = φ 0 at h
     rw [SchwartzMap.fourier_coe, Real.fourier_eq] at h
     simpa using h
   change (∫ t : ℝ, fourierTransformSchwartz φ t) =

@@ -330,6 +330,155 @@ private lemma threeClearedTerm_one {b c d q : ℂ} (hq : ‖q‖ < 1) (k : ℕ)
     rw [show 1 - q^(2*(k+1)) = (1 - q*q^k) * (1 + q^(k+1)) by ring]
     field_simp
 
+/-- `√a → 1` as `a → 1` with `a ≠ 1`, and `√a ≠ 1` there. -/
+private lemma tendsto_sqrt_nhdsNE_one : Tendsto Complex.sqrt (𝓝[≠] 1) (𝓝[≠] 1) := by
+  have hsq : ∀ x : ℂ, (Complex.sqrt x)^2 = x := fun x => by
+    rw [Complex.sqrt, ← Complex.cpow_nat_mul]; norm_num
+  have hc1 : ContinuousAt Complex.sqrt 1 := by
+    unfold Complex.sqrt; exact continuousAt_cpow_const (by simp)
+  refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
+  · have := hc1.tendsto.mono_left (nhdsWithin_le_nhds (s := {1}ᶜ))
+    rwa [Complex.sqrt_one] at this
+  · filter_upwards [self_mem_nhdsWithin] with a (ha : a ≠ 1)
+    intro h
+    apply ha
+    rw [← hsq a, show Complex.sqrt a = 1 from h, one_pow]
+
+/-- `-√a → -1` as `a → 1`. -/
+private lemma tendsto_neg_sqrt_nhds_one : Tendsto (fun a => -Complex.sqrt a) (𝓝 1) (𝓝 (-1)) := by
+  have hc1 : ContinuousAt Complex.sqrt 1 := by
+    unfold Complex.sqrt; exact continuousAt_cpow_const (by simp)
+  have := hc1.tendsto.neg
+  rwa [Complex.sqrt_one] at this
+
+/-- For `‖q‖ < 1`, `-qʲ ≠ 1` for every `j`. -/
+private lemma neg_one_mul_pow_ne_one {q : ℂ} (hq : ‖q‖ < 1) (j : ℕ) : -1*q^j ≠ 1 := by
+  intro h
+  rcases j with _ | j
+  · norm_num at h
+  · have h1 : ‖q^(j+1)‖ = 1 := by
+      rw [show q^(j+1) = -1 by linear_combination -h, norm_neg, norm_one]
+    rw [norm_pow] at h1
+    exact absurd h1 (pow_lt_one₀ (norm_nonneg q) hq (Nat.succ_ne_zero j)).ne
+
+/-- Near `a = 1`, `a ≠ 1`, the cleared series is given by the very-well-poised `₆φ₅` sum
+`six_phi_five_sum`, times the cleared denominators. -/
+private lemma eventually_tsum_threeClearedTerm {b c d q : ℂ} (hq : ‖q‖ < 1)
+    (hz : ‖q‖ < ‖b*c*d‖) (hB : ∀ j : ℕ, q/b*q^j ≠ 1) (hC : ∀ j : ℕ, q/c*q^j ≠ 1)
+    (hD : ∀ j : ℕ, q/d*q^j ≠ 1) :
+    ∀ᶠ a in 𝓝[≠] (1:ℂ), ∑' k, threeClearedTerm b c d q a k =
+      qPochhammerListInf [a*q, a*q/(b*c), a*q/(b*d), a*q/(c*d)] q /
+        qPochhammerInf (a*q/(b*c*d)) q := by
+  have hregI : ∀ x : ℂ, (∀ j : ℕ, x*q^j ≠ 1) → qPochhammerInf x q ≠ 0 :=
+    fun x hx => qPochhammerInf_ne_zero hq (fun j h => hx j (sub_eq_zero.mp h).symm)
+  have hregk : ∀ x : ℂ, (∀ j : ℕ, x*q^j ≠ 1) → ∀ k, qPochhammer x q k ≠ 0 :=
+    fun x hx k => qPochhammer_ne_zero_of_factors hq (fun j h => hx j (sub_eq_zero.mp h).symm) k
+  have e2 : ∀ᶠ a in 𝓝 (1:ℂ), ‖a*q‖ < ‖b*c*d‖ :=
+    ((by fun_prop : Continuous fun a : ℂ => ‖a*q‖).tendsto 1).eventually
+      (gt_mem_nhds (by rw [one_mul]; exact hz))
+  have e3 := tendsto_sqrt_nhdsNE_one.eventually (eventually_mul_pow_ne_one_nhdsNE hq 1)
+  have e4 := tendsto_neg_sqrt_nhds_one.eventually
+    (eventually_mul_pow_ne_one_nhds hq (neg_one_mul_pow_ne_one hq))
+  have e5 : ∀ᶠ a in 𝓝 (1:ℂ), ∀ j : ℕ, a*q/b*q^j ≠ 1 :=
+    ((by fun_prop : Continuous fun a : ℂ => a*q/b).tendsto 1).eventually
+      (eventually_mul_pow_ne_one_nhds hq (by rw [one_mul]; exact hB))
+  have e6 : ∀ᶠ a in 𝓝 (1:ℂ), ∀ j : ℕ, a*q/c*q^j ≠ 1 :=
+    ((by fun_prop : Continuous fun a : ℂ => a*q/c).tendsto 1).eventually
+      (eventually_mul_pow_ne_one_nhds hq (by rw [one_mul]; exact hC))
+  have e7 : ∀ᶠ a in 𝓝 (1:ℂ), ∀ j : ℕ, a*q/d*q^j ≠ 1 :=
+    ((by fun_prop : Continuous fun a : ℂ => a*q/d).tendsto 1).eventually
+      (eventually_mul_pow_ne_one_nhds hq (by rw [one_mul]; exact hD))
+  filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds e2, e3, nhdsWithin_le_nhds e4,
+    nhdsWithin_le_nhds e5, nhdsWithin_le_nhds e6, nhdsWithin_le_nhds e7]
+    with a (h1 : a ≠ 1) h2 h3 h4 h5 h6 h7
+  have hd6 : QDenominatorRegular [Complex.sqrt a,-Complex.sqrt a,a*q/b,a*q/c,a*q/d] q := by
+    intro x hx
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+    rcases hx with rfl | rfl | rfl | rfl | rfl
+    · exact h3
+    · exact h4
+    · exact h5
+    · exact h6
+    · exact h7
+  rw [tsum_congr fun k => threeClearedTerm_eq hq k h1
+    (mul_ne_zero (hregk _ h3 k) (hregk _ h4 k)) (hregk _ h5 k) (hregk _ h6 k) (hregk _ h7 k),
+    tsum_mul_left]
+  change threeDen b c d q a * qPhi _ _ q _ = _
+  rw [six_phi_five_sum hq h2 hd6]
+  unfold threeDen
+  simp only [qPochhammerListInf, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
+    mul_one]
+  have f5 := hregI _ h5
+  have f6 := hregI _ h6
+  have f7 := hregI _ h7
+  field_simp
+
+/-- The limit `a → 1` of the `₆φ₅` sum: the cleared series at `a = 1` equals the product
+ratio at `a = 1`. -/
+private lemma tsum_threeClearedTerm_one {b c d q : ℂ} (hq : ‖q‖ < 1) (hb : b ≠ 0) (hc : c ≠ 0)
+    (hd : d ≠ 0) (hz : ‖q‖ < ‖b*c*d‖) (hB : ∀ j : ℕ, q/b*q^j ≠ 1)
+    (hC : ∀ j : ℕ, q/c*q^j ≠ 1) (hD : ∀ j : ℕ, q/d*q^j ≠ 1) :
+    ∑' k, threeClearedTerm b c d q 1 k =
+      qPochhammerListInf [1*q, 1*q/(b*c), 1*q/(b*d), 1*q/(c*d)] q /
+        qPochhammerInf (1*q/(b*c*d)) q := by
+  have hz1 : ‖q/(b*c*d)‖ < 1 := by
+    rw [norm_div, div_lt_one (norm_pos_iff.mpr (mul_ne_zero (mul_ne_zero hb hc) hd))]; exact hz
+  obtain ⟨δ, hδ, M, ρ, hρ0, hρ1, hbound⟩ := threeCleared_bound hq hb hc hd hz
+  have hcI : Continuous fun x => qPochhammerInf x q :=
+    continuousOn_univ.mp (qPochhammerInf_analytic hq).continuousOn
+  have hcL : ContinuousAt (fun a => ∑' k, threeClearedTerm b c d q a k) 1 := by
+    refine (continuousOn_tsum (fun k => Continuous.continuousOn ?_)
+      ((summable_geometric_of_lt_one hρ0 hρ1).mul_left M)
+      (fun k a ha => hbound a ha k)).continuousAt (Metric.closedBall_mem_nhds 1 hδ)
+    have hU : Continuous fun a => DLMF.QSeries.Bailey.unitD a q k := by
+      rcases k with _ | k
+      · simp only [DLMF.QSeries.Bailey.unitD]; exact continuous_const
+      · simp only [DLMF.QSeries.Bailey.unitD]
+        exact ((continuous_qPochhammer q k).comp (continuous_id.mul continuous_const)).mul
+          (by fun_prop)
+    unfold threeClearedTerm
+    exact (((((hU.mul continuous_const).mul continuous_const).mul continuous_const).mul
+      (hcI.comp (by fun_prop))).mul (hcI.comp (by fun_prop))).mul (hcI.comp (by fun_prop))
+      |>.div_const _ |>.mul (by fun_prop)
+  have hcR : ContinuousAt (fun a : ℂ => qPochhammerListInf [a*q, a*q/(b*c), a*q/(b*d),
+      a*q/(c*d)] q / qPochhammerInf (a*q/(b*c*d)) q) 1 := by
+    simp only [qPochhammerListInf, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
+      mul_one]
+    refine ContinuousAt.div (Continuous.continuousAt ?_) (hcI.comp (by fun_prop)).continuousAt
+      (by rw [one_mul]; exact qPochhammerInf_ne_zero_of_norm_lt_one hz1 hq)
+    exact (hcI.comp (by fun_prop)).mul ((hcI.comp (by fun_prop)).mul ((hcI.comp
+      (by fun_prop)).mul (hcI.comp (by fun_prop))))
+  exact tendsto_nhds_unique (hcL.tendsto.mono_left nhdsWithin_le_nhds)
+    ((hcR.tendsto.mono_left nhdsWithin_le_nhds).congr'
+      ((eventually_tsum_threeClearedTerm hq hz hB hC hD).mono fun a h => h.symm))
+
+/-- If `u k = (1 + qᵏ) t k` for `k ≥ 1` and `u 0 = t 0`, with `‖q‖ < 1` and `u` summable,
+then `∑ u = ∑ t + ∑ q^{k+1} t (k+1)` (both series converging). -/
+private lemma tsum_one_add_pow_mul_eq {q : ℂ} (hq : ‖q‖ < 1) {t : ℕ → ℂ}
+    (hu : Summable fun k => (if k = 0 then 1 else 1 + q^k) * t k) :
+    ∑' k, (if k = 0 then 1 else 1 + q^k) * t k = ∑' k, t k + ∑' k, q^(k+1) * t (k+1) := by
+  have h1q : 0 < 1 - ‖q‖ := by linarith
+  have htsum : Summable t := by
+    refine Summable.of_norm_bounded (hu.norm.div_const (1 - ‖q‖)) fun k => ?_
+    rw [le_div_iff₀ h1q]
+    rcases k with _ | k
+    · simp only [ite_true, one_mul]
+      nlinarith [norm_nonneg (t 0), norm_nonneg q]
+    · simp only [Nat.succ_ne_zero, ite_false, norm_mul]
+      have h1 := norm_sub_norm_le (1:ℂ) (-(q^(k+1)))
+      rw [norm_one, norm_neg, sub_neg_eq_add, norm_pow] at h1
+      have h2 : ‖q‖^(k+1) ≤ ‖q‖ := pow_le_of_le_one (norm_nonneg q) hq.le (Nat.succ_ne_zero k)
+      nlinarith [norm_nonneg (t (k+1))]
+  have ht1 : Summable fun k => t (k+1) := (summable_nat_add_iff 1).mpr htsum
+  have hsq' : Summable fun k => q^(k+1) * t (k+1) :=
+    Summable.of_norm_bounded ht1.norm fun k => by
+      rw [norm_mul, norm_pow]
+      exact mul_le_of_le_one_left (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) hq.le)
+  rw [hu.tsum_eq_zero_add, htsum.tsum_eq_zero_add, add_assoc, ← ht1.tsum_add hsq']
+  simp only [ite_true, one_mul, Nat.succ_ne_zero, ite_false]
+  congr 1
+  exact tsum_congr fun k => by ring
+
 /-- The `3ψ3` summation at argument `q/(bcd)` (DLMF 17.8.E5). -/
 @[dlmf 17.8.E5]
 theorem bilateral_three_sum {b c d q : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hz : ‖q‖<‖b*c*d‖)
@@ -373,133 +522,20 @@ theorem bilateral_three_sum {b c d q : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hz :
     ring
   rw [hsplit, tsum_congr hpos, tsum_congr hneg]
   -- the `₆φ₅` sum in the limit `a → 1`
+  have hlim := tsum_threeClearedTerm_one hq hb hc hd hz hB hC hD
   obtain ⟨δ, hδ, M, ρ, hρ0, hρ1, hbound⟩ := threeCleared_bound hq hb hc hd hz
-  have hcI : Continuous fun x => qPochhammerInf x q :=
-    continuousOn_univ.mp (qPochhammerInf_analytic hq).continuousOn
-  have hcL : ContinuousAt (fun a => ∑' k, threeClearedTerm b c d q a k) 1 := by
-    refine (continuousOn_tsum (fun k => Continuous.continuousOn ?_)
-      ((summable_geometric_of_lt_one hρ0 hρ1).mul_left M)
-      (fun k a ha => hbound a ha k)).continuousAt (Metric.closedBall_mem_nhds 1 hδ)
-    have hU : Continuous fun a => DLMF.QSeries.Bailey.unitD a q k := by
-      rcases k with _ | k
-      · simp only [DLMF.QSeries.Bailey.unitD]; exact continuous_const
-      · simp only [DLMF.QSeries.Bailey.unitD]
-        exact ((continuous_qPochhammer q k).comp (continuous_id.mul continuous_const)).mul
-          (by fun_prop)
-    unfold threeClearedTerm
-    exact (((((hU.mul continuous_const).mul continuous_const).mul continuous_const).mul
-      (hcI.comp (by fun_prop))).mul (hcI.comp (by fun_prop))).mul (hcI.comp (by fun_prop))
-      |>.div_const _ |>.mul (by fun_prop)
-  have hcR : ContinuousAt (fun a : ℂ => qPochhammerListInf [a*q, a*q/(b*c), a*q/(b*d),
-      a*q/(c*d)] q / qPochhammerInf (a*q/(b*c*d)) q) 1 := by
-    simp only [qPochhammerListInf, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
-      mul_one]
-    refine ContinuousAt.div (Continuous.continuousAt ?_) (hcI.comp (by fun_prop)).continuousAt
-      (by rw [one_mul]; exact qPochhammerInf_ne_zero_of_norm_lt_one hz1 hq)
-    exact (hcI.comp (by fun_prop)).mul ((hcI.comp (by fun_prop)).mul ((hcI.comp
-      (by fun_prop)).mul (hcI.comp (by fun_prop))))
-  have hsq : ∀ x : ℂ, (Complex.sqrt x)^2 = x := fun x => by
-    rw [Complex.sqrt, ← Complex.cpow_nat_mul]; norm_num
-  have hsqrt : Tendsto Complex.sqrt (𝓝[≠] 1) (𝓝[≠] 1) := by
-    have hc1 : ContinuousAt Complex.sqrt 1 := by
-      unfold Complex.sqrt; exact continuousAt_cpow_const (by simp)
-    refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
-    · have := hc1.tendsto.mono_left (nhdsWithin_le_nhds (s := {1}ᶜ))
-      rwa [Complex.sqrt_one] at this
-    · filter_upwards [self_mem_nhdsWithin] with a (ha : a ≠ 1)
-      intro h
-      apply ha
-      rw [← hsq a, show Complex.sqrt a = 1 from h, one_pow]
-  have hsqrt' : Tendsto (fun a => -Complex.sqrt a) (𝓝 1) (𝓝 (-1)) := by
-    have hc1 : ContinuousAt Complex.sqrt 1 := by
-      unfold Complex.sqrt; exact continuousAt_cpow_const (by simp)
-    have := hc1.tendsto.neg
-    rwa [Complex.sqrt_one] at this
-  have hm1 : ∀ j : ℕ, -1*q^j ≠ 1 := by
-    intro j h
-    rcases j with _ | j
-    · norm_num at h
-    · have h1 : ‖q^(j+1)‖ = 1 := by
-        rw [show q^(j+1) = -1 by linear_combination -h, norm_neg, norm_one]
-      rw [norm_pow] at h1
-      exact absurd h1 (pow_lt_one₀ (norm_nonneg q) hq (Nat.succ_ne_zero j)).ne
-  have hev : ∀ᶠ a in 𝓝[≠] (1:ℂ), ∑' k, threeClearedTerm b c d q a k =
-      qPochhammerListInf [a*q, a*q/(b*c), a*q/(b*d), a*q/(c*d)] q /
-        qPochhammerInf (a*q/(b*c*d)) q := by
-    have e2 : ∀ᶠ a in 𝓝 (1:ℂ), ‖a*q‖ < ‖b*c*d‖ :=
-      ((by fun_prop : Continuous fun a : ℂ => ‖a*q‖).tendsto 1).eventually
-        (gt_mem_nhds (by rw [one_mul]; exact hz))
-    have e3 := hsqrt.eventually (eventually_mul_pow_ne_one_nhdsNE hq 1)
-    have e4 := hsqrt'.eventually (eventually_mul_pow_ne_one_nhds hq hm1)
-    have e5 : ∀ᶠ a in 𝓝 (1:ℂ), ∀ j : ℕ, a*q/b*q^j ≠ 1 :=
-      ((by fun_prop : Continuous fun a : ℂ => a*q/b).tendsto 1).eventually
-        (eventually_mul_pow_ne_one_nhds hq (by rw [one_mul]; exact hB))
-    have e6 : ∀ᶠ a in 𝓝 (1:ℂ), ∀ j : ℕ, a*q/c*q^j ≠ 1 :=
-      ((by fun_prop : Continuous fun a : ℂ => a*q/c).tendsto 1).eventually
-        (eventually_mul_pow_ne_one_nhds hq (by rw [one_mul]; exact hC))
-    have e7 : ∀ᶠ a in 𝓝 (1:ℂ), ∀ j : ℕ, a*q/d*q^j ≠ 1 :=
-      ((by fun_prop : Continuous fun a : ℂ => a*q/d).tendsto 1).eventually
-        (eventually_mul_pow_ne_one_nhds hq (by rw [one_mul]; exact hD))
-    filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds e2, e3, nhdsWithin_le_nhds e4,
-      nhdsWithin_le_nhds e5, nhdsWithin_le_nhds e6, nhdsWithin_le_nhds e7]
-      with a (h1 : a ≠ 1) h2 h3 h4 h5 h6 h7
-    have hd6 : QDenominatorRegular [Complex.sqrt a,-Complex.sqrt a,a*q/b,a*q/c,a*q/d] q := by
-      intro x hx
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-      rcases hx with rfl | rfl | rfl | rfl | rfl
-      · exact h3
-      · exact h4
-      · exact h5
-      · exact h6
-      · exact h7
-    rw [tsum_congr fun k => threeClearedTerm_eq hq k h1
-      (mul_ne_zero (hregk _ h3 k) (hregk _ h4 k)) (hregk _ h5 k) (hregk _ h6 k) (hregk _ h7 k),
-      tsum_mul_left]
-    change threeDen b c d q a * qPhi _ _ q _ = _
-    rw [six_phi_five_sum hq h2 hd6]
-    unfold threeDen
-    simp only [qPochhammerListInf, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
-      mul_one]
-    have f5 := hregI _ h5
-    have f6 := hregI _ h6
-    have f7 := hregI _ h7
-    field_simp
-  have hlim := tendsto_nhds_unique (hcL.tendsto.mono_left nhdsWithin_le_nhds)
-    ((hcR.tendsto.mono_left nhdsWithin_le_nhds).congr' (hev.mono fun a h => h.symm))
   have hsumm1 : Summable (threeClearedTerm b c d q 1) :=
     Summable.of_norm_bounded ((summable_geometric_of_lt_one hρ0 hρ1).mul_left M)
       (hbound 1 (Metric.mem_closedBall_self hδ.le))
-  set u : ℕ → ℂ := fun k => (if k = 0 then 1 else 1 + q^k) * t k with hu_def
-  have hTu : ∀ k, threeClearedTerm b c d q 1 k = threeDen b c d q 1 * u k := fun k =>
+  have hTu : ∀ k, threeClearedTerm b c d q 1 k =
+      threeDen b c d q 1 * ((if k = 0 then 1 else 1 + q^k) * t k) := fun k =>
     threeClearedTerm_one hq k (hregk _ hB k) (hregk _ hC k) (hregk _ hD k)
   have hD1 : threeDen b c d q 1 ≠ 0 := by
     unfold threeDen; simp only [one_mul]
     exact mul_ne_zero (mul_ne_zero (hregI _ hB) (hregI _ hC)) (hregI _ hD)
-  have hu : Summable u := (hsumm1.div_const (threeDen b c d q 1)).congr fun k => by
-    rw [hTu]; field_simp
-  have h1q : 0 < 1 - ‖q‖ := by linarith
-  have htsum : Summable t := by
-    refine Summable.of_norm_bounded (hu.norm.div_const (1 - ‖q‖)) fun k => ?_
-    rw [le_div_iff₀ h1q]
-    rcases k with _ | k
-    · simp only [hu_def, ite_true, one_mul]
-      nlinarith [norm_nonneg (t 0), norm_nonneg q]
-    · simp only [hu_def, Nat.succ_ne_zero, ite_false, norm_mul]
-      have h1 := norm_sub_norm_le (1:ℂ) (-(q^(k+1)))
-      rw [norm_one, norm_neg, sub_neg_eq_add, norm_pow] at h1
-      have h2 : ‖q‖^(k+1) ≤ ‖q‖ := pow_le_of_le_one (norm_nonneg q) hq.le (Nat.succ_ne_zero k)
-      nlinarith [norm_nonneg (t (k+1))]
-  have ht1 : Summable fun k => t (k+1) := (summable_nat_add_iff 1).mpr htsum
-  have hsq' : Summable fun k => q^(k+1) * t (k+1) :=
-    Summable.of_norm_bounded ht1.norm fun k => by
-      rw [norm_mul, norm_pow]
-      exact mul_le_of_le_one_left (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) hq.le)
-  have key : ∑' k, u k = ∑' k, t k + ∑' k, q^(k+1) * t (k+1) := by
-    rw [hu.tsum_eq_zero_add, htsum.tsum_eq_zero_add, add_assoc, ← ht1.tsum_add hsq']
-    simp only [hu_def, ite_true, one_mul, Nat.succ_ne_zero, ite_false]
-    congr 1
-    exact tsum_congr fun k => by ring
-  rw [tsum_congr hTu, tsum_mul_left, key] at hlim
+  have hu : Summable fun k => (if k = 0 then 1 else 1 + q^k) * t k :=
+    (hsumm1.div_const (threeDen b c d q 1)).congr fun k => by rw [hTu]; field_simp
+  rw [tsum_congr hTu, tsum_mul_left, tsum_one_add_pow_mul_eq hq hu] at hlim
   refine mul_left_cancel₀ hD1 (hlim.trans ?_)
   unfold threeDen qBilateralThreeValue
   simp only [qPochhammerListInf, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,

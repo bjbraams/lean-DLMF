@@ -19,6 +19,7 @@ import DLMF.Hypergeometric.Solutions.Logarithmic
 import DLMF.Gamma.VerticalBounds
 import DLMFMathlib.Analysis.Complex.BarnesResidue
 import DLMFMathlib.Analysis.MellinBounds
+import DLMFMathlib.Analysis.MellinConvolution
 import DLMFMathlib.Analysis.Complex.VerticalResidues
 
 import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
@@ -37,7 +38,9 @@ method with `𝓜(e^{-t})(z) = Γ(z)`.
 
 ## Main results
 
-* `laplace_eq_trunc_add`, `laplace_trunc_eq_mellinInv`: DLMF 2.5.37–2.5.40.
+* `laplace_eq_trunc_add`, `laplace_trunc_eq_mellinInv`: DLMF 2.5.37–2.5.40, with the
+  variants `laplace_eq_trunc_add_of_mellinConvergent` and
+  `laplace_truncHigh_eq_mellinInv_of_eq` under Mellin convergence.
 * `laplace_truncLow_shift`, `laplace_truncHigh_shift`, `laplace_truncHigh_shift'`: contour shifts
   (DLMF 2.5.41–2.5.42).
 * `laplace_remainder_isBigO`, `laplace_expansion_residues`: the remainder estimate
@@ -177,6 +180,20 @@ private lemma integrable_norm_Gamma_vertical {b : ℝ} (hb : 0 < b) :
   · rw [norm_norm]
     refine (hC y).trans (le_of_eq ?_)
     rw [show -(π * |y|) / 2 = -(π / 2 * |y|) by ring]; ring
+/-- `Γ(1 - z) F(z)` is integrable on the line `ℜz = σ < 1` when `F` is bounded on it and
+`Γ(1 - z) F(z)` is continuous along it. -/
+private lemma verticalIntegrable_Gamma_one_sub_mul_of_le {F : ℂ → ℂ} {σ B : ℝ} (hσ : σ < 1)
+    (hc : Continuous fun y : ℝ => Complex.Gamma (1 - ((σ : ℂ) + y * I)) * F (σ + y * I))
+    (hb : ∀ y : ℝ, ‖F (σ + y * I)‖ ≤ B) :
+    VerticalIntegrable (fun z => Complex.Gamma (1 - z) * F z) σ := by
+  have hi := (integrable_norm_Gamma_vertical (by linarith : 0 < 1 - σ)).comp_neg.const_mul B
+  refine hi.mono' hc.aestronglyMeasurable (Eventually.of_forall fun y => ?_)
+  rw [norm_mul, mul_comm]
+  have e : 1 - ((σ : ℂ) + y * I) = ((1 - σ : ℝ) : ℂ) + I * ((-y : ℝ) : ℂ) := by
+    push_cast; ring
+  rw [e]
+  exact mul_le_mul_of_nonneg_right (hb y) (norm_nonneg _)
+
 /-- `𝓜h₁` is holomorphic on `ℜz > -c` when `h(t) = O(t^c)` as `t → 0⁺`. -/
 lemma mellin_truncLow_differentiableAt {h : ℝ → ℂ} {c : ℝ}
     (hhc : LocallyIntegrableOn h (Ioi 0)) (h0 : h =O[𝓝[>] 0] fun t => t ^ c) {z : ℂ}
@@ -254,6 +271,95 @@ private lemma continuousAt_laplace_truncLow {h : ℝ → ℂ}
   exact (heq y hy).symm
 
 
+/-- For `x > 0` and `p ≤ ℜz ≤ ρ`, `|x^{-z}| ≤ x^{-p} + x^{-ρ}`. -/
+private lemma norm_ofReal_cpow_neg_le {x p ρ : ℝ} (hx : 0 < x) {z : ℂ} (hz : z.re ∈ Icc p ρ) :
+    ‖(x : ℂ) ^ (-z)‖ ≤ x ^ (-p) + x ^ (-ρ) := by
+  rw [Complex.norm_cpow_eq_rpow_re_of_pos hx, neg_re]
+  rcases le_total 1 x with h1 | h1
+  · have := Real.rpow_le_rpow_of_exponent_le h1 (show -z.re ≤ -p by linarith [hz.1])
+    have := Real.rpow_nonneg hx.le (-ρ)
+    linarith
+  · have := Real.rpow_le_rpow_of_exponent_ge hx h1 (show -ρ ≤ -z.re by linarith [hz.2])
+    have := Real.rpow_nonneg hx.le (-p)
+    linarith
+
+/-- Vertical bound for the shifted integrand `-x^{-z} Γ(2 - z) F(z)` on the strip
+`p ≤ ℜz ≤ ρ < 2`, when `|F| ≤ B` on `ℜz ≥ p`: it is at most a constant times
+`|Γ(2 - p - iy)|`. -/
+private lemma norm_cpow_mul_Gamma_two_sub_mul_le {F : ℂ → ℂ} {x p ρ B : ℝ} (hx : 0 < x)
+    (hρ2 : ρ < 2) (hB : ∀ z : ℂ, p ≤ z.re → ‖F z‖ ≤ B) {σ : ℝ} (hσ : σ ∈ Icc p ρ) (y : ℝ) :
+    ‖-((x : ℂ) ^ (-((σ : ℂ) + y * I)) * Complex.Gamma (2 - ((σ : ℂ) + y * I)) *
+        F (σ + y * I))‖ ≤
+      (x ^ (-p) + x ^ (-ρ)) * B *
+        (max (Real.Gamma (2 - ρ)) (Real.Gamma (2 - p)) / Real.Gamma (2 - p)) *
+        ‖Complex.Gamma (((2 - p : ℝ) : ℂ) + I * ((-y : ℝ) : ℂ))‖ := by
+  have hre : ((σ : ℂ) + y * I).re = σ := by simp
+  rw [norm_neg, norm_mul, norm_mul]
+  have hX := norm_ofReal_cpow_neg_le hx (z := (σ : ℂ) + y * I) (by rw [hre]; exact hσ)
+  have hGam : ‖Complex.Gamma (2 - ((σ : ℂ) + y * I))‖ ≤
+      max (Real.Gamma (2 - ρ)) (Real.Gamma (2 - p)) / Real.Gamma (2 - p) *
+        ‖Complex.Gamma (((2 - p : ℝ) : ℂ) + I * ((-y : ℝ) : ℂ))‖ := by
+    have e : 2 - ((σ : ℂ) + y * I) = ((2 - σ : ℝ) : ℂ) + I * ((-y : ℝ) : ℂ) := by
+      push_cast; ring
+    rw [e]
+    exact norm_Gamma_le_of_mem_Icc (by linarith [hσ.2]) ⟨by linarith [hσ.2], by linarith [hσ.1]⟩ _
+  have hBz := hB _ (show p ≤ ((σ : ℂ) + y * I).re by rw [hre]; exact hσ.1)
+  calc ‖(x : ℂ) ^ (-((σ : ℂ) + y * I))‖ * ‖Complex.Gamma (2 - ((σ : ℂ) + y * I))‖ *
+        ‖F (σ + y * I)‖
+      ≤ (x ^ (-p) + x ^ (-ρ)) *
+          (max (Real.Gamma (2 - ρ)) (Real.Gamma (2 - p)) / Real.Gamma (2 - p) *
+            ‖Complex.Gamma (((2 - p : ℝ) : ℂ) + I * ((-y : ℝ) : ℂ))‖) * B :=
+        mul_le_mul (mul_le_mul hX hGam (norm_nonneg _) ((norm_nonneg _).trans hX)) hBz
+          (norm_nonneg _) (mul_nonneg ((norm_nonneg _).trans hX) ((norm_nonneg _).trans hGam))
+    _ = _ := by ring
+
+/-- If `Φ` is continuous along the line `ℜz = σ ≠ 1` and bounded there by a constant multiple
+of `|Γ(q - iy)|` with `q > 0`, then `y ↦ Φ(σ + iy) / (σ + iy - 1)` is integrable. -/
+private lemma integrable_div_sub_one_of_norm_le {Φ : ℂ → ℂ} {σ q K : ℝ} (hq : 0 < q)
+    (hσ1 : σ ≠ 1) (hcont : Continuous fun y : ℝ => Φ (σ + y * I))
+    (hbound : ∀ y : ℝ, ‖Φ (σ + y * I)‖ ≤
+      K * ‖Complex.Gamma ((q : ℂ) + I * ((-y : ℝ) : ℂ))‖) :
+    Integrable fun y : ℝ => Φ (σ + y * I) / (σ + y * I - 1) := by
+  have hne : ∀ y : ℝ, (σ : ℂ) + y * I - 1 ≠ 0 := fun y he => hσ1 (by
+    have := congrArg re he; simp at this; linarith)
+  have hσ1' : 0 < |σ - 1| := abs_pos.2 (sub_ne_zero.2 hσ1)
+  have hi := (integrable_norm_Gamma_vertical hq).comp_neg.const_mul (K / |σ - 1|)
+  refine hi.mono' (hcont.div (by fun_prop) hne).aestronglyMeasurable
+    (Eventually.of_forall fun y => ?_)
+  have hden : |σ - 1| ≤ ‖(σ : ℂ) + y * I - 1‖ := by
+    refine le_trans (le_of_eq ?_) (Complex.abs_re_le_norm _)
+    simp
+  rw [norm_div, div_eq_mul_inv]
+  calc ‖Φ (σ + y * I)‖ * ‖(σ : ℂ) + y * I - 1‖⁻¹
+      ≤ (K * ‖Complex.Gamma ((q : ℂ) + I * ((-y : ℝ) : ℂ))‖) * |σ - 1|⁻¹ :=
+        mul_le_mul (hbound y) (inv_anti₀ hσ1' hden) (by positivity)
+          ((norm_nonneg _).trans (hbound y))
+    _ = _ := by ring
+
+/-- If `Φ` is bounded on the strip `p ≤ ℜz ≤ ρ` by a constant multiple of `|Γ(q - iy)|` with
+`q > 0`, then the horizontal integrals `∫_p^ρ Φ(t + iT) / (t + iT - 1) dt` tend to `0` as
+`|T| → ∞`. -/
+private lemma tendsto_intervalIntegral_div_sub_one {Φ : ℂ → ℂ} {p ρ q K : ℝ} (hq : 0 < q)
+    (hpρ : p ≤ ρ) (hbound : ∀ σ ∈ Icc p ρ, ∀ y : ℝ, ‖Φ (σ + y * I)‖ ≤
+      K * ‖Complex.Gamma ((q : ℂ) + I * ((-y : ℝ) : ℂ))‖) :
+    Tendsto (fun T : ℝ => ∫ t in p..ρ, Φ (t + T * I) / (t + T * I - 1))
+      (cocompact ℝ) (𝓝 0) := by
+  have hG := (tendsto_norm_Gamma_vertical hq).const_mul (K * |ρ - p|)
+  rw [mul_zero] at hG
+  refine squeeze_zero_norm' ?_ hG
+  filter_upwards [(tendsto_norm_cocompact_atTop (E := ℝ)).eventually
+    (eventually_ge_atTop 1)] with T hT
+  rw [show K * |ρ - p| * ‖Complex.Gamma ((q : ℂ) + I * ((-T : ℝ) : ℂ))‖ =
+      K * ‖Complex.Gamma ((q : ℂ) + I * ((-T : ℝ) : ℂ))‖ * |ρ - p| by ring]
+  refine intervalIntegral.norm_integral_le_of_norm_le_const fun t ht => ?_
+  have ht' : t ∈ Icc p ρ := by
+    rw [uIoc_of_le hpρ] at ht; exact ⟨ht.1.le, ht.2⟩
+  have hden : 1 ≤ ‖(t : ℂ) + T * I - 1‖ := by
+    refine le_trans ?_ (Complex.abs_im_le_norm _)
+    simpa [Real.norm_eq_abs] using hT
+  rw [norm_div]
+  exact (div_le_self (norm_nonneg _) hden).trans (hbound t ht' T)
+
 /-- DLMF 2.5.41: let `h` be locally integrable on `(0, ∞)` with `h(t) = O(t^c)` as `t → 0⁺`,
 `c > -1` (2.5.20). Then for `1 < ρ < 2` and `x > 0`,
 `I₁(x) = 𝓜h₁(1) x^{-1} + (2πi)⁻¹ ∫_{ρ-i∞}^{ρ+i∞} x^{-z} Γ(1 - z) 𝓜h₁(z) dz`. -/
@@ -275,28 +381,16 @@ theorem laplace_truncLow_shift {h : ℝ → ℂ} {c ρ x : ℝ} (hc : -1 < c) (h
   set B : ℝ := ∫ t in Ioi 0, t ^ (p - 1) * ‖g t‖
   have hB : ∀ z : ℂ, p ≤ z.re → ‖mellin g z‖ ≤ B := fun z hz =>
     norm_mellin_truncLow_le (hconv p (by simp)) hz
-  have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB p (by simp))
   have hdiff : ∀ z : ℂ, p ≤ z.re → DifferentiableAt ℂ (mellin g) z := fun z hz =>
     mellin_truncLow_differentiableAt hhc h0 (by linarith)
   set F : ℂ → ℂ := fun z => Complex.Gamma (1 - z) * mellin g z with hF
-  -- line integrability at `p`
   have hint : VerticalIntegrable F p := by
-    have hb : 0 < 1 - p := by linarith
-    have hi := (integrable_norm_Gamma_vertical hb).comp_neg.const_mul B
-    refine hi.mono' ?_ (Eventually.of_forall fun y => ?_)
-    · refine Continuous.aestronglyMeasurable (continuous_iff_continuousAt.2 fun y => ?_)
-      have hz : ((p : ℂ) + y * I).re = p := by simp
-      refine ContinuousAt.comp (g := F) ?_ (by fun_prop)
-      refine ContinuousAt.mul ?_ (hdiff _ hz.ge).continuousAt
-      refine (Complex.differentiableAt_Gamma _
-        (Complex.ne_neg_natCast_of_re_pos ?_)).continuousAt.comp (by fun_prop)
-      simp; linarith
-    · simp only [hF]
-      rw [norm_mul, mul_comm]
-      have e : 1 - ((p : ℂ) + y * I) = ((1 - p : ℝ) : ℂ) + I * ((-y : ℝ) : ℂ) := by
-        push_cast; ring
-      rw [e]
-      exact mul_le_mul_of_nonneg_right (hB _ (by simp)) (norm_nonneg _)
+    refine verticalIntegrable_Gamma_one_sub_mul_of_le hp1 ?_ fun y => hB _ (by simp)
+    refine continuous_iff_continuousAt.2 fun y => ?_
+    refine ContinuousAt.mul ?_ ((hdiff _ (by simp)).continuousAt.comp (by fun_prop))
+    refine (Complex.differentiableAt_Gamma _
+      (Complex.ne_neg_natCast_of_re_pos ?_)).continuousAt.comp (by fun_prop)
+    simp; linarith
   rw [laplace_trunc_eq_mellinInv hp1 hx (fun z hz => hconv z hz.ge) hint
     (continuousAt_laplace_truncLow hconv1 hx)]
   set Φ : ℂ → ℂ := fun z => -((x : ℂ) ^ (-z) * Complex.Gamma (2 - z) * mellin g z) with hΦ
@@ -325,92 +419,24 @@ theorem laplace_truncLow_shift {h : ℝ → ℂ} {c ρ x : ℝ} (hc : -1 < c) (h
     · refine (Complex.differentiableAt_Gamma _
         (Complex.ne_neg_natCast_of_re_pos ?_)).comp z (by fun_prop)
       simp; linarith [hz'.2]
-  set X : ℝ := x ^ (-p) + x ^ (-ρ)
-  set M : ℝ := max (Real.Gamma (2 - ρ)) (Real.Gamma (2 - p)) / Real.Gamma (2 - p)
-  have hM0 : 0 ≤ M := div_nonneg ((Real.Gamma_pos_of_pos (by linarith)).le.trans
-    (le_max_left _ _)) (Real.Gamma_pos_of_pos (by linarith)).le
-  have hbound : ∀ σ : ℝ, σ ∈ Icc p ρ → ∀ y : ℝ, ‖Φ (σ + y * I)‖ ≤
-      X * B * M * ‖Complex.Gamma (((2 - p : ℝ) : ℂ) + I * ((-y : ℝ) : ℂ))‖ := by
-    intro σ hσ y
-    have hre : ((σ : ℂ) + y * I).re = σ := by simp
-    simp only [hΦ, norm_neg, norm_mul]
-    have hX : ‖(x : ℂ) ^ (-((σ : ℂ) + y * I))‖ ≤ X := by
-      rw [Complex.norm_cpow_eq_rpow_re_of_pos hx]
-      simp only [neg_re, add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one,
-        sub_self, add_zero]
-      rcases le_total 1 x with h1 | h1
-      · have := Real.rpow_le_rpow_of_exponent_le h1 (show -σ ≤ -p by linarith [hσ.1])
-        have := Real.rpow_nonneg hx.le (-ρ)
-        linarith
-      · have := Real.rpow_le_rpow_of_exponent_ge hx h1 (show -ρ ≤ -σ by linarith [hσ.2])
-        have := Real.rpow_nonneg hx.le (-p)
-        linarith
-    have hGam : ‖Complex.Gamma (2 - ((σ : ℂ) + y * I))‖ ≤
-        M * ‖Complex.Gamma (((2 - p : ℝ) : ℂ) + I * ((-y : ℝ) : ℂ))‖ := by
-      have e : 2 - ((σ : ℂ) + y * I) = ((2 - σ : ℝ) : ℂ) + I * ((-y : ℝ) : ℂ) := by
-        push_cast; ring
-      rw [e]
-      exact norm_Gamma_le_of_mem_Icc (by linarith) ⟨by linarith [hσ.2], by linarith [hσ.1]⟩ _
-    have hBz := hB _ (show p ≤ ((σ : ℂ) + y * I).re by rw [hre]; exact hσ.1)
-    calc ‖(x : ℂ) ^ (-((σ : ℂ) + y * I))‖ * ‖Complex.Gamma (2 - ((σ : ℂ) + y * I))‖ *
-          ‖mellin g (σ + y * I)‖
-        ≤ X * (M * ‖Complex.Gamma (((2 - p : ℝ) : ℂ) + I * ((-y : ℝ) : ℂ))‖) * B := by
-          gcongr
-      _ = _ := by ring
-  have hcontΦ : ∀ σ : ℝ, σ ∈ Icc p ρ → Continuous fun y : ℝ => Φ (σ + y * I) := by
-    intro σ hσ
-    refine hΦd.continuousOn.comp_continuous (by fun_prop) fun y => ?_
-    show ((σ : ℂ) + y * I).re ∈ Icc p ρ
-    simpa using hσ
-  have hli : ∀ σ : ℝ, σ ∈ Icc p ρ → σ ≠ 1 →
-      Integrable fun y : ℝ => Φ (σ + y * I) / (σ + y * I - 1) := by
-    intro σ hσ hσ1
-    have hne : ∀ y : ℝ, (σ : ℂ) + y * I - 1 ≠ 0 := fun y he => hσ1 (by
-      have := congrArg re he; simp at this; linarith)
-    have hσ1' : 0 < |σ - 1| := abs_pos.2 (sub_ne_zero.2 hσ1)
-    have hi := (integrable_norm_Gamma_vertical (b := 2 - p) (by linarith)).comp_neg.const_mul
-      (X * B * M / |σ - 1|)
-    refine hi.mono' ((hcontΦ σ hσ).div (by fun_prop) hne).aestronglyMeasurable
-      (Eventually.of_forall fun y => ?_)
-    have hden : |σ - 1| ≤ ‖(σ : ℂ) + y * I - 1‖ := by
-      refine le_trans (le_of_eq ?_) (Complex.abs_re_le_norm _)
-      simp
-    rw [norm_div, div_eq_mul_inv]
-    calc ‖Φ (σ + y * I)‖ * ‖(σ : ℂ) + y * I - 1‖⁻¹
-        ≤ (X * B * M * ‖Complex.Gamma (((2 - p : ℝ) : ℂ) + I * ((-y : ℝ) : ℂ))‖) *
-          |σ - 1|⁻¹ :=
-          mul_le_mul (hbound σ hσ y) (inv_anti₀ hσ1' hden) (by positivity)
-            (by have := hB0; positivity)
-      _ = _ := by ring
-  have hhor : Tendsto (fun T : ℝ => ∫ t in p..ρ, Φ (t + T * I) / (t + T * I - 1))
-      (cocompact ℝ) (𝓝 0) := by
-    have hG := (tendsto_norm_Gamma_vertical (b := 2 - p) (by linarith)).const_mul
-      (X * B * M * |ρ - p|)
-    rw [mul_zero] at hG
-    refine squeeze_zero_norm' ?_ hG
-    filter_upwards [(tendsto_norm_cocompact_atTop (E := ℝ)).eventually
-      (eventually_ge_atTop 1)] with T hT
-    rw [show X * B * M * |ρ - p| * ‖Complex.Gamma (((2 - p : ℝ) : ℂ) + I * ((-T : ℝ) : ℂ))‖ =
-        X * B * M * ‖Complex.Gamma (((2 - p : ℝ) : ℂ) + I * ((-T : ℝ) : ℂ))‖ * |ρ - p| by
-      ring]
-    refine intervalIntegral.norm_integral_le_of_norm_le_const fun t ht => ?_
-    have ht' : t ∈ Icc p ρ := by
-      rw [uIoc_of_le hpρ.le] at ht; exact ⟨ht.1.le, ht.2⟩
-    have hden : 1 ≤ ‖(t : ℂ) + T * I - 1‖ := by
-      refine le_trans ?_ (Complex.abs_im_le_norm _)
-      simpa [Real.norm_eq_abs] using hT
-    rw [norm_div]
-    exact (div_le_self (norm_nonneg _) hden).trans (hbound t ht' T)
+  have hbound := fun σ (hσ : σ ∈ Icc p ρ) y =>
+    norm_cpow_mul_Gamma_two_sub_mul_le (F := mellin g) hx hρ2 hB hσ y
+  have hcontΦ : ∀ σ : ℝ, σ ∈ Icc p ρ → Continuous fun y : ℝ => Φ (σ + y * I) := fun σ hσ =>
+    hΦd.continuousOn.comp_continuous (by fun_prop) fun y => by simpa using hσ
+  have hq : 0 < 2 - p := by linarith
   have hs := Complex.BarnesResidue.vertical_shift (c₁ := p) (c₂ := ρ) (p := 1)
-    (by simpa using hp1) (by simpa using hρ1) hΦd (hli p ⟨le_rfl, hpρ.le⟩ hp1.ne)
-    (hli ρ ⟨hpρ.le, le_rfl⟩ (by linarith)) (hhor.mono_left atTop_le_cocompact)
-    (hhor.mono_left atBot_le_cocompact)
+    (by simpa using hp1) (by simpa using hρ1) hΦd
+    (integrable_div_sub_one_of_norm_le hq hp1.ne (hcontΦ p ⟨le_rfl, hpρ.le⟩)
+      (hbound p ⟨le_rfl, hpρ.le⟩))
+    (integrable_div_sub_one_of_norm_le hq (by linarith) (hcontΦ ρ ⟨hpρ.le, le_rfl⟩)
+      (hbound ρ ⟨hpρ.le, le_rfl⟩))
+    ((tendsto_intervalIntegral_div_sub_one hq hpρ.le hbound).mono_left atTop_le_cocompact)
+    ((tendsto_intervalIntegral_div_sub_one hq hpρ.le hbound).mono_left atBot_le_cocompact)
   rw [hline p hp1.ne, hline ρ (by linarith)] at hs
   have hΦ1 : Φ 1 = -((x : ℂ)⁻¹ * mellin g 1) := by
     simp only [hΦ]
     norm_num [Complex.cpow_neg_one]
   rw [hΦ1] at hs
-  show mellinInv p F x = _
   unfold mellinInv
   have hpi : (π : ℂ) ≠ 0 := ofReal_ne_zero.2 Real.pi_ne_zero
   generalize (∫ y : ℝ, (x : ℂ) ^ (-((ρ : ℂ) + y * I)) • F (ρ + y * I)) = Iρ at hs ⊢
@@ -605,20 +631,6 @@ private lemma residueAt_eq_mul_add_div {F f g : ℂ → ℂ} {q c : ℂ} {ε : �
     (hg.mono hgb).circleIntegral_sub_inv_smul (mem_ball_self hrε.1), smul_eq_mul]
   field_simp
 
-/-- `Γ(1 - z) F(z)` is integrable on the line `ℜz = σ < 1` when `F` is bounded on it and
-`Γ(1 - z) F(z)` is continuous along it. -/
-private lemma verticalIntegrable_Gamma_one_sub_mul_of_le {F : ℂ → ℂ} {σ B : ℝ} (hσ : σ < 1)
-    (hc : Continuous fun y : ℝ => Complex.Gamma (1 - ((σ : ℂ) + y * I)) * F (σ + y * I))
-    (hb : ∀ y : ℝ, ‖F (σ + y * I)‖ ≤ B) :
-    VerticalIntegrable (fun z => Complex.Gamma (1 - z) * F z) σ := by
-  have hi := (integrable_norm_Gamma_vertical (by linarith : 0 < 1 - σ)).comp_neg.const_mul B
-  refine hi.mono' hc.aestronglyMeasurable (Eventually.of_forall fun y => ?_)
-  rw [norm_mul, mul_comm]
-  have e : 1 - ((σ : ℂ) + y * I) = ((1 - σ : ℝ) : ℂ) + I * ((-y : ℝ) : ℂ) := by
-    push_cast; ring
-  rw [e]
-  exact mul_le_mul_of_nonneg_right (hb y) (norm_nonneg _)
-
 /-- `z ↦ Γ(1 - z)` is differentiable at every `z ≠ 1` with `ℜz < 2`. -/
 private lemma differentiableAt_Gamma_one_sub_of_re_lt_two {z : ℂ} (hz : z.re < 2)
     (hz1 : z ≠ 1) : DifferentiableAt ℂ (fun w => Complex.Gamma (1 - w)) z := by
@@ -630,6 +642,238 @@ private lemma differentiableAt_Gamma_one_sub_of_re_lt_two {z : ℂ} (hz : z.re <
     linarith
   have : n = 0 := by exact_mod_cast Nat.lt_one_iff.mp (by exact_mod_cast hn1)
   rw [hzn, this, Nat.cast_zero, zero_add]
+
+/-- DLMF 2.5.37–2.5.39 under Mellin convergence: if `h` is locally integrable on `(0, ∞)`,
+`𝓜h₁` converges at `1` and `𝓜h₂` converges at some `p`, then for `ζ > 0` both truncated
+Laplace integrals converge and `ζ 𝓛h(ζ) = I₁(1/ζ) + I₂(1/ζ)`. -/
+theorem laplace_eq_trunc_add_of_mellinConvergent {h : ℝ → ℂ} {p ζ : ℝ} (hζ : 0 < ζ)
+    (hhc : LocallyIntegrableOn h (Ioi 0)) (hconv1 : MellinConvergent (mellinTruncLow h) 1)
+    (hconvp : MellinConvergent (mellinTruncHigh h) p) :
+    (ζ : ℂ) * laplaceTransform h ζ =
+      (∫ t in Ioi 0, (Real.exp (-t) : ℂ) * mellinTruncLow h (ζ⁻¹ * t)) +
+        ∫ t in Ioi 0, (Real.exp (-t) : ℂ) * mellinTruncHigh h (ζ⁻¹ * t) := by
+  have hx : 0 < ζ⁻¹ := inv_pos.mpr hζ
+  have hsupport (t : ℝ) (ht : t ≤ 1) : mellinTruncHigh h t = 0 := by
+    simp [mellinTruncHigh_eq_indicator, not_lt.mpr ht]
+  have hgm : AEStronglyMeasurable (mellinTruncHigh h) (volume.restrict (Ioi 0)) := by
+    rw [mellinTruncHigh_eq_indicator]
+    exact hhc.aestronglyMeasurable.indicator measurableSet_Ioi
+  have hilow : IntegrableOn (mellinTruncLow h) (Ioi 0) := by
+    simpa only [MellinConvergent, sub_self, cpow_zero, one_smul] using hconv1
+  have hilowscale : IntegrableOn (fun t => mellinTruncLow h (ζ⁻¹ * t)) (Ioi 0) :=
+    (integrableOn_Ioi_comp_mul_left_iff _ 0 hx).mpr (by simpa using hilow)
+  refine laplace_eq_trunc_add hζ ?_ ?_
+  · refine hilowscale.norm.mono'
+      ((by fun_prop : Continuous fun t : ℝ => (Real.exp (-t) : ℂ)).aestronglyMeasurable.mul
+        hilowscale.aestronglyMeasurable) ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    rw [norm_mul, norm_real, Real.norm_eq_abs, Real.abs_exp]
+    exact mul_le_of_le_one_left (norm_nonneg _)
+      (Real.exp_le_one_iff.mpr (neg_nonpos.mpr (le_of_lt (show 0 < t from ht))))
+  · have hi := integrableOn_exp_neg_mul_of_mellinConvergent hsupport hgm hconvp hζ
+    have hs := (integrableOn_Ioi_comp_mul_left_iff
+      (fun t : ℝ => (Real.exp (-ζ * t) : ℂ) * mellinTruncHigh h t) 0 hx).mpr
+        (by simpa using hi)
+    convert hs using 1
+    funext t
+    congr 2
+    field_simp
+
+/-- DLMF 2.5.40 for `h₂`, with `𝓜h₂` replaced by a function `H` that agrees with it on the
+line `ℜz = p < 1`: if `h` is locally integrable on `(0, ∞)`, `𝓜h₂` converges at `p` and
+`Γ(1 - z) H(z)` is integrable on that line, then for `ζ > 0`
+`I₂(1/ζ) = (2πi)⁻¹ ∫_{p-i∞}^{p+i∞} ζ^{z} Γ(1 - z) H(z) dz`. -/
+theorem laplace_truncHigh_eq_mellinInv_of_eq {h : ℝ → ℂ} {H : ℂ → ℂ} {p ζ : ℝ} (hp : p < 1)
+    (hζ : 0 < ζ) (hhc : LocallyIntegrableOn h (Ioi 0))
+    (hconvp : MellinConvergent (mellinTruncHigh h) p)
+    (hHline : ∀ y : ℝ, H ((p : ℂ) + y * I) = mellin (mellinTruncHigh h) ((p : ℂ) + y * I))
+    (hi₂H : VerticalIntegrable (fun z => Complex.Gamma (1 - z) * H z) p) :
+    (∫ t in Ioi 0, (Real.exp (-t) : ℂ) * mellinTruncHigh h (ζ⁻¹ * t)) =
+      mellinInv p (fun z => Complex.Gamma (1 - z) * H z) ζ⁻¹ := by
+  have hx : 0 < ζ⁻¹ := inv_pos.mpr hζ
+  have hsupport (t : ℝ) (ht : t ≤ 1) : mellinTruncHigh h t = 0 := by
+    simp [mellinTruncHigh_eq_indicator, not_lt.mpr ht]
+  have hgm : AEStronglyMeasurable (mellinTruncHigh h) (volume.restrict (Ioi 0)) := by
+    rw [mellinTruncHigh_eq_indicator]
+    exact hhc.aestronglyMeasurable.indicator measurableSet_Ioi
+  have hi₂ : VerticalIntegrable (fun z => Complex.Gamma (1 - z) * mellin (mellinTruncHigh h) z)
+      p := by
+    unfold VerticalIntegrable at hi₂H ⊢
+    simpa only [hHline] using hi₂H
+  rw [laplace_trunc_eq_mellinInv hp hx (fun z hz => hconvp.of_re_eq (by simpa using hz)) hi₂
+    (continuousAt_integral_exp_neg_mul_dilate_of_mellinConvergent hx hsupport hgm hconvp)]
+  unfold mellinInv
+  simp only [hHline]
+
+/-- `Γ(1 - z) 𝓜h₁(z)` is integrable on the line `ℜz = p` when `-c < p < 1` and
+`h(t) = O(t^c)` as `t → 0⁺`. -/
+private lemma verticalIntegrable_Gamma_one_sub_mul_mellin_truncLow {h : ℝ → ℂ} {c p : ℝ}
+    (hp : p < 1) (hpc : -c < p) (hhc : LocallyIntegrableOn h (Ioi 0))
+    (h0 : h =O[𝓝[>] 0] fun t => t ^ c) :
+    VerticalIntegrable (fun z => Complex.Gamma (1 - z) * mellin (mellinTruncLow h) z) p := by
+  have hΓp (y : ℝ) : DifferentiableAt ℂ (fun w => Complex.Gamma (1 - w)) ((p : ℂ) + y * I) :=
+    differentiableAt_Gamma_one_sub_of_re_lt_two (by simp; linarith)
+      fun he => by have := congrArg re he; simp at this; linarith
+  refine verticalIntegrable_Gamma_one_sub_mul_of_le hp
+    (continuous_iff_continuousAt.2 fun y => ContinuousAt.comp
+      (g := fun z => Complex.Gamma (1 - z) * mellin (mellinTruncLow h) z)
+      (((hΓp y).mul (mellin_truncLow_differentiableAt hhc h0
+        (by simp; linarith))).continuousAt) (by fun_prop))
+    (fun y => norm_mellin_truncLow_le (p := p)
+      (mellinConvergent_truncLow hhc h0 (by simpa using hpc)) (by simp))
+
+/-- `Γ(1 - z) H(z)` is integrable on the line `ℜz = p < 1` when `H = 𝓜h₂` on that line,
+`𝓜h₂` converges at `p` and `Γ(1 - z) H(z)` is continuous along the line. -/
+private lemma verticalIntegrable_Gamma_one_sub_mul_of_eq_mellin_truncHigh {h : ℝ → ℂ}
+    {H : ℂ → ℂ} {p : ℝ} (hp : p < 1) (hconvp : MellinConvergent (mellinTruncHigh h) p)
+    (hHline : ∀ y : ℝ, H ((p : ℂ) + y * I) = mellin (mellinTruncHigh h) ((p : ℂ) + y * I))
+    (hcont : Continuous fun y : ℝ => Complex.Gamma (1 - ((p : ℂ) + y * I)) * H (p + y * I)) :
+    VerticalIntegrable (fun z => Complex.Gamma (1 - z) * H z) p := by
+  have hsupport (t : ℝ) (ht : t ≤ 1) : mellinTruncHigh h t = 0 := by
+    simp [mellinTruncHigh_eq_indicator, not_lt.mpr ht]
+  refine verticalIntegrable_Gamma_one_sub_mul_of_le
+    (B := ∫ t in Ioi 0, t ^ (p - 1) * ‖mellinTruncHigh h t‖) hp hcont fun y => ?_
+  rw [hHline]
+  exact norm_mellin_le_of_support_gt_one hsupport hconvp (by simp)
+
+/-- DLMF 2.5.37–2.5.40 on a common line: for `ζ > 0` and `-c < p < 1`, with
+`h(t) = O(t^c)` at `0⁺`, `𝓜h₂` convergent on `ℜz = p` and `H = 𝓜h₂` there,
+`ζ 𝓛h(ζ)` is the Mellin inversion integral of `Γ(1 - z)(𝓜h₁(z) + H(z))` on `ℜz = p` at
+`1/ζ`. -/
+private lemma mul_laplace_eq_mellinInv_Gamma_one_sub_mul {h : ℝ → ℂ} {H : ℂ → ℂ}
+    {c p ζ : ℝ} (hζ : 0 < ζ) (hp : p < 1) (hpc : -c < p) (hhc : LocallyIntegrableOn h (Ioi 0))
+    (h0 : h =O[𝓝[>] 0] fun t => t ^ c)
+    (hconv : ∀ z : ℂ, z.re = p → MellinConvergent (mellinTruncHigh h) z)
+    (hHline : ∀ y : ℝ, H ((p : ℂ) + y * I) = mellin (mellinTruncHigh h) ((p : ℂ) + y * I))
+    (hi₂H : VerticalIntegrable (fun z => Complex.Gamma (1 - z) * H z) p) :
+    (ζ : ℂ) * laplaceTransform h ζ = mellinInv p
+      (fun z => Complex.Gamma (1 - z) * (mellin (mellinTruncLow h) z + H z)) ζ⁻¹ := by
+  have hx : 0 < ζ⁻¹ := inv_pos.mpr hζ
+  have hconvA : ∀ z : ℂ, p ≤ z.re → MellinConvergent (mellinTruncLow h) z := fun z hz =>
+    mellinConvergent_truncLow hhc h0 (by linarith)
+  have hconvp : MellinConvergent (mellinTruncHigh h) p := hconv p (by simp)
+  have hconv1 : MellinConvergent (mellinTruncLow h) 1 := hconvA 1 (by simp; linarith)
+  have hi₁ := verticalIntegrable_Gamma_one_sub_mul_mellin_truncLow hp hpc hhc h0
+  rw [laplace_eq_trunc_add_of_mellinConvergent hζ hhc hconv1 hconvp,
+    laplace_trunc_eq_mellinInv hp hx (fun z hz => hconvA z hz.ge) hi₁
+      (continuousAt_laplace_truncLow hconv1 hx),
+    laplace_truncHigh_eq_mellinInv_of_eq hp hζ hhc hconvp hHline hi₂H,
+    ← mellinInv_add hi₁ hi₂H hx]
+  simp only [mul_add]
+
+/-- `Γ(1 - z)(A(z) + H(z))` is holomorphic on the strip `p ≤ ℜz ≤ L` off `P₂ ∪ P` when
+`A` is holomorphic on `ℜz > -c` (with `-c < p`), `Γ(1 - z) H(z)` is holomorphic on the strip
+off `P₂ ∪ P`, the full product is holomorphic on `1 < ℜz ≤ L` off `P`, and `1 ∈ P₂`. -/
+private lemma differentiableOn_Gamma_one_sub_mul_add {A H : ℂ → ℂ} {c p L : ℝ}
+    {P₂ P : Finset ℂ} (hpc : -c < p) (h1P₂ : (1 : ℂ) ∈ P₂)
+    (hAd : ∀ z : ℂ, -c < z.re → DifferentiableAt ℂ A z)
+    (hG₂d : DifferentiableOn ℂ (fun z => Complex.Gamma (1 - z) * H z)
+      (re ⁻¹' Icc p L \ ((P₂ ∪ P : Finset ℂ) : Set ℂ)))
+    (hPd : DifferentiableOn ℂ (fun z => Complex.Gamma (1 - z) * (A z + H z))
+      ({z : ℂ | 1 < z.re ∧ z.re ≤ L} \ (P : Set ℂ))) :
+    DifferentiableOn ℂ (fun z => Complex.Gamma (1 - z) * (A z + H z))
+      (re ⁻¹' Icc p L \ ((P₂ ∪ P : Finset ℂ) : Set ℂ)) := by
+  intro z hz
+  rcases le_or_gt z.re 1 with hle | hgt
+  · have hz1 : z ≠ 1 := fun h => hz.2 (by simp [h, h1P₂])
+    have hG₁ := ((differentiableAt_Gamma_one_sub_of_re_lt_two (by linarith) hz1).mul
+      (hAd z (by linarith [hz.1.1]))).differentiableWithinAt
+      (s := re ⁻¹' Icc p L \ ((P₂ ∪ P : Finset ℂ) : Set ℂ))
+    exact (hG₁.add (hG₂d z hz)).congr (fun w _ => by simp only [Pi.add_apply, Pi.mul_apply]; ring)
+      (by simp only [Pi.add_apply, Pi.mul_apply]; ring)
+  · refine (hPd z ⟨⟨hgt, hz.1.2⟩, fun h => hz.2 (by simp [h])⟩).mono_of_mem_nhdsWithin ?_
+    refine mem_nhdsWithin.2 ⟨{w | 1 < w.re}, isOpen_lt continuous_const continuous_re, hgt,
+      fun w hw => ⟨⟨hw.1, hw.2.1.2⟩, fun h => hw.2.2 (by simp [h])⟩⟩
+
+/-- `(1/ζ)^{-z} = ζ ζ^{z-1}` for `ζ > 0`. -/
+private lemma ofReal_inv_cpow_neg {ζ : ℝ} (hζ : 0 < ζ) (z : ℂ) :
+    ((ζ⁻¹ : ℝ) : ℂ) ^ (-z) = ζ * (ζ : ℂ) ^ (z - 1) := by
+  have hζc : (ζ : ℂ) ≠ 0 := ofReal_ne_zero.mpr hζ.ne'
+  rw [ofReal_inv, inv_cpow_ofReal_nonneg hζ.le, cpow_neg, inv_inv, cpow_sub _ _ hζc, cpow_one]
+  field_simp
+
+/-- Rescaling of a residue: if `F` is holomorphic in a punctured disc about `q` and `ζ > 0`,
+then `Res_q[(1/ζ)^{-z} F(z)] = -ζ Res_q[-ζ^{z-1} F(z)]`. -/
+private lemma residueAt_inv_cpow_neg_mul {F : ℂ → ℂ} {ζ ε : ℝ} {q : ℂ} (hζ : 0 < ζ)
+    (hε : 0 < ε) (hd : ∀ z : ℂ, z ≠ q → ‖z - q‖ < ε → DifferentiableAt ℂ F z) :
+    DLMF.AlgebraicAnalytic.residueAt (fun z => ((ζ⁻¹ : ℝ) : ℂ) ^ (-z) * F z) q =
+      -ζ * DLMF.AlgebraicAnalytic.residueAt (fun z => -((ζ : ℂ) ^ (z - 1) * F z)) q := by
+  have hζc : (ζ : ℂ) ≠ 0 := ofReal_ne_zero.mpr hζ.ne'
+  have := residueAt_eq_mul_add_div (F := fun z => ((ζ⁻¹ : ℝ) : ℂ) ^ (-z) * F z)
+    (f := fun z => -((ζ : ℂ) ^ (z - 1) * F z)) (c := -ζ) (g := fun _ => 0) hε
+    (fun z hz hzε => (((differentiableAt_id.sub_const 1).const_cpow (Or.inl hζc)).mul
+      (hd z hz hzε)).neg)
+    (differentiableOn_const 0) fun z _ _ => by rw [ofReal_inv_cpow_neg hζ]; ring
+  simpa only [add_zero] using this
+
+/-- Residue of `(1/ζ)^{-z} Γ(1 - z)(A(z) + H(z))` at a point `q` with `-c < ℜq < 2`, where `A`
+is holomorphic on `ℜz > -c` and `Γ(1 - z) H(z)` is holomorphic in a punctured disc about `q`:
+it is `-ζ Res_q[-ζ^{z-1} Γ(1 - z) H(z)]`, plus `-ζ A(1)` from the pole of `Γ(1 - z)` when
+`q = 1`. -/
+private lemma residueAt_inv_cpow_neg_mul_Gamma_one_sub_mul_add {A H : ℂ → ℂ} {c ζ ε₁ : ℝ}
+    {q : ℂ} (hζ : 0 < ζ) (hq : -c < q.re ∧ q.re < 2)
+    (hAd : ∀ z : ℂ, -c < z.re → DifferentiableAt ℂ A z) (hε₁ : 0 < ε₁)
+    (hd : ∀ z : ℂ, z ≠ q → ‖z - q‖ < ε₁ →
+      DifferentiableAt ℂ (fun z => Complex.Gamma (1 - z) * H z) z) :
+    DLMF.AlgebraicAnalytic.residueAt
+      (fun z => ((ζ⁻¹ : ℝ) : ℂ) ^ (-z) * (Complex.Gamma (1 - z) * (A z + H z))) q =
+      -ζ * DLMF.AlgebraicAnalytic.residueAt
+        (fun z => -((ζ : ℂ) ^ (z - 1) * (Complex.Gamma (1 - z) * H z))) q +
+      if q = 1 then -ζ * A 1 else 0 := by
+  have hζc : (ζ : ℂ) ≠ 0 := ofReal_ne_zero.mpr hζ.ne'
+  have hx0 : ((ζ⁻¹ : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr (inv_pos.mpr hζ).ne'
+  have hxd (z : ℂ) : DifferentiableAt ℂ (fun w : ℂ => ((ζ⁻¹ : ℝ) : ℂ) ^ (-w)) z :=
+    differentiableAt_id.neg.const_cpow (Or.inl hx0)
+  have hW : IsOpen {z : ℂ | -c < z.re ∧ z.re < 2} :=
+    (isOpen_lt continuous_const continuous_re).inter (isOpen_lt continuous_re continuous_const)
+  obtain ⟨ε₂, hε₂, hball⟩ := Metric.isOpen_iff.1 hW q hq
+  have hf : ∀ z : ℂ, z ≠ q → ‖z - q‖ < min ε₁ ε₂ → DifferentiableAt ℂ
+      (fun z => -((ζ : ℂ) ^ (z - 1) * (Complex.Gamma (1 - z) * H z))) z :=
+    fun z hz hzε => ((((differentiableAt_id.sub_const 1).const_cpow (Or.inl hζc))).mul
+      (hd z hz (hzε.trans_le (min_le_left _ _)))).neg
+  have hWb : ∀ z ∈ ball q (min ε₁ ε₂), -c < z.re ∧ z.re < 2 := fun z hz =>
+    hball (ball_subset_ball (min_le_right _ _) hz)
+  by_cases hq1 : q = 1
+  · subst hq1
+    have hg : DifferentiableOn ℂ (fun z => -(((ζ⁻¹ : ℝ) : ℂ) ^ (-z) *
+        Complex.Gamma (2 - z) * A z)) (ball 1 (min ε₁ ε₂)) :=
+      fun z hz => (((hxd z).mul ((Complex.differentiableAt_Gamma _
+        (Complex.ne_neg_natCast_of_re_pos (by simp; linarith [(hWb z hz).2]))).comp z
+        (by fun_prop))).mul (hAd z (hWb z hz).1)).neg.differentiableWithinAt
+    have := residueAt_eq_mul_add_div
+      (F := fun z => ((ζ⁻¹ : ℝ) : ℂ) ^ (-z) * (Complex.Gamma (1 - z) * (A z + H z)))
+      (c := -ζ) (lt_min hε₁ hε₂) hf hg fun z hz _ => by
+        have h1 : 1 - z ≠ 0 := sub_ne_zero.2 (Ne.symm hz)
+        have h2 : z - 1 ≠ 0 := sub_ne_zero.2 hz
+        rw [show (2 : ℂ) - z = (1 - z) + 1 by ring, Complex.Gamma_add_one _ h1]
+        simp only [ofReal_inv_cpow_neg hζ]
+        field_simp
+        ring
+    rw [this, ofReal_inv_cpow_neg hζ]
+    norm_num
+  · have h1 : 0 < ‖q - 1‖ := norm_pos_iff.2 (sub_ne_zero.2 hq1)
+    have hg : DifferentiableOn ℂ (fun z => (z - q) * (((ζ⁻¹ : ℝ) : ℂ) ^ (-z) *
+        (Complex.Gamma (1 - z) * A z))) (ball q (min (min ε₁ ε₂) ‖q - 1‖)) := by
+      intro z hz
+      have hz' := hWb z (ball_subset_ball (min_le_left _ _) hz)
+      have hz1 : z ≠ 1 := by
+        rintro rfl
+        have := mem_ball_iff_norm.mp hz
+        rw [norm_sub_rev] at this
+        exact (lt_irrefl _) (this.trans_le (min_le_right _ _))
+      exact ((differentiableAt_id.sub_const q).mul ((hxd z).mul
+        ((differentiableAt_Gamma_one_sub_of_re_lt_two hz'.2 hz1).mul
+        (hAd z hz'.1)))).differentiableWithinAt
+    have := residueAt_eq_mul_add_div
+      (F := fun z => ((ζ⁻¹ : ℝ) : ℂ) ^ (-z) * (Complex.Gamma (1 - z) * (A z + H z)))
+      (c := -ζ) (lt_min (lt_min hε₁ hε₂) h1)
+      (fun z hz hzε => hf z hz (hzε.trans_le (min_le_left _ _))) hg fun z hz _ => by
+        have h2 : z - q ≠ 0 := sub_ne_zero.2 hz
+        simp only [ofReal_inv_cpow_neg hζ]
+        field_simp
+        ring
+    rw [this]
+    simp [hq1]
 
 /-- DLMF 2.5.43: under the hypotheses of 2.5.41–2.5.42, with `H` the continuation of `𝓜h₂`,
 `P₂` the poles of `Γ(1 - z)H(z)` in `ℜβ₀ ≤ ℜz ≤ 1`, always including `z = 1` (the pole of
@@ -670,35 +914,14 @@ theorem laplace_expansion_residues {h : ℝ → ℂ} {H : ℂ → ℂ} {c p : �
           (mellin (mellinTruncLow h) z + H z))) q +
       (ζ : ℂ)⁻¹ * mellinInv (l - δ) (fun z => Complex.Gamma (1 - z) *
         (mellin (mellinTruncLow h) z + H z)) ζ⁻¹ := by
-  have hl1 : (1 : ℝ) < l - δ := by
-    have : (2 : ℝ) ≤ l := by exact_mod_cast hl
-    linarith
+  have hl1 : (1 : ℝ) < l - δ := by linarith [show (2 : ℝ) ≤ l by exact_mod_cast hl]
   have hpL : p < l - δ := by linarith
   have hx : 0 < ζ⁻¹ := inv_pos.mpr hζ
   have hζc : (ζ : ℂ) ≠ 0 := ofReal_ne_zero.mpr hζ.ne'
-  have hpower (z : ℂ) : ((ζ⁻¹ : ℝ) : ℂ) ^ (-z) = ζ * (ζ : ℂ) ^ (z - 1) := by
-    rw [ofReal_inv, inv_cpow_ofReal_nonneg hζ.le, cpow_neg, inv_inv, cpow_sub _ _ hζc, cpow_one]
-    field_simp
-  -- the two Mellin transforms on the line `ℜz = p`
-  have hconvA : ∀ z : ℂ, p ≤ z.re → MellinConvergent (mellinTruncLow h) z := fun z hz =>
-    mellinConvergent_truncLow hhc h0 (by linarith)
   have hAd : ∀ z : ℂ, -c < z.re → DifferentiableAt ℂ (mellin (mellinTruncLow h)) z :=
     fun z hz => mellin_truncLow_differentiableAt hhc h0 hz
-  have hsupport (t : ℝ) (ht : t ≤ 1) : mellinTruncHigh h t = 0 := by
-    simp [mellinTruncHigh_eq_indicator, not_lt.mpr ht]
-  have hconvp : MellinConvergent (mellinTruncHigh h) p := hconv p (by simp)
   have hHline (y : ℝ) : H ((p : ℂ) + y * I) = mellin (mellinTruncHigh h) ((p : ℂ) + y * I) :=
     hH _ (by simp)
-  have hΓp (y : ℝ) : DifferentiableAt ℂ (fun w => Complex.Gamma (1 - w)) ((p : ℂ) + y * I) :=
-    differentiableAt_Gamma_one_sub_of_re_lt_two (by simp; linarith)
-      fun he => by have := congrArg re he; simp at this; linarith
-  have hi₁ : VerticalIntegrable (fun z => Complex.Gamma (1 - z) * mellin (mellinTruncLow h) z)
-      p :=
-    verticalIntegrable_Gamma_one_sub_mul_of_le hp
-      (continuous_iff_continuousAt.2 fun y => ContinuousAt.comp
-        (g := fun z => Complex.Gamma (1 - z) * mellin (mellinTruncLow h) z)
-        (((hΓp y).mul (hAd _ (by simp; linarith))).continuousAt) (by fun_prop))
-      (fun y => norm_mellin_truncLow_le (hconvA p (by simp)) (by simp))
   have hcont₂ : Continuous fun y : ℝ => Complex.Gamma (1 - ((p : ℂ) + y * I)) * H (p + y * I) :=
     hHd.continuousOn.comp_continuous (by fun_prop) fun y => by
       refine ⟨⟨by simp, by simp; linarith⟩, ?_⟩
@@ -706,58 +929,14 @@ theorem laplace_expansion_residues {h : ℝ → ℂ} {H : ℂ → ℂ} {c p : �
       · have := (hP₂ _ hq).1; simp at this
       · have := (hP _ hq).1; simp at this; linarith
       · have := congrArg re (Set.mem_singleton_iff.mp hq); simp at this; linarith
-  have hi₂ : VerticalIntegrable (fun z => Complex.Gamma (1 - z) * mellin (mellinTruncHigh h) z)
-      p :=
-    verticalIntegrable_Gamma_one_sub_mul_of_le hp (by simpa only [hHline] using hcont₂)
-      (fun y => norm_mellin_le_of_support_gt_one hsupport hconvp (by simp))
-  have hi₂H : VerticalIntegrable (fun z => Complex.Gamma (1 - z) * H z) p := by
-    unfold VerticalIntegrable at hi₂ ⊢
-    simpa only [hHline] using hi₂
-  -- `ζ 𝓛h(ζ) = I₁ + I₂` and the two inversion integrals on `ℜz = p`
-  have hgm : AEStronglyMeasurable (mellinTruncHigh h) (volume.restrict (Ioi 0)) := by
-    rw [mellinTruncHigh_eq_indicator]
-    exact hhc.aestronglyMeasurable.indicator measurableSet_Ioi
-  have hconv1 : MellinConvergent (mellinTruncLow h) 1 := hconvA 1 (by simp; linarith)
-  have hI₁ := laplace_trunc_eq_mellinInv hp hx (fun z hz => hconvA z hz.ge) hi₁
-    (continuousAt_laplace_truncLow hconv1 hx)
-  have hI₂ := laplace_trunc_eq_mellinInv hp hx hconv hi₂
-    (continuousAt_integral_exp_neg_mul_dilate_of_mellinConvergent hx hsupport hgm hconvp)
-  have hilow : IntegrableOn (mellinTruncLow h) (Ioi 0) := by
-    simpa only [MellinConvergent, sub_self, cpow_zero, one_smul] using hconv1
-  have hilowscale : IntegrableOn (fun t => mellinTruncLow h (ζ⁻¹ * t)) (Ioi 0) :=
-    (integrableOn_Ioi_comp_mul_left_iff _ 0 hx).mpr (by simpa using hilow)
-  have hj₁ : IntegrableOn (fun t => (Real.exp (-t) : ℂ) * mellinTruncLow h (ζ⁻¹ * t))
-      (Ioi 0) := by
-    refine hilowscale.norm.mono'
-      ((by fun_prop : Continuous fun t : ℝ => (Real.exp (-t) : ℂ)).aestronglyMeasurable.mul
-        hilowscale.aestronglyMeasurable) ?_
-    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-    rw [norm_mul, norm_real, Real.norm_eq_abs, Real.abs_exp]
-    exact mul_le_of_le_one_left (norm_nonneg _)
-      (Real.exp_le_one_iff.mpr (neg_nonpos.mpr (le_of_lt (show 0 < t from ht))))
-  have hj₂ : IntegrableOn (fun t => (Real.exp (-t) : ℂ) * mellinTruncHigh h (ζ⁻¹ * t))
-      (Ioi 0) := by
-    have hi := integrableOn_exp_neg_mul_of_mellinConvergent hsupport hgm hconvp hζ
-    have hs := (integrableOn_Ioi_comp_mul_left_iff
-      (fun t : ℝ => (Real.exp (-ζ * t) : ℂ) * mellinTruncHigh h t) 0 hx).mpr
-        (by simpa using hi)
-    convert hs using 1
-    funext t
-    congr 2
-    field_simp
-  have he := laplace_eq_trunc_add hζ hj₁ hj₂
-  have hI₂H : mellinInv p (fun z => Complex.Gamma (1 - z) * mellin (mellinTruncHigh h) z) ζ⁻¹ =
-      mellinInv p (fun z => Complex.Gamma (1 - z) * H z) ζ⁻¹ := by
-    unfold mellinInv
-    simp only [hHline]
-  rw [hI₁, hI₂, hI₂H, ← mellinInv_add hi₁ hi₂H hx] at he
+  have hi₁ := verticalIntegrable_Gamma_one_sub_mul_mellin_truncLow hp hpc hhc h0
+  have hi₂H := verticalIntegrable_Gamma_one_sub_mul_of_eq_mellin_truncHigh hp
+    (hconv p (by simp)) hHline hcont₂
+  -- `ζ 𝓛h(ζ)` as one inversion integral on `ℜz = p`
+  have he := mul_laplace_eq_mellinInv_Gamma_one_sub_mul hζ hp hpc hhc h0 hconv hHline hi₂H
   -- one contour shift from `ℜz = p` to `ℜz = l - δ`
   set G : ℂ → ℂ := fun z => Complex.Gamma (1 - z) * (mellin (mellinTruncLow h) z + H z)
     with hGdef
-  have hGfun : (fun z => Complex.Gamma (1 - z) * mellin (mellinTruncLow h) z +
-      Complex.Gamma (1 - z) * H z) = G := by
-    funext z; simp only [hGdef]; ring
-  rw [hGfun] at he
   have hP' : ∀ q ∈ P₂ ∪ P, p < q.re ∧ q.re < l - δ := by
     intro q hq
     rcases Finset.mem_union.mp hq with hq | hq
@@ -767,48 +946,23 @@ theorem laplace_expansion_residues {h : ℝ → ℂ} {H : ℂ → ℂ} {c p : �
       {z : ℂ | p ≤ z.re ∧ z.re ≤ l - δ} \ ((P₂ : Set ℂ) ∪ P ∪ {1}) := by
     rintro z ⟨hz, hzP⟩
     refine ⟨hz, ?_⟩
-    rintro ((hq | hq) | hq)
-    · exact hzP (by simp [hq])
-    · exact hzP (by simp [hq])
-    · rw [Set.mem_singleton_iff.mp hq] at hzP
-      exact hzP (by simp [h1P₂])
+    rintro ((hq | hq) | rfl) <;> simp_all
   have hG₂d := hHd.mono hS₂
-  have hGd : DifferentiableOn ℂ G (re ⁻¹' Icc p (l - δ) \ ((P₂ ∪ P : Finset ℂ) : Set ℂ)) := by
-    intro z hz
-    rcases le_or_gt z.re 1 with hle | hgt
-    · have hz1 : z ≠ 1 := fun h => hz.2 (by simp [h, h1P₂])
-      have hG₁ := ((differentiableAt_Gamma_one_sub_of_re_lt_two (by linarith) hz1).mul
-        (hAd z (by linarith [hz.1.1]))).differentiableWithinAt
-        (s := re ⁻¹' Icc p (l - δ) \ ((P₂ ∪ P : Finset ℂ) : Set ℂ))
-      exact (hG₁.add (hG₂d z hz)).congr
-        (fun w _ => by simp only [hGdef, Pi.add_apply, Pi.mul_apply]; ring)
-        (by simp only [hGdef, Pi.add_apply, Pi.mul_apply]; ring)
-    · refine (hPd z ⟨⟨hgt, hz.1.2⟩, fun h => hz.2 (by simp [h])⟩).mono_of_mem_nhdsWithin ?_
-      refine mem_nhdsWithin.2 ⟨{w | 1 < w.re}, isOpen_lt continuous_const continuous_re, hgt,
-        fun w hw => ⟨⟨hw.1, hw.2.1.2⟩, fun h => hw.2.2 (by simp [h])⟩⟩
+  have hGd : DifferentiableOn ℂ G (re ⁻¹' Icc p (l - δ) \ ((P₂ ∪ P : Finset ℂ) : Set ℂ)) :=
+    differentiableOn_Gamma_one_sub_mul_add hpc h1P₂ hAd hG₂d hPd
   have hip : VerticalIntegrable G p := by
-    rw [← hGfun]
     unfold VerticalIntegrable at hi₁ hi₂H ⊢
-    exact hi₁.add hi₂H
+    refine (hi₁.add hi₂H).congr (Eventually.of_forall fun y => ?_)
+    simp only [hGdef, Pi.add_apply]
+    ring
   have hshift := mellinInv_shift hpL hx (P₂ ∪ P) hP' hGd hdecay hl_int hip
   -- residues
-  have hx0 : ((ζ⁻¹ : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr hx.ne'
-  have hxd (z : ℂ) : DifferentiableAt ℂ (fun w : ℂ => ((ζ⁻¹ : ℝ) : ℂ) ^ (-w)) z :=
-    differentiableAt_id.neg.const_cpow (Or.inl hx0)
-  have hζd (z : ℂ) : DifferentiableAt ℂ (fun w : ℂ => (ζ : ℂ) ^ (w - 1)) z :=
-    (differentiableAt_id.sub_const 1).const_cpow (Or.inl hζc)
   have hresP : ∀ q ∈ P, DLMF.AlgebraicAnalytic.residueAt
       (fun z => ((ζ⁻¹ : ℝ) : ℂ) ^ (-z) * G z) q =
       -ζ * DLMF.AlgebraicAnalytic.residueAt (fun z => -((ζ : ℂ) ^ (z - 1) * G z)) q := by
     intro q hq
     obtain ⟨ε, hε, hd⟩ := exists_punctured_differentiableAt hP' hGd (Finset.mem_union_right _ hq)
-    have := residueAt_eq_mul_add_div (F := fun z => ((ζ⁻¹ : ℝ) : ℂ) ^ (-z) * G z)
-      (f := fun z => -((ζ : ℂ) ^ (z - 1) * G z)) (c := -ζ) (g := fun _ => 0) hε
-      (fun z hz hzε => ((hζd z).mul (hd z hz hzε)).neg)
-      (differentiableOn_const 0) fun z _ _ => by rw [hpower]; ring
-    simpa only [add_zero] using this
-  have hW : IsOpen {z : ℂ | -c < z.re ∧ z.re < 2} :=
-    (isOpen_lt continuous_const continuous_re).inter (isOpen_lt continuous_re continuous_const)
+    exact residueAt_inv_cpow_neg_mul hζ hε hd
   have hresP₂ : ∀ q ∈ P₂, DLMF.AlgebraicAnalytic.residueAt
       (fun z => ((ζ⁻¹ : ℝ) : ℂ) ^ (-z) * G z) q =
       -ζ * DLMF.AlgebraicAnalytic.residueAt
@@ -816,53 +970,8 @@ theorem laplace_expansion_residues {h : ℝ → ℂ} {H : ℂ → ℂ} {c p : �
       if q = 1 then -ζ * mellin (mellinTruncLow h) 1 else 0 := by
     intro q hq
     obtain ⟨ε₁, hε₁, hd⟩ := exists_punctured_differentiableAt hP' hG₂d (Finset.mem_union_left _ hq)
-    obtain ⟨ε₂, hε₂, hball⟩ := Metric.isOpen_iff.1 hW q
-      ⟨by linarith [(hP₂ q hq).1], by linarith [(hP₂ q hq).2]⟩
-    have hf : ∀ z : ℂ, z ≠ q → ‖z - q‖ < min ε₁ ε₂ → DifferentiableAt ℂ
-        (fun z => -((ζ : ℂ) ^ (z - 1) * (Complex.Gamma (1 - z) * H z))) z :=
-      fun z hz hzε => ((hζd z).mul (hd z hz (hzε.trans_le (min_le_left _ _)))).neg
-    have hWb : ∀ z ∈ ball q (min ε₁ ε₂), -c < z.re ∧ z.re < 2 := fun z hz =>
-      hball (ball_subset_ball (min_le_right _ _) hz)
-    by_cases hq1 : q = 1
-    · subst hq1
-      have hg : DifferentiableOn ℂ (fun z => -(((ζ⁻¹ : ℝ) : ℂ) ^ (-z) *
-          Complex.Gamma (2 - z) * mellin (mellinTruncLow h) z)) (ball 1 (min ε₁ ε₂)) :=
-        fun z hz => (((hxd z).mul ((Complex.differentiableAt_Gamma _
-          (Complex.ne_neg_natCast_of_re_pos (by simp; linarith [(hWb z hz).2]))).comp z
-          (by fun_prop))).mul (hAd z (hWb z hz).1)).neg.differentiableWithinAt
-      have := residueAt_eq_mul_add_div (F := fun z => ((ζ⁻¹ : ℝ) : ℂ) ^ (-z) * G z)
-        (c := -ζ) (lt_min hε₁ hε₂) hf hg fun z hz _ => by
-          have h1 : 1 - z ≠ 0 := sub_ne_zero.2 (Ne.symm hz)
-          have h2 : z - 1 ≠ 0 := sub_ne_zero.2 hz
-          rw [show (2 : ℂ) - z = (1 - z) + 1 by ring, Complex.Gamma_add_one _ h1]
-          simp only [hGdef, hpower]
-          field_simp
-          ring
-      rw [this, hpower]
-      norm_num
-    · have h1 : 0 < ‖q - 1‖ := norm_pos_iff.2 (sub_ne_zero.2 hq1)
-      have hg : DifferentiableOn ℂ (fun z => (z - q) * (((ζ⁻¹ : ℝ) : ℂ) ^ (-z) *
-          (Complex.Gamma (1 - z) * mellin (mellinTruncLow h) z)))
-          (ball q (min (min ε₁ ε₂) ‖q - 1‖)) := by
-        intro z hz
-        have hz' := hWb z (ball_subset_ball (min_le_left _ _) hz)
-        have hz1 : z ≠ 1 := by
-          rintro rfl
-          have := mem_ball_iff_norm.mp hz
-          rw [norm_sub_rev] at this
-          exact (lt_irrefl _) (this.trans_le (min_le_right _ _))
-        exact ((differentiableAt_id.sub_const q).mul ((hxd z).mul
-          ((differentiableAt_Gamma_one_sub_of_re_lt_two hz'.2 hz1).mul
-          (hAd z hz'.1)))).differentiableWithinAt
-      have := residueAt_eq_mul_add_div (F := fun z => ((ζ⁻¹ : ℝ) : ℂ) ^ (-z) * G z)
-        (c := -ζ) (lt_min (lt_min hε₁ hε₂) h1)
-        (fun z hz hzε => hf z hz (hzε.trans_le (min_le_left _ _))) hg fun z hz _ => by
-          have h2 : z - q ≠ 0 := sub_ne_zero.2 hz
-          simp only [hGdef, hpower]
-          field_simp
-          ring
-      rw [this]
-      simp [hq1]
+    exact residueAt_inv_cpow_neg_mul_Gamma_one_sub_mul_add hζ
+      ⟨by linarith [(hP₂ q hq).1], by linarith [(hP₂ q hq).2]⟩ hAd hε₁ hd
   have hdisj : Disjoint P₂ P := Finset.disjoint_left.2 fun q hq₂ hq => by
     linarith [(hP₂ q hq₂).2, (hP q hq).1]
   rw [Finset.sum_union hdisj, Finset.sum_congr rfl hresP₂, Finset.sum_congr rfl hresP,

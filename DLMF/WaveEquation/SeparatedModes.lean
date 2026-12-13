@@ -82,7 +82,6 @@ private theorem orthogonalLaplacian_three_product
       (fun t => (w t : ℂ) * (c * f t)) = fun t => c * ((w t : ℂ) * f t) :=
     funext fun _ => mul_left_comm _ _ _
   dsimp only
-  change orthogonalLaplacian h U q = _
   rw [orthogonalLaplacian_eq_sum_deriv_coordinateLine h U q hh hne hU,
     Fin.sum_univ_three, hU₀, hU₁, hU₂]
   simp only [Complex.real_smul, ofReal_inv, deriv_const_mul_field', hmul]
@@ -146,8 +145,6 @@ theorem helmholtz_cylindrical_product (R Z : ℝ → ℂ) (m : ℤ) (k kz : ℝ)
     have hid : HasDerivAt (fun t : ℝ => (t : ℂ)) 1 (q 0) := (hasDerivAt_id (q 0)).ofReal_comp
     rw [deriv_fun_mul hid.differentiableAt hr', hid.deriv, one_mul]
   dsimp only
-  change orthogonalLaplacian h (fun p => R (p 0) * Y (p 1) * Z (p 2)) q +
-    k ^ 2 * (R (q 0) * Y (q 1) * Z (q 2)) = 0
   rw [orthogonalLaplacian_three_product R Y Z h q hh hne hR hY hZ, hprod]
   simp only [hw₀, hw₁, hw₂, hd, deriv_const_mul_field, ofReal_inv,
     ← iteratedDeriv_two_eq_deriv_deriv, Y, iteratedDeriv_two_azimuthalExp,
@@ -243,6 +240,7 @@ theorem helmholtz_spherical_product (R : ℝ → ℂ) (l : ℕ) (m : ℤ)
     filter_upwards [isOpen_Ioo.mem_nhds hθ] with t ht
     have hd := ((hP (Real.cos t) (hcos t ht)).differentiableAt (by decide)).hasDerivAt
     have hy := (hd.scomp t (Real.hasDerivAt_cos t)).deriv
+    -- Unfold the scalar action of the chain rule for `Y = P ∘ cos`.
     change deriv Y t = (-Real.sin t) • deriv P (Real.cos t) at hy
     rw [hy, Complex.real_smul, ofReal_neg]
     ring
@@ -275,8 +273,6 @@ theorem helmholtz_spherical_product (R : ℝ → ℂ) (l : ℕ) (m : ℤ)
       -(((l : ℂ) * (l + 1) - (m : ℂ) ^ 2 / (Real.sin (q 1) : ℂ) ^ 2) * Y (q 1)) :=
     eq_neg_of_add_eq_zero_left hP_ode
   dsimp only
-  change orthogonalLaplacian h (fun p => R (p 0) * Y (p 1) * E (p 2)) q +
-      k ^ 2 * (R (q 0) * Y (q 1) * E (q 2)) = 0
   rw [orthogonalLaplacian_three_product R Y E h q hh hne hR hY hE, hprod]
   simp only [hw₀, hw₁, hw₂, hR₂, hY₂, hY₃, deriv_const_mul_field,
     ← iteratedDeriv_two_eq_deriv_deriv, E, iteratedDeriv_two_azimuthalExp]
@@ -349,7 +345,6 @@ private theorem orthogonalLaplacian_cylinder_equal_scales
         fun t => ((H q : ℂ) ^ 2) * deriv (U ∘ coordinateLine q 2) t := by
     funext t
     simp [hprod, h, hH₂, Complex.real_smul]
-  change orthogonalLaplacian h U q = _
   rw [orthogonalLaplacian_eq_sum_deriv_coordinateLine h U q hh hne hU, hprod,
     Fin.sum_univ_three, he 0 (by decide), he 1 (by decide), he₂, hU₀, hU₁, hU₂]
   have hd (f : ℝ → ℂ) : iteratedDeriv 2 f = deriv (deriv f) := by
@@ -434,6 +429,169 @@ theorem helmholtz_parabolic_product (U V Z : ℝ → ℂ) (a k kz : ℝ)
   push_cast at hs ⊢
   linear_combination ((k : ℂ) ^ 2 - (kz : ℂ) ^ 2) * U (q 0) * V (q 1) * Z (q 2) * hs
 
+/-- The radial factor `A = ξ² + σ` of spheroidal coordinates. -/
+private def spheroidalA (σ : ℝ) (p : EuclideanSpace ℝ (Fin 3)) : ℝ := (p 0) ^ 2 + σ
+
+/-- The angular factor `B = 1 - η²` of spheroidal coordinates. -/
+private def spheroidalB (p : EuclideanSpace ℝ (Fin 3)) : ℝ := 1 - (p 1) ^ 2
+
+/-- The factor `D = ξ² + σ η²` of spheroidal coordinates. -/
+private def spheroidalD (σ : ℝ) (p : EuclideanSpace ℝ (Fin 3)) : ℝ := (p 0) ^ 2 + σ * (p 1) ^ 2
+
+/-- The spheroidal scale factors `h_ξ = c √(D/A)`, `h_η = c √(D/B)` and `h_φ = c √(AB)`. -/
+private def spheroidalScale (σ c : ℝ) (j : Fin 3) (p : EuclideanSpace ℝ (Fin 3)) : ℝ :=
+  if j = 0 then c * Real.sqrt (spheroidalD σ p / spheroidalA σ p)
+  else if j = 1 then c * Real.sqrt (spheroidalD σ p / spheroidalB p)
+  else c * Real.sqrt (spheroidalA σ p * spheroidalB p)
+
+/-- The factors `A`, `B` and `D` of spheroidal coordinates are smooth. -/
+private theorem contDiff_spheroidalFactors (σ : ℝ) :
+    ContDiff ℝ 2 (spheroidalA σ) ∧ ContDiff ℝ 2 spheroidalB ∧ ContDiff ℝ 2 (spheroidalD σ) := by
+  have hcoord (j : Fin 3) : ContDiff ℝ 2 (fun p : EuclideanSpace ℝ (Fin 3) => p j) :=
+    contDiff_coordinate j
+  refine ⟨?_, ?_, ?_⟩
+  · unfold spheroidalA; fun_prop
+  · unfold spheroidalB; fun_prop
+  · unfold spheroidalD; fun_prop
+
+/-- Where `A`, `B` and `D` are positive, the spheroidal scale factors are differentiable. -/
+private theorem differentiableAt_spheroidalScale {σ c : ℝ} {q : EuclideanSpace ℝ (Fin 3)}
+    (ha : 0 < spheroidalA σ q) (hb : 0 < spheroidalB q) (hd : 0 < spheroidalD σ q)
+    (j : Fin 3) : DifferentiableAt ℝ (spheroidalScale σ c j) q := by
+  obtain ⟨hAc, hBc, hDc⟩ := contDiff_spheroidalFactors σ
+  have hAd := (hAc.differentiable (by decide)).differentiableAt (x := q)
+  have hBd := (hBc.differentiable (by decide)).differentiableAt (x := q)
+  have hDd := (hDc.differentiable (by decide)).differentiableAt (x := q)
+  have hfracA : DifferentiableAt ℝ (fun p => spheroidalD σ p / spheroidalA σ p) q := by
+    simpa only [div_eq_mul_inv] using hDd.fun_mul (hAd.fun_inv ha.ne')
+  have hfracB : DifferentiableAt ℝ (fun p => spheroidalD σ p / spheroidalB p) q := by
+    simpa only [div_eq_mul_inv] using hDd.fun_mul (hBd.fun_inv hb.ne')
+  unfold spheroidalScale
+  fin_cases j
+  · norm_num
+    exact ((Real.hasDerivAt_sqrt (div_pos hd ha).ne').differentiableAt.comp q hfracA).const_mul c
+  · norm_num
+    exact ((Real.hasDerivAt_sqrt (div_pos hd hb).ne').differentiableAt.comp q hfracB).const_mul c
+  · norm_num
+    exact ((Real.hasDerivAt_sqrt (mul_pos ha hb).ne').differentiableAt.comp q
+      (hAd.mul hBd)).const_mul c
+
+/-- Where `A`, `B` and `D` are positive and `c > 0`, the spheroidal scale factors are
+nonzero. -/
+private theorem spheroidalScale_ne_zero {σ c : ℝ} {q : EuclideanSpace ℝ (Fin 3)} (hc : 0 < c)
+    (ha : 0 < spheroidalA σ q) (hb : 0 < spheroidalB q) (hd : 0 < spheroidalD σ q)
+    (j : Fin 3) : spheroidalScale σ c j q ≠ 0 := by
+  fin_cases j
+  · simpa [spheroidalScale] using (mul_pos hc (Real.sqrt_pos.mpr (div_pos hd ha))).ne'
+  · simpa [spheroidalScale] using (mul_pos hc (Real.sqrt_pos.mpr (div_pos hd hb))).ne'
+  · simpa [spheroidalScale] using (mul_pos hc (Real.sqrt_pos.mpr (mul_pos ha hb))).ne'
+
+/-- The product of the spheroidal scale factors is `h_ξ h_η h_φ = c³ D`. -/
+private theorem prod_spheroidalScale {σ c : ℝ} {p : EuclideanSpace ℝ (Fin 3)}
+    (hpA : 0 < spheroidalA σ p) (hpB : 0 < spheroidalB p) (hpD : 0 < spheroidalD σ p) :
+    ∏ j, spheroidalScale σ c j p = c ^ 3 * spheroidalD σ p := by
+  have hrad : spheroidalD σ p / spheroidalA σ p * (spheroidalD σ p / spheroidalB p) *
+      (spheroidalA σ p * spheroidalB p) = (spheroidalD σ p) ^ 2 := by
+    field_simp [hpA.ne', hpB.ne']
+  have hroot : Real.sqrt (spheroidalD σ p / spheroidalA σ p) *
+      Real.sqrt (spheroidalD σ p / spheroidalB p) *
+      Real.sqrt (spheroidalA σ p * spheroidalB p) = spheroidalD σ p := by
+    rw [← Real.sqrt_mul (div_nonneg hpD.le hpA.le),
+      ← Real.sqrt_mul (mul_nonneg (div_nonneg hpD.le hpA.le) (div_nonneg hpD.le hpB.le)),
+      hrad, Real.sqrt_sq hpD.le]
+  norm_num [spheroidalScale, Fin.prod_univ_three]
+  linear_combination c ^ 3 * hroot
+
+/-- The radial metric weight `h_ξ h_η h_φ / h_ξ² = c A`. -/
+private theorem spheroidalWeight_zero {σ c : ℝ} {p : EuclideanSpace ℝ (Fin 3)} (hc : 0 < c)
+    (hpA : 0 < spheroidalA σ p) (hpB : 0 < spheroidalB p) (hpD : 0 < spheroidalD σ p) :
+    (∏ j, spheroidalScale σ c j p) / (spheroidalScale σ c 0 p) ^ 2 = c * spheroidalA σ p := by
+  rw [prod_spheroidalScale hpA hpB hpD]
+  simp only [spheroidalScale, ite_true, mul_pow,
+    Real.sq_sqrt (div_pos hpD hpA).le]
+  field_simp [hc.ne', hpA.ne', hpD.ne']
+
+/-- The angular metric weight `h_ξ h_η h_φ / h_η² = c B`. -/
+private theorem spheroidalWeight_one {σ c : ℝ} {p : EuclideanSpace ℝ (Fin 3)} (hc : 0 < c)
+    (hpA : 0 < spheroidalA σ p) (hpB : 0 < spheroidalB p) (hpD : 0 < spheroidalD σ p) :
+    (∏ j, spheroidalScale σ c j p) / (spheroidalScale σ c 1 p) ^ 2 = c * spheroidalB p := by
+  rw [prod_spheroidalScale hpA hpB hpD]
+  norm_num [spheroidalScale, mul_pow, Real.sq_sqrt (div_pos hpD hpB).le]
+  field_simp [hc.ne', hpB.ne', hpD.ne']
+
+/-- The azimuthal metric weight `h_ξ h_η h_φ / h_φ² = c D / (A B)`. -/
+private theorem spheroidalWeight_two {σ c : ℝ} {p : EuclideanSpace ℝ (Fin 3)} (hc : 0 < c)
+    (hpA : 0 < spheroidalA σ p) (hpB : 0 < spheroidalB p) (hpD : 0 < spheroidalD σ p) :
+    (∏ j, spheroidalScale σ c j p) / (spheroidalScale σ c 2 p) ^ 2 =
+      c * spheroidalD σ p / (spheroidalA σ p * spheroidalB p) := by
+  rw [prod_spheroidalScale hpA hpB hpD]
+  norm_num [spheroidalScale, mul_pow, Real.sq_sqrt (mul_pos hpA hpB).le]
+  field_simp [hc.ne', hpA.ne', hpB.ne']
+
+/-- A continuous function positive at `q` stays positive near `q j` along the `j`th coordinate
+line. -/
+private theorem eventually_pos_comp_coordinateLine {q : EuclideanSpace ℝ (Fin 3)} (j : Fin 3)
+    {f : EuclideanSpace ℝ (Fin 3) → ℝ} (hf : Continuous f) (hpos : 0 < f q) :
+    ∀ᶠ t : ℝ in 𝓝 (q j), 0 < f (coordinateLine q j t) := by
+  have hg := (hf.comp (continuous_coordinateLine q j)).continuousAt (x := q j)
+  exact ContinuousAt.eventually_lt continuousAt_const hg (by simpa using hpos)
+
+/-- Near the base point, the three spheroidal factors stay positive along a coordinate line. -/
+private theorem eventually_spheroidalFactors_pos {σ : ℝ} {q : EuclideanSpace ℝ (Fin 3)}
+    (ha : 0 < spheroidalA σ q) (hb : 0 < spheroidalB q) (hd : 0 < spheroidalD σ q)
+    (j : Fin 3) : ∀ᶠ t : ℝ in 𝓝 (q j), 0 < spheroidalA σ (coordinateLine q j t) ∧
+      0 < spheroidalB (coordinateLine q j t) ∧ 0 < spheroidalD σ (coordinateLine q j t) := by
+  obtain ⟨hAc, hBc, hDc⟩ := contDiff_spheroidalFactors σ
+  filter_upwards [eventually_pos_comp_coordinateLine j hAc.continuous ha,
+    eventually_pos_comp_coordinateLine j hBc.continuous hb,
+    eventually_pos_comp_coordinateLine j hDc.continuous hd] with t htA htB htD
+  exact ⟨htA, htB, htD⟩
+
+/-- The radial flux term `∂_ξ (c A ∂_ξ R) = c (A R'' + 2ξ R')` of the spheroidal Laplacian. -/
+private theorem deriv_spheroidalWeight_zero_mul_deriv {σ c : ℝ} {q : EuclideanSpace ℝ (Fin 3)}
+    {R : ℝ → ℂ} (hc : 0 < c) (ha : 0 < spheroidalA σ q) (hb : 0 < spheroidalB q)
+    (hd : 0 < spheroidalD σ q) (hR : ContDiffAt ℝ 2 R (q 0)) :
+    deriv (fun t => ((((∏ j, spheroidalScale σ c j (coordinateLine q 0 t)) /
+        spheroidalScale σ c 0 (coordinateLine q 0 t) ^ 2 : ℝ)) : ℂ) * deriv R t) (q 0) =
+      (c : ℂ) * (((spheroidalA σ q : ℝ) : ℂ) * iteratedDeriv 2 R (q 0) +
+        (2 * q 0 : ℝ) * deriv R (q 0)) := by
+  have hev : (fun t => ((((∏ j, spheroidalScale σ c j (coordinateLine q 0 t)) /
+      spheroidalScale σ c 0 (coordinateLine q 0 t) ^ 2 : ℝ)) : ℂ) * deriv R t) =ᶠ[𝓝 (q 0)]
+      fun t => ((c * (σ + 1 * t ^ 2) : ℝ) : ℂ) * deriv R t := by
+    filter_upwards [eventually_spheroidalFactors_pos ha hb hd 0] with t ⟨htA, htB, htD⟩
+    simp [spheroidalWeight_zero hc htA htB htD, spheroidalA, add_comm]
+  rw [hev.deriv_eq]
+  simpa [spheroidalA, add_comm] using deriv_quadratic_mul_deriv R (q 0) c σ 1 hR
+
+/-- The angular flux term `∂_η (c B ∂_η S) = c (B S'' - 2η S')` of the spheroidal Laplacian. -/
+private theorem deriv_spheroidalWeight_one_mul_deriv {σ c : ℝ} {q : EuclideanSpace ℝ (Fin 3)}
+    {S : ℝ → ℂ} (hc : 0 < c) (ha : 0 < spheroidalA σ q) (hb : 0 < spheroidalB q)
+    (hd : 0 < spheroidalD σ q) (hS : ContDiffAt ℝ 2 S (q 1)) :
+    deriv (fun t => ((((∏ j, spheroidalScale σ c j (coordinateLine q 1 t)) /
+        spheroidalScale σ c 1 (coordinateLine q 1 t) ^ 2 : ℝ)) : ℂ) * deriv S t) (q 1) =
+      (c : ℂ) * (((spheroidalB q : ℝ) : ℂ) * iteratedDeriv 2 S (q 1) -
+        (2 * q 1 : ℝ) * deriv S (q 1)) := by
+  have hev : (fun t => ((((∏ j, spheroidalScale σ c j (coordinateLine q 1 t)) /
+      spheroidalScale σ c 1 (coordinateLine q 1 t) ^ 2 : ℝ)) : ℂ) * deriv S t) =ᶠ[𝓝 (q 1)]
+      fun t => ((c * (1 + (-1) * t ^ 2) : ℝ) : ℂ) * deriv S t := by
+    filter_upwards [eventually_spheroidalFactors_pos ha hb hd 1] with t ⟨htA, htB, htD⟩
+    simp [spheroidalWeight_one hc htA htB htD, spheroidalB, sub_eq_add_neg]
+  rw [hev.deriv_eq]
+  simpa [spheroidalB, sub_eq_add_neg, neg_mul] using
+    deriv_quadratic_mul_deriv S (q 1) c 1 (-1) hS
+
+/-- Along the azimuthal coordinate line the metric weight is constant, `c D / (A B)`. -/
+private theorem spheroidalWeight_two_coordinateLine {σ c : ℝ} {q : EuclideanSpace ℝ (Fin 3)}
+    (hc : 0 < c) (ha : 0 < spheroidalA σ q) (hb : 0 < spheroidalB q)
+    (hd : 0 < spheroidalD σ q) (t : ℝ) :
+    (∏ j, spheroidalScale σ c j (coordinateLine q 2 t)) /
+      spheroidalScale σ c 2 (coordinateLine q 2 t) ^ 2 =
+        c * spheroidalD σ q / (spheroidalA σ q * spheroidalB q) := by
+  have hA₂ : spheroidalA σ (coordinateLine q 2 t) = spheroidalA σ q := by simp [spheroidalA]
+  have hB₂ : spheroidalB (coordinateLine q 2 t) = spheroidalB q := by simp [spheroidalB]
+  have hD₂ : spheroidalD σ (coordinateLine q 2 t) = spheroidalD σ q := by simp [spheroidalD]
+  rw [spheroidalWeight_two hc (hA₂.symm ▸ ha) (hB₂.symm ▸ hb) (hD₂.symm ▸ hd), hA₂, hB₂, hD₂]
+
 /-- Spheroidal separation with a signed shift of the squared radial coordinate.
 The choices `σ = 1` and `σ = -1` give the oblate and prolate equations, respectively. -/
 theorem helmholtz_spheroidal_product (R S : ℝ → ℂ) (m : ℤ)
@@ -456,137 +614,33 @@ theorem helmholtz_spheroidal_product (R S : ℝ → ℂ) (m : ℤ)
     orthogonalLaplacian (fun j p => if j = 0 then c * Real.sqrt (D p / A p)
       else if j = 1 then c * Real.sqrt (D p / B p) else c * Real.sqrt (A p * B p)) U q +
       k ^ 2 * U q = 0 := by
-  let A := fun p : EuclideanSpace ℝ (Fin 3) => (p 0) ^ 2 + σ
-  let B := fun p : EuclideanSpace ℝ (Fin 3) => 1 - (p 1) ^ 2
-  let D := fun p : EuclideanSpace ℝ (Fin 3) => (p 0) ^ 2 + σ * (p 1) ^ 2
-  let h := fun j : Fin 3 => fun p : EuclideanSpace ℝ (Fin 3) =>
-    if j = 0 then c * Real.sqrt (D p / A p)
-    else if j = 1 then c * Real.sqrt (D p / B p) else c * Real.sqrt (A p * B p)
   let E := fun t : ℝ => exp (I * m * t)
-  have hcoord (j : Fin 3) : ContDiff ℝ 2 (fun p : EuclideanSpace ℝ (Fin 3) => p j) :=
-    contDiff_coordinate j
-  have hAc : ContDiff ℝ 2 A := by unfold A; fun_prop
-  have hBc : ContDiff ℝ 2 B := by unfold B; fun_prop
-  have hDc : ContDiff ℝ 2 D := by unfold D; fun_prop
-  have hAd := (hAc.differentiable (by decide)).differentiableAt (x := q)
-  have hBd := (hBc.differentiable (by decide)).differentiableAt (x := q)
-  have hDd := (hDc.differentiable (by decide)).differentiableAt (x := q)
-  have hfracA : DifferentiableAt ℝ (fun p => D p / A p) q := by
-    simpa only [div_eq_mul_inv] using hDd.fun_mul (hAd.fun_inv (show A q ≠ 0 from ha.ne'))
-  have hfracB : DifferentiableAt ℝ (fun p => D p / B p) q := by
-    simpa only [div_eq_mul_inv] using hDd.fun_mul (hBd.fun_inv (show B q ≠ 0 from hb.ne'))
-  have hh (j : Fin 3) : DifferentiableAt ℝ (h j) q := by
-    fin_cases j
-    · norm_num [h]
-      exact ((Real.hasDerivAt_sqrt (div_pos hd ha).ne').differentiableAt.comp q hfracA).const_mul c
-    · norm_num [h]
-      exact ((Real.hasDerivAt_sqrt (div_pos hd hb).ne').differentiableAt.comp q hfracB).const_mul c
-    · norm_num [h]
-      exact ((Real.hasDerivAt_sqrt (mul_pos ha hb).ne').differentiableAt.comp q
-        (hAd.mul hBd)).const_mul c
-  have hne (j : Fin 3) : h j q ≠ 0 := by
-    fin_cases j
-    · simpa [h] using (mul_pos hc (Real.sqrt_pos.mpr (div_pos hd ha))).ne'
-    · simpa [h] using (mul_pos hc (Real.sqrt_pos.mpr (div_pos hd hb))).ne'
-    · simpa [h] using (mul_pos hc (Real.sqrt_pos.mpr (mul_pos ha hb))).ne'
-  have hprod {p : EuclideanSpace ℝ (Fin 3)} (hpA : 0 < A p) (hpB : 0 < B p) (hpD : 0 < D p) :
-      ∏ j, h j p = c ^ 3 * D p := by
-    have hrad : D p / A p * (D p / B p) * (A p * B p) = (D p) ^ 2 := by
-      field_simp [hpA.ne', hpB.ne']
-    have hroot : Real.sqrt (D p / A p) * Real.sqrt (D p / B p) * Real.sqrt (A p * B p) = D p := by
-      rw [← Real.sqrt_mul (div_nonneg hpD.le hpA.le),
-        ← Real.sqrt_mul (mul_nonneg (div_nonneg hpD.le hpA.le) (div_nonneg hpD.le hpB.le)),
-        hrad, Real.sqrt_sq hpD.le]
-    norm_num [h, Fin.prod_univ_three]
-    linear_combination c ^ 3 * hroot
-  have hmetric₀ {p : EuclideanSpace ℝ (Fin 3)}
-      (hpA : 0 < A p) (hpB : 0 < B p) (hpD : 0 < D p) :
-      (∏ j, h j p) / (h 0 p) ^ 2 = c * A p := by
-    simp only [hprod hpA hpB hpD, h, ite_true, mul_pow, Real.sq_sqrt (div_pos hpD hpA).le]
-    field_simp [hc.ne', hpA.ne', hpD.ne']
-  have hmetric₁ {p : EuclideanSpace ℝ (Fin 3)}
-      (hpA : 0 < A p) (hpB : 0 < B p) (hpD : 0 < D p) :
-      (∏ j, h j p) / (h 1 p) ^ 2 = c * B p := by
-    rw [hprod hpA hpB hpD]
-    norm_num [h, mul_pow, Real.sq_sqrt (div_pos hpD hpB).le]
-    field_simp [hc.ne', hpB.ne', hpD.ne']
-  have hmetric₂ {p : EuclideanSpace ℝ (Fin 3)}
-      (hpA : 0 < A p) (hpB : 0 < B p) (hpD : 0 < D p) :
-      (∏ j, h j p) / (h 2 p) ^ 2 = c * D p / (A p * B p) := by
-    rw [hprod hpA hpB hpD]
-    norm_num [h, mul_pow, Real.sq_sqrt (mul_pos hpA hpB).le]
-    field_simp [hc.ne', hpA.ne', hpB.ne']
-  have hline (j : Fin 3) (f : EuclideanSpace ℝ (Fin 3) → ℝ) (hf : Continuous f) (hpos : 0 < f q) :
-      ∀ᶠ t : ℝ in 𝓝 (q j), 0 < f (coordinateLine q j t) := by
-    have hg := (hf.comp (continuous_coordinateLine q j)).continuousAt (x := q j)
-    exact ContinuousAt.eventually_lt continuousAt_const hg (by simpa using hpos)
-  have hw₀ :
-      (fun t : ℝ => ((∏ j, h j (coordinateLine q 0 t)) / h 0 (coordinateLine q 0 t) ^ 2 : ℝ))
-        =ᶠ[𝓝 (q 0)] fun t : ℝ => c * (σ + 1 * t ^ 2) := by
-    filter_upwards [hline 0 A hAc.continuous ha, hline 0 B hBc.continuous hb,
-      hline 0 D hDc.continuous hd] with t htA htB htD
-    simp [hmetric₀ htA htB htD, A, add_comm]
-  have hw₁ :
-      (fun t : ℝ => ((∏ j, h j (coordinateLine q 1 t)) / h 1 (coordinateLine q 1 t) ^ 2 : ℝ))
-        =ᶠ[𝓝 (q 1)] fun t : ℝ => c * (1 + (-1) * t ^ 2) := by
-    filter_upwards [hline 1 A hAc.continuous ha, hline 1 B hBc.continuous hb,
-      hline 1 D hDc.continuous hd] with t htA htB htD
-    simp [hmetric₁ htA htB htD, B, sub_eq_add_neg]
-  have hw₂ (t : ℝ) :
-      (∏ j, h j (coordinateLine q 2 t)) / h 2 (coordinateLine q 2 t) ^ 2 =
-        c * D q / (A q * B q) := by
-    have hA₂ : A (coordinateLine q 2 t) = A q := by simp [A]
-    have hB₂ : B (coordinateLine q 2 t) = B q := by simp [B]
-    have hD₂ : D (coordinateLine q 2 t) = D q := by simp [D]
-    rw [hmetric₂ (hA₂.symm ▸ ha) (hB₂.symm ▸ hb) (hD₂.symm ▸ hd), hA₂, hB₂, hD₂]
-  have hderiv₀ : deriv (fun t => ((((∏ j, h j (coordinateLine q 0 t)) /
-        h 0 (coordinateLine q 0 t) ^ 2 : ℝ)) : ℂ) * deriv R t) (q 0) =
-      (c : ℂ) * (((A q : ℝ) : ℂ) * iteratedDeriv 2 R (q 0) + (2 * q 0 : ℝ) * deriv R (q 0)) := by
-    have hev : (fun t => ((((∏ j, h j (coordinateLine q 0 t)) /
-        h 0 (coordinateLine q 0 t) ^ 2 : ℝ)) : ℂ) * deriv R t) =ᶠ[𝓝 (q 0)]
-        fun t => ((c * (σ + 1 * t ^ 2) : ℝ) : ℂ) * deriv R t :=
-      hw₀.mono fun t ht => by
-        dsimp only at ht ⊢
-        rw [ht]
-    rw [hev.deriv_eq]
-    simpa [A, add_comm] using deriv_quadratic_mul_deriv R (q 0) c σ 1 hR
-  have hderiv₁ : deriv (fun t => ((((∏ j, h j (coordinateLine q 1 t)) /
-        h 1 (coordinateLine q 1 t) ^ 2 : ℝ)) : ℂ) * deriv S t) (q 1) =
-      (c : ℂ) * (((B q : ℝ) : ℂ) * iteratedDeriv 2 S (q 1) - (2 * q 1 : ℝ) * deriv S (q 1)) := by
-    have hev : (fun t => ((((∏ j, h j (coordinateLine q 1 t)) /
-        h 1 (coordinateLine q 1 t) ^ 2 : ℝ)) : ℂ) * deriv S t) =ᶠ[𝓝 (q 1)]
-        fun t => ((c * (1 + (-1) * t ^ 2) : ℝ) : ℂ) * deriv S t :=
-      hw₁.mono fun t ht => by
-        dsimp only at ht ⊢
-        rw [ht]
-    rw [hev.deriv_eq]
-    simpa [B, sub_eq_add_neg, neg_mul] using deriv_quadratic_mul_deriv S (q 1) c 1 (-1) hS
   have hE : ContDiffAt ℝ 2 E (q 2) := (contDiff_azimuthalExp m).contDiffAt
   dsimp only
-  change orthogonalLaplacian h (fun p => R (p 0) * S (p 1) * E (p 2)) q +
+  -- Name the scale factors and the azimuthal factor so that the product formula applies.
+  change orthogonalLaplacian (spheroidalScale σ c) (fun p => R (p 0) * S (p 1) * E (p 2)) q +
       k ^ 2 * (R (q 0) * S (q 1) * E (q 2)) = 0
-  rw [orthogonalLaplacian_three_product R S E h q hh hne hR hS hE, hprod ha hb hd]
-  simp only [hderiv₀, hderiv₁, hw₂, deriv_const_mul_field,
+  rw [orthogonalLaplacian_three_product R S E (spheroidalScale σ c) q
+      (differentiableAt_spheroidalScale ha hb hd) (spheroidalScale_ne_zero hc ha hb hd) hR hS hE,
+    prod_spheroidalScale ha hb hd]
+  simp only [deriv_spheroidalWeight_zero_mul_deriv hc ha hb hd hR,
+    deriv_spheroidalWeight_one_mul_deriv hc ha hb hd hS,
+    spheroidalWeight_two_coordinateLine hc ha hb hd, deriv_const_mul_field,
     ← iteratedDeriv_two_eq_deriv_deriv, E, iteratedDeriv_two_azimuthalExp]
-  have hR' : (A q : ℂ) * iteratedDeriv 2 R (q 0) + (2 * q 0 : ℝ) * deriv R (q 0) =
-      -((c ^ 2 * k ^ 2 * (q 0) ^ 2 - Λ + σ * (m : ℝ) ^ 2 / A q : ℝ) * R (q 0)) :=
+  have hR' : (spheroidalA σ q : ℂ) * iteratedDeriv 2 R (q 0) + (2 * q 0 : ℝ) * deriv R (q 0) =
+      -((c ^ 2 * k ^ 2 * (q 0) ^ 2 - Λ + σ * (m : ℝ) ^ 2 / spheroidalA σ q : ℝ) * R (q 0)) :=
     eq_neg_of_add_eq_zero_left hRode
-  have hS' : (B q : ℂ) * iteratedDeriv 2 S (q 1) - (2 * q 1 : ℝ) * deriv S (q 1) =
-      -((Λ + σ * c ^ 2 * k ^ 2 * (q 1) ^ 2 - (m : ℝ) ^ 2 / B q : ℝ) * S (q 1)) :=
+  have hS' : (spheroidalB q : ℂ) * iteratedDeriv 2 S (q 1) - (2 * q 1 : ℝ) * deriv S (q 1) =
+      -((Λ + σ * c ^ 2 * k ^ 2 * (q 1) ^ 2 - (m : ℝ) ^ 2 / spheroidalB q : ℝ) * S (q 1)) :=
     eq_neg_of_add_eq_zero_left hSode
   rw [hR', hS']
-  have hAc' : (A q : ℂ) ≠ 0 := ofReal_ne_zero.mpr ha.ne'
-  have hBc' : (B q : ℂ) ≠ 0 := ofReal_ne_zero.mpr hb.ne'
-  have hDc' : (D q : ℂ) ≠ 0 := ofReal_ne_zero.mpr hd.ne'
+  have hAc' : (spheroidalA σ q : ℂ) ≠ 0 := ofReal_ne_zero.mpr ha.ne'
+  have hBc' : (spheroidalB q : ℂ) ≠ 0 := ofReal_ne_zero.mpr hb.ne'
+  have hDc' : (spheroidalD σ q : ℂ) ≠ 0 := ofReal_ne_zero.mpr hd.ne'
   have hc' : (c : ℂ) ≠ 0 := ofReal_ne_zero.mpr hc.ne'
   push_cast
   field_simp [hAc', hBc', hDc', hc']
-  have hDform : (D q : ℂ) = (q 0 : ℂ) ^ 2 + (σ : ℂ) * (q 1 : ℂ) ^ 2 := by
-    dsimp only [D]
-    push_cast
-    rfl
-  rw [hDform]
-  dsimp only [A, B]
+  unfold spheroidalA spheroidalB spheroidalD
   push_cast
   ring
 

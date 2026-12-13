@@ -58,7 +58,6 @@ theorem sqrt_add_log_expansion :
     rw [Real.rpow_neg hx0.le, show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num,
       Real.rpow_add hx0, Real.rpow_one, ← Real.sqrt_eq_rpow]
     simp only [one_div, b]
-  change ‖a - (b + Real.log x / (2 * b))‖ ≤ _
   rw [herr, norm_neg, Real.norm_eq_abs, abs_of_nonneg (by positivity), one_mul,
     Real.norm_eq_abs, abs_of_nonneg (by positivity), hp]
   calc Real.log x ^ 2 / (2 * b * (a + b) ^ 2) ≤ Real.log x ^ 2 / (x * b) :=

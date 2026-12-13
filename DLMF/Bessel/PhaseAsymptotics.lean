@@ -151,7 +151,6 @@ private theorem norm_normalizedRealHankel_sq_sub_one_isBigO (ν : ℝ) :
     ring
   have hrw : ‖F x‖ ^ 2 - ‖G x‖ ^ 2 = (‖F x‖ - ‖G x‖) * (‖F x‖ + ‖G x‖) := by ring
   have hk : 0 ≤ k ^ 2 * x ^ (-(2 : ℝ)) := by positivity
-  change ‖‖F x‖ ^ 2 - 1‖ ≤ _
   simp only [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg hx0.le _)] at hx ⊢
   calc
     _ ≤ |‖F x‖ ^ 2 - ‖G x‖ ^ 2| + |‖G x‖ ^ 2 - 1| := by

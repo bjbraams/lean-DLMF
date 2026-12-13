@@ -510,9 +510,6 @@ theorem exists_analytic_solution_linear_ode {D : Set ℂ} (hD : IsOpen D)
   refine ⟨f, hf, ?_, he.eq_of_nhds.trans hg₀, he.deriv_eq.trans hg₁⟩
   have hfode : ∀ᶠ z in 𝓝 z₀, deriv (deriv f) z = p z * deriv f z + q z * f z := by
     filter_upwards [he, he.deriv, he.deriv.deriv, hgode'] with z h₀ h₁ h₂ hode
-    change f z = g z at h₀
-    change deriv f z = deriv g z at h₁
-    change deriv (deriv f) z = deriv (deriv g) z at h₂
     rwa [h₂, h₁, h₀]
   exact hf.deriv.deriv.eqOn_of_preconnected_of_eventuallyEq
     ((hp.mul hf.deriv).add (hq.mul hf)) hsc.isPathConnected.isConnected.isPreconnected hz₀ hfode

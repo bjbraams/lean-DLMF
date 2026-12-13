@@ -504,7 +504,6 @@ private theorem contourFromBarnes_horizontalClosing (C : BarnesContour left righ
     · exact (hk rfl).elim
     · rfl
     · rfl
-  change L.closingIntegral _ R = _
   rw [hc, hu, hl, segmentIntegral_eq_vertical]
 
 /-- The Barnes relative index subtracts the straight baseline contribution from the core integral.
@@ -993,14 +992,12 @@ private theorem coordinateNeighborhood_norm_bounds (P : MeijerGParameters)
       _ ≤ _ := by rw [dist_eq_norm]; exact norm_add_le _ _
   constructor
   · intro a ha
-    change a ∈ List.ofFn y.1 at ha
     obtain ⟨i, rfl⟩ := (List.mem_ofFn' _ _).mp ha
     have hu : ‖x.1 i‖ ≤ A :=
       Finset.single_le_sum (f := fun i => ‖x.1 i‖) (fun _ _ => norm_nonneg _) (Finset.mem_univ _)
     dsimp only [M]
     linarith [H (y.1 i) (x.1 i), h₁ i]
   · intro b hb
-    change b ∈ List.ofFn y.2 at hb
     obtain ⟨j, rfl⟩ := (List.mem_ofFn' _ _).mp hb
     have hv : ‖x.2 j‖ ≤ B :=
       Finset.single_le_sum (f := fun j => ‖x.2 j‖) (fun _ _ => norm_nonneg _) (Finset.mem_univ _)

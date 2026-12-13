@@ -221,7 +221,6 @@ theorem kummerLaplace_argument_mem_cutPlane {k z : ℂ}
     (hz : k.re < z.re) (hz0 : 0 < z.re) :
     k / z ∈ DLMF.Hypergeometric.cutPlane := by
   have hzN : z ≠ 0 := by intro h; simp [h] at hz0
-  change 1 - k / z ∈ slitPlane
   apply mem_slitPlane_iff.mpr
   by_cases hi : (1 - k / z).im = 0
   · left

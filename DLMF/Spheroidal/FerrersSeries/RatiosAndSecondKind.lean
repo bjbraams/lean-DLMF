@@ -354,7 +354,6 @@ private lemma eventually_spheroidalCoeff_ratio_bounds {n m : ℕ} (hmn : m ≤ n
   have hD0 : 0 < D := lt_of_lt_of_le hk0 hDk
   have hrA : |r| * D = |A| := by
     rw [← abs_neg A, ← hrD, abs_mul, abs_of_pos hD0]
-  change |r| ≤ _
   rw [le_div_iff₀ hk0]
   calc |r| * (k : ℝ) ^ 2 ≤ |r| * D := mul_le_mul_of_nonneg_left hDk (abs_nonneg _)
     _ = |A| := hrA

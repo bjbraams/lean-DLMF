@@ -276,7 +276,6 @@ theorem ScaledAnger.turning_estimate {a : ℝ} (ha : |a| < π / 2) {K c0 : ℝ}
     refine this.congr_fun (fun r _ => ?_) measurableSet_Ioi
     simp
   -- assemble
-  change ‖(∫ r in Ioi (0 : ℝ), F r) - ∫ r in Ioi (0 : ℝ), G r‖ ≤ _
   rw [← integral_sub hFi hGi]
   refine (norm_integral_le_of_norm_le hHi ((ae_restrict_iff' measurableSet_Ioi).mpr
     (Eventually.of_forall fun r hr => hbound r hr))).trans ?_

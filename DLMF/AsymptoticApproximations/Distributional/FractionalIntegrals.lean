@@ -186,7 +186,6 @@ private lemma kPlusPairing_rpow {b : ℝ} (hb : -1 < b) (hbi : ∀ k : ℤ, b �
         have hp : (ascPochhammer ℝ j).eval (-b) = 0 := Complex.ofReal_eq_zero.mp hz
         rw [hp, mul_zero] at hcoef
         exact (div_ne_zero (Real.Gamma_pos_of_pos (by linarith)).ne' hG) hcoef
-      change kPlusPairing j (fun t => (t ^ b : ℝ)) φ = _
       rw [tPowPairing, ite_eq_right hle, ite_eq_right hne, hf, Int.toNat_natCast,
         Int.cast_natCast, hdiff, powPairing, hcoef, Complex.ofReal_mul, Complex.ofReal_pow,
         Complex.ofReal_neg, Complex.ofReal_one, kPlusPairing, neg_neg]
@@ -846,7 +845,6 @@ private theorem continuousOn_riemannLiouvilleIntegral {f : ℝ → ℂ} {μ : �
     ContinuousOn (riemannLiouvilleIntegral μ f) (Ioi 0) := by
   have he := funext (riemannLiouvilleIntegral_eq_convolution μ f)
   have hK : ContinuousOn (rpowKernel μ) (Ioi 0) := by
-    change ContinuousOn (fun t : ℝ => ((t ^ (μ - 1) : ℝ) : ℂ)) (Ioi 0)
     exact (contDiffOn_ofReal_rpow_on_positive (μ - 1)).continuousOn
   rw [he]
   exact continuousOn_const.mul (continuousOn_halfLineConvolution hK hf

@@ -212,6 +212,131 @@ theorem sqrt_add_sub_sqrt_le {d t : ℝ} (hd : 0 ≤ d) (ht : 0 < t) :
   rw [le_div_iff₀ hst]
   nlinarith [Real.sqrt_nonneg (t + d)]
 
+/-- The Gamma ratio of Fejér's formula along the naturals:
+`Γ(n + α + 1)/(n! n^α) - 1 = O(n⁻¹)`. -/
+private theorem Gamma_natCast_add_div_factorial_sub_one_isBigO (α : ℝ) :
+    (fun n : ℕ => Complex.Gamma ((n : ℂ) + ((α + 1 : ℝ) : ℂ)) / (n ! : ℂ) /
+        (((n : ℝ) ^ α : ℝ) : ℂ) - 1) =O[atTop] (fun n : ℕ => ((n : ℝ))⁻¹) := by
+  have h := (Gamma_ratio_sub_one_isBigO ((α + 1 : ℝ) : ℂ) 1).comp_tendsto
+    (tendsto_natCast_atTop_atTop (R := ℝ))
+  refine h.congr' ?_ EventuallyEq.rfl
+  filter_upwards with n
+  simp only [Function.comp_apply]
+  rw [ofReal_natCast, Complex.Gamma_nat_eq_factorial, ofReal_cpow (Nat.cast_nonneg n)]
+  congr 3
+  push_cast
+  ring
+
+/-- The power ratio of Fejér's formula: `(n/(n + c/2))^p - 1 = O(n⁻¹)`, from
+`(1 + y)^{-p} - 1 = O(y)` as `y → 0`; here `c > 0`. -/
+private theorem div_add_rpow_sub_one_isBigO {c : ℝ} (hc : 0 < c) (p : ℝ) :
+    (fun n : ℕ => ((((n : ℝ) / (n + c / 2)) ^ p : ℝ) : ℂ) - 1) =O[atTop]
+      (fun n : ℕ => ((n : ℝ))⁻¹) := by
+  have hd : HasDerivAt (fun y : ℝ => (1 + y) ^ (-p)) (-p * (1 + 0) ^ (-p - 1)) 0 := by
+    have := ((hasDerivAt_id (0 : ℝ)).const_add 1).rpow_const (p := -p) (Or.inl (by norm_num))
+    simpa using this
+  have h0 := hd.isBigO_sub
+  simp only [add_zero, Real.one_rpow, sub_zero] at h0
+  have hy : Tendsto (fun n : ℕ => (c / 2) / (n : ℝ)) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop (R := ℝ))
+  have h2 : (fun n : ℕ => (c / 2) / (n : ℝ)) =O[atTop] (fun n : ℕ => ((n : ℝ))⁻¹) := by
+    refine Asymptotics.IsBigO.of_bound |c / 2| ?_
+    filter_upwards with n
+    rw [div_eq_mul_inv, norm_mul, Real.norm_eq_abs]
+  refine Asymptotics.IsBigO.of_norm_left ?_
+  refine (((h0.comp_tendsto hy).trans h2).norm_left).congr' ?_ EventuallyEq.rfl
+  filter_upwards [eventually_ge_atTop 1] with n hn1
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
+  simp only [Function.comp_apply]
+  rw [← ofReal_one, ← ofReal_sub, Complex.norm_real]
+  congr 2
+  rw [show (n : ℝ) / (n + c / 2) = (1 + c / 2 / n)⁻¹ by field_simp,
+    Real.inv_rpow (by positivity), ← Real.rpow_neg (by positivity)]
+
+/-- The phase difference in Fejér's formula: with `c = α + 1`,
+`cos(2√((n + c/2)x) - cπ/2 + π/4) - cos(2√(nx) - απ/2 - π/4) = O(n^{-1/2})`. -/
+private theorem cos_two_sqrt_shift_sub_cos_isBigO {α : ℝ} (hα : -1 < α) {x : ℝ} (hx : 0 < x) :
+    (fun n : ℕ =>
+      ((Real.cos (2 * Real.sqrt (((α + 1) / 2 - -(n : ℝ)) * x) - (α + 1) * π / 2 + π / 4) :
+          ℝ) : ℂ) -
+        ((Real.cos (2 * Real.sqrt (n * x) - α * π / 2 - π / 4) : ℝ) : ℂ))
+      =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-(1 / 2 : ℝ))) := by
+  have hc0 : 0 < α + 1 := by linarith
+  refine Asymptotics.IsBigO.of_bound (2 * ((α + 1) / 2 * x) / Real.sqrt x) ?_
+  filter_upwards [eventually_ge_atTop 1] with n hn1
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
+  have hnx : 0 < (n : ℝ) * x := by positivity
+  rw [← ofReal_sub, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs,
+    abs_of_pos (Real.rpow_pos_of_pos hn0 _)]
+  refine (Real.abs_cos_sub_cos_le _ _).trans ?_
+  have hph : 2 * Real.sqrt (((α + 1) / 2 - -(n : ℝ)) * x) - (α + 1) * π / 2 + π / 4 -
+      (2 * Real.sqrt (n * x) - α * π / 2 - π / 4) =
+      2 * (Real.sqrt ((n : ℝ) * x + (α + 1) / 2 * x) - Real.sqrt ((n : ℝ) * x)) := by
+    rw [show ((α + 1) / 2 - -(n : ℝ)) * x = (n : ℝ) * x + (α + 1) / 2 * x by ring]
+    ring
+  rw [hph]
+  have hb := sqrt_add_sub_sqrt_le (d := (α + 1) / 2 * x) (by positivity) hnx
+  have hpos : 0 ≤ Real.sqrt ((n : ℝ) * x + (α + 1) / 2 * x) - Real.sqrt ((n : ℝ) * x) :=
+    sub_nonneg.mpr (Real.sqrt_le_sqrt (by nlinarith))
+  rw [abs_of_nonneg (by linarith), Real.rpow_neg hn0.le, ← Real.sqrt_eq_rpow]
+  have hsx : 0 < Real.sqrt x := Real.sqrt_pos.mpr hx
+  have hsn : 0 < Real.sqrt n := Real.sqrt_pos.mpr hn0
+  calc 2 * (Real.sqrt ((n : ℝ) * x + (α + 1) / 2 * x) - Real.sqrt ((n : ℝ) * x))
+      ≤ 2 * ((α + 1) / 2 * x / Real.sqrt ((n : ℝ) * x)) := by linarith
+    _ = 2 * ((α + 1) / 2 * x) / Real.sqrt x * (Real.sqrt n)⁻¹ := by
+        rw [Real.sqrt_mul hn0.le]
+        field_simp
+
+/-- The Laguerre polynomial as a multiple of the regularized confluent function:
+`L_n^{(α)}(x) = Γ(n + α + 1)/n! 𝐌(-n, α + 1, x)` for `α > -1`. -/
+private theorem laguerrePolynomialL_eq_Gamma_div_factorial_mul {α : ℝ} (hα : -1 < α) (n : ℕ)
+    (x : ℝ) :
+    DLMF.OrthogonalPolynomials.laguerrePolynomialL (α : ℂ) n (x : ℂ) =
+      Complex.Gamma ((n : ℂ) + ((α + 1 : ℝ) : ℂ)) / (n ! : ℂ) *
+        regularizedHGFun {((-(n : ℝ) : ℝ) : ℂ)} {((α + 1 : ℝ) : ℂ)} (x : ℂ) := by
+  have hcpole : ∀ k : ℕ, ((α : ℂ) + 1) ≠ -k := by
+    intro k hk
+    have := congrArg Complex.re hk
+    simp at this
+    linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
+  rw [DLMF.OrthogonalPolynomials.laguerrePolynomialL, kummerM_eq_mul_regularizedHGFun hcpole]
+  have hG := Complex.Gamma_add_nat_div_Gamma_eq (n := n) ((α : ℂ) + 1) hcpole
+  have hG0 : Complex.Gamma ((α : ℂ) + 1) ≠ 0 := Complex.Gamma_ne_zero hcpole
+  rw [show ((-(n : ℝ) : ℝ) : ℂ) = -(n : ℂ) by push_cast; ring,
+    show ((α + 1 : ℝ) : ℂ) = (α : ℂ) + 1 by push_cast; ring,
+    show (n : ℂ) + ((α : ℂ) + 1) = (α : ℂ) + 1 + n by ring]
+  rw [pochhammer, ← hG]
+  field_simp
+
+/-- The power bookkeeping of Fejér's formula: with `c = α + 1`, `p = α/2 + 1/4` and
+`K = e^{x/2} x^{-α/2-1/4}/√π`,
+`n^{1/4-α/2} n^α = (n/(n + c/2))^p K (√π ((c/2 + n) x)^{c/2-1/4} e^{-x/2})`. -/
+private theorem rpow_mul_rpow_eq_fejer {α x n : ℝ} (hα : -1 < α) (hx : 0 < x) (hn0 : 0 < n) :
+    n ^ (1 / 4 - α / 2) * n ^ α =
+      (n / (n + (α + 1) / 2)) ^ (α / 2 + 1 / 4) *
+        (Real.exp (x / 2) * x ^ (-(α / 2) - 1 / 4) / Real.sqrt π) *
+        (Real.sqrt π * (((α + 1) / 2 - -n) * x) ^ ((α + 1) / 2 - 1 / 4) *
+          Real.exp (-(x / 2))) := by
+  set p := α / 2 + 1 / 4 with hpdef
+  have hκ : 0 < (α + 1) / 2 - -n := by linarith
+  have hpi : 0 < Real.sqrt π := Real.sqrt_pos.mpr Real.pi_pos
+  rw [← Real.rpow_add hn0, Real.div_rpow hn0.le (by linarith),
+    Real.mul_rpow hκ.le hx.le,
+    show (α + 1) / 2 - 1 / 4 = p by rw [hpdef]; ring,
+    show 1 / 4 - α / 2 + α = p by rw [hpdef]; ring,
+    show -(α / 2) - 1 / 4 = -p by rw [hpdef]; ring, Real.rpow_neg hx.le,
+    show n + (α + 1) / 2 = (α + 1) / 2 - -n by ring]
+  set κ := (α + 1) / 2 - -n
+  have hxp : 0 < x ^ p := Real.rpow_pos_of_pos hx p
+  have hkp : 0 < κ ^ p := Real.rpow_pos_of_pos hκ p
+  have he : Real.exp (x / 2) * Real.exp (-(x / 2)) = 1 := by
+    rw [← Real.exp_add]; simp
+  have : n ^ p / κ ^ p * (Real.exp (x / 2) * (x ^ p)⁻¹ / Real.sqrt π) *
+      (Real.sqrt π * (κ ^ p * x ^ p) * Real.exp (-(x / 2))) =
+      n ^ p * (Real.exp (x / 2) * Real.exp (-(x / 2))) := by
+    field_simp
+  rw [this, he, mul_one]
+
 /-- **Fejér's formula with rate** (DLMF 18.15.14 with `M = 1`, where `a₀ = 1`; Szegő (8.22.4)):
 for `α > -1` and fixed `x > 0`,
 `L_n^{(α)}(x) = n^{α/2-1/4} e^{x/2} π^{-1/2} x^{-α/2-1/4} (cos θ_n + O(n^{-1/2}))` with
@@ -226,7 +351,6 @@ theorem laguerrePolynomialL_fejer_isBigO {α : ℝ} (hα : -1 < α) {x : ℝ} (h
   set c : ℝ := α + 1 with hcdef
   set p : ℝ := α / 2 + 1 / 4 with hpdef
   set K : ℝ := Real.exp (x / 2) * x ^ (-(α / 2) - 1 / 4) / Real.sqrt π with hK
-  have hc0 : 0 < c := by linarith
   have hnat := tendsto_natCast_atTop_atTop (R := ℝ)
   have hn : Tendsto (fun n : ℕ => -(n : ℝ)) atTop atBot :=
     tendsto_neg_atTop_atBot.comp hnat
@@ -258,42 +382,13 @@ theorem laguerrePolynomialL_fejer_isBigO {α : ℝ} (hα : -1 < α) {x : ℝ} (h
     ((Real.cos (2 * Real.sqrt ((c / 2 - -(n : ℝ)) * x) - c * π / 2 + π / 4) : ℝ) : ℂ)
   set cN : ℕ → ℂ := fun n =>
     ((Real.cos (2 * Real.sqrt (n * x) - α * π / 2 - π / 4) : ℝ) : ℂ)
-  -- the Gamma ratio
+  -- the Gamma and power ratios
   set R : ℕ → ℂ := fun n => Complex.Gamma ((n : ℂ) + c) / (n ! : ℂ) / (((n : ℝ) ^ α : ℝ) : ℂ)
-  have hR : (fun n => R n - 1) =O[atTop] (fun n : ℕ => ((n : ℝ))⁻¹) := by
-    have h := (Gamma_ratio_sub_one_isBigO (c : ℂ) 1).comp_tendsto hnat
-    refine h.congr' ?_ EventuallyEq.rfl
-    filter_upwards with n
-    simp only [Function.comp_apply, R]
-    rw [ofReal_natCast, Complex.Gamma_nat_eq_factorial, ofReal_cpow (Nat.cast_nonneg n)]
-    congr 3
-    rw [hcdef]
-    push_cast
-    ring
+  have hR : (fun n => R n - 1) =O[atTop] (fun n : ℕ => ((n : ℝ))⁻¹) :=
+    Gamma_natCast_add_div_factorial_sub_one_isBigO α
   set Q : ℕ → ℝ := fun n => ((n : ℝ) / (n + c / 2)) ^ p
-  have hQ : (fun n => ((Q n : ℝ) : ℂ) - 1) =O[atTop] (fun n : ℕ => ((n : ℝ))⁻¹) := by
-    -- `(1 + y)^{-p} - 1 = O(y)` near `0`
-    have hd : HasDerivAt (fun y : ℝ => (1 + y) ^ (-p)) (-p * (1 + 0) ^ (-p - 1)) 0 := by
-      have := ((hasDerivAt_id (0 : ℝ)).const_add 1).rpow_const (p := -p) (Or.inl (by norm_num))
-      simpa using this
-    have h0 := hd.isBigO_sub
-    simp only [add_zero, Real.one_rpow, sub_zero] at h0
-    have hy : Tendsto (fun n : ℕ => (c / 2) / (n : ℝ)) atTop (𝓝 0) :=
-      tendsto_const_nhds.div_atTop hnat
-    have h1 := h0.comp_tendsto hy
-    have h2 : (fun n : ℕ => (c / 2) / (n : ℝ)) =O[atTop] (fun n : ℕ => ((n : ℝ))⁻¹) := by
-      refine Asymptotics.IsBigO.of_bound |c / 2| ?_
-      filter_upwards with n
-      rw [div_eq_mul_inv, norm_mul, Real.norm_eq_abs]
-    refine (Asymptotics.IsBigO.of_norm_left ?_)
-    refine ((h1.trans h2).norm_left).congr' ?_ EventuallyEq.rfl
-    filter_upwards [eventually_ge_atTop 1] with n hn1
-    have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
-    simp only [Function.comp_apply, Q]
-    rw [← ofReal_one, ← ofReal_sub, Complex.norm_real]
-    congr 2
-    rw [show (n : ℝ) / (n + c / 2) = (1 + c / 2 / n)⁻¹ by field_simp,
-      Real.inv_rpow (by positivity), ← Real.rpow_neg (by positivity), hpdef]
+  have hQ : (fun n => ((Q n : ℝ) : ℂ) - 1) =O[atTop] (fun n : ℕ => ((n : ℝ))⁻¹) :=
+    div_add_rpow_sub_one_isBigO (by linarith) p
   have hRQ : (fun n => R n * (Q n : ℂ) - 1) =O[atTop] (fun n : ℕ => ((n : ℝ))⁻¹) := by
     have hinv1 : (fun n : ℕ => ((n : ℝ))⁻¹) =O[atTop] (fun _ : ℕ => (1 : ℝ)) :=
       (tendsto_inv_atTop_zero.comp hnat).isBigO_one ℝ
@@ -303,33 +398,8 @@ theorem laguerrePolynomialL_fejer_isBigO {α : ℝ} (hα : -1 < α) {x : ℝ} (h
     have := (((hR.mul hQb).congr_right fun n => mul_one _).add hQ).congr_left
       (fun n => show (R n - 1) * (Q n : ℂ) + ((Q n : ℂ) - 1) = R n * (Q n : ℂ) - 1 by ring)
     exact this.congr_right fun n => by simp
-  -- the phase difference
-  have hcos : (fun n => cK n - cN n) =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-(1 / 2 : ℝ))) := by
-    refine Asymptotics.IsBigO.of_bound (2 * (c / 2 * x) / Real.sqrt x) ?_
-    filter_upwards [eventually_ge_atTop 1] with n hn1
-    have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
-    have hnx : 0 < (n : ℝ) * x := by positivity
-    simp only [cK, cN]
-    rw [← ofReal_sub, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs,
-      abs_of_pos (Real.rpow_pos_of_pos hn0 _)]
-    refine (Real.abs_cos_sub_cos_le _ _).trans ?_
-    have hph : 2 * Real.sqrt ((c / 2 - -(n : ℝ)) * x) - c * π / 2 + π / 4 -
-        (2 * Real.sqrt (n * x) - α * π / 2 - π / 4) =
-        2 * (Real.sqrt ((n : ℝ) * x + c / 2 * x) - Real.sqrt ((n : ℝ) * x)) := by
-      rw [show (c / 2 - -(n : ℝ)) * x = (n : ℝ) * x + c / 2 * x by ring, hcdef]
-      ring
-    rw [hph]
-    have hb := sqrt_add_sub_sqrt_le (d := c / 2 * x) (by positivity) hnx
-    have hpos : 0 ≤ Real.sqrt ((n : ℝ) * x + c / 2 * x) - Real.sqrt ((n : ℝ) * x) :=
-      sub_nonneg.mpr (Real.sqrt_le_sqrt (by nlinarith))
-    rw [abs_of_nonneg (by linarith), Real.rpow_neg hn0.le, ← Real.sqrt_eq_rpow]
-    have hsx : 0 < Real.sqrt x := Real.sqrt_pos.mpr hx
-    have hsn : 0 < Real.sqrt n := Real.sqrt_pos.mpr hn0
-    calc 2 * (Real.sqrt ((n : ℝ) * x + c / 2 * x) - Real.sqrt ((n : ℝ) * x))
-        ≤ 2 * (c / 2 * x / Real.sqrt ((n : ℝ) * x)) := by linarith
-      _ = 2 * (c / 2 * x) / Real.sqrt x * (Real.sqrt n)⁻¹ := by
-          rw [Real.sqrt_mul hn0.le]
-          field_simp
+  have hcos : (fun n => cK n - cN n) =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-(1 / 2 : ℝ))) :=
+    cos_two_sqrt_shift_sub_cos_isBigO hα hx
   -- assemble
   have hcKb : cK =O[atTop] (fun _ : ℕ => (1 : ℝ)) := by
     refine Asymptotics.IsBigO.of_bound 1 ?_
@@ -344,50 +414,16 @@ theorem laguerrePolynomialL_fejer_isBigO {α : ℝ} (hα : -1 < α) {x : ℝ} (h
   refine hlim.congr' ?_ EventuallyEq.rfl
   filter_upwards [eventually_ge_atTop 1] with n hn1
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
-  have hκ : 0 < c / 2 - -(n : ℝ) := by linarith
-  have hcpole : ∀ k : ℕ, ((α : ℂ) + 1) ≠ -k := by
-    intro k hk
-    have := congrArg Complex.re hk
-    simp at this
-    linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
-  have hL : DLMF.OrthogonalPolynomials.laguerrePolynomialL (α : ℂ) n (x : ℂ) =
-      Complex.Gamma ((n : ℂ) + c) / (n ! : ℂ) *
-        regularizedHGFun {((-(n : ℝ) : ℝ) : ℂ)} {(c : ℂ)} (x : ℂ) := by
-    rw [DLMF.OrthogonalPolynomials.laguerrePolynomialL, kummerM_eq_mul_regularizedHGFun hcpole]
-    have hG := Complex.Gamma_add_nat_div_Gamma_eq (n := n) ((α : ℂ) + 1) hcpole
-    have hG0 : Complex.Gamma ((α : ℂ) + 1) ≠ 0 := Complex.Gamma_ne_zero hcpole
-    rw [show ((-(n : ℝ) : ℝ) : ℂ) = -(n : ℂ) by push_cast; ring,
-      show ((c : ℝ) : ℂ) = (α : ℂ) + 1 by rw [hcdef]; push_cast; ring,
-      show (n : ℂ) + ((α : ℂ) + 1) = (α : ℂ) + 1 + n by ring]
-    rw [pochhammer, ← hG]
-    field_simp
   have hpow : (n : ℝ) ^ (1 / 4 - α / 2) * (n : ℝ) ^ α = Q n * K *
-      (Real.sqrt π * ((c / 2 - -(n : ℝ)) * x) ^ (c / 2 - 1 / 4) * Real.exp (-(x / 2))) := by
-    have hpi : 0 < Real.sqrt π := Real.sqrt_pos.mpr Real.pi_pos
-    simp only [Q, hK]
-    rw [← Real.rpow_add hn0, Real.div_rpow hn0.le (by linarith),
-      Real.mul_rpow hκ.le hx.le,
-      show c / 2 - 1 / 4 = p by rw [hcdef, hpdef]; ring,
-      show 1 / 4 - α / 2 + α = p by rw [hpdef]; ring,
-      show -(α / 2) - 1 / 4 = -p by rw [hpdef]; ring, Real.rpow_neg hx.le,
-      show (n : ℝ) + c / 2 = c / 2 - -(n : ℝ) by ring]
-    set κ := c / 2 - -(n : ℝ) with hκdef
-    have hxp : 0 < x ^ p := Real.rpow_pos_of_pos hx p
-    have hkp : 0 < κ ^ p := Real.rpow_pos_of_pos hκ p
-    have he : Real.exp (x / 2) * Real.exp (-(x / 2)) = 1 := by
-      rw [← Real.exp_add]; simp
-    have : (n : ℝ) ^ p / κ ^ p * (Real.exp (x / 2) * (x ^ p)⁻¹ / Real.sqrt π) *
-        (Real.sqrt π * (κ ^ p * x ^ p) * Real.exp (-(x / 2))) =
-        (n : ℝ) ^ p * (Real.exp (x / 2) * Real.exp (-(x / 2))) := by
-      field_simp
-    rw [this, he, mul_one]
+      (Real.sqrt π * ((c / 2 - -(n : ℝ)) * x) ^ (c / 2 - 1 / 4) * Real.exp (-(x / 2))) :=
+    rpow_mul_rpow_eq_fejer hα hx hn0
   have hR' : R n * (((n : ℝ) ^ α : ℝ) : ℂ) = Complex.Gamma ((n : ℂ) + c) / (n ! : ℂ) := by
     have : (((n : ℝ) ^ α : ℝ) : ℂ) ≠ 0 := by
       exact_mod_cast (Real.rpow_pos_of_pos hn0 α).ne'
     simp only [R]
     field_simp
   simp only [hEdef, cK, cN]
-  rw [hL, ← hR']
+  rw [laguerrePolynomialL_eq_Gamma_div_factorial_mul hα, ← hR']
   have hpowc := congrArg (fun r : ℝ => (r : ℂ)) hpow
   simp only [ofReal_mul] at hpowc ⊢
   linear_combination (-R n) * regularizedHGFun {((-(n : ℝ) : ℝ) : ℂ)} {(c : ℂ)} (x : ℂ) * hpowc
@@ -553,6 +589,91 @@ theorem Gamma_half_ratio_isBigO (c p : ℝ) :
   push_cast
   ring_nf
 
+/-- Shifting `a ↦ a - c + 1` changes the error scale of DLMF 13.8.9 only by a bounded factor:
+`S^{-1/2} |a - c + 1|^{-1/2} = O(S^{-1/2} |a|^{-1/2})` with `S = √(2x(c - 2a))`, since
+`2x((2 - c) - 2(a - c + 1)) = 2x(c - 2a)`. -/
+private theorem sqrt_rpow_mul_abs_shift_rpow_isBigO (c x : ℝ) :
+    ((fun a : ℝ => Real.sqrt (2 * x * ((2 - c) - 2 * a)) ^ (-(1 / 2 : ℝ)) *
+        |a| ^ (-(1 / 2 : ℝ))) ∘ fun a : ℝ => a - c + 1) =O[atBot]
+      (fun a : ℝ => Real.sqrt (2 * x * (c - 2 * a)) ^ (-(1 / 2 : ℝ)) *
+        |a| ^ (-(1 / 2 : ℝ))) := by
+  refine Asymptotics.IsBigO.of_bound (Real.sqrt 2) ?_
+  filter_upwards [eventually_le_atBot (-2 * |c| - 2)] with a ha
+  have ha0 : a < 0 := by linarith [abs_nonneg c]
+  have hapos : 0 < |a| := abs_pos.mpr ha0.ne
+  have hb : |a| / 2 ≤ |a - c + 1| := by
+    rw [abs_of_neg ha0]
+    have h1 : -(a - c + 1) ≤ |a - c + 1| := neg_le_abs _
+    have h2 := neg_abs_le c
+    linarith
+  simp only [Function.comp_apply]
+  rw [show 2 * x * ((2 - c) - 2 * (a - c + 1)) = 2 * x * (c - 2 * a) by ring,
+    Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_mul,
+    abs_of_nonneg (Real.rpow_nonneg (Real.sqrt_nonneg _) _),
+    abs_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _),
+    abs_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _)]
+  have hk : |a - c + 1| ^ (-(1 / 2 : ℝ)) ≤ (|a| / 2) ^ (-(1 / 2 : ℝ)) :=
+    Real.rpow_le_rpow_of_nonpos (by positivity) hb (by norm_num)
+  have h2 : (|a| / 2) ^ (-(1 / 2 : ℝ)) = Real.sqrt 2 * |a| ^ (-(1 / 2 : ℝ)) := by
+    rw [Real.div_rpow hapos.le (by norm_num), Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 2),
+      ← Real.sqrt_eq_rpow, div_inv_eq_mul, mul_comm]
+  have hS0 : 0 ≤ Real.sqrt (2 * x * (c - 2 * a)) ^ (-(1 / 2 : ℝ)) :=
+    Real.rpow_nonneg (Real.sqrt_nonneg _) _
+  calc Real.sqrt (2 * x * (c - 2 * a)) ^ (-(1 / 2 : ℝ)) * |a - c + 1| ^ (-(1 / 2 : ℝ))
+      ≤ Real.sqrt (2 * x * (c - 2 * a)) ^ (-(1 / 2 : ℝ)) * (|a| / 2) ^ (-(1 / 2 : ℝ)) :=
+        mul_le_mul_of_nonneg_left hk hS0
+    _ = Real.sqrt 2 * (Real.sqrt (2 * x * (c - 2 * a)) ^ (-(1 / 2 : ℝ)) *
+        |a| ^ (-(1 / 2 : ℝ))) := by rw [h2]; ring
+
+/-- DLMF 13.8.9 for the second solution of the connection formula: with
+`S = √(2x(c - 2a))`, as `a → -∞`,
+`((c/2 - a)x)^{(1-c)/2} e^{-x/2} 𝐌(a - c + 1, 2 - c, x) - J_{1-c}(S) = O(S^{-1/2} |a|^{-1/2})`;
+this is 13.8.9 with `(a, c)` replaced by `(a - c + 1, 2 - c)`. -/
+private theorem regularizedConfluent_shift_atBot_besselJ_isBigO (c : ℝ) {x : ℝ} (hx : 0 < x) :
+    (fun a : ℝ => ((((c / 2 - a) * x) ^ ((1 - c) / 2) * Real.exp (-(x / 2)) : ℝ) : ℂ) *
+          regularizedHGFun {((a - c + 1 : ℝ) : ℂ)} {((2 - c : ℝ) : ℂ)} (x : ℂ) -
+        besselJ ((1 - c : ℝ) : ℂ) ((Real.sqrt (2 * x * (c - 2 * a)) : ℝ) : ℂ))
+      =O[atBot] (fun a : ℝ => Real.sqrt (2 * x * (c - 2 * a)) ^ (-(1 / 2 : ℝ)) *
+        |a| ^ (-(1 / 2 : ℝ))) := by
+  have hshift : Tendsto (fun a : ℝ => a - c + 1) atBot atBot :=
+    (tendsto_atBot_add_const_right _ (1 - c) tendsto_id).congr fun a => by
+      simp only [id]
+      ring
+  have h := (regularizedConfluent_atBot_besselJ_isBigO (2 - c) hx).comp_tendsto hshift
+  refine (h.trans (sqrt_rpow_mul_abs_shift_rpow_isBigO c x)).congr' ?_ EventuallyEq.rfl
+  filter_upwards with a
+  simp only [Function.comp_apply]
+  rw [show (2 - c) / 2 - (a - c + 1) = c / 2 - a by ring,
+    show (2 - c - 1) / 2 = (1 - c) / 2 by ring,
+    show 2 * x * ((2 - c) - 2 * (a - c + 1)) = 2 * x * (c - 2 * a) by ring,
+    show ((2 - c - 1 : ℝ) : ℂ) = ((1 - c : ℝ) : ℂ) by push_cast; ring]
+
+/-- The algebra behind DLMF 13.8.10: if `L = (h₁ s₁ B₁ - h₂ s B₂)/σ` (the connection formula),
+`J₋ = -γ J - (-σ) Y` (the reflection `J_{1-c} = cos((c-1)π) J_{c-1} - sin((c-1)π) Y_{c-1}`)
+and `s₁ = σ ϑ - γ s` (the addition formula for `sin(π(c - a))`), then
+`L - (ϑ J - s Y)` is `σ⁻¹` times a combination of the errors `h₁ - 1`, `B₁ - J`, `h₂ - 1`
+and `B₂ - Jm`. -/
+private theorem connection_sub_eq_error_combination {L h₁ h₂ s₁ s ϑ γ σ B₁ B₂ J Jm Y : ℂ}
+    (hσ : σ ≠ 0) (hL : L = (h₁ * s₁ * B₁ - h₂ * s * B₂) / σ) (hJ : Jm = -γ * J - -σ * Y)
+    (hs₁ : s₁ = σ * ϑ - γ * s) :
+    L - (ϑ * J - s * Y) = σ⁻¹ * ((((h₁ - 1) * s₁ * J + h₁ * s₁ * (B₁ - J)) -
+      (h₂ - 1) * s * Jm) - h₂ * s * (B₂ - Jm)) := by
+  subst hL hJ hs₁
+  field_simp
+  ring
+
+/-- The reflection formula `J_{-ν} = cos(νπ) J_ν - sin(νπ) Y_ν` at `ν = c - 1`:
+`J_{1-c}(z) = -cos(πc) J_{c-1}(z) + sin(πc) Y_{c-1}(z)` on the slit plane. -/
+private theorem besselJ_one_sub_eq (c : ℝ) {z : ℂ} (hz : z ∈ slitPlane) :
+    besselJ ((1 - c : ℝ) : ℂ) z = -((Real.cos (π * c) : ℝ) : ℂ) * besselJ ((c - 1 : ℝ) : ℂ) z -
+      -((Real.sin (π * c) : ℝ) : ℂ) * DLMF.Bessel.besselY ((c - 1 : ℝ) : ℂ) z := by
+  have hJneg := DLMF.Bessel.besselJ_neg_eq ((c - 1 : ℝ) : ℂ) hz
+  rw [show -((c - 1 : ℝ) : ℂ) = ((1 - c : ℝ) : ℂ) by push_cast; ring] at hJneg
+  have he : ((c - 1 : ℝ) : ℂ) * π = ((π * c - π : ℝ) : ℂ) := by push_cast; ring
+  rw [hJneg, he, ← ofReal_cos, ← ofReal_sin, Real.cos_sub_pi, Real.sin_sub_pi]
+  push_cast
+  ring
+
 /-- **DLMF 13.8.10**: for real non-integer `c` and fixed `x > 0`, as `a → -∞`,
 `U(a, c, x) = Γ(c/2 - a + 1/2) e^{x/2} x^{1/2 - c/2}
   (cos(aπ) J_{c-1}(S) - sin(aπ) Y_{c-1}(S) + env Y_{c-1}(S) O(|a|^{-1/2}))`
@@ -573,9 +694,9 @@ theorem kummerU_atBot_isBigO (c : ℝ) (hc : ∀ k : ℤ, c ≠ k) {x : ℝ} (hx
   set J1 : ℝ → ℂ := fun a => besselJ ((c - 1 : ℝ) : ℂ) ((S a : ℝ) : ℂ)
   set J2 : ℝ → ℂ := fun a => besselJ ((1 - c : ℝ) : ℂ) ((S a : ℝ) : ℂ)
   set E1 : ℝ → ℂ := fun a => ((((c / 2 - a) * x) ^ ((c - 1) / 2) * Real.exp (-(x / 2)) : ℝ) : ℂ) *
-    regularizedHGFun {(a : ℂ)} {(c : ℂ)} (x : ℂ) - J1 a with hE1def
+    regularizedHGFun {(a : ℂ)} {(c : ℂ)} (x : ℂ) - J1 a
   set E2 : ℝ → ℂ := fun a => ((((c / 2 - a) * x) ^ ((1 - c) / 2) * Real.exp (-(x / 2)) : ℝ) : ℂ) *
-    regularizedHGFun {((a - c + 1 : ℝ) : ℂ)} {((2 - c : ℝ) : ℂ)} (x : ℂ) - J2 a with hE2def
+    regularizedHGFun {((a - c + 1 : ℝ) : ℂ)} {((2 - c : ℝ) : ℂ)} (x : ℂ) - J2 a
   set H1 : ℝ → ℂ := fun a => Complex.Gamma (((c - a : ℝ) : ℂ)) /
     (Complex.Gamma (((c / 2 - a + 1 / 2 : ℝ) : ℂ)) * (((c / 2 - a) ^ ((c - 1) / 2) : ℝ) : ℂ))
     with hH1def
@@ -586,48 +707,7 @@ theorem kummerU_atBot_isBigO (c : ℝ) (hc : ∀ k : ℤ, c ≠ k) {x : ℝ} (hx
   set S2 : ℝ → ℂ := fun a => ((Real.sin (π * a) : ℝ) : ℂ)
   -- the two Bessel forms
   have hE1 : E1 =O[atBot] r := regularizedConfluent_atBot_besselJ_isBigO c hx
-  have hshift : Tendsto (fun a : ℝ => a - c + 1) atBot atBot :=
-    (tendsto_atBot_add_const_right _ (1 - c) tendsto_id).congr fun a => by
-      simp only [id]
-      ring
-  have hE2 : E2 =O[atBot] r := by
-    have h := (regularizedConfluent_atBot_besselJ_isBigO (2 - c) hx).comp_tendsto hshift
-    have hr : ((fun a : ℝ => Real.sqrt (2 * x * ((2 - c) - 2 * a)) ^ (-(1 / 2 : ℝ)) *
-        |a| ^ (-(1 / 2 : ℝ))) ∘ fun a : ℝ => a - c + 1) =O[atBot] r := by
-      refine Asymptotics.IsBigO.of_bound (Real.sqrt 2) ?_
-      filter_upwards [eventually_le_atBot (-2 * |c| - 2)] with a ha
-      have ha0 : a < 0 := by linarith [abs_nonneg c]
-      have hapos : 0 < |a| := abs_pos.mpr ha0.ne
-      have hb : |a| / 2 ≤ |a - c + 1| := by
-        rw [abs_of_neg ha0]
-        have h1 : -(a - c + 1) ≤ |a - c + 1| := neg_le_abs _
-        have h2 := neg_abs_le c
-        linarith
-      simp only [Function.comp_apply, hrdef, hSdef]
-      rw [show 2 * x * ((2 - c) - 2 * (a - c + 1)) = 2 * x * (c - 2 * a) by ring,
-        Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_mul,
-        abs_of_nonneg (Real.rpow_nonneg (Real.sqrt_nonneg _) _),
-        abs_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _),
-        abs_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _)]
-      have hk : |a - c + 1| ^ (-(1 / 2 : ℝ)) ≤ (|a| / 2) ^ (-(1 / 2 : ℝ)) :=
-        Real.rpow_le_rpow_of_nonpos (by positivity) hb (by norm_num)
-      have h2 : (|a| / 2) ^ (-(1 / 2 : ℝ)) = Real.sqrt 2 * |a| ^ (-(1 / 2 : ℝ)) := by
-        rw [Real.div_rpow hapos.le (by norm_num), Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 2),
-          ← Real.sqrt_eq_rpow, div_inv_eq_mul, mul_comm]
-      have hS0 : 0 ≤ Real.sqrt (2 * x * (c - 2 * a)) ^ (-(1 / 2 : ℝ)) :=
-        Real.rpow_nonneg (Real.sqrt_nonneg _) _
-      calc Real.sqrt (2 * x * (c - 2 * a)) ^ (-(1 / 2 : ℝ)) * |a - c + 1| ^ (-(1 / 2 : ℝ))
-          ≤ Real.sqrt (2 * x * (c - 2 * a)) ^ (-(1 / 2 : ℝ)) * (|a| / 2) ^ (-(1 / 2 : ℝ)) :=
-            mul_le_mul_of_nonneg_left hk hS0
-        _ = Real.sqrt 2 * (Real.sqrt (2 * x * (c - 2 * a)) ^ (-(1 / 2 : ℝ)) *
-            |a| ^ (-(1 / 2 : ℝ))) := by rw [h2]; ring
-    refine (h.trans hr).congr' ?_ EventuallyEq.rfl
-    filter_upwards with a
-    simp only [Function.comp_apply, hE2def, J2]
-    rw [show (2 - c) / 2 - (a - c + 1) = c / 2 - a by ring,
-      show (2 - c - 1) / 2 = (1 - c) / 2 by ring,
-      show 2 * x * ((2 - c) - 2 * (a - c + 1)) = 2 * x * (c - 2 * a) by ring,
-      show ((2 - c - 1 : ℝ) : ℂ) = ((1 - c : ℝ) : ℂ) by push_cast; ring]
+  have hE2 : E2 =O[atBot] r := regularizedConfluent_shift_atBot_besselJ_isBigO c hx
   -- the Gamma ratios
   have hinv1 : (fun a : ℝ => |a| ^ (-(1 / 2 : ℝ))) =O[atBot] (fun _ : ℝ => (1 : ℝ)) := by
     refine Asymptotics.IsBigO.of_bound 1 ?_
@@ -687,42 +767,14 @@ theorem kummerU_atBot_isBigO (c : ℝ) (hc : ∀ k : ℤ, c ≠ k) {x : ℝ} (hx
     eventually_lt_atBot (c : ℝ), eventually_lt_atBot (1 : ℝ),
     (tendsto_sqrt_two_mul_atBot c hx).eventually (eventually_gt_atTop 0)] with a ha hca h1a hSa
   have hU := kummerU_large_a_eq_half c hc hx ha (by linarith) (by linarith)
-  -- `J_{1-c} = cos((c-1)π) J_{c-1} - sin((c-1)π) Y_{c-1}`
-  have hJneg := DLMF.Bessel.besselJ_neg_eq ((c - 1 : ℝ) : ℂ)
+  have hJneg := besselJ_one_sub_eq c
     (z := ((S a : ℝ) : ℂ)) (Complex.ofReal_mem_slitPlane.mpr (by simpa [hSdef] using hSa))
-  rw [show -((c - 1 : ℝ) : ℂ) = ((1 - c : ℝ) : ℂ) by push_cast; ring] at hJneg
-  have hc1 : Complex.cos (((c - 1 : ℝ) : ℂ) * π) = -((Real.cos (π * c) : ℝ) : ℂ) := by
-    rw [show ((c - 1 : ℝ) : ℂ) * π = ((π * c - π : ℝ) : ℂ) by push_cast; ring, ← ofReal_cos,
-      Real.cos_sub_pi]
-    push_cast
-    ring
-  have hs1 : Complex.sin (((c - 1 : ℝ) : ℂ) * π) = -((Real.sin (π * c) : ℝ) : ℂ) := by
-    rw [show ((c - 1 : ℝ) : ℂ) * π = ((π * c - π : ℝ) : ℂ) by push_cast; ring, ← ofReal_sin,
-      Real.sin_sub_pi]
-    push_cast
-    ring
-  rw [hc1, hs1] at hJneg
   have hsca : Real.sin (π * (c - a)) = Real.sin (π * c) * Real.cos (π * a) -
       Real.cos (π * c) * Real.sin (π * a) := by
     rw [show π * (c - a) = π * c - π * a by ring, Real.sin_sub]
   have hscac := congrArg (fun t : ℝ => (t : ℂ)) hsca
   simp only [ofReal_sub, ofReal_mul] at hscac
-  simp only [hE1def, hE2def, J1, J2, S1, S2, hH1def, hH2def] at hJneg ⊢
-  rw [hU, show a * π = π * a by ring]
-  simp only [hSdef] at hJneg ⊢
-  set Jv := besselJ ((c - 1 : ℝ) : ℂ) ((Real.sqrt (2 * x * (c - 2 * a)) : ℝ) : ℂ)
-  set Jm := besselJ ((1 - c : ℝ) : ℂ) ((Real.sqrt (2 * x * (c - 2 * a)) : ℝ) : ℂ)
-  set Yv := DLMF.Bessel.besselY ((c - 1 : ℝ) : ℂ) ((Real.sqrt (2 * x * (c - 2 * a)) : ℝ) : ℂ)
-  rw [hJneg, hscac]
-  generalize Complex.Gamma (((c - a : ℝ) : ℂ)) /
-    (Complex.Gamma (((c / 2 - a + 1 / 2 : ℝ) : ℂ)) * (((c / 2 - a) ^ ((c - 1) / 2) : ℝ) : ℂ)) = h1
-  generalize Complex.Gamma (((1 - a : ℝ) : ℂ)) /
-    (Complex.Gamma (((c / 2 - a + 1 / 2 : ℝ) : ℂ)) * (((c / 2 - a) ^ ((1 - c) / 2) : ℝ) : ℂ)) = h2
-  generalize ((((c / 2 - a) * x) ^ ((c - 1) / 2) * Real.exp (-(x / 2)) : ℝ) : ℂ) *
-    regularizedHGFun {(a : ℂ)} {(c : ℂ)} (x : ℂ) = B1
-  generalize ((((c / 2 - a) * x) ^ ((1 - c) / 2) * Real.exp (-(x / 2)) : ℝ) : ℂ) *
-    regularizedHGFun {((a - c + 1 : ℝ) : ℂ)} {((2 - c : ℝ) : ℂ)} (x : ℂ) = B2
-  field_simp
-  ring
+  rw [show a * π = π * a by ring]
+  exact (connection_sub_eq_error_combination hs' hU hJneg hscac).symm
 
 end DLMF.Confluent

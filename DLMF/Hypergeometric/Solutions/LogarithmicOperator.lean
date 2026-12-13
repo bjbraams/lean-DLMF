@@ -386,6 +386,109 @@ theorem logSingCoeff_ne_zero {a b : ℂ} {n : ℕ} (hn : 2 ≤ n)
   exact mul_ne_zero (div_ne_zero (mul_ne_zero h1 h2) (mul_ne_zero (mul_ne_zero h3 ha) hb))
     (pow_ne_zero _ (by norm_num))
 
+/-- The analytic factor of the Wronskian of `F` and the logarithmic solution
+`w = F log - logSing + H`: `v^{n-1} F² + F (vⁿ H' - P₁) - F' (vⁿ H - P₀) = vⁿ W(F, w)` off the
+cut, where `vⁿ logSing = P₀` and `vⁿ logSing' = P₁`. -/
+private theorem logWronskianFactor_eq {a b : ℂ} {n : ℕ} (hn : 0 < n) {F H : ℂ → ℂ} {v : ℂ}
+    (hv : v ∈ slitPlane) (hFa : AnalyticAt ℂ F v) (hHa : AnalyticAt ℂ H v) :
+    v ^ (n - 1) * F v ^ 2 + F v * (v ^ n * deriv H v - logSingPoly1 a b n v) -
+        deriv F v * (v ^ n * H v - logSingPoly0 a b n v) =
+      v ^ n * ODE.wronskian F (fun v => F v * log v - logSing a b n v + H v) v := by
+  have hv0 := slitPlane_ne_zero hv
+  have hdw : deriv (fun v => F v * log v - logSing a b n v + H v) v =
+      deriv F v * log v + F v * v⁻¹ - deriv (logSing a b n) v + deriv H v := by
+    have := (((hFa.differentiableAt.hasDerivAt.mul (hasDerivAt_log hv)).sub
+      (hasDerivAt_logSing a b n hv0)).add hHa.differentiableAt.hasDerivAt)
+    rw [← (hasDerivAt_logSing a b n hv0).deriv] at this
+    exact this.deriv
+  have hP0 := pow_mul_logSing a b n hv0
+  have hP1 := pow_mul_deriv_logSing a b n hv0
+  have hvn : v ^ n * v⁻¹ = v ^ (n - 1) := by
+    rw [← pow_mul_recip_pow hv0 (show 1 ≤ n by omega), pow_one]
+  simp only [ODE.wronskian]
+  rw [hdw, ← hP0, ← hP1]
+  linear_combination (-(F v) ^ 2) * hvn
+
+/-- Abel's identity integrated: if `G = vⁿ W` near `v`, `W' = W'₀` at `v` and
+`v (1 - v) W'₀ = -(n - (a + b + 1) v) W(v)`, then `G (1 - v)^s` with `s = a + b + 1 - n` has
+derivative zero at `v`. -/
+private theorem deriv_mul_one_sub_cpow_eq_zero {a b s v W' : ℂ} {n : ℕ} {G W : ℂ → ℂ}
+    (hn : 0 < n) (hs : s = a + b + 1 - n) (hv1 : 1 - v ∈ slitPlane)
+    (hGev : G =ᶠ[𝓝 v] fun u => u ^ n * W u) (hW : HasDerivAt W W' v)
+    (hA : v * (1 - v) * W' = -((n : ℂ) - (a + b + 1) * v) * W v) :
+    deriv (fun u => G u * (1 - u) ^ s) v = 0 := by
+  have hv1' : 1 - v ≠ 0 := slitPlane_ne_zero hv1
+  have hGv : G v = v ^ n * W v := hGev.eq_of_nhds
+  have hGd : HasDerivAt G ((n : ℂ) * v ^ (n - 1) * W v + v ^ n * W') v := by
+    have := (hasDerivAt_pow n v).mul hW
+    exact (this.congr_of_eventuallyEq hGev).congr_deriv (by ring)
+  have hp := ((hasDerivAt_const v (1 : ℂ)).sub (hasDerivAt_id v)).cpow_const (c := s) hv1
+  have hKd : HasDerivAt (fun u => G u * (1 - u) ^ s) _ v := hGd.mul hp
+  rw [hKd.deriv]
+  simp only [_root_.id, Pi.sub_apply]
+  rw [cpow_sub _ _ hv1', cpow_one]
+  have hvn : v ^ n = v ^ (n - 1) * v := by
+    rw [← pow_succ, show n - 1 + 1 = n by omega]
+  rw [hvn] at hGv ⊢
+  have hdi : (1 - v) * (1 - v)⁻¹ = 1 := mul_inv_cancel₀ hv1'
+  rw [div_eq_mul_inv]
+  apply mul_left_cancel₀ hv1'
+  linear_combination (1 - v) ^ s * v ^ (n - 1) * hA - s * (1 - v) ^ s * hGv -
+    (1 - v) ^ s * v ^ (n - 1) * v * W v * hs - G v * s * (1 - v) ^ s * hdi
+
+/-- A function analytic on the unit disk whose derivative vanishes on the disk off the cut
+`(-1, 0]` is constant on the disk. -/
+private theorem eq_at_zero_of_deriv_eq_zero_off_cut {K : ℂ → ℂ}
+    (hKa : AnalyticOnNhd ℂ K (Metric.ball (0 : ℂ) 1))
+    (hKd0 : ∀ v ∈ Metric.ball (0 : ℂ) 1 ∩ slitPlane, deriv K v = 0) {z : ℂ} (hz : ‖z‖ < 1) :
+    K z = K 0 := by
+  have hUo : IsOpen (Metric.ball (0 : ℂ) 1 ∩ slitPlane) :=
+    Metric.isOpen_ball.inter isOpen_slitPlane
+  have hhalf : (1 / 2 : ℂ) ∈ Metric.ball (0 : ℂ) 1 ∩ slitPlane := ⟨by simp; norm_num, by
+    refine mem_slitPlane_iff.mpr (Or.inl ?_); norm_num⟩
+  have hev : deriv K =ᶠ[𝓝 (1 / 2 : ℂ)] 0 := by
+    filter_upwards [hUo.mem_nhds hhalf] with v hv
+    exact hKd0 v hv
+  have hzero := hKa.deriv.eqOn_zero_of_preconnected_of_eventuallyEq_zero
+    (convex_ball (0 : ℂ) 1).isPreconnected hhalf.1 hev
+  have hzb : z ∈ Metric.ball (0 : ℂ) 1 := by simpa using hz
+  exact Metric.isOpen_ball.is_const_of_deriv_eq_zero (convex_ball (0 : ℂ) 1).isPreconnected
+    (fun v hv => (hKa v hv).differentiableAt.differentiableWithinAt)
+    (fun v hv => hzero hv) (x := z) (y := 0) hzb (by simp)
+
+/-- At `v = 0` the analytic factor of `logWronskianFactor_eq` is `-P₁(0) ≠ 0`
+(and `1` for `n = 1`). -/
+private theorem logWronskianFactor_zero_ne_zero {a b : ℂ} {n : ℕ} (hn : 0 < n)
+    (ha : pochhammer (1 - a) (n - 1) ≠ 0) (hb : pochhammer (1 - b) (n - 1) ≠ 0)
+    {F H : ℂ → ℂ} (hF0 : F 0 = 1) :
+    (0 : ℂ) ^ (n - 1) * F 0 ^ 2 + F 0 * ((0 : ℂ) ^ n * deriv H 0 - logSingPoly1 a b n 0) -
+      deriv F 0 * ((0 : ℂ) ^ n * H 0 - logSingPoly0 a b n 0) ≠ 0 := by
+  have hP0 : logSingPoly0 a b n 0 = 0 := by
+    unfold logSingPoly0
+    refine Finset.sum_eq_zero fun j hj => ?_
+    rw [Finset.mem_range] at hj
+    rw [zero_pow (by omega), mul_zero]
+  have h0n : (0 : ℂ) ^ n = 0 := zero_pow (by omega)
+  simp only [hF0, h0n, hP0, zero_mul, zero_sub, sub_zero, mul_zero, one_pow, mul_one]
+  rcases Nat.lt_or_ge n 2 with hn2 | hn2
+  · have : n = 1 := by omega
+    subst this
+    simp [logSingPoly1]
+  · have hP1 : logSingPoly1 a b n 0 = logSingCoeff a b n (n - 2) * (-((n - 1 : ℕ) : ℂ)) := by
+      unfold logSingPoly1
+      rw [Finset.sum_eq_single (n - 2)]
+      · rw [show n - 2 + 1 = n - 1 by omega, show n - (n - 2) - 2 = 0 by omega, pow_zero, mul_one]
+      · intro j hj hjn
+        rw [Finset.mem_range] at hj
+        rw [zero_pow (by omega), mul_zero, mul_zero]
+      · intro h; exact absurd (Finset.mem_range.mpr (by omega)) h
+    rw [hP1]
+    have hc := logSingCoeff_ne_zero hn2 ha hb
+    have hn1 : ((n - 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+    rw [zero_pow (by omega)]
+    simp only [zero_add, one_mul, mul_neg, neg_neg]
+    exact mul_ne_zero hc hn1
+
 /-- The Wronskian of `₂F₁(a,b;n;z)` and a logarithmic solution does not vanish. -/
 theorem wronskian_logSolution_ne_zero {a b : ℂ} {n : ℕ} (hn : 0 < n)
     (ha : pochhammer (1 - a) (n - 1) ≠ 0) (hb : pochhammer (1 - b) (n - 1) ≠ 0)
@@ -418,7 +521,6 @@ theorem wronskian_logSolution_ne_zero {a b : ℂ} {n : ℕ} (hn : 0 < n)
     linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k), (Nat.cast_pos.mpr hn : (0 : ℝ) < n)]
   have hodeF : ∀ v ∈ U, gaussOperator a b n F v = 0 := by
     intro v hv
-    have hv1 : v ≠ 1 := by rintro rfl; simpa using hball _ hv.1
     have := ordinaryHypergeometric_ode (a := a) (b := b) hnc (hball v hv.1)
     simpa [gaussOperator, iteratedDeriv_succ, iteratedDeriv_zero] using this
   have hodew : ∀ v ∈ U, gaussOperator a b n w v = 0 := fun v hv =>
@@ -440,28 +542,12 @@ theorem wronskian_logSolution_ne_zero {a b : ℂ} {n : ℕ} (hn : 0 < n)
     simp only [gaussOperator, iteratedDeriv_succ, iteratedDeriv_zero] at e1 e2
     simp only [hWdef, ODE.wronskian]
     linear_combination F v * e2 - w v * e1
-  -- the analytic factor
+  -- the analytic factor `G = vⁿ W`, and `G (1 - v)^s` is constant on the disk
   set G : ℂ → ℂ := fun v => v ^ (n - 1) * F v ^ 2 +
     F v * (v ^ n * deriv H v - logSingPoly1 a b n v) -
     deriv F v * (v ^ n * H v - logSingPoly0 a b n v) with hG
-  have hGW : ∀ v ∈ U, G v = v ^ n * W v := by
-    intro v hv
-    have hv0 := slitPlane_ne_zero hv.2
-    have hdw : deriv w v = deriv F v * log v + F v * v⁻¹ - deriv (logSing a b n) v + deriv H v := by
-      have := ((((hFa v hv.1).differentiableAt.hasDerivAt.mul (hasDerivAt_log hv.2)).sub
-        (hasDerivAt_logSing a b n hv0)).add (hHa v hv.1).differentiableAt.hasDerivAt)
-      rw [← (hasDerivAt_logSing a b n hv0).deriv] at this
-      exact this.deriv
-    have hP0 := pow_mul_logSing a b n hv0
-    have hP1 := pow_mul_deriv_logSing a b n hv0
-    have hvn : v ^ n * v⁻¹ = v ^ (n - 1) := by
-      rw [← pow_mul_recip_pow hv0 (show 1 ≤ n by omega), pow_one]
-    simp only [hG, hWdef, ODE.wronskian]
-    rw [hdw]
-    simp only [hw]
-    rw [← hP0, ← hP1]
-    linear_combination (-(F v) ^ 2) * hvn
-  -- `G (1 - v)^s` is constant on the disk
+  have hGW : ∀ v ∈ U, G v = v ^ n * W v := fun v hv =>
+    logWronskianFactor_eq hn hv.2 (hFa v hv.1) (hHa v hv.1)
   set s : ℂ := a + b + 1 - n with hsdef
   clear_value s
   set K : ℂ → ℂ := fun v => G v * (1 - v) ^ s with hK
@@ -481,74 +567,15 @@ theorem wronskian_logSolution_ne_zero {a b : ℂ} {n : ℕ} (hn : 0 < n)
       ((hFa v hv).deriv.mul (((analyticAt_id.pow _).mul (hHa v hv)).sub hP0))
   have hKa : AnalyticOnNhd ℂ K (Metric.ball (0 : ℂ) 1) := fun v hv =>
     (hGa v hv).mul ((analyticAt_const.sub analyticAt_id).cpow analyticAt_const (hslit1 v hv))
-  have hKd0 : ∀ v ∈ U, deriv K v = 0 := by
-    intro v hv
-    have hv0 := slitPlane_ne_zero hv.2
-    have hv1 : 1 - v ≠ 0 := slitPlane_ne_zero (hslit1 v hv.1)
-    have hGev : G =ᶠ[𝓝 v] fun u => u ^ n * W u := by
-      filter_upwards [hUo.mem_nhds hv] with u hu
-      exact hGW u hu
-    have hGd : HasDerivAt G ((n : ℂ) * v ^ (n - 1) * W v +
-        v ^ n * (F v * deriv (deriv w) v - deriv (deriv F) v * w v)) v := by
-      have := (hasDerivAt_pow n v).mul (hWd v hv)
-      exact (this.congr_of_eventuallyEq hGev).congr_deriv (by ring)
-    have hp := ((hasDerivAt_const v (1 : ℂ)).sub (hasDerivAt_id v)).cpow_const (c := s)
-      (hslit1 v hv.1)
-    have hKd : HasDerivAt K _ v := hGd.mul hp
-    rw [hKd.deriv]
-    simp only [_root_.id, Pi.sub_apply]
-    rw [cpow_sub _ _ hv1, cpow_one]
-    have hA := hAbel v hv
-    have hGv := hGW v hv
-    have hvn : v ^ n = v ^ (n - 1) * v := by
-      rw [← pow_succ, show n - 1 + 1 = n by omega]
-    rw [hvn] at hGv ⊢
-    have hdi : (1 - v) * (1 - v)⁻¹ = 1 := mul_inv_cancel₀ hv1
-    rw [div_eq_mul_inv]
-    apply mul_left_cancel₀ hv1
-    linear_combination (1 - v) ^ s * v ^ (n - 1) * hA - s * (1 - v) ^ s * hGv -
-      (1 - v) ^ s * v ^ (n - 1) * v * W v * hsdef - G v * s * (1 - v) ^ s * hdi
-  have hhalf : (1 / 2 : ℂ) ∈ U := ⟨by simp; norm_num, by
-    refine mem_slitPlane_iff.mpr (Or.inl ?_); norm_num⟩
-  have hev : deriv K =ᶠ[𝓝 (1 / 2 : ℂ)] 0 := by
-    filter_upwards [hUo.mem_nhds hhalf] with v hv
-    exact hKd0 v hv
-  have hzero := hKa.deriv.eqOn_zero_of_preconnected_of_eventuallyEq_zero
-    (convex_ball (0 : ℂ) 1).isPreconnected hhalf.1 hev
-  have hzb : z ∈ Metric.ball (0 : ℂ) 1 := by simpa using hz
-  have hKc := Metric.isOpen_ball.is_const_of_deriv_eq_zero (convex_ball (0 : ℂ) 1).isPreconnected
-    (fun v hv => (hKa v hv).differentiableAt.differentiableWithinAt)
-    (fun v hv => hzero hv) (x := z) (y := 0) hzb (by simp)
+  have hKd0 : ∀ v ∈ U, deriv K v = 0 := fun v hv =>
+    deriv_mul_one_sub_cpow_eq_zero hn hsdef (hslit1 v hv.1)
+      (by filter_upwards [hUo.mem_nhds hv] with u hu; exact hGW u hu) (hWd v hv) (hAbel v hv)
+  have hKc := eq_at_zero_of_deriv_eq_zero_off_cut hKa hKd0 hz
   have hK0 : K 0 = G 0 := by simp [hK]
   have hF0 : F 0 = 1 := by simp [hFdef, ordinaryHypergeometric_zero]
-  have hP0 : logSingPoly0 a b n 0 = 0 := by
-    unfold logSingPoly0
-    refine Finset.sum_eq_zero fun j hj => ?_
-    rw [Finset.mem_range] at hj
-    rw [zero_pow (by omega), mul_zero]
-  have h0n : (0 : ℂ) ^ n = 0 := zero_pow (by omega)
-  have hG0 : G 0 ≠ 0 := by
-    simp only [hG, hF0, h0n, hP0, zero_mul, zero_sub, sub_zero, mul_zero, one_pow, mul_one]
-    rcases Nat.lt_or_ge n 2 with hn2 | hn2
-    · have : n = 1 := by omega
-      subst this
-      simp [logSingPoly1]
-    · have hP1 : logSingPoly1 a b n 0 = logSingCoeff a b n (n - 2) * (-((n - 1 : ℕ) : ℂ)) := by
-        unfold logSingPoly1
-        rw [Finset.sum_eq_single (n - 2)]
-        · rw [show n - 2 + 1 = n - 1 by omega, show n - (n - 2) - 2 = 0 by omega, pow_zero, mul_one]
-        · intro j hj hjn
-          rw [Finset.mem_range] at hj
-          rw [zero_pow (by omega), mul_zero, mul_zero]
-        · intro h; exact absurd (Finset.mem_range.mpr (by omega)) h
-      rw [hP1]
-      have hc := logSingCoeff_ne_zero hn2 ha hb
-      have hn1 : ((n - 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-      rw [zero_pow (by omega)]
-      simp only [zero_add, one_mul, mul_neg, neg_neg]
-      exact mul_ne_zero hc hn1
+  have hG0 : G 0 ≠ 0 := logWronskianFactor_zero_ne_zero hn ha hb hF0
   intro hW0
-  have hGz : G z = 0 := by rw [hGW z ⟨hzb, hs⟩, hW0, mul_zero]
+  have hGz : G z = 0 := by rw [hGW z ⟨by simpa using hz, hs⟩, hW0, mul_zero]
   have : K z = 0 := by simp [hK, hGz]
   rw [hKc, hK0] at this
   exact hG0 this

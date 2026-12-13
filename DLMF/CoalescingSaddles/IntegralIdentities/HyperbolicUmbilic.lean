@@ -116,7 +116,6 @@ private theorem integral_hyperbolicSquaredCubicIntegrand (a : ℝ) :
   let c : ℂ := 2 * a / (s : ℂ)
   have hs : 0 < s := hyperbolicSquaredInnerScale_pos
   have hs₁ : 1 ≤ s := by
-    change 1 ≤ (2 : ℝ) ^ (1 / 3 : ℝ)
     exact Real.one_le_rpow (by norm_num) (by norm_num)
   have hs3 : (s : ℂ) ^ 3 = 2 := by
     have hr : s ^ 3 = 2 := rpow_third_pow_three (by norm_num)
@@ -131,7 +130,6 @@ private theorem integral_hyperbolicSquaredCubicIntegrand (a : ℝ) :
     simp only [hyperbolicSquaredCubicIntegrand, F, hshift, mul_pow, hs3]
     rw [← mul_assoc c, hcs]
   have hnorm := (HyperbolicUmbilic.integral_exp_cubic_add_mul_I_eq_airyAi c hs₁).2
-  change (∫ v : ℝ, F v) = 2 * π / (t : ℂ) * DLMF.Airy.airyAi (c / (t : ℂ)) at hnorm
   have harg : c / (t : ℂ) = ((hyperbolicSquaredAiryScale * a : ℝ) : ℂ) := by
     rw [hyperbolicSquaredAiryScale_eq]
     push_cast

@@ -248,22 +248,19 @@ private lemma one_sub_mem_slitPlane {k : ℂ} (hk : k ∈ jacobiModulusDomain) :
   · left; simp only [sub_re, one_re]; linarith [hk.2 h]
   · right; simpa using h
 
-/-- Table 22.5.2: `sn`, `cn`, `dn` at `z = (K + iK')/2` (principal powers). -/
-@[dlmf 22.5.T2]
-theorem jacobiSnCnDn_half_completeEllipticK_add_I_mul_completeEllipticKPrime
-    {k : ℂ} (hk : k ∈ jacobiModulusDomain) :
-    jacobiSn ((completeEllipticK k + I * completeEllipticKPrime k) / 2) k =
-        ((1 + k) ^ (1 / 2 : ℂ) + I * (1 - k) ^ (1 / 2 : ℂ)) / (2 * k) ^ (1 / 2 : ℂ) ∧
-      jacobiCn ((completeEllipticK k + I * completeEllipticKPrime k) / 2) k = (1 - I) *
-          jacobiComodulus k ^
-          (1 / 2 : ℂ) / (2 * k) ^ (1 / 2 : ℂ) ∧
-      jacobiDn ((completeEllipticK k + I * completeEllipticKPrime k) / 2) k = (1 - I) / 2 *
-          jacobiComodulus k ^
-          (1 / 2 : ℂ) * ((1 + k) ^ (1 / 2 : ℂ) + I * (1 - k) ^ (1 / 2 : ℂ)) := by
-  obtain ⟨e1, e2, e3⟩ := jacobi_completeEllipticK_add_I_mul_completeEllipticKPrime_div_two hk
-  rw [e1, e2, e3]
-  have Dom := jacobiModulusDomain
-  -- differentiability of the building blocks
+/-- Holomorphy on `jacobiModulusDomain` of the building blocks `(1 + k')^{-1/2}`, `k^{-1/2}`,
+`(1 + k)^{1/2}`, `k'^{1/2}`, `(1 - k)^{1/2}`, `(2k)^{1/2}`, `k'` and `1 + k + k'` of the values at
+`(K + iK')/2`, together with `(2k)^{1/2} ≠ 0`. -/
+private lemma differentiableOn_half_period_blocks :
+    DifferentiableOn ℂ (fun k => (1 + jacobiComodulus k) ^ (-(1 / 2) : ℂ)) jacobiModulusDomain ∧
+      DifferentiableOn ℂ (fun k : ℂ => k ^ (-(1 / 2) : ℂ)) jacobiModulusDomain ∧
+      DifferentiableOn ℂ (fun k : ℂ => (1 + k) ^ (1 / 2 : ℂ)) jacobiModulusDomain ∧
+      DifferentiableOn ℂ (fun k => jacobiComodulus k ^ (1 / 2 : ℂ)) jacobiModulusDomain ∧
+      DifferentiableOn ℂ (fun k : ℂ => (1 - k) ^ (1 / 2 : ℂ)) jacobiModulusDomain ∧
+      DifferentiableOn ℂ (fun k : ℂ => (2 * k) ^ (1 / 2 : ℂ)) jacobiModulusDomain ∧
+      DifferentiableOn ℂ jacobiComodulus jacobiModulusDomain ∧
+      DifferentiableOn ℂ (fun k => 1 + k + jacobiComodulus k) jacobiModulusDomain ∧
+      ∀ k ∈ jacobiModulusDomain, (2 * k) ^ (1 / 2 : ℂ) ≠ 0 := by
   have dκ : ∀ k ∈ jacobiModulusDomain, DifferentiableAt ℂ jacobiComodulus k :=
     fun k hk => differentiableAt_jacobiComodulus hk
   have slit_re : ∀ {w : ℂ}, 0 < w.re → w ∈ slitPlane := fun h => Or.inl h
@@ -289,12 +286,110 @@ theorem jacobiSnCnDn_half_completeEllipticK_add_I_mul_completeEllipticKPrime
     (fun k _ => differentiableAt_id.const_mul 2) fun k hk => slit_re (re2k k hk)
   have dK : DifferentiableOn ℂ jacobiComodulus jacobiModulusDomain :=
     fun k hk => (dκ k hk).differentiableWithinAt
-  have dId : DifferentiableOn ℂ (fun k : ℂ => k) jacobiModulusDomain := differentiableOn_id
   have dN : DifferentiableOn ℂ (fun k => 1 + k + jacobiComodulus k) jacobiModulusDomain :=
-    (dId.const_add 1).add dK
-  have hN := fun k (hk : k ∈ jacobiModulusDomain) => one_add_add_jacobiComodulus_ne_zero hk
+    (differentiableOn_id.const_add 1).add dK
   have hC0 : ∀ k ∈ jacobiModulusDomain, (2 * k) ^ (1 / 2 : ℂ) ≠ 0 := fun k hk h => by
     have := re_cpow_one_half_pos (re2k k hk); rw [h] at this; simp at this
+  exact ⟨dS, dQ, dA, dD, dB, dC, dK, dN, hC0⟩
+
+/-- At a real modulus `0 < x < 1`, the powers `S = (1 + k')^{-1/2}` and `Q = x^{-1/2}` satisfy
+`S² (1 + k') = 1` and `Q² x = 1`. -/
+private lemma half_period_neg_half_pow_sq {x : ℝ} (h0 : 0 < x) (h1 : x < 1) :
+    ((1 + jacobiComodulus x) ^ (-(1 / 2) : ℂ)) ^ 2 * (1 + jacobiComodulus x) = 1 ∧
+      ((x : ℂ) ^ (-(1 / 2) : ℂ)) ^ 2 * x = 1 := by
+  obtain ⟨-, hκ, -⟩ := isPosReal_half_period_data h0 h1
+  constructor
+  · rw [cpow_neg_one_half_sq]
+    exact inv_mul_cancel₀ fun h => by
+      have := (isPosReal_add isPosReal_one hκ).2; rw [h] at this; simp at this
+  · rw [cpow_neg_one_half_sq]; exact inv_mul_cancel₀ (by exact_mod_cast h0.ne')
+
+/-- The square of the value of `sn` at `(K + iK')/2` (algebraic form, Table 22.5.2): with
+`S² (1 + κ) = 1`, `Q² k = 1`, `A² = 1 + k`, `B² = 1 - k`, `C² = 2k`, `κ² = 1 - k²` and
+`A B = κ`, the two expressions for `sn` have equal squares. -/
+private lemma sn_half_period_sq {S Q A B C κ k : ℂ} (hSS : S ^ 2 * (1 + κ) = 1)
+    (hQQ : Q ^ 2 * k = 1) (hAA : A ^ 2 = 1 + k) (hBB : B ^ 2 = 1 - k) (hCC : C ^ 2 = 2 * k)
+    (hκκ : κ ^ 2 = 1 - k ^ 2) (hAB : A * B = κ) (hN0 : 1 + k + κ ≠ 0) (hC00 : C ≠ 0) :
+    (S * Q * (1 + k) * (1 + κ) / (1 + k + κ) + I * (S * Q * κ * (1 + κ) / (1 + k + κ))) ^ 2 =
+      ((A + I * B) / C) ^ 2 := by
+  have hI : I ^ 2 = -1 := I_sq
+  field_simp
+  linear_combination (-4*k^3*I+4*κ*k^2+4*κ*k*I-4*k^2*I+4*κ*k+4*k^2+4*κ*I+4*k*I+4*k+4*I) * hSS +
+      (4*S^2*κ^3*k*I-2*S^2*κ^4+2*S^2*κ^2*k^2+4*S^2*κ^3*I+8*S^2*κ^2*k*I-4*S^2*κ^3+4*S^2*κ^2*k
+        +4*S^2*κ*k^2+8*S^2*κ^2*I+4*S^2*κ*k*I+8*S^2*κ*k+2*S^2*k^2+4*S^2*κ*I+4*S^2*κ+4*S^2*k
+          +2*S^2) * hQQ +
+      (-2*κ*k-2*κ-2*k-2) * hAA +
+      (2*κ*k+2*κ+2*k+2) * hBB +
+      (2*S^2*Q^2*κ^3*k*I-S^2*Q^2*κ^4+S^2*Q^2*κ^2*k^2+2*S^2*Q^2*κ^3*I+4*S^2*Q^2*κ^2*k*I
+        -2*S^2*Q^2*κ^3+2*S^2*Q^2*κ^2*k+2*S^2*Q^2*κ*k^2+4*S^2*Q^2*κ^2*I+2*S^2*Q^2*κ*k*I
+          +4*S^2*Q^2*κ*k+S^2*Q^2*k^2+2*S^2*Q^2*κ*I+2*S^2*Q^2*κ+2*S^2*Q^2*k+S^2*Q^2) * hCC +
+      (4*S^2*κ*k*I-2*S^2*κ^2+4*S^2*κ*I+4*S^2*k*I-4*S^2*κ+4*S^2*I-2*S^2-A^2+B^2-2*κ*I-4*k*I
+        -4*I) * hκκ +
+      (S^2*Q^2*C^2*κ^4+2*S^2*Q^2*C^2*κ^3+S^2*Q^2*C^2*κ^2-B^2*κ^2-2*B^2*κ*k-B^2*k^2-2*B^2*κ
+        -2*B^2*k-B^2) * hI +
+      (-2*κ^2*I-4*κ*k*I-2*k^2*I-4*κ*I-4*k*I-2*I) * hAB
+
+/-- The square of the value of `cn` at `(K + iK')/2` (algebraic form, Table 22.5.2): with
+`S² (1 + κ) = 1`, `Q² k = 1`, `A² = 1 + k`, `C² = 2k`, `D² = κ` and `κ² = 1 - k²`, the two
+expressions for `cn` have equal squares. -/
+private lemma cn_half_period_sq {S Q A C D κ k : ℂ} (hSS : S ^ 2 * (1 + κ) = 1)
+    (hQQ : Q ^ 2 * k = 1) (hAA : A ^ 2 = 1 + k) (hCC : C ^ 2 = 2 * k) (hDD : D ^ 2 = κ)
+    (hκκ : κ ^ 2 = 1 - k ^ 2) (hN0 : 1 + k + κ ≠ 0) (hC00 : C ≠ 0) :
+    (S * D * A * Q * (1 + κ) / (1 + k + κ) - I * (S * D * A * Q * (1 + κ) / (1 + k + κ))) ^ 2 =
+      ((1 - I) * D / C) ^ 2 := by
+  have hI : I ^ 2 = -1 := I_sq
+  field_simp
+  linear_combination (4*k^3*I-4*κ*k*I+4*k^2*I-4*κ*I-4*k*I-4*I) * hSS +
+      (-4*S^2*A^2*κ^3*I-8*S^2*A^2*κ^2*I-4*S^2*A^2*κ*I) * hQQ +
+      (4*S^2*κ*k^2*I+8*S^2*k^2*I-8*S^2*κ*I-8*S^2*I) * hAA +
+      (-2*S^2*Q^2*A^2*κ^3*I-4*S^2*Q^2*A^2*κ^2*I-2*S^2*Q^2*A^2*κ*I) * hCC +
+      (-2*S^2*Q^2*A^2*C^2*κ^2*I-4*S^2*Q^2*A^2*C^2*κ*I-2*S^2*Q^2*A^2*C^2*I+2*κ^2*I+4*κ*k*I
+        +2*k^2*I+4*κ*I+4*k*I+2*I) * hDD +
+      (-4*S^2*A^2*κ*I-8*S^2*A^2*I+4*S^2*k*I+4*S^2*I+2*κ*I+4*k*I+4*I) * hκκ +
+      (S^2*Q^2*A^2*C^2*D^2*κ^2+2*S^2*Q^2*A^2*C^2*D^2*κ+S^2*Q^2*A^2*C^2*D^2-D^2*κ^2-2*D^2*κ*k
+        -D^2*k^2-2*D^2*κ-2*D^2*k-D^2) * hI
+
+/-- The square of the value of `dn` at `(K + iK')/2` (algebraic form, Table 22.5.2): with
+`A² = 1 + k`, `B² = 1 - k`, `D² = κ`, `κ² = 1 - k²` and `A B = κ`, the two expressions for `dn`
+have equal squares. -/
+private lemma dn_half_period_sq {A B D κ k : ℂ} (hAA : A ^ 2 = 1 + k) (hBB : B ^ 2 = 1 - k)
+    (hDD : D ^ 2 = κ) (hκκ : κ ^ 2 = 1 - k ^ 2) (hAB : A * B = κ) (hN0 : 1 + k + κ ≠ 0) :
+    (D * A * (1 + κ) / (1 + k + κ) - I * (D * A * k / (1 + k + κ))) ^ 2 =
+      ((1 - I) / 2 * D * (A + I * B)) ^ 2 := by
+  have hI : I ^ 2 = -1 := I_sq
+  field_simp
+  linear_combination (4*k^3*I-8*κ*k^2-4*κ*k*I-4*k^2*I-8*k^2+4*κ*I-4*k*I+8*κ+4*I+8) * hAA +
+      (4*k^3*I-4*κ*k*I+4*k^2*I-4*κ*I-4*k*I-4*I) * hBB +
+      (2*A^2*κ^2*I-2*B^2*κ^2*I-4*A^2*κ*k*I-4*B^2*κ*k*I+2*A^2*k^2*I-2*B^2*k^2*I+4*A^2*κ^2
+        -4*A*B*κ^2-8*A*B*κ*k-4*A^2*k^2-4*A*B*k^2+4*A^2*κ*I-4*B^2*κ*I-4*A^2*k*I-4*B^2*k*I
+          +8*A^2*κ-8*A*B*κ-8*A*B*k+2*A^2*I-2*B^2*I+4*A^2-4*A*B) * hDD +
+      (2*A^2*κ*I-2*B^2*κ*I-4*A^2*k*I-4*B^2*k*I+4*A^2*κ+4*A^2*I-4*B^2*I+8*A^2-4*κ^2-8*κ*k-8*κ
+        -8*k-8) * hκκ +
+      (-B^2*D^2*κ^2*I^2-2*B^2*D^2*κ*k*I^2-B^2*D^2*k^2*I^2-2*A*B*D^2*κ^2*I+2*B^2*D^2*κ^2*I
+        -4*A*B*D^2*κ*k*I+4*B^2*D^2*κ*k*I-2*A*B*D^2*k^2*I+2*B^2*D^2*k^2*I-2*B^2*D^2*κ*I^2
+          -2*B^2*D^2*k*I^2-A^2*D^2*κ^2+4*A*B*D^2*κ^2-2*A^2*D^2*κ*k+8*A*B*D^2*κ*k+3*A^2*D^2*k^2
+            +4*A*B*D^2*k^2-4*A*B*D^2*κ*I+4*B^2*D^2*κ*I-4*A*B*D^2*k*I+4*B^2*D^2*k*I-B^2*D^2*I^2
+              -2*A^2*D^2*κ+8*A*B*D^2*κ-2*A^2*D^2*k+8*A*B*D^2*k-2*A*B*D^2*I+2*B^2*D^2*I-A^2*D^2
+                +4*A*B*D^2) * hI +
+      (-4*κ^3-8*κ^2*k-4*κ*k^2-8*κ^2-8*κ*k-4*κ) * hAB
+
+/-- Table 22.5.2: `sn`, `cn`, `dn` at `z = (K + iK')/2` (principal powers). -/
+@[dlmf 22.5.T2]
+theorem jacobiSnCnDn_half_completeEllipticK_add_I_mul_completeEllipticKPrime
+    {k : ℂ} (hk : k ∈ jacobiModulusDomain) :
+    jacobiSn ((completeEllipticK k + I * completeEllipticKPrime k) / 2) k =
+        ((1 + k) ^ (1 / 2 : ℂ) + I * (1 - k) ^ (1 / 2 : ℂ)) / (2 * k) ^ (1 / 2 : ℂ) ∧
+      jacobiCn ((completeEllipticK k + I * completeEllipticKPrime k) / 2) k = (1 - I) *
+          jacobiComodulus k ^
+          (1 / 2 : ℂ) / (2 * k) ^ (1 / 2 : ℂ) ∧
+      jacobiDn ((completeEllipticK k + I * completeEllipticKPrime k) / 2) k = (1 - I) / 2 *
+          jacobiComodulus k ^
+          (1 / 2 : ℂ) * ((1 + k) ^ (1 / 2 : ℂ) + I * (1 - k) ^ (1 / 2 : ℂ)) := by
+  obtain ⟨e1, e2, e3⟩ := jacobi_completeEllipticK_add_I_mul_completeEllipticKPrime_div_two hk
+  rw [e1, e2, e3]
+  obtain ⟨dS, dQ, dA, dD, dB, dC, dK, dN, hC0⟩ := differentiableOn_half_period_blocks
+  have dId : DifferentiableOn ℂ (fun k : ℂ => k) jacobiModulusDomain := differentiableOn_id
+  have hN := fun k (hk : k ∈ jacobiModulusDomain) => one_add_add_jacobiComodulus_ne_zero hk
   refine ⟨?_, ?_, ?_⟩
   · refine eqOn_of_sq_eq_of_re_pos
       (f := fun k => (1 + jacobiComodulus k) ^ (-(1 / 2) : ℂ) * k ^ (-(1 / 2) : ℂ) * (1 + k) *
@@ -306,42 +401,11 @@ theorem jacobiSnCnDn_half_completeEllipticK_add_I_mul_completeEllipticKPrime
     · exact ((((dS.mul dQ).mul (dId.const_add 1)).mul (dK.const_add 1)).div dN hN).add
         (((((dS.mul dQ).mul dK).mul (dK.const_add 1)).div dN hN).const_mul I)
     · exact (dA.add (dB.const_mul I)).div dC hC0
-    · obtain ⟨hx, hκ, hS, hQ, hA, hD, hB, hC, hAB⟩ := isPosReal_half_period_data h0 h1
-      have hN0 := hN x (ofReal_mem_jacobiModulusDomain h0 h1)
-      have hC00 := hC0 x (ofReal_mem_jacobiModulusDomain h0 h1)
-      have hSS : ((1 + jacobiComodulus x) ^ (-(1 / 2) : ℂ)) ^ 2 *
-          (1 + jacobiComodulus x) = 1 := by
-        rw [cpow_neg_one_half_sq]; exact inv_mul_cancel₀ (fun h => by
-          have := (isPosReal_add isPosReal_one hκ).2; rw [h] at this; simp at this)
-      have hQQ : ((x : ℂ) ^ (-(1 / 2) : ℂ)) ^ 2 * x = 1 := by
-        rw [cpow_neg_one_half_sq]; exact inv_mul_cancel₀ (by exact_mod_cast h0.ne')
-      have hBB := Carlson.cpow_half_sq (1 - (x : ℂ))
-      have hCC := Carlson.cpow_half_sq (2 * (x : ℂ))
-      have hAA := Carlson.cpow_half_sq (1 + (x : ℂ))
-      have hκκ := jacobiComodulus_sq (x : ℂ)
-      have hI : I ^ 2 = -1 := I_sq
-      generalize (1 + jacobiComodulus x) ^ (-(1 / 2) : ℂ) = S at *
-      generalize (x : ℂ) ^ (-(1 / 2) : ℂ) = Q at *
-      generalize (1 + (x : ℂ)) ^ (1 / 2 : ℂ) = A at *
-      generalize (1 - (x : ℂ)) ^ (1 / 2 : ℂ) = B at *
-      generalize (2 * (x : ℂ)) ^ (1 / 2 : ℂ) = C at *
-      generalize jacobiComodulus x = κ at *
-      generalize (x : ℂ) = k at *
-      field_simp
-      linear_combination (-4*k^3*I+4*κ*k^2+4*κ*k*I-4*k^2*I+4*κ*k+4*k^2+4*κ*I+4*k*I+4*k+4*I) * hSS +
-          (4*S^2*κ^3*k*I-2*S^2*κ^4+2*S^2*κ^2*k^2+4*S^2*κ^3*I+8*S^2*κ^2*k*I-4*S^2*κ^3+4*S^2*κ^2*k
-            +4*S^2*κ*k^2+8*S^2*κ^2*I+4*S^2*κ*k*I+8*S^2*κ*k+2*S^2*k^2+4*S^2*κ*I+4*S^2*κ+4*S^2*k
-              +2*S^2) * hQQ +
-          (-2*κ*k-2*κ-2*k-2) * hAA +
-          (2*κ*k+2*κ+2*k+2) * hBB +
-          (2*S^2*Q^2*κ^3*k*I-S^2*Q^2*κ^4+S^2*Q^2*κ^2*k^2+2*S^2*Q^2*κ^3*I+4*S^2*Q^2*κ^2*k*I
-            -2*S^2*Q^2*κ^3+2*S^2*Q^2*κ^2*k+2*S^2*Q^2*κ*k^2+4*S^2*Q^2*κ^2*I+2*S^2*Q^2*κ*k*I
-              +4*S^2*Q^2*κ*k+S^2*Q^2*k^2+2*S^2*Q^2*κ*I+2*S^2*Q^2*κ+2*S^2*Q^2*k+S^2*Q^2) * hCC +
-          (4*S^2*κ*k*I-2*S^2*κ^2+4*S^2*κ*I+4*S^2*k*I-4*S^2*κ+4*S^2*I-2*S^2-A^2+B^2-2*κ*I-4*k*I
-            -4*I) * hκκ +
-          (S^2*Q^2*C^2*κ^4+2*S^2*Q^2*C^2*κ^3+S^2*Q^2*C^2*κ^2-B^2*κ^2-2*B^2*κ*k-B^2*k^2-2*B^2*κ
-            -2*B^2*k-B^2) * hI +
-          (-2*κ^2*I-4*κ*k*I-2*k^2*I-4*κ*I-4*k*I-2*I) * hAB
+    · obtain ⟨-, -, -, -, -, -, -, -, hAB⟩ := isPosReal_half_period_data h0 h1
+      obtain ⟨hSS, hQQ⟩ := half_period_neg_half_pow_sq h0 h1
+      have hx := ofReal_mem_jacobiModulusDomain h0 h1
+      exact sn_half_period_sq hSS hQQ (Carlson.cpow_half_sq _) (Carlson.cpow_half_sq _)
+        (Carlson.cpow_half_sq _) (jacobiComodulus_sq _) hAB (hN x hx) (hC0 x hx)
     · obtain ⟨hx, hκ, hS, hQ, hA, hD, hB, hC, hAB⟩ := isPosReal_half_period_data h0 h1
       rw [re_add_I_mul_of_im_eq_zero
           (isPosReal_div (isPosReal_mul (isPosReal_mul (isPosReal_mul hS hQ) hκ)
@@ -363,39 +427,10 @@ theorem jacobiSnCnDn_half_completeEllipticK_add_I_mul_completeEllipticKPrime
     · have h := (((((dS.mul dD).mul dA).mul dQ).mul (dK.const_add 1)).div dN hN)
       exact h.sub (h.const_mul I)
     · exact (dD.const_mul (1 - I)).div dC hC0
-    · obtain ⟨hx, hκ, hS, hQ, hA, hD, hB, hC, hAB⟩ := isPosReal_half_period_data h0 h1
-      have hN0 := hN x (ofReal_mem_jacobiModulusDomain h0 h1)
-      have hC00 := hC0 x (ofReal_mem_jacobiModulusDomain h0 h1)
-      have hSS : ((1 + jacobiComodulus x) ^ (-(1 / 2) : ℂ)) ^ 2 *
-          (1 + jacobiComodulus x) = 1 := by
-        rw [cpow_neg_one_half_sq]; exact inv_mul_cancel₀ (fun h => by
-          have := (isPosReal_add isPosReal_one hκ).2; rw [h] at this; simp at this)
-      have hQQ : ((x : ℂ) ^ (-(1 / 2) : ℂ)) ^ 2 * x = 1 := by
-        rw [cpow_neg_one_half_sq]; exact inv_mul_cancel₀ (by exact_mod_cast h0.ne')
-      have hBB := Carlson.cpow_half_sq (1 - (x : ℂ))
-      have hCC := Carlson.cpow_half_sq (2 * (x : ℂ))
-      have hAA := Carlson.cpow_half_sq (1 + (x : ℂ))
-      have hDD := Carlson.cpow_half_sq (jacobiComodulus x)
-      have hκκ := jacobiComodulus_sq (x : ℂ)
-      have hI : I ^ 2 = -1 := I_sq
-      generalize (1 + jacobiComodulus x) ^ (-(1 / 2) : ℂ) = S at *
-      generalize (x : ℂ) ^ (-(1 / 2) : ℂ) = Q at *
-      generalize (1 + (x : ℂ)) ^ (1 / 2 : ℂ) = A at *
-      generalize (1 - (x : ℂ)) ^ (1 / 2 : ℂ) = B at *
-      generalize (2 * (x : ℂ)) ^ (1 / 2 : ℂ) = C at *
-      generalize jacobiComodulus x ^ (1 / 2 : ℂ) = D at *
-      generalize jacobiComodulus x = κ at *
-      generalize (x : ℂ) = k at *
-      field_simp
-      linear_combination (4*k^3*I-4*κ*k*I+4*k^2*I-4*κ*I-4*k*I-4*I) * hSS +
-          (-4*S^2*A^2*κ^3*I-8*S^2*A^2*κ^2*I-4*S^2*A^2*κ*I) * hQQ +
-          (4*S^2*κ*k^2*I+8*S^2*k^2*I-8*S^2*κ*I-8*S^2*I) * hAA +
-          (-2*S^2*Q^2*A^2*κ^3*I-4*S^2*Q^2*A^2*κ^2*I-2*S^2*Q^2*A^2*κ*I) * hCC +
-          (-2*S^2*Q^2*A^2*C^2*κ^2*I-4*S^2*Q^2*A^2*C^2*κ*I-2*S^2*Q^2*A^2*C^2*I+2*κ^2*I+4*κ*k*I
-            +2*k^2*I+4*κ*I+4*k*I+2*I) * hDD +
-          (-4*S^2*A^2*κ*I-8*S^2*A^2*I+4*S^2*k*I+4*S^2*I+2*κ*I+4*k*I+4*I) * hκκ +
-          (S^2*Q^2*A^2*C^2*D^2*κ^2+2*S^2*Q^2*A^2*C^2*D^2*κ+S^2*Q^2*A^2*C^2*D^2-D^2*κ^2-2*D^2*κ*k
-            -D^2*k^2-2*D^2*κ-2*D^2*k-D^2) * hI
+    · obtain ⟨hSS, hQQ⟩ := half_period_neg_half_pow_sq h0 h1
+      have hx := ofReal_mem_jacobiModulusDomain h0 h1
+      exact cn_half_period_sq hSS hQQ (Carlson.cpow_half_sq _) (Carlson.cpow_half_sq _)
+        (Carlson.cpow_half_sq _) (jacobiComodulus_sq _) (hN x hx) (hC0 x hx)
     · obtain ⟨hx, hκ, hS, hQ, hA, hD, hB, hC, hAB⟩ := isPosReal_half_period_data h0 h1
       have h := isPosReal_div
           (isPosReal_mul (isPosReal_mul (isPosReal_mul (isPosReal_mul hS hD) hA) hQ)
@@ -416,44 +451,10 @@ theorem jacobiSnCnDn_half_completeEllipticK_add_I_mul_completeEllipticKPrime
     · exact ((((dD.mul dA).mul (dK.const_add 1)).div dN hN)).sub
         ((((dD.mul dA).mul dId).div dN hN).const_mul I)
     · exact (dD.const_mul ((1 - I) / 2)).mul (dA.add (dB.const_mul I))
-    · obtain ⟨hx, hκ, hS, hQ, hA, hD, hB, hC, hAB⟩ := isPosReal_half_period_data h0 h1
-      have hN0 := hN x (ofReal_mem_jacobiModulusDomain h0 h1)
-      have hC00 := hC0 x (ofReal_mem_jacobiModulusDomain h0 h1)
-      have hSS : ((1 + jacobiComodulus x) ^ (-(1 / 2) : ℂ)) ^ 2 *
-          (1 + jacobiComodulus x) = 1 := by
-        rw [cpow_neg_one_half_sq]; exact inv_mul_cancel₀ (fun h => by
-          have := (isPosReal_add isPosReal_one hκ).2; rw [h] at this; simp at this)
-      have hQQ : ((x : ℂ) ^ (-(1 / 2) : ℂ)) ^ 2 * x = 1 := by
-        rw [cpow_neg_one_half_sq]; exact inv_mul_cancel₀ (by exact_mod_cast h0.ne')
-      have hBB := Carlson.cpow_half_sq (1 - (x : ℂ))
-      have hCC := Carlson.cpow_half_sq (2 * (x : ℂ))
-      have hAA := Carlson.cpow_half_sq (1 + (x : ℂ))
-      have hDD := Carlson.cpow_half_sq (jacobiComodulus x)
-      have hκκ := jacobiComodulus_sq (x : ℂ)
-      have hI : I ^ 2 = -1 := I_sq
-      generalize (1 + jacobiComodulus x) ^ (-(1 / 2) : ℂ) = S at *
-      generalize (x : ℂ) ^ (-(1 / 2) : ℂ) = Q at *
-      generalize (1 + (x : ℂ)) ^ (1 / 2 : ℂ) = A at *
-      generalize (1 - (x : ℂ)) ^ (1 / 2 : ℂ) = B at *
-      generalize (2 * (x : ℂ)) ^ (1 / 2 : ℂ) = C at *
-      generalize jacobiComodulus x ^ (1 / 2 : ℂ) = D at *
-      generalize jacobiComodulus x = κ at *
-      generalize (x : ℂ) = k at *
-      field_simp
-      linear_combination (4*k^3*I-8*κ*k^2-4*κ*k*I-4*k^2*I-8*k^2+4*κ*I-4*k*I+8*κ+4*I+8) * hAA +
-          (4*k^3*I-4*κ*k*I+4*k^2*I-4*κ*I-4*k*I-4*I) * hBB +
-          (2*A^2*κ^2*I-2*B^2*κ^2*I-4*A^2*κ*k*I-4*B^2*κ*k*I+2*A^2*k^2*I-2*B^2*k^2*I+4*A^2*κ^2
-            -4*A*B*κ^2-8*A*B*κ*k-4*A^2*k^2-4*A*B*k^2+4*A^2*κ*I-4*B^2*κ*I-4*A^2*k*I-4*B^2*k*I
-              +8*A^2*κ-8*A*B*κ-8*A*B*k+2*A^2*I-2*B^2*I+4*A^2-4*A*B) * hDD +
-          (2*A^2*κ*I-2*B^2*κ*I-4*A^2*k*I-4*B^2*k*I+4*A^2*κ+4*A^2*I-4*B^2*I+8*A^2-4*κ^2-8*κ*k-8*κ
-            -8*k-8) * hκκ +
-          (-B^2*D^2*κ^2*I^2-2*B^2*D^2*κ*k*I^2-B^2*D^2*k^2*I^2-2*A*B*D^2*κ^2*I+2*B^2*D^2*κ^2*I
-            -4*A*B*D^2*κ*k*I+4*B^2*D^2*κ*k*I-2*A*B*D^2*k^2*I+2*B^2*D^2*k^2*I-2*B^2*D^2*κ*I^2
-              -2*B^2*D^2*k*I^2-A^2*D^2*κ^2+4*A*B*D^2*κ^2-2*A^2*D^2*κ*k+8*A*B*D^2*κ*k+3*A^2*D^2*k^2
-                +4*A*B*D^2*k^2-4*A*B*D^2*κ*I+4*B^2*D^2*κ*I-4*A*B*D^2*k*I+4*B^2*D^2*k*I-B^2*D^2*I^2
-                  -2*A^2*D^2*κ+8*A*B*D^2*κ-2*A^2*D^2*k+8*A*B*D^2*k-2*A*B*D^2*I+2*B^2*D^2*I-A^2*D^2
-                    +4*A*B*D^2) * hI +
-          (-4*κ^3-8*κ^2*k-4*κ*k^2-8*κ^2-8*κ*k-4*κ) * hAB
+    · obtain ⟨-, -, -, -, -, -, -, -, hAB⟩ := isPosReal_half_period_data h0 h1
+      exact dn_half_period_sq (Carlson.cpow_half_sq _) (Carlson.cpow_half_sq _)
+        (Carlson.cpow_half_sq _) (jacobiComodulus_sq _) hAB
+        (hN x (ofReal_mem_jacobiModulusDomain h0 h1))
     · obtain ⟨hx, hκ, hS, hQ, hA, hD, hB, hC, hAB⟩ := isPosReal_half_period_data h0 h1
       have h := isPosReal_div (isPosReal_mul (isPosReal_mul hD hA) (isPosReal_add isPosReal_one hκ))
         (isPosReal_add (isPosReal_add isPosReal_one hx) hκ)

@@ -886,6 +886,190 @@ private theorem windingNumber_closedRight_rightTemplate {c h r : ℝ} (hr : 1 �
     exact (hrect.windingNumber_comp_of_antitoneOn hac (by linarith)
       (hanti.antitoneOn _) hθ₀ hθ₁ (havoid 1 5)).trans (congrArg Neg.neg hw)
 
+/-- The sheared right template `H⁻¹ ∘ rightTemplate c h` of a separating shear is `C¹`. -/
+private theorem contDiff_shearedRightTemplate {P : Set ℂ} (D : SeparatingShears P) :
+    ContDiff ℝ 1 ((verticalShear D.verticalShift D.verticalShift_contDiff.continuous).symm ∘
+      rightTemplate D.baseline D.height) := by
+  have hRe : ContDiff ℝ 1 Complex.re := Complex.reCLM.contDiff
+  have hIm : ContDiff ℝ 1 Complex.im := Complex.imCLM.contDiff
+  exact (contDiff_point hRe (hIm.sub (D.verticalShift_contDiff.comp hRe))).comp
+    (contDiff_rightTemplate _ _)
+
+/-- Far to the left, the sheared right template is the horizontal ray
+`t ↦ -t + (c - 1) - i h`. -/
+private theorem eventually_shearedRightTemplate_atBot {P : Set ℂ} (D : SeparatingShears P) :
+    ∀ᶠ t : ℝ in atBot,
+      ((verticalShear D.verticalShift D.verticalShift_contDiff.continuous).symm ∘
+        rightTemplate D.baseline D.height) t =
+        (-(t : ℂ) + (D.baseline - 1 : ℝ)) + (-D.height : ℝ) * I := by
+  have htend : Tendsto (fun t : ℝ => -t + (D.baseline - 1)) atBot atTop :=
+    tendsto_atTop_add_const_right _ _ tendsto_neg_atBot_atTop
+  filter_upwards [eventually_le_atBot (-2 : ℝ), htend.eventually D.verticalShift_tail]
+    with t ht htD
+  rw [Function.comp_apply, rightTemplate_of_le_neg_one _ _ (by linarith),
+    rise_of_one_le (by linarith)]
+  simp only [verticalShear_symm_apply, point_re, point_im]
+  rw [show D.baseline + (-t - 1) = -t + (D.baseline - 1) by ring, htD]
+  simp only [point, sub_zero, ofReal_add, ofReal_neg]
+
+/-- Far to the right, the sheared right template is the horizontal ray
+`t ↦ t + (c - 1) + i h`. -/
+private theorem eventually_shearedRightTemplate_atTop {P : Set ℂ} (D : SeparatingShears P) :
+    ∀ᶠ t : ℝ in atTop,
+      ((verticalShear D.verticalShift D.verticalShift_contDiff.continuous).symm ∘
+        rightTemplate D.baseline D.height) t =
+        ((t : ℂ) + (D.baseline - 1 : ℝ)) + (D.height : ℂ) * I := by
+  have htend : Tendsto (fun t : ℝ => t + (D.baseline - 1)) atTop atTop :=
+    tendsto_atTop_add_const_right _ _ tendsto_id
+  filter_upwards [eventually_ge_atTop (2 : ℝ), htend.eventually D.verticalShift_tail]
+    with t ht htD
+  rw [Function.comp_apply, rightTemplate_of_one_le _ _ (by linarith),
+    rise_of_one_le (by linarith)]
+  simp only [verticalShear_symm_apply, point_re, point_im]
+  rw [show D.baseline + (t - 1) = t + (D.baseline - 1) by ring, htD]
+  simp only [point, sub_zero, ofReal_add]
+
+/-- On a vertical line `Re z = x ≥ c + 1` where the shear vanishes, the sheared right template
+reaches `x - i h` at `t = -R` and `x + i h` at `t = R`, where `R = x - c + 1`. -/
+private theorem shearedRightTemplate_endpoints {P : Set ℂ} (D : SeparatingShears P) {x : ℝ}
+    (hX : 1 ≤ x - D.baseline) (hX₀ : D.verticalShift x = 0) :
+    ((verticalShear D.verticalShift D.verticalShift_contDiff.continuous).symm ∘
+        rightTemplate D.baseline D.height) (-(x - D.baseline + 1)) = point x (-D.height) ∧
+      ((verticalShear D.verticalShift D.verticalShift_contDiff.continuous).symm ∘
+        rightTemplate D.baseline D.height) (x - D.baseline + 1) = point x D.height := by
+  obtain ⟨h₁, h₂⟩ := rightTemplate_endpoints (h := D.height) hX
+  constructor
+  · rw [Function.comp_apply, h₁]; simp [hX₀]
+  · rw [Function.comp_apply, h₂]; simp [hX₀]
+
+/-- The closed sheared right loop: on a vertical line `Re z = x ≥ c + 1` where the shear `H`
+vanishes, the sheared right template over `[-R, R]`, `R = x - c + 1`, closed by the segment
+between its endpoints, winds around `p` minus as often as the boundary of the rectangle
+`[c, x] × [-h, h]` winds around `H p`, provided `H p` is off that boundary. -/
+private theorem windingNumber_shearedRightTemplate_add_closeRight {P : Set ℂ}
+    (D : SeparatingShears P) {x : ℝ} (hX : 1 ≤ x - D.baseline) (hX₀ : D.verticalShift x = 0)
+    {p : ℂ} (hp : verticalShear D.verticalShift D.verticalShift_contDiff.continuous p ∉
+      frontier (Rectangle (point D.baseline (-D.height)) (point x D.height))) :
+    let H := verticalShear D.verticalShift D.verticalShift_contDiff.continuous
+    let L := H.symm ∘ rightTemplate D.baseline D.height
+    let R := x - D.baseline + 1
+    windingNumber L (-R) R p + windingNumber (closeRight L R) 0 1 p =
+      -windingNumber (rectBoundary (point D.baseline (-D.height)) (point x D.height)) 0 4
+        (H p) := by
+  intro H L R
+  let L₀ := rightTemplate D.baseline D.height
+  have hR : 0 ≤ R := by dsimp only [R]; linarith
+  have hL₀ : ContDiff ℝ 1 L₀ := contDiff_rightTemplate _ _
+  have hL : ContDiff ℝ 1 L := contDiff_shearedRightTemplate D
+  have hBleft : L₀ (-R) = point x (-D.height) := (rightTemplate_endpoints hX).1
+  have hBright : L₀ R = point x D.height := (rightTemplate_endpoints hX).2
+  have hLleft : L (-R) = point x (-D.height) := (shearedRightTemplate_endpoints D hX hX₀).1
+  have hLright : L R = point x D.height := (shearedRightTemplate_endpoints D hX hX₀).2
+  let γ := closedRight L₀ R
+  let Γ := closedRight L R
+  have hclose : closeRight L R = closeRight L₀ R := by
+    funext t
+    rw [closeRight, closeRight, hLleft, hLright, hBleft, hBright]
+  have hcloseRe (t : ℝ) : (closeRight L₀ R t).re = x := by
+    rw [closeRight, hBleft, hBright]
+    simp only [Complex.real_smul, add_re, mul_re, ofReal_re, point_re, ofReal_im, zero_mul,
+      sub_zero]
+    ring
+  have hΓ : Γ = H.symm ∘ γ := by
+    funext t
+    by_cases ht : t ≤ R
+    · simp [Γ, γ, closedRight, ht, L, L₀]
+    · simp only [Γ, γ, closedRight, ht, ite_false, Function.comp_apply, hclose, H,
+        verticalShear_symm_apply]
+      have hy : D.verticalShift (closeRight L₀ R (t - R)).re = 0 := by rw [hcloseRe, hX₀]
+      rw [hy, sub_zero, point_re_im]
+  have hγac : AbsolutelyContinuousOnInterval γ (-R) (R + 1) :=
+    absolutelyContinuous_closedRight hR hL₀.contDiffOn.absolutelyContinuousOnInterval
+  have hΓac : AbsolutelyContinuousOnInterval Γ (-R) (R + 1) :=
+    absolutelyContinuous_closedRight hR hL.contDiffOn.absolutelyContinuousOnInterval
+  obtain ⟨h₀, hv⟩ := windingNumber_closedRight_rightTemplate hX hp
+  have h₀' : H p ∉ γ '' uIcc (-R) (R + 1) := h₀
+  have hz : p ∉ Γ '' uIcc (-R) (R + 1) := by
+    rintro ⟨t, ht, he⟩
+    apply h₀'
+    rw [hΓ] at he
+    exact ⟨t, ht, by
+      simpa only [Function.comp_apply, Homeomorph.apply_symm_apply] using congrArg H he⟩
+  rw [← windingNumber_closedRight_eq_add hR hL.contDiffOn.absolutelyContinuousOnInterval hz]
+  have hW := windingNumber_verticalShear_symm D.verticalShift D.verticalShift_contDiff p hγac
+    (closedRight_closed _ hR) (hΓ ▸ hΓac) h₀'
+  rw [← hΓ] at hW
+  exact hW.trans hv
+
+/-- The closed sheared right loop does not wind around a point `p` whose shear image `H p` lies
+outside the rectangle `[c, x] × [-h, h]`. -/
+private theorem windingNumber_shearedRightTemplate_add_closeRight_eq_zero {P : Set ℂ}
+    (D : SeparatingShears P) {x : ℝ} (hX : 1 ≤ x - D.baseline) (hX₀ : D.verticalShift x = 0)
+    {p : ℂ}
+    (hp : let H := verticalShear D.verticalShift D.verticalShift_contDiff.continuous
+      (H p).re < D.baseline ∨ x < (H p).re ∨ D.height < |(H p).im|) :
+    let H := verticalShear D.verticalShift D.verticalShift_contDiff.continuous
+    let L := H.symm ∘ rightTemplate D.baseline D.height
+    let R := x - D.baseline + 1
+    windingNumber L (-R) R p + windingNumber (closeRight L R) 0 1 p = 0 := by
+  intro H L R
+  have hh := D.height_pos
+  have hBox : Rectangle (point D.baseline (-D.height)) (point x D.height) =
+      {z : ℂ | D.baseline ≤ z.re ∧ z.re ≤ x ∧ |z.im| ≤ D.height} := by
+    ext z
+    simp only [Rectangle, point_re, point_im, mem_reProdIm, abs_le, mem_ofPred_eq,
+      uIcc_of_le (by linarith : D.baseline ≤ x), uIcc_of_le (by linarith : -D.height ≤ D.height),
+      mem_Icc]
+    tauto
+  have hout : H p ∉ Rectangle (point D.baseline (-D.height)) (point x D.height) := by
+    rw [hBox]
+    rintro ⟨h₁, h₂, h₃⟩
+    rcases hp with h | h | h <;> linarith
+  have hfr : H p ∉ frontier (Rectangle (point D.baseline (-D.height)) (point x D.height)) :=
+    fun hmem => hout ((isClosed_rectangle _ _).frontier_subset hmem)
+  exact (windingNumber_shearedRightTemplate_add_closeRight D hX hX₀ hfr).trans
+    (by rw [windingNumber_rectBoundary_eq_zero hout, neg_zero])
+
+/-- The closed sheared right loop through `Re z = N + 1/2` winds once clockwise around each of
+`0, …, N` and not around the larger nonnegative integers. -/
+private theorem windingNumber_shearedRightTemplate_add_closeRight_natCast {P : Set ℂ}
+    (D : SeparatingShears P) {N : ℕ} (hX : 1 ≤ (N + 1 / 2 : ℝ) - D.baseline)
+    (hX₀ : D.verticalShift (N + 1 / 2) = 0) (n : ℕ) :
+    let H := verticalShear D.verticalShift D.verticalShift_contDiff.continuous
+    let L := H.symm ∘ rightTemplate D.baseline D.height
+    let R := (N + 1 / 2 : ℝ) - D.baseline + 1
+    windingNumber L (-R) R (n : ℂ) + windingNumber (closeRight L R) 0 1 n =
+      if n ≤ N then -1 else 0 := by
+  intro H L R
+  have hc := D.baseline_neg
+  have hh := D.height_pos
+  have hH : H (n : ℂ) = n := by
+    rw [show H (n : ℂ) = point (n : ℂ).re ((n : ℂ).im + D.verticalShift (n : ℂ).re) from rfl,
+      Complex.natCast_re, D.verticalShift_natCast n, add_zero, ← Complex.natCast_re, point_re_im]
+  by_cases hn : n ≤ N
+  · have hnx : (n : ℝ) < N + 1 / 2 := by linarith [(by exact_mod_cast hn : (n : ℝ) ≤ N)]
+    have hint : H (n : ℂ) ∈ Ioo (point D.baseline (-D.height)).re (point (N + 1 / 2) D.height).re
+        ×ℂ Ioo (point D.baseline (-D.height)).im (point (N + 1 / 2) D.height).im := by
+      simp only [hH, mem_reProdIm, point_re, point_im, Complex.natCast_re,
+        Complex.natCast_im, mem_Ioo]
+      exact ⟨⟨hc.trans_le (Nat.cast_nonneg _), hnx⟩, by linarith, hh⟩
+    have hfr : H (n : ℂ) ∉
+        frontier (Rectangle (point D.baseline (-D.height)) (point (N + 1 / 2) D.height)) := by
+      have hInterior : H (n : ℂ) ∈
+          interior (Rectangle (point D.baseline (-D.height)) (point (N + 1 / 2) D.height)) := by
+        rw [interior_rectangle (by simp; linarith) (by simp; linarith)]
+        exact hint
+      exact disjoint_left.1 disjoint_interior_frontier hInterior
+    rw [ite_eq_left hn]
+    exact (windingNumber_shearedRightTemplate_add_closeRight D hX hX₀ hfr).trans
+      (by rw [windingNumber_rectBoundary_eq_one hint])
+  · have hnx : (N + 1 / 2 : ℝ) < n := by
+      have h : (N : ℝ) + 1 ≤ n := by exact_mod_cast (show N + 1 ≤ n by omega)
+      linarith
+    rw [ite_eq_right hn]
+    exact windingNumber_shearedRightTemplate_add_closeRight_eq_zero D hX hX₀
+      (Or.inr (Or.inl (by rwa [hH, Complex.natCast_re])))
+
 set_option maxHeartbeats 1500000 in
 private theorem exists_right_loop_of_shears {P : Set ℂ}
     (D : SeparatingShears P) : ∃ L : ℝ → ℂ,
@@ -904,43 +1088,8 @@ private theorem exists_right_loop_of_shears {P : Set ℂ}
   have hc : c < 0 := D.baseline_neg
   have hh : 0 < h := D.height_pos
   let H := verticalShear D.verticalShift D.verticalShift_contDiff.continuous
-  let L₀ := rightTemplate c h
-  let L := H.symm ∘ L₀
-  have hL₀ : ContDiff ℝ 1 L₀ := contDiff_rightTemplate c h
-  have hHsmooth : ContDiff ℝ 1 (H.symm : ℂ → ℂ) := by
-    have hRe : ContDiff ℝ 1 Complex.re := Complex.reCLM.contDiff
-    have hIm : ContDiff ℝ 1 Complex.im := Complex.imCLM.contDiff
-    exact contDiff_point hRe (hIm.sub (D.verticalShift_contDiff.comp hRe))
-  have hL : ContDiff ℝ 1 L := hHsmooth.comp hL₀
-  have hLX {x y : ℝ} (hx : D.verticalShift x = 0) :
-      H.symm (point x y) = point x y := by
-    simp [H, hx]
-  have hTailL : ∀ᶠ t : ℝ in atBot, L t = (-(t : ℂ) + (c - 1 : ℝ)) + (-h : ℝ) * I := by
-    have htend : Tendsto (fun t : ℝ => -t + (c - 1)) atBot atTop :=
-      tendsto_atTop_add_const_right _ _ tendsto_neg_atBot_atTop
-    filter_upwards [eventually_le_atBot (-2 : ℝ), htend.eventually D.verticalShift_tail]
-      with t ht htD
-    have hleft : L₀ t = point (-t + (c - 1)) (-h) := by
-      change rightTemplate c h t = _
-      rw [rightTemplate_of_le_neg_one c h (by linarith), rise_of_one_le (by linarith)]
-      congr 1
-      ring
-    change H.symm (L₀ t) = _
-    rw [hleft, hLX htD]
-    simp only [point, ofReal_add, ofReal_neg]
-  have hTailR : ∀ᶠ t : ℝ in atTop, L t = ((t : ℂ) + (c - 1 : ℝ)) + (h : ℂ) * I := by
-    have htend : Tendsto (fun t : ℝ => t + (c - 1)) atTop atTop :=
-      tendsto_atTop_add_const_right _ _ tendsto_id
-    filter_upwards [eventually_ge_atTop (2 : ℝ), htend.eventually D.verticalShift_tail]
-      with t ht htD
-    have hright : L₀ t = point (t + (c - 1)) h := by
-      change rightTemplate c h t = _
-      rw [rightTemplate_of_one_le c h (by linarith), rise_of_one_le (by linarith)]
-      congr 1
-      ring
-    change H.symm (L₀ t) = _
-    rw [hright, hLX htD]
-    simp only [point, ofReal_add]
+  let L := H.symm ∘ rightTemplate c h
+  have hL : ContDiff ℝ 1 L := contDiff_shearedRightTemplate D
   let r (n : ℕ) : ℝ := n + 1 / 2
   let T (n : ℕ) : ℝ := r n - c + 1
   have hRt : Tendsto r atTop atTop :=
@@ -948,110 +1097,23 @@ private theorem exists_right_loop_of_shears {P : Set ℂ}
   have hTt : Tendsto T atTop atTop :=
     tendsto_atTop_add_const_right _ 1 (tendsto_atTop_add_const_right _ (-c) hRt)
   refine ⟨L, (fun _ _ => hL.contDiffOn.absolutelyContinuousOnInterval),
-    rightTemplate_separation D, ⟨c - 1, c - 1, -h, h, by linarith, hTailL, hTailR⟩,
+    rightTemplate_separation D, ⟨c - 1, c - 1, -h, h, by linarith,
+      eventually_shearedRightTemplate_atBot D, eventually_shearedRightTemplate_atTop D⟩,
     (fun n => -T n), T, tendsto_neg_atTop_atBot.comp hTt, hTt, ?_⟩
   filter_upwards [hRt.eventually D.verticalShift_tail, hRt.eventually (eventually_ge_atTop (c + 1))]
-    with N hR₀ hRN
-  let x := r N
-  let R := T N
-  have hX : 1 ≤ x - c := by linarith
-  have hR : 0 ≤ R := by dsimp [R, T]; linarith
-  have hX₀ : D.verticalShift x = 0 := hR₀
-  have hBleft : L₀ (-R) = point x (-h) := (rightTemplate_endpoints hX).1
-  have hBright : L₀ R = point x h := (rightTemplate_endpoints hX).2
-  have hLleft : L (-R) = point x (-h) := by simp [L, hBleft, hLX hX₀]
-  have hLright : L R = point x h := by simp [L, hBright, hLX hX₀]
-  let A := point c (-h)
-  let B := point x h
-  let γ := closedRight L₀ R
-  let Γ := closedRight L R
-  have hclose : closeRight L R = closeRight L₀ R := by
-    funext t
-    rw [closeRight, closeRight, hLleft, hLright, hBleft, hBright]
-  have hcloseRe (t : ℝ) : (closeRight L₀ R t).re = x := by
-    rw [closeRight, hBleft, hBright]
-    simp only [Complex.real_smul, add_re, mul_re, ofReal_re, point_re, ofReal_im, zero_mul,
-      sub_zero]
-    ring
-  have hΓ : Γ = H.symm ∘ γ := by
-    funext t
-    by_cases ht : t ≤ R
-    · simp [Γ, γ, closedRight, ht, L]
-    · simp only [Γ, γ, closedRight, ht, ite_false, Function.comp_apply, hclose, H,
-        verticalShear_symm_apply]
-      have h := hcloseRe (t - R)
-      have hy : D.verticalShift (closeRight L₀ R (t - R)).re = 0 := by rw [h, hX₀]
-      rw [hy, sub_zero, point_re_im]
-  have hγac : AbsolutelyContinuousOnInterval γ (-R) (R + 1) :=
-    absolutelyContinuous_closedRight hR hL₀.contDiffOn.absolutelyContinuousOnInterval
-  have hΓac : AbsolutelyContinuousOnInterval Γ (-R) (R + 1) :=
-    absolutelyContinuous_closedRight hR hL.contDiffOn.absolutelyContinuousOnInterval
-  have hw (p : ℂ) (hp : H p ∉ frontier (Rectangle A B)) :
-      windingNumber L (-R) R p + windingNumber (closeRight L R) 0 1 p =
-        -windingNumber (rectBoundary A B) 0 4 (H p) := by
-    obtain ⟨h₀, hv⟩ := windingNumber_closedRight_rightTemplate hX hp
-    have h₀' : H p ∉ γ '' uIcc (-R) (R + 1) := h₀
-    have hz : p ∉ Γ '' uIcc (-R) (R + 1) := by
-      rintro ⟨t, ht, he⟩
-      apply h₀'
-      rw [hΓ] at he
-      exact ⟨t, ht, by
-        simpa only [Function.comp_apply, Homeomorph.apply_symm_apply] using congrArg H he⟩
-    rw [← windingNumber_closedRight_eq_add hR hL.contDiffOn.absolutelyContinuousOnInterval hz]
-    have hW := windingNumber_verticalShear_symm D.verticalShift D.verticalShift_contDiff p hγac
-      (closedRight_closed _ hR) (hΓ ▸ hΓac) h₀'
-    rw [← hΓ] at hW
-    exact hW.trans hv
-  have hBox : Rectangle A B = {z : ℂ | c ≤ z.re ∧ z.re ≤ x ∧ |z.im| ≤ h} := by
-    ext z
-    simp only [Rectangle, A, B, point_re, point_im, mem_reProdIm, abs_le, mem_ofPred_eq,
-      uIcc_of_le (by linarith : c ≤ x), uIcc_of_le (by linarith : -h ≤ h), mem_Icc]
-    tauto
-  have hout (p : ℂ) (hp : H p ∉ Rectangle A B) :
-      windingNumber L (-R) R p + windingNumber (closeRight L R) 0 1 p = 0 := by
-    have hfr : H p ∉ frontier (Rectangle A B) := fun hmem => hp
-      ((isClosed_rectangle A B).frontier_subset hmem)
-    rw [hw p hfr, windingNumber_rectBoundary_eq_zero hp, neg_zero]
+    with N hX₀ hRN
+  have hX : 1 ≤ r N - c := by linarith
+  have hLleft : L (-T N) = point (r N) (-h) := (shearedRightTemplate_endpoints D hX hX₀).1
+  have hLright : L (T N) = point (r N) h := (shearedRightTemplate_endpoints D hX hX₀).2
   dsimp only
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · change (L (-R)).re = x
-    rw [hLleft, point_re]
-  · change (L R).re = x
-    rw [hLright, point_re]
-  · intro n
-    change windingNumber L (-R) R (n : ℂ) + windingNumber (closeRight L R) 0 1 n =
-      if n ≤ N then -1 else 0
-    have hH : H (n : ℂ) = n := by
-      rw [show H (n : ℂ) = point (n : ℂ).re ((n : ℂ).im + D.verticalShift (n : ℂ).re) from rfl,
-        Complex.natCast_re, D.verticalShift_natCast n, add_zero, ← Complex.natCast_re, point_re_im]
-    by_cases hn : n ≤ N
-    · have hnx : (n : ℝ) < x := by dsimp [x, r]; linarith [(by exact_mod_cast hn : (n : ℝ) ≤ N)]
-      have hint : H (n : ℂ) ∈ Ioo A.re B.re ×ℂ Ioo A.im B.im := by
-        simp only [hH, mem_reProdIm, A, B, point_re, point_im, Complex.natCast_re,
-          Complex.natCast_im, mem_Ioo]
-        exact ⟨⟨hc.trans_le (Nat.cast_nonneg _), hnx⟩, by linarith, hh⟩
-      have hfr : H (n : ℂ) ∉ frontier (Rectangle A B) := by
-        have hInterior : H (n : ℂ) ∈ interior (Rectangle A B) := by
-          rw [interior_rectangle (by simp [A,B]; linarith : A.re ≤ B.re)
-            (by simp [A,B]; linarith : A.im ≤ B.im)]
-          exact hint
-        exact disjoint_left.1 disjoint_interior_frontier hInterior
-      rw [ite_eq_left hn, hw n hfr, windingNumber_rectBoundary_eq_one hint]
-    · have hnx : x < (n : ℝ) := by
-        dsimp [x, r]
-        have h : (N : ℝ) + 1 ≤ n := by exact_mod_cast (show N + 1 ≤ n by omega)
-        linarith
-      rw [ite_eq_right hn]
-      apply hout
-      simpa only [hBox, hH, mem_ofPred_eq, Complex.natCast_re] using
-        (fun h => (not_le_of_gt hnx) h.2.1 : ¬ (c ≤ (n : ℝ) ∧ (n : ℝ) ≤ x ∧ |(n : ℂ).im| ≤ h))
+  refine ⟨?_, ?_, windingNumber_shearedRightTemplate_add_closeRight_natCast D hX hX₀, ?_⟩
+  · rw [hLleft, point_re]
+  · rw [hLright, point_re]
   · intro z hz
-    change windingNumber L (-R) R z + windingNumber (closeRight L R) 0 1 z = 0
-    apply hout
-    rw [hBox]
+    refine windingNumber_shearedRightTemplate_add_closeRight_eq_zero D hX hX₀ ?_
     have hP : (H z).re < c ∨ h < |(H z).im| := by
       simpa only [H, verticalShear_apply, point_re, point_im] using D.outside_strip z hz
-    exact fun hw => hP.elim (fun h => (not_lt_of_ge hw.1) h) (fun h => (not_lt_of_ge hw.2.2) h)
+    exact hP.elim Or.inl (fun h => Or.inr (Or.inr h))
 
 /-- A pole set bounded on the right, with finitely many imaginary parts and finitely many real
 poles above `-1`, admits both an upward contour and a right loop separating it from the

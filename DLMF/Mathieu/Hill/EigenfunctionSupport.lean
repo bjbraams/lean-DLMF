@@ -97,7 +97,6 @@ private theorem isRealHillMultiplierMode_re {Q : ℝ → ℝ} {lam s : ℝ} {w :
     simpa only [Function.comp_def, Complex.ofRealCLM_apply, Complex.ofReal_mul, Complex.ofReal_neg,
       Complex.ofReal_add] using Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt x hh
   · have hh := congrArg Complex.re (hw.2 x)
-    change (((w (x + Real.pi)).re : ℝ) : ℂ) = (s : ℂ) * ((w x).re : ℂ)
     rw [← Complex.ofReal_mul]
     exact congrArg Complex.ofReal (by simpa only [Complex.re_ofReal_mul] using hh)
 
@@ -292,7 +291,6 @@ private theorem exists_orthonormal_realHillMode_pair {Q : ℝ → ℝ} {lam s : 
     have huC := continuous_of_realHillSolution hu.solution
     have hvC := continuous_of_realHillSolution hv.solution
     have hcuC : Continuous (c • u) := continuous_const.smul huC
-    change hillIntervalPairing u (v - c • u) = 0
     rw [hillIntervalPairing_sub_right huC hvC hcuC, hillIntervalPairing_smul_right]
     dsimp only [c]
     rw [div_mul_cancel₀ _ huP.ne', sub_self]
@@ -309,7 +307,6 @@ private theorem exists_orthonormal_realHillMultiplierModes {Q : ℝ → ℝ}
       ∀ i j, hillIntervalPairing (w i) (w j) = if i = j then 1 else 0 := by
   let d := hillEigenMultiplicity Q s lam
   have hdim : d ≤ 2 := finrank_hillMultiplierSolutions_le_two hQc lam s
-  change ∃ w : Fin d → ℝ → ℝ, _
   by_cases h₀ : d = 0
   · exact ⟨fun _ => 0, fun i => False.elim (by have := i.isLt; omega),
       fun i _ => False.elim (by have := i.isLt; omega)⟩

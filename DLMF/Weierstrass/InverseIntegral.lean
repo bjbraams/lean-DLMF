@@ -59,7 +59,6 @@ private theorem isClosed_weierstrass_path_lift (L : PeriodPair) {W γ s : ℝ �
     IsClosed {t : ℝ | 0 ≤ t ∧ W t ∉ L.lattice ∧ ℘[L] (W t) = γ t ∧ ℘'[L] (W t) = s t} := by
   let S := {t : ℝ | 0 ≤ t ∧ W t ∉ L.lattice ∧ ℘[L] (W t) = γ t ∧ ℘'[L] (W t) = s t}
   have hsub : S ⊆ Ici 0 := fun _ h => h.1
-  change IsClosed S
   apply isClosed_of_closure_subset
   intro t ht
   have ht0 : t ∈ Ici (0 : ℝ) := closure_minimal hsub isClosed_Ici ht
@@ -208,7 +207,6 @@ private theorem exists_lattice_separation (L : PeriodPair) :
     ((isOpen_discrete ({0} : Set L.lattice)).mem_nhds (mem_singleton (0 : L.lattice)))
   refine ⟨ε, hε, fun u v hu hv hne => le_of_not_gt fun hlt => ?_⟩
   have hx : (⟨u - v, sub_mem hu hv⟩ : L.lattice) ∈ Metric.ball 0 ε := by
-    change dist (u - v) (0 : ℂ) < ε
     simpa [dist_eq_norm] using hlt
   have hz : (⟨u - v, sub_mem hu hv⟩ : L.lattice) = 0 := hb hx
   exact hne (sub_eq_zero.mp (congrArg Subtype.val hz))

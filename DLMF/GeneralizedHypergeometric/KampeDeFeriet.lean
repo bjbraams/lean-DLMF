@@ -589,7 +589,6 @@ private theorem hasSum_gauss_shifted_factorial_moment (a b c : ℂ) (k : ℕ)
       (Gamma c * Gamma E / (Gamma (c - a) * Gamma (c - b))) *
         (pochhammer a k * pochhammer b k / pochhammer (1 + a + b - c) k) := by
     rw [← hf.sum_add_tsum_nat_add k, hz, zero_add, tsum_congr hShifted, tsum_mul_left]
-    change W * (∑' j, gaussHypergeometricCoeff (a + k) (b + k) (c + k) j) = _
     rw [← ordinaryHypergeometric_one_eq_tsum, gauss_summation (not_neg_nat_add_nat hc k) hShift,
       hE, show c + (k : ℂ) - (a + k) = c - a by ring,
       show c + (k : ℂ) - (b + k) = c - b by ring,
@@ -1261,7 +1260,6 @@ private theorem carlitz_complementary_moment (m n : ℕ) (a e : ℂ) (he : pochh
           intro k _ hk
           have hk' : m < k := by simp only [mem_range] at hk; omega
           simp [f, pochhammer_neg_nat_eq_zero hk']
-  change (∑ k ∈ range (n + 1), f k) = _
   rw [hm]
   dsimp only [f]
   rw [← show e - a - (-(n : ℂ)) = e - a + n by ring,

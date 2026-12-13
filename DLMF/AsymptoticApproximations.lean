@@ -15,6 +15,7 @@ public import DLMF.AsymptoticApproximations.Basics.ReversionExamples
 public import DLMF.AsymptoticApproximations.Distributional.Basic
 public import DLMF.AsymptoticApproximations.Distributional.FractionalIntegrals
 public import DLMF.AsymptoticApproximations.Distributional.Regularization
+public import DLMF.AsymptoticApproximations.Distributional.StieltjesRemainderMellin
 public import DLMF.AsymptoticApproximations.Distributional.MathlibCoverage
 public import DLMF.AsymptoticApproximations.Distributional.Stieltjes
 public import DLMF.AsymptoticApproximations.Distributional.DivergentIntegrals

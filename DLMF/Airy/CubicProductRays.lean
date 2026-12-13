@@ -80,7 +80,6 @@ private theorem norm_shiftedProductPower_le (δ : ℝ) {t θ : ℝ} (ht : 0 < t)
   have hn : t / 2 ≤ ‖z‖ := hi.trans (im_le_norm z)
   have h : ‖z ^ (-(1 / 2) : ℂ)‖ = ‖z‖ ^ (-(1 / 2) : ℝ) := by
     simpa only [ofReal_div, ofReal_neg, ofReal_one, ofReal_ofNat] using norm_cpow_real z (-(1 / 2))
-  change ‖z ^ (-(1 / 2) : ℂ)‖ ≤ _
   rw [h]
   refine (Real.rpow_le_rpow_of_nonpos (by positivity) hn (by norm_num)).trans ?_
   rw [Real.div_rpow ht.le (by norm_num : (0 : ℝ) ≤ 2)]
@@ -344,7 +343,6 @@ private theorem tendsto_integral_productKernel_ray {d : ℂ} {a C : ℝ} (ha : 0
   let F (δ t : ℝ) := productLaplaceKernel δ (((δ / 3 : ℝ) : ℂ) + t * d)
   let f (t : ℝ) := productLaplaceKernel 0 (t * d)
   let B (t : ℝ) := C * (t ^ (-(1 / 2) : ℝ) * Real.exp (-a * t ^ 3))
-  change Tendsto (fun δ : ℝ => ∫ t, F δ t ∂μ) (𝓝[>] 0) (𝓝 (∫ t, f t ∂μ))
   have hM (δ : ℝ) : AEStronglyMeasurable (F δ) μ := by
     have hg : Measurable (fun t : ℝ => ((δ / 3 : ℝ) : ℂ) + (t : ℂ) * d) := by fun_prop
     exact ((productLaplaceKernel_measurable δ).comp hg).aestronglyMeasurable

@@ -113,7 +113,6 @@ theorem fourier_kummerKernel {a x c : ℝ} (ha : 0 < a) (hx : 0 < x) (hxc : x < 
   rw [hright] at h
   rw [Real.fourier_real_eq_integral_exp_smul]
   simp only [smul_eq_mul]
-  change _ = z^(-(a:ℂ))/(z-x)
   rw [← h, ← integral_indicator measurableSet_Ioi]
   refine integral_congr_ae (ae_of_all _ fun t => ?_)
   by_cases ht : 0 < t

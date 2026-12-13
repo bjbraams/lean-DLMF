@@ -66,8 +66,6 @@ theorem hermitePolynomialH_turan (n : ℕ) (x : ℝ) :
       have h2 : (0 : ℝ) ≤ 2 * H (n + 1) ^ 2 := by positivity
       exact add_nonneg (mul_nonneg h1 ih) h2
   have := key n
-  change 0 ≤ H (n + 1) ^ 2 - H n * H (n + 2) at this
-  show H (n + 1) ^ 2 ≥ H n * H (n + 2)
   linarith
 
 namespace HermiteExtrema
@@ -235,7 +233,6 @@ private theorem signed_turan (n : ℕ) (s x : ℝ) :
   let H : ℕ → ℝ := fun k => aeval x (hermitePolynomialH k)
   have h := mul_nonneg (sq_nonneg G) (sub_nonneg.mpr (hermitePolynomialH_turan n x))
   have hG : 0 ≤ (G * H (n + 1)) ^ 2 - (G * H n) * (G * H (n + 2)) := by
-    change 0 ≤ G ^ 2 * (H (n + 1) ^ 2 - H n * H (n + 2)) at h
     convert h using 1
     ring
   change 0 ≤ (_ * (aeval x (hermitePolynomialH (n+1)) : ℝ)) ^ 2 -
@@ -269,7 +266,6 @@ private theorem signedFunction_succ_eq_zero_of_left_min (n : ℕ) {s a b : ℝ}
   have hua' : u a = 0 := hua
   have hmin : IsMinOn u (Icc a b) a := by
     intro t ht
-    change u a ≤ u t
     rcases ht.1.eq_or_lt with rfl | hat
     · exact le_rfl
     · rw [hua']
@@ -374,17 +370,14 @@ private theorem frozenEnergy_nonincreasing (n : ℕ) (s : ℝ) {a b m : ℝ}
     hdiff.continuous.continuousOn hdiff.differentiableOn fun t ht => ?_
   rw [(hasDerivAt_frozenEnergy n s m t).deriv]
   have ht' := interior_subset ht
-  change 2 * (t - m) * (u t ^ 2 - v t ^ 2) ≤ 0
   rcases le_or_gt t m with h | h
   · have h' : v t ≤ u t := by
       have := hmono ht' hm h
-      change v t - u t ≤ v m - u m at this
       linarith only [this, heq]
     exact mul_nonpos_of_nonpos_of_nonneg (by linarith)
       (sub_nonneg.mpr (pow_le_pow_left₀ (hpos t ht').2.le h' 2))
   · have h' : u t ≤ v t := by
       have := hmono hm ht' h.le
-      change v m - u m ≤ v t - u t at this
       linarith only [this, heq]
     exact mul_nonpos_of_nonneg_of_nonpos (by linarith)
       (sub_nonpos.mpr (pow_le_pow_left₀ (hpos t ht').1.le h' 2))
@@ -424,7 +417,6 @@ private theorem exists_reflected_ratio (n : ℕ) {s b : ℝ} (hs : s ≠ 0) (hb 
   have hlb : l < b := lt_of_le_of_ne hl.2 (fun e => hFb.ne' (e ▸ hFl))
   refine ⟨l, hlb, ?_, fun t ht => hp t ⟨hal.trans_le ht.1, ht.2⟩⟩
   have he : c * v l = b * u l := sub_eq_zero.mp hFl
-  change v l = b / c * u l
   rw [div_mul_eq_mul_div, eq_div_iff hc.ne', mul_comm (v l) c, he]
 
 -- At reciprocal ratios the frozen energy has the same factor relative to the larger mode.
@@ -539,7 +531,6 @@ private theorem abs_hermiteFunction_le_originValue (n : ℕ) (x : ℝ) :
     have hsign (t : ℝ) : |s * t| = |t| := by rw [abs_mul, hs, one_mul]
     have hvmax : IsMaxOn v univ b := by
       intro t _
-      change v t ≤ v b
       calc
         v t ≤ |v t| := le_abs_self _
         _ = |hermiteFunction (n + 1) t| := hsign _

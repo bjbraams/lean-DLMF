@@ -225,7 +225,6 @@ theorem BarnesIntegrand.rect_identity (ν : ℂ) {x c h : ℝ} (hx : 0 < x) (hc 
   have hz : I * (x : ℂ) ≠ 0 := mul_ne_zero I_ne_zero (ofReal_ne_zero.mpr hx.ne')
   set F := BarnesLoop.integrand ν (I * x) with hFdef
   have hloop := struveL_barnes_loop ν hz hc hc0 hh
-  change Tendsto (fun R => positiveBarnesLoop F c h R) atTop _ at hloop
   have hint : ∀ t : ℝ, t ≠ 0 → IntegrableOn (fun x : ℝ => F (x + t * I)) (Ioi c) :=
     fun t ht => BarnesLoop.integrableOn ν hz c ht
   have hform : ∀ R : ℝ, positiveBarnesLoop F c h R =
@@ -514,7 +513,6 @@ theorem intervalIntegrable_and_integral_sin_cpow_mul_cos_cpow {a b : ℂ} (ha : 
   have hG : Gamma (a + b) ≠ 0 := Complex.Gamma_ne_zero_of_re_pos (by simp; linarith)
   rw [hB, mul_comm (2:ℂ), ← div_div, mul_div_cancel_left₀ _ hG, Complex.betaIntegral,
     intervalIntegral.integral_of_le zero_le_one, integral_Ioc_eq_integral_Ioo]
-  change _ = (∫ t in Ioo 0 1, g t) / 2
   rw [heq, setIntegral_congr_fun measurableSet_Ioo hcongr, integral_const_mul,
     intervalIntegral.integral_of_le (by positivity), integral_Ioc_eq_integral_Ioo]
   ring
@@ -578,7 +576,6 @@ theorem struveH_sonine {ν : ℂ} (hν0 : -3/2 < ν.re) (hν1 : ν.re < 1/2) {z 
     (fun k => by
       filter_upwards [hIoo] with θ hθ h
       have h' := hθ h
-      show ‖c k * W k θ‖ ≤ ‖c k‖ * ‖W 0 θ‖
       rw [norm_mul (c k), hWk k θ h', norm_mul ((Real.sin θ:ℂ) ^ (2 * k)), norm_pow,
         Complex.norm_real]
       have h1 : ‖Real.sin θ‖^(2 * k) ≤ 1 := pow_le_one₀ (norm_nonneg _)

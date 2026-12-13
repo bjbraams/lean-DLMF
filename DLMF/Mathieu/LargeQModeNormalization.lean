@@ -108,7 +108,6 @@ private theorem inv_sqrt_sub_quadratic_le {u : ℝ} (hu₀ : 0 ≤ u) (hu₁ : u
     rw [show u = 1 - r ^ 2 by linarith]
     field_simp [(by linarith : r ≠ 0)]
     ring1
-  change |r⁻¹ - _| ≤ _
   rw [hre, abs_of_nonneg (by positivity)]
   have hFace : (3 * r ^ 2 + 9 * r + 8) / (8 * r) ≤ 5 := by
     apply (div_le_iff₀ (by linarith : 0 < 8 * r)).mpr
@@ -271,7 +270,6 @@ private theorem waveApproximation_weighted_tail_le (m : ℕ) {h y C : ℝ} (hh :
     simpa only [show (6 : ℕ) = 2 * 3 by norm_num, pow_mul (Real.sqrt h),
       Real.sq_sqrt hh.le] using H'
   let q := |waveApproximation m h⁻¹ y|
-  change (1 + y ^ 4) * q ≤ 2 * C * h⁻¹ ^ 3
   have hB : h ^ 3 * (1 + y ^ 4) ≤ 2 * (1 + y ^ 10) := by
     apply (mul_le_mul_of_nonneg_right hysq (by positivity)).trans
     have hPow := pow_le_pow_right₀ hy₁ (by decide : (6 : ℕ) ≤ 10)

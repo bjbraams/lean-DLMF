@@ -299,7 +299,6 @@ private lemma exists_tendsto_mul_exp_sector {l : Filter ℂ} {ν : ℂ} {b : ℝ
     filter_upwards [htend.eventually (eventually_gt_nhds hc)] with w hw
     simp only [norm_mul, Complex.norm_exp]
     rw [re_mul_exp_eq ν w]
-    change c / 2 < _ at hw
     have hδn : δ * ‖ν‖ = c / 2 := by dsimp [δ]; field_simp
     rw [← mul_assoc, hδn, mul_comm (c / 2)]
     gcongr
@@ -314,8 +313,6 @@ private lemma tendsto_exp_re_at_infinity {l : Filter ℂ} {b : ℝ}
   have he := (Real.tendsto_exp_atTop.comp hre).atTop_mul_const (half_pos hc)
   refine tendsto_atTop_mono' _ ?_ he
   filter_upwards [hcos.eventually (eventually_gt_nhds (half_lt_self hc))] with w hw
-  change Real.cos b / 2 < Real.cos w.im at hw
-  change Real.exp w.re * (Real.cos b / 2) ≤ (exp w).re
   rw [Complex.exp_re]
   exact mul_le_mul_of_nonneg_left hw.le (Real.exp_pos _).le
 
@@ -534,7 +531,6 @@ private lemma secondKindWaveDerivative_eq {ν : ℂ} (hν : ν ≠ 0) (w : ℂ) 
   have hd := (modifiedCylinderOnLog_recurrences ν u).2.2.2.deriv
   have hr := (modifiedCylinderOnLog_recurrences ν u).2.2.1
   have he : exp u = ν * exp w := by
-    change exp (log ν + w) = _
     rw [Complex.exp_add, Complex.exp_log hν]
   change deriv (besselKOnLog ν) u =
     ν * besselKOnLog ν u - ν * exp w * besselKOnLog (ν + 1) u
@@ -557,7 +553,6 @@ private lemma secondKindNormalized_flux_eq {ν : ℂ} (hν : ν ≠ 0)
   simp only [secondKindNormalized]
   have he : t * (-(t ^ 2 - 1) / 2 + ν * liftedRoot w) =
       -(t * (t ^ 2 - 1)) / 2 + ν := by rw [mul_add, ← mul_left_comm, h, mul_one]; ring
-  change _ = _
   rw [show -(liftedVariable w ^ 2 - 1) / 2 + ν * liftedRoot w =
     -(t ^ 2 - 1) / 2 + ν * liftedRoot w from rfl, ← he]
   ring

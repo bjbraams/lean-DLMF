@@ -77,7 +77,6 @@ private theorem exp_fourier_sub (x : ℝ) (k : ℕ) :
     push_cast
     ring
   rw [hpositive, hnegative]
-  change cexp (θ * I) - cexp (-θ * I) = 2 * I * sin θ
   unfold Complex.sin
   linear_combination (cexp (θ * I) - cexp (-θ * I)) * I_sq
 

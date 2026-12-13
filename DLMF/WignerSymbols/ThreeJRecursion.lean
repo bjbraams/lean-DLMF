@@ -96,6 +96,174 @@ private lemma symmetricRacahSum_eq_zero_of_lt (x₁ x₂ y₁ y₃ : ℚ) {x₃ 
   · rw [ratInvFactorial_of_neg h']; ring
   · rw [ratInvFactorial_of_neg (x := (s : ℚ) - y₂) (by linarith)]; ring
 
+/-- The factorial product under the square root in Racah's formula 34.2.4 for the symbol
+`(j₁ j₂ j₃; m₁ m₂ m₃)`. -/
+private noncomputable def racahPrefactor (j₁ j₂ j₃ m₁ m₂ m₃ : ℚ) : ℝ :=
+  ratFactorial (j₁ + j₂ - j₃) * ratFactorial (j₁ - j₂ + j₃) * ratFactorial (-j₁ + j₂ + j₃) /
+    ratFactorial (j₁ + j₂ + j₃ + 1) *
+      (ratFactorial (j₁ + m₁) * ratFactorial (j₁ - m₁) * ratFactorial (j₂ + m₂) *
+        ratFactorial (j₂ - m₂) * ratFactorial (j₃ + m₃) * ratFactorial (j₃ - m₃))
+
+/-- The factorial product of Racah's formula is nonnegative. -/
+private lemma racahPrefactor_nonneg (j₁ j₂ j₃ m₁ m₂ m₃ : ℚ) :
+    0 ≤ racahPrefactor j₁ j₂ j₃ m₁ m₂ m₃ := by
+  unfold racahPrefactor; wigner_cast_nonneg
+
+/-- Racah's formula 34.2.4 in symmetric form, with the factorial product `racahPrefactor`. -/
+private lemma wigner3j_eq_signPow_mul_racahPrefactor {j₁ j₂ j₃ m₁ m₂ m₃ : ℚ}
+    (h : IsAdmissible3j j₁ j₂ j₃ m₁ m₂ m₃) :
+    wigner3j j₁ j₂ j₃ m₁ m₂ m₃ = signPow (j₁ - j₂ - m₃) *
+      Real.sqrt (racahPrefactor j₁ j₂ j₃ m₁ m₂ m₃) *
+        symmetricRacahSum (j₁ + j₂ - j₃) (j₁ - m₁) (j₂ + m₂) 0 (j₂ - j₃ - m₁) (j₁ - j₃ + m₂) :=
+  wigner3j_eq_sqrt_mul_symmetricRacahSum h
+
+/-- DLMF 34.3.13 outside the admissible range: all three symbols vanish. -/
+private lemma wigner3j_recursion_half_of_not {j₁ j₂ j₃ m₁ m₂ m₃ : ℚ}
+    (hL : ¬ IsAdmissible3j j₁ j₂ j₃ m₁ m₂ m₃) :
+    Real.sqrt ((j₁ + j₂ + j₃ + 1) * (-j₁ + j₂ + j₃)) * wigner3j j₁ j₂ j₃ m₁ m₂ m₃ =
+      Real.sqrt ((j₂ + m₂) * (j₃ - m₃)) *
+          wigner3j j₁ (j₂ - 1 / 2) (j₃ - 1 / 2) m₁ (m₂ - 1 / 2) (m₃ + 1 / 2) -
+        Real.sqrt ((j₂ - m₂) * (j₃ + m₃)) *
+          wigner3j j₁ (j₂ - 1 / 2) (j₃ - 1 / 2) m₁ (m₂ + 1 / 2) (m₃ - 1 / 2) := by
+  have one : IsNatQ 1 := ⟨1, by simp⟩
+  have h1 : ¬ IsAdmissible3j j₁ (j₂ - 1 / 2) (j₃ - 1 / 2) m₁ (m₂ - 1 / 2) (m₃ + 1 / 2) := by
+    rintro ⟨⟨t1, t2, t3⟩, p1, ⟨p2a, p2b⟩, ⟨p3a, p3b⟩, hs⟩
+    exact hL ⟨⟨t1.of_eq (by ring), t2.of_eq (by ring), (t3.add one).of_eq (by ring)⟩, p1,
+      ⟨p2a.of_eq (by ring), (p2b.add one).of_eq (by ring)⟩,
+      ⟨(p3a.add one).of_eq (by ring), p3b.of_eq (by ring)⟩, by linarith⟩
+  have h2 : ¬ IsAdmissible3j j₁ (j₂ - 1 / 2) (j₃ - 1 / 2) m₁ (m₂ + 1 / 2) (m₃ - 1 / 2) := by
+    rintro ⟨⟨t1, t2, t3⟩, p1, ⟨p2a, p2b⟩, ⟨p3a, p3b⟩, hs⟩
+    exact hL ⟨⟨t1.of_eq (by ring), t2.of_eq (by ring), (t3.add one).of_eq (by ring)⟩, p1,
+      ⟨(p2a.add one).of_eq (by ring), p2b.of_eq (by ring)⟩,
+      ⟨p3a.of_eq (by ring), (p3b.add one).of_eq (by ring)⟩, by linarith⟩
+  rw [wigner3j_of_not hL, wigner3j_of_not h1, wigner3j_of_not h2]; ring
+
+/-- The first term on the right of 34.3.13 in Racah's symmetric form, when
+`-j₁ + j₂ + j₃ = w + 1`. -/
+private lemma sqrt_mul_wigner3j_half_lower_m₂ {j₁ j₂ j₃ m₁ m₂ m₃ : ℚ}
+    (hL : IsAdmissible3j j₁ j₂ j₃ m₁ m₂ m₃) {a b w : ℕ} (ha : j₁ + j₂ - j₃ = a)
+    (hb : j₁ - j₂ + j₃ = b) (hc : -j₁ + j₂ + j₃ = ((w + 1 : ℕ) : ℚ)) :
+    Real.sqrt ((j₂ + m₂) * (j₃ - m₃)) *
+      wigner3j j₁ (j₂ - 1 / 2) (j₃ - 1 / 2) m₁ (m₂ - 1 / 2) (m₃ + 1 / 2) =
+      signPow (j₁ - j₂ - m₃) * Real.sqrt (racahPrefactor j₁ j₂ j₃ m₁ m₂ m₃) *
+        Real.sqrt (((a + b + w + 2 : ℕ) : ℝ) / ((w + 1 : ℕ) : ℝ)) *
+        symmetricRacahSum (j₁ + j₂ - j₃) (j₁ - m₁) ((j₂ + m₂) - 1) 0 (j₂ - j₃ - m₁)
+          (j₁ - j₃ + m₂) := by
+  obtain ⟨-, ⟨⟨p₁, hp₁⟩, ⟨q₁, hq₁⟩⟩, ⟨⟨p₂, hp₂⟩, ⟨q₂, hq₂⟩⟩, ⟨⟨p₃, hp₃⟩, ⟨q₃, hq₃⟩⟩, hm⟩ := hL
+  have hR : ∀ {x : ℚ} {n : ℕ}, x = n → (x : ℝ) = n := fun h => by rw [h]; simp
+  have hJ : j₁ + j₂ + j₃ + 1 = ((a + b + w + 2 : ℕ) : ℚ) := by push_cast at hc ⊢; linarith
+  rcases q₂ with _ | u
+  · rw [symmetricRacahSum_swap_y12,
+        symmetricRacahSum_eq_zero_of_lt _ _ _ _ (by push_cast at hq₂; linarith),
+      show ((j₂ : ℝ) + m₂) = 0 by have := hR hq₂; push_cast at this; linarith]
+    simp
+  rcases p₃ with _ | v
+  · rw [symmetricRacahSum_eq_zero_of_lt _ _ _ _ (by push_cast at hq₂ hp₃; linarith),
+      show ((j₃ : ℝ) - m₃) = 0 by have := hR hp₃; push_cast at this; linarith]
+    simp
+  have hR1 : IsAdmissible3j j₁ (j₂ - 1 / 2) (j₃ - 1 / 2) m₁ (m₂ - 1 / 2) (m₃ + 1 / 2) :=
+    ⟨⟨⟨a, by linarith⟩, ⟨b, by linarith⟩, ⟨w, by push_cast at hc ⊢; linarith⟩⟩,
+      ⟨⟨p₁, hp₁⟩, ⟨q₁, hq₁⟩⟩, ⟨⟨p₂, by linarith⟩, ⟨u, by push_cast at hq₂ ⊢; linarith⟩⟩,
+      ⟨⟨v, by push_cast at hp₃ ⊢; linarith⟩, ⟨q₃, by linarith⟩⟩, by linarith⟩
+  rw [wigner3j_eq_sqrt_mul_symmetricRacahSum hR1, show j₁ - (j₂ - 1 / 2) - (m₃ + 1 / 2) = j₁ -
+      j₂ - m₃ by ring,
+    show symmetricRacahSum (j₁ + (j₂ - 1 / 2) - (j₃ - 1 / 2)) (j₁ - m₁)
+        (j₂ - 1 / 2 + (m₂ - 1 / 2)) 0
+      (j₂ - 1 / 2 - (j₃ - 1 / 2) - m₁) (j₁ - (j₃ - 1 / 2) + (m₂ - 1 / 2)) =
+      symmetricRacahSum (j₁ + j₂ - j₃) (j₁ - m₁) ((j₂ + m₂) - 1) 0 (j₂ - j₃ - m₁)
+          (j₁ - j₃ + m₂) by
+        congr 1 <;> ring,
+    show ∀ c s Q S : ℝ, c * (s * Q * S) = s * (c * Q) * S from fun _ _ _ _ => by ring]
+  congr 1
+  rw [mul_assoc (signPow (j₁ - j₂ - m₃))]
+  congr 1
+  have hu : (j₂ : ℝ) + m₂ = (u : ℝ) + 1 := by have := hR hq₂; push_cast at this; linarith
+  have hv : (j₃ : ℝ) - m₃ = (v : ℝ) + 1 := by have := hR hp₃; push_cast at this; linarith
+  rw [hu, hv, ← Real.sqrt_mul (by positivity), ← Real.sqrt_mul (racahPrefactor_nonneg ..),
+    racahPrefactor]
+  congr 1
+  rw [ratFactorial_of_eq (n := a) (show j₁ + (j₂ - 1 / 2) - (j₃ - 1 / 2) = (a : ℚ) by linarith),
+    ratFactorial_of_eq (n := b) (show j₁ - (j₂ - 1 / 2) + (j₃ - 1 / 2) = (b : ℚ) by linarith),
+    ratFactorial_of_eq (n := w) (show -j₁ + (j₂ - 1 / 2) + (j₃ - 1 / 2) = (w : ℚ) by
+      push_cast at hc; linarith),
+    ratFactorial_of_eq (n := a + b + w + 1) (show j₁ + (j₂ - 1 / 2) + (j₃ - 1 / 2) + 1 =
+      ((a + b + w + 1 : ℕ) : ℚ) by push_cast at hJ ⊢; linarith),
+    ratFactorial_of_eq (n := u) (show j₂ - 1 / 2 + (m₂ - 1 / 2) = (u : ℚ) by
+      push_cast at hq₂; linarith),
+    ratFactorial_of_eq (n := p₂) (show j₂ - 1 / 2 - (m₂ - 1 / 2) = (p₂ : ℚ) by linarith),
+    ratFactorial_of_eq (n := q₃) (show j₃ - 1 / 2 + (m₃ + 1 / 2) = (q₃ : ℚ) by linarith),
+    ratFactorial_of_eq (n := v) (show j₃ - 1 / 2 - (m₃ + 1 / 2) = (v : ℚ) by
+      push_cast at hp₃; linarith),
+    ha, hb, hc, hJ, hq₁, hp₁, hq₂, hp₂, hq₃, hp₃]
+  simp only [ratFactorial_natCast, Nat.factorial_succ, show a + b + w + 2 =
+      (a + b + w + 1) + 1 from rfl]
+  push_cast
+  field_simp
+
+/-- The second term on the right of 34.3.13 in Racah's symmetric form, when
+`-j₁ + j₂ + j₃ = w + 1`. -/
+private lemma sqrt_mul_wigner3j_half_raise_m₂ {j₁ j₂ j₃ m₁ m₂ m₃ : ℚ}
+    (hL : IsAdmissible3j j₁ j₂ j₃ m₁ m₂ m₃) {a b w : ℕ} (ha : j₁ + j₂ - j₃ = a)
+    (hb : j₁ - j₂ + j₃ = b) (hc : -j₁ + j₂ + j₃ = ((w + 1 : ℕ) : ℚ)) :
+    Real.sqrt ((j₂ - m₂) * (j₃ + m₃)) *
+      wigner3j j₁ (j₂ - 1 / 2) (j₃ - 1 / 2) m₁ (m₂ + 1 / 2) (m₃ - 1 / 2) =
+      -(signPow (j₁ - j₂ - m₃) * Real.sqrt (racahPrefactor j₁ j₂ j₃ m₁ m₂ m₃) *
+        Real.sqrt (((a + b + w + 2 : ℕ) : ℝ) / ((w + 1 : ℕ) : ℝ))) *
+        symmetricRacahSum (j₁ + j₂ - j₃) (j₁ - m₁) (j₂ + m₂) 0 (j₂ - j₃ - m₁)
+          ((j₁ - j₃ + m₂) + 1) := by
+  obtain ⟨-, ⟨⟨p₁, hp₁⟩, ⟨q₁, hq₁⟩⟩, ⟨⟨p₂, hp₂⟩, ⟨q₂, hq₂⟩⟩, ⟨⟨p₃, hp₃⟩, ⟨q₃, hq₃⟩⟩, hm⟩ := hL
+  have hR : ∀ {x : ℚ} {n : ℕ}, x = n → (x : ℝ) = n := fun h => by rw [h]; simp
+  have hJ : j₁ + j₂ + j₃ + 1 = ((a + b + w + 2 : ℕ) : ℚ) := by push_cast at hc ⊢; linarith
+  rcases p₂ with _ | u
+  · rw [symmetricRacahSum_swap_x12, symmetricRacahSum_swap_x23, symmetricRacahSum_swap_y23,
+      symmetricRacahSum_eq_zero_of_lt _ _ _ _ (by push_cast at hp₂; linarith),
+      show ((j₂ : ℝ) - m₂) = 0 by have := hR hp₂; push_cast at this; linarith]
+    simp
+  rcases q₃ with _ | v
+  · rw [symmetricRacahSum_swap_x23, symmetricRacahSum_swap_y23,
+      symmetricRacahSum_eq_zero_of_lt _ _ _ _ (by push_cast at hq₃; linarith),
+      show ((j₃ : ℝ) + m₃) = 0 by have := hR hq₃; push_cast at this; linarith]
+    simp
+  have hR2 : IsAdmissible3j j₁ (j₂ - 1 / 2) (j₃ - 1 / 2) m₁ (m₂ + 1 / 2) (m₃ - 1 / 2) :=
+    ⟨⟨⟨a, by linarith⟩, ⟨b, by linarith⟩, ⟨w, by push_cast at hc ⊢; linarith⟩⟩,
+      ⟨⟨p₁, hp₁⟩, ⟨q₁, hq₁⟩⟩, ⟨⟨u, by push_cast at hp₂ ⊢; linarith⟩, ⟨q₂, by linarith⟩⟩,
+      ⟨⟨p₃, by linarith⟩, ⟨v, by push_cast at hq₃ ⊢; linarith⟩⟩, by linarith⟩
+  rw [wigner3j_eq_sqrt_mul_symmetricRacahSum hR2,
+    show j₁ - (j₂ - 1 / 2) - (m₃ - 1 / 2) = j₁ - j₂ - m₃ + ((1 : ℤ) : ℚ) by push_cast; ring,
+    signPow_add_intCast, zpow_one,
+    show symmetricRacahSum (j₁ + (j₂ - 1 / 2) - (j₃ - 1 / 2)) (j₁ - m₁)
+        (j₂ - 1 / 2 + (m₂ + 1 / 2)) 0
+      (j₂ - 1 / 2 - (j₃ - 1 / 2) - m₁) (j₁ - (j₃ - 1 / 2) + (m₂ + 1 / 2)) =
+      symmetricRacahSum (j₁ + j₂ - j₃) (j₁ - m₁) (j₂ + m₂) 0 (j₂ - j₃ - m₁)
+          ((j₁ - j₃ + m₂) + 1) by
+        congr 1 <;> ring, neg_mul,
+    show ∀ c s Q S : ℝ, c * (s * (-1) * Q * S) = -(s * (c * Q) * S) from
+      fun _ _ _ _ => by ring]
+  congr 2
+  rw [mul_assoc (signPow (j₁ - j₂ - m₃))]
+  congr 1
+  have hu : (j₂ : ℝ) - m₂ = (u : ℝ) + 1 := by have := hR hp₂; push_cast at this; linarith
+  have hv : (j₃ : ℝ) + m₃ = (v : ℝ) + 1 := by have := hR hq₃; push_cast at this; linarith
+  rw [hu, hv, ← Real.sqrt_mul (by positivity), ← Real.sqrt_mul (racahPrefactor_nonneg ..),
+    racahPrefactor]
+  congr 1
+  rw [ratFactorial_of_eq (n := a) (show j₁ + (j₂ - 1 / 2) - (j₃ - 1 / 2) = (a : ℚ) by linarith),
+    ratFactorial_of_eq (n := b) (show j₁ - (j₂ - 1 / 2) + (j₃ - 1 / 2) = (b : ℚ) by linarith),
+    ratFactorial_of_eq (n := w) (show -j₁ + (j₂ - 1 / 2) + (j₃ - 1 / 2) = (w : ℚ) by
+      push_cast at hc; linarith),
+    ratFactorial_of_eq (n := a + b + w + 1) (show j₁ + (j₂ - 1 / 2) + (j₃ - 1 / 2) + 1 =
+      ((a + b + w + 1 : ℕ) : ℚ) by push_cast at hJ ⊢; linarith),
+    ratFactorial_of_eq (n := q₂) (show j₂ - 1 / 2 + (m₂ + 1 / 2) = (q₂ : ℚ) by linarith),
+    ratFactorial_of_eq (n := u) (show j₂ - 1 / 2 - (m₂ + 1 / 2) = (u : ℚ) by
+      push_cast at hp₂; linarith),
+    ratFactorial_of_eq (n := v) (show j₃ - 1 / 2 + (m₃ - 1 / 2) = (v : ℚ) by
+      push_cast at hq₃; linarith),
+    ratFactorial_of_eq (n := p₃) (show j₃ - 1 / 2 - (m₃ - 1 / 2) = (p₃ : ℚ) by linarith),
+    ha, hb, hc, hJ, hq₁, hp₁, hq₂, hp₂, hq₃, hp₃]
+  simp only [ratFactorial_natCast, Nat.factorial_succ, show a + b + w + 2 =
+      (a + b + w + 1) + 1 from rfl]
+  push_cast
+  field_simp
 
 /-- DLMF 34.3.13. Stated for all arguments (stronger than DLMF, which assumes the triangle
 conditions for each symbol). -/
@@ -106,23 +274,10 @@ theorem wigner3j_recursion_half (j₁ j₂ j₃ m₁ m₂ m₃ : ℚ) :
           wigner3j j₁ (j₂ - 1 / 2) (j₃ - 1 / 2) m₁ (m₂ - 1 / 2) (m₃ + 1 / 2) -
         Real.sqrt ((j₂ - m₂) * (j₃ + m₃)) *
           wigner3j j₁ (j₂ - 1 / 2) (j₃ - 1 / 2) m₁ (m₂ + 1 / 2) (m₃ - 1 / 2) := by
-  have one : IsNatQ 1 := ⟨1, by simp⟩
   by_cases hL : IsAdmissible3j j₁ j₂ j₃ m₁ m₂ m₃
   swap
-  · have h1 : ¬ IsAdmissible3j j₁ (j₂ - 1 / 2) (j₃ - 1 / 2) m₁ (m₂ - 1 / 2) (m₃ + 1 / 2) := by
-      rintro ⟨⟨t1, t2, t3⟩, p1, ⟨p2a, p2b⟩, ⟨p3a, p3b⟩, hs⟩
-      exact hL ⟨⟨t1.of_eq (by ring), t2.of_eq (by ring), (t3.add one).of_eq (by ring)⟩, p1,
-        ⟨p2a.of_eq (by ring), (p2b.add one).of_eq (by ring)⟩,
-        ⟨(p3a.add one).of_eq (by ring), p3b.of_eq (by ring)⟩, by linarith⟩
-    have h2 : ¬ IsAdmissible3j j₁ (j₂ - 1 / 2) (j₃ - 1 / 2) m₁ (m₂ + 1 / 2) (m₃ - 1 / 2) := by
-      rintro ⟨⟨t1, t2, t3⟩, p1, ⟨p2a, p2b⟩, ⟨p3a, p3b⟩, hs⟩
-      exact hL ⟨⟨t1.of_eq (by ring), t2.of_eq (by ring), (t3.add one).of_eq (by ring)⟩, p1,
-        ⟨(p2a.add one).of_eq (by ring), p2b.of_eq (by ring)⟩,
-        ⟨p3a.of_eq (by ring), (p3b.add one).of_eq (by ring)⟩, by linarith⟩
-    rw [wigner3j_of_not hL, wigner3j_of_not h1, wigner3j_of_not h2]; ring
-  have hL' := hL
-  obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩⟩, ⟨⟨p₁, hp₁⟩, ⟨q₁, hq₁⟩⟩, ⟨⟨p₂, hp₂⟩, ⟨q₂, hq₂⟩⟩,
-    ⟨⟨p₃, hp₃⟩, ⟨q₃, hq₃⟩⟩, hm⟩ := hL'
+  · exact wigner3j_recursion_half_of_not hL
+  obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩⟩, -, ⟨⟨p₂, hp₂⟩, ⟨q₂, hq₂⟩⟩, -, -⟩ := id hL
   rcases c with _ | w
   · have h1 : ¬ IsAdmissible3j j₁ (j₂ - 1 / 2) (j₃ - 1 / 2) m₁ (m₂ - 1 / 2) (m₃ + 1 / 2) := by
       rintro ⟨⟨-, -, t3⟩, -⟩
@@ -136,120 +291,11 @@ theorem wigner3j_recursion_half (j₁ j₂ j₃ m₁ m₂ m₃ : ℚ) :
     simp
   have hR : ∀ {x : ℚ} {n : ℕ}, x = n → (x : ℝ) = n := fun h => by rw [h]; simp
   have hJ : j₁ + j₂ + j₃ + 1 = ((a + b + w + 2 : ℕ) : ℚ) := by push_cast at hc ⊢; linarith
-  set PL : ℝ := ratFactorial (j₁ + j₂ - j₃) * ratFactorial (j₁ - j₂ + j₃) *
-      ratFactorial (-j₁ + j₂ + j₃) /
-          ratFactorial (j₁ + j₂ + j₃ + 1) *
-              (ratFactorial (j₁ + m₁) * ratFactorial (j₁ - m₁) * ratFactorial (j₂ + m₂) *
-          ratFactorial (j₂ - m₂) * ratFactorial (j₃ + m₃) * ratFactorial (j₃ - m₃)) with hPL
-  set K : ℝ := signPow (j₁ - j₂ - m₃) * Real.sqrt PL *
+  rw [sqrt_mul_wigner3j_half_lower_m₂ hL ha hb hc, sqrt_mul_wigner3j_half_raise_m₂ hL ha hb hc,
+    wigner3j_eq_signPow_mul_racahPrefactor hL]
+  set K : ℝ := signPow (j₁ - j₂ - m₃) * Real.sqrt (racahPrefactor j₁ j₂ j₃ m₁ m₂ m₃) *
     Real.sqrt (((a + b + w + 2 : ℕ) : ℝ) / ((w + 1 : ℕ) : ℝ)) with hK
-  have e1 : Real.sqrt ((j₂ + m₂) * (j₃ - m₃)) *
-      wigner3j j₁ (j₂ - 1 / 2) (j₃ - 1 / 2) m₁ (m₂ - 1 / 2) (m₃ + 1 / 2) =
-      K * symmetricRacahSum (j₁ + j₂ - j₃) (j₁ - m₁) ((j₂ + m₂) - 1) 0 (j₂ - j₃ - m₁)
-          (j₁ - j₃ + m₂) := by
-    rcases q₂ with _ | u
-    · rw [symmetricRacahSum_swap_y12,
-          symmetricRacahSum_eq_zero_of_lt _ _ _ _ (by push_cast at hq₂; linarith),
-        show ((j₂ : ℝ) + m₂) = 0 by have := hR hq₂; push_cast at this; linarith]
-      simp
-    rcases p₃ with _ | v
-    · rw [symmetricRacahSum_eq_zero_of_lt _ _ _ _ (by push_cast at hq₂ hp₃; linarith),
-        show ((j₃ : ℝ) - m₃) = 0 by have := hR hp₃; push_cast at this; linarith]
-      simp
-    have hR1 : IsAdmissible3j j₁ (j₂ - 1 / 2) (j₃ - 1 / 2) m₁ (m₂ - 1 / 2) (m₃ + 1 / 2) :=
-      ⟨⟨⟨a, by linarith⟩, ⟨b, by linarith⟩, ⟨w, by push_cast at hc ⊢; linarith⟩⟩,
-        ⟨⟨p₁, hp₁⟩, ⟨q₁, hq₁⟩⟩, ⟨⟨p₂, by linarith⟩, ⟨u, by push_cast at hq₂ ⊢; linarith⟩⟩,
-        ⟨⟨v, by push_cast at hp₃ ⊢; linarith⟩, ⟨q₃, by linarith⟩⟩, by linarith⟩
-    rw [wigner3j_eq_sqrt_mul_symmetricRacahSum hR1, show j₁ - (j₂ - 1 / 2) - (m₃ + 1 / 2) = j₁ -
-        j₂ - m₃ by ring,
-      show symmetricRacahSum (j₁ + (j₂ - 1 / 2) - (j₃ - 1 / 2)) (j₁ - m₁)
-          (j₂ - 1 / 2 + (m₂ - 1 / 2)) 0
-        (j₂ - 1 / 2 - (j₃ - 1 / 2) - m₁) (j₁ - (j₃ - 1 / 2) + (m₂ - 1 / 2)) =
-        symmetricRacahSum (j₁ + j₂ - j₃) (j₁ - m₁) ((j₂ + m₂) - 1) 0 (j₂ - j₃ - m₁)
-            (j₁ - j₃ + m₂) by
-          congr 1 <;> ring, hK,
-      show ∀ c s Q S : ℝ, c * (s * Q * S) = s * (c * Q) * S from fun _ _ _ _ => by ring]
-    congr 1
-    rw [mul_assoc (signPow (j₁ - j₂ - m₃))]
-    congr 1
-    have hu : (j₂ : ℝ) + m₂ = (u : ℝ) + 1 := by have := hR hq₂; push_cast at this; linarith
-    have hv : (j₃ : ℝ) - m₃ = (v : ℝ) + 1 := by have := hR hp₃; push_cast at this; linarith
-    have hPL0 : 0 ≤ PL := by rw [hPL]; wigner_cast_nonneg
-    rw [hu, hv, ← Real.sqrt_mul (by positivity), ← Real.sqrt_mul hPL0, hPL]
-    congr 1
-    rw [ratFactorial_of_eq (n := a) (show j₁ + (j₂ - 1 / 2) - (j₃ - 1 / 2) = (a : ℚ) by linarith),
-      ratFactorial_of_eq (n := b) (show j₁ - (j₂ - 1 / 2) + (j₃ - 1 / 2) = (b : ℚ) by linarith),
-      ratFactorial_of_eq (n := w) (show -j₁ + (j₂ - 1 / 2) + (j₃ - 1 / 2) = (w : ℚ) by
-        push_cast at hc; linarith),
-      ratFactorial_of_eq (n := a + b + w + 1) (show j₁ + (j₂ - 1 / 2) + (j₃ - 1 / 2) + 1 =
-        ((a + b + w + 1 : ℕ) : ℚ) by push_cast at hJ ⊢; linarith),
-      ratFactorial_of_eq (n := u) (show j₂ - 1 / 2 + (m₂ - 1 / 2) = (u : ℚ) by
-        push_cast at hq₂; linarith),
-      ratFactorial_of_eq (n := p₂) (show j₂ - 1 / 2 - (m₂ - 1 / 2) = (p₂ : ℚ) by linarith),
-      ratFactorial_of_eq (n := q₃) (show j₃ - 1 / 2 + (m₃ + 1 / 2) = (q₃ : ℚ) by linarith),
-      ratFactorial_of_eq (n := v) (show j₃ - 1 / 2 - (m₃ + 1 / 2) = (v : ℚ) by
-        push_cast at hp₃; linarith),
-      ha, hb, hc, hJ, hq₁, hp₁, hq₂, hp₂, hq₃, hp₃]
-    simp only [ratFactorial_natCast, Nat.factorial_succ, show a + b + w + 2 =
-        (a + b + w + 1) + 1 from rfl]
-    push_cast
-    field_simp
-  have e2 : Real.sqrt ((j₂ - m₂) * (j₃ + m₃)) *
-      wigner3j j₁ (j₂ - 1 / 2) (j₃ - 1 / 2) m₁ (m₂ + 1 / 2) (m₃ - 1 / 2) =
-      -K * symmetricRacahSum (j₁ + j₂ - j₃) (j₁ - m₁) (j₂ + m₂) 0 (j₂ - j₃ - m₁)
-          ((j₁ - j₃ + m₂) + 1) := by
-    rcases p₂ with _ | u
-    · rw [symmetricRacahSum_swap_x12, symmetricRacahSum_swap_x23, symmetricRacahSum_swap_y23,
-        symmetricRacahSum_eq_zero_of_lt _ _ _ _ (by push_cast at hp₂; linarith),
-        show ((j₂ : ℝ) - m₂) = 0 by have := hR hp₂; push_cast at this; linarith]
-      simp
-    rcases q₃ with _ | v
-    · rw [symmetricRacahSum_swap_x23, symmetricRacahSum_swap_y23,
-        symmetricRacahSum_eq_zero_of_lt _ _ _ _ (by push_cast at hq₃; linarith),
-        show ((j₃ : ℝ) + m₃) = 0 by have := hR hq₃; push_cast at this; linarith]
-      simp
-    have hR2 : IsAdmissible3j j₁ (j₂ - 1 / 2) (j₃ - 1 / 2) m₁ (m₂ + 1 / 2) (m₃ - 1 / 2) :=
-      ⟨⟨⟨a, by linarith⟩, ⟨b, by linarith⟩, ⟨w, by push_cast at hc ⊢; linarith⟩⟩,
-        ⟨⟨p₁, hp₁⟩, ⟨q₁, hq₁⟩⟩, ⟨⟨u, by push_cast at hp₂ ⊢; linarith⟩, ⟨q₂, by linarith⟩⟩,
-        ⟨⟨p₃, by linarith⟩, ⟨v, by push_cast at hq₃ ⊢; linarith⟩⟩, by linarith⟩
-    rw [wigner3j_eq_sqrt_mul_symmetricRacahSum hR2,
-      show j₁ - (j₂ - 1 / 2) - (m₃ - 1 / 2) = j₁ - j₂ - m₃ + ((1 : ℤ) : ℚ) by push_cast; ring,
-      signPow_add_intCast, zpow_one,
-      show symmetricRacahSum (j₁ + (j₂ - 1 / 2) - (j₃ - 1 / 2)) (j₁ - m₁)
-          (j₂ - 1 / 2 + (m₂ + 1 / 2)) 0
-        (j₂ - 1 / 2 - (j₃ - 1 / 2) - m₁) (j₁ - (j₃ - 1 / 2) + (m₂ + 1 / 2)) =
-        symmetricRacahSum (j₁ + j₂ - j₃) (j₁ - m₁) (j₂ + m₂) 0 (j₂ - j₃ - m₁)
-            ((j₁ - j₃ + m₂) + 1) by
-          congr 1 <;> ring, hK, neg_mul,
-      show ∀ c s Q S : ℝ, c * (s * (-1) * Q * S) = -(s * (c * Q) * S) from
-        fun _ _ _ _ => by ring]
-    congr 2
-    rw [mul_assoc (signPow (j₁ - j₂ - m₃))]
-    congr 1
-    have hu : (j₂ : ℝ) - m₂ = (u : ℝ) + 1 := by have := hR hp₂; push_cast at this; linarith
-    have hv : (j₃ : ℝ) + m₃ = (v : ℝ) + 1 := by have := hR hq₃; push_cast at this; linarith
-    have hPL0 : 0 ≤ PL := by rw [hPL]; wigner_cast_nonneg
-    rw [hu, hv, ← Real.sqrt_mul (by positivity), ← Real.sqrt_mul hPL0, hPL]
-    congr 1
-    rw [ratFactorial_of_eq (n := a) (show j₁ + (j₂ - 1 / 2) - (j₃ - 1 / 2) = (a : ℚ) by linarith),
-      ratFactorial_of_eq (n := b) (show j₁ - (j₂ - 1 / 2) + (j₃ - 1 / 2) = (b : ℚ) by linarith),
-      ratFactorial_of_eq (n := w) (show -j₁ + (j₂ - 1 / 2) + (j₃ - 1 / 2) = (w : ℚ) by
-        push_cast at hc; linarith),
-      ratFactorial_of_eq (n := a + b + w + 1) (show j₁ + (j₂ - 1 / 2) + (j₃ - 1 / 2) + 1 =
-        ((a + b + w + 1 : ℕ) : ℚ) by push_cast at hJ ⊢; linarith),
-      ratFactorial_of_eq (n := q₂) (show j₂ - 1 / 2 + (m₂ + 1 / 2) = (q₂ : ℚ) by linarith),
-      ratFactorial_of_eq (n := u) (show j₂ - 1 / 2 - (m₂ + 1 / 2) = (u : ℚ) by
-        push_cast at hp₂; linarith),
-      ratFactorial_of_eq (n := v) (show j₃ - 1 / 2 + (m₃ - 1 / 2) = (v : ℚ) by
-        push_cast at hq₃; linarith),
-      ratFactorial_of_eq (n := p₃) (show j₃ - 1 / 2 - (m₃ - 1 / 2) = (p₃ : ℚ) by linarith),
-      ha, hb, hc, hJ, hq₁, hp₁, hq₂, hp₂, hq₃, hp₃]
-    simp only [ratFactorial_natCast, Nat.factorial_succ, show a + b + w + 2 =
-        (a + b + w + 1) + 1 from rfl]
-    push_cast
-    field_simp
-  rw [e1, e2, wigner3j_eq_sqrt_mul_symmetricRacahSum hL, ← hPL, show ∀ x y : ℝ, K * x - -K * y =
-      K * (x + y) from
+  rw [show ∀ x y : ℝ, K * x - -K * y = K * (x + y) from
     fun x y => by ring, symmetricRacahSum_contiguous _ _ _ _ hq₂ (n := q₂) (k := (a : ℤ) - p₂) (by
       push_cast; linarith), hK]
   have hcR : (-(j₁ : ℝ) + j₂ + j₃) = ((w + 1 : ℕ) : ℝ) := by
@@ -448,7 +494,180 @@ private theorem symmetricRacahSum_three_term_x₁_x₂_y₃ {x₁ x₂ x₃ y₂
   push_cast
   ring
 
-set_option maxHeartbeats 800000 in
+/-- The first term on the right of 34.3.14 vanishes outside the admissible range. -/
+private lemma sqrt_mul_wigner3j_raise_m₂_of_not {j₁ j₂ j₃ m₁ m₂ m₃ : ℚ}
+    (hL : ¬ IsAdmissible3j j₁ j₂ j₃ m₁ m₂ m₃) :
+    Real.sqrt ((j₂ - m₂) * (j₂ + m₂ + 1) * (j₃ - m₃ + 1) * (j₃ + m₃)) *
+      wigner3j j₁ j₂ j₃ m₁ (m₂ + 1) (m₃ - 1) = 0 := by
+  by_cases h1 : IsAdmissible3j j₁ j₂ j₃ m₁ (m₂ + 1) (m₃ - 1)
+  · obtain ⟨t, p1, ⟨⟨u, hu⟩, ⟨w, hw⟩⟩, ⟨⟨u', hu'⟩, ⟨w', hw'⟩⟩, hs⟩ := h1
+    rcases w with _ | w
+    · rw [show ((j₂ : ℝ) + m₂ + 1) = 0 by
+        have := congrArg (Rat.cast : ℚ → ℝ) hw; push_cast at this; linarith]
+      simp
+    rcases u' with _ | u'
+    · rw [show ((j₃ : ℝ) - m₃ + 1) = 0 by
+        have := congrArg (Rat.cast : ℚ → ℝ) hu'; push_cast at this; linarith]
+      simp
+    exfalso
+    exact hL ⟨t, p1, ⟨⟨u + 1, by push_cast; linarith⟩, ⟨w, by push_cast at hw ⊢; linarith⟩⟩,
+      ⟨⟨u', by push_cast at hu' ⊢; linarith⟩, ⟨w' + 1, by push_cast; linarith⟩⟩, by linarith⟩
+  · rw [wigner3j_of_not h1, mul_zero]
+
+/-- The second term on the right of 34.3.14 vanishes outside the admissible range. -/
+private lemma sqrt_mul_wigner3j_lower_m₂_of_not {j₁ j₂ j₃ m₁ m₂ m₃ : ℚ}
+    (hL : ¬ IsAdmissible3j j₁ j₂ j₃ m₁ m₂ m₃) :
+    Real.sqrt ((j₂ - m₂ + 1) * (j₂ + m₂) * (j₃ - m₃) * (j₃ + m₃ + 1)) *
+      wigner3j j₁ j₂ j₃ m₁ (m₂ - 1) (m₃ + 1) = 0 := by
+  by_cases h1 : IsAdmissible3j j₁ j₂ j₃ m₁ (m₂ - 1) (m₃ + 1)
+  · obtain ⟨t, p1, ⟨⟨u, hu⟩, ⟨w, hw⟩⟩, ⟨⟨u', hu'⟩, ⟨w', hw'⟩⟩, hs⟩ := h1
+    rcases u with _ | u
+    · rw [show ((j₂ : ℝ) - m₂ + 1) = 0 by
+        have := congrArg (Rat.cast : ℚ → ℝ) hu; push_cast at this; linarith]
+      simp
+    rcases w' with _ | w'
+    · rw [show ((j₃ : ℝ) + m₃ + 1) = 0 by
+        have := congrArg (Rat.cast : ℚ → ℝ) hw'; push_cast at this; linarith]
+      simp
+    exfalso
+    exact hL ⟨t, p1, ⟨⟨u, by push_cast at hu ⊢; linarith⟩, ⟨w + 1, by push_cast; linarith⟩⟩,
+      ⟨⟨u' + 1, by push_cast; linarith⟩, ⟨w', by push_cast at hw' ⊢; linarith⟩⟩, by linarith⟩
+  · rw [wigner3j_of_not h1, mul_zero]
+
+/-- The first term on the right of 34.3.14 in Racah's symmetric form. -/
+private lemma sqrt_mul_wigner3j_raise_m₂ {j₁ j₂ j₃ m₁ m₂ m₃ : ℚ}
+    (hL : IsAdmissible3j j₁ j₂ j₃ m₁ m₂ m₃) :
+    Real.sqrt ((j₂ - m₂) * (j₂ + m₂ + 1) * (j₃ - m₃ + 1) * (j₃ + m₃)) *
+      wigner3j j₁ j₂ j₃ m₁ (m₂ + 1) (m₃ - 1) =
+      -(signPow (j₁ - j₂ - m₃) * Real.sqrt (racahPrefactor j₁ j₂ j₃ m₁ m₂ m₃)) *
+        (((j₂ : ℝ) + m₂ + 1) * ((j₃ : ℝ) - m₃ + 1)) *
+        symmetricRacahSum (j₁ + j₂ - j₃) (j₁ - m₁) (j₂ + m₂ + 1) 0 (j₂ - j₃ - m₁)
+          (j₁ - j₃ + m₂ + 1) := by
+  obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩⟩, ⟨⟨p₁, hp₁⟩, ⟨q₁, hq₁⟩⟩, ⟨⟨p₂, hp₂⟩, ⟨q₂, hq₂⟩⟩,
+    ⟨⟨p₃, hp₃⟩, ⟨q₃, hq₃⟩⟩, hm⟩ := hL
+  have hJ : j₁ + j₂ + j₃ + 1 = ((a + b + c + 1 : ℕ) : ℚ) := by push_cast; linarith
+  have hPL0 := racahPrefactor_nonneg j₁ j₂ j₃ m₁ m₂ m₃
+  set σ : ℝ := signPow (j₁ - j₂ - m₃) with hσ
+  have hR : ∀ {x : ℚ} {n : ℕ}, x = n → (x : ℝ) = n := fun h => by rw [h]; simp
+  rcases p₂ with _ | u
+  · rw [symmetricRacahSum_eq_zero_of_forall_neg (fun s => by
+      by_contra! H; obtain ⟨h1, h2, h3, h4, h5, h6⟩ := H; push_cast at hp₂; linarith),
+      show ((j₂ : ℝ) - m₂) = 0 by have := hR hp₂; push_cast at this; linarith]
+    simp
+  rcases q₃ with _ | v
+  · rw [symmetricRacahSum_eq_zero_of_forall_neg (fun s => by
+      by_contra! H; obtain ⟨h1, h2, h3, h4, h5, h6⟩ := H; push_cast at hq₃; linarith),
+      show ((j₃ : ℝ) + m₃) = 0 by have := hR hq₃; push_cast at this; linarith]
+    simp
+  have hR1 : IsAdmissible3j j₁ j₂ j₃ m₁ (m₂ + 1) (m₃ - 1) :=
+    ⟨⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩⟩, ⟨⟨p₁, hp₁⟩, ⟨q₁, hq₁⟩⟩,
+      ⟨⟨u, by push_cast at hp₂ ⊢; linarith⟩, ⟨q₂ + 1, by push_cast; linarith⟩⟩,
+      ⟨⟨p₃ + 1, by push_cast; linarith⟩, ⟨v, by push_cast at hq₃ ⊢; linarith⟩⟩, by linarith⟩
+  rw [wigner3j_eq_signPow_mul_racahPrefactor hR1,
+    show j₁ - j₂ - (m₃ - 1) = j₁ - j₂ - m₃ + ((1 : ℤ) : ℚ) by push_cast; ring,
+    signPow_add_intCast, zpow_one, ← hσ,
+    show symmetricRacahSum (j₁ + j₂ - j₃) (j₁ - m₁) (j₂ + (m₂ + 1)) 0 (j₂ - j₃ - m₁)
+        (j₁ - j₃ + (m₂ + 1)) =
+      symmetricRacahSum (j₁ + j₂ - j₃) (j₁ - m₁) (j₂ + m₂ + 1) 0 (j₂ - j₃ - m₁)
+        (j₁ - j₃ + m₂ + 1) by congr 1 <;> ring]
+  have hX : (0 : ℝ) ≤ ((j₂ : ℝ) + m₂ + 1) * ((j₃ : ℝ) - m₃ + 1) := by
+    have h1 := hR hq₂; have h2 := hR hp₃; push_cast at h1 h2
+    rw [show ((j₂ : ℝ) + m₂ + 1) = (q₂ : ℝ) + 1 by linarith,
+      show ((j₃ : ℝ) - m₃ + 1) = (p₃ : ℝ) + 1 by linarith]
+    positivity
+  have hQ : Real.sqrt ((j₂ - m₂) * (j₂ + m₂ + 1) * (j₃ - m₃ + 1) * (j₃ + m₃)) *
+      Real.sqrt (racahPrefactor j₁ j₂ j₃ m₁ (m₂ + 1) (m₃ - 1)) =
+      Real.sqrt (racahPrefactor j₁ j₂ j₃ m₁ m₂ m₃) *
+        (((j₂ : ℝ) + m₂ + 1) * ((j₃ : ℝ) - m₃ + 1)) := by
+    rw [← Real.sqrt_mul' _ (racahPrefactor_nonneg ..), ← Real.sqrt_sq hX,
+      ← Real.sqrt_mul hPL0]
+    congr 1
+    have h1 := hR hp₂; have h2 := hR hq₂; have h3 := hR hp₃; have h4 := hR hq₃
+    push_cast at h1 h2 h3 h4
+    rw [show ((j₂ : ℝ) - m₂) = (u : ℝ) + 1 by linarith,
+      show ((j₂ : ℝ) + m₂ + 1) = (q₂ : ℝ) + 1 by linarith,
+      show ((j₃ : ℝ) - m₃ + 1) = (p₃ : ℝ) + 1 by linarith,
+      show ((j₃ : ℝ) + m₃) = (v : ℝ) + 1 by linarith, racahPrefactor, racahPrefactor,
+      ratFactorial_of_eq (n := q₂ + 1) (show j₂ + (m₂ + 1) = ((q₂ + 1 : ℕ) : ℚ) by
+        push_cast; linarith),
+      ratFactorial_of_eq (n := u) (show j₂ - (m₂ + 1) = (u : ℚ) by push_cast at hp₂; linarith),
+      ratFactorial_of_eq (n := v) (show j₃ + (m₃ - 1) = (v : ℚ) by push_cast at hq₃; linarith),
+      ratFactorial_of_eq (n := p₃ + 1) (show j₃ - (m₃ - 1) = ((p₃ + 1 : ℕ) : ℚ) by
+        push_cast; linarith),
+      ha, hb, hc, hJ, hq₁, hp₁, hq₂, hp₂, hq₃, hp₃]
+    simp only [ratFactorial_natCast, Nat.factorial_succ]
+    push_cast
+    field_simp
+  linear_combination (-(σ * symmetricRacahSum (j₁ + j₂ - j₃) (j₁ - m₁) (j₂ + m₂ + 1) 0
+    (j₂ - j₃ - m₁) (j₁ - j₃ + m₂ + 1))) * hQ
+
+/-- The second term on the right of 34.3.14 in Racah's symmetric form. -/
+private lemma sqrt_mul_wigner3j_lower_m₂ {j₁ j₂ j₃ m₁ m₂ m₃ : ℚ}
+    (hL : IsAdmissible3j j₁ j₂ j₃ m₁ m₂ m₃) :
+    Real.sqrt ((j₂ - m₂ + 1) * (j₂ + m₂) * (j₃ - m₃) * (j₃ + m₃ + 1)) *
+      wigner3j j₁ j₂ j₃ m₁ (m₂ - 1) (m₃ + 1) =
+      -(signPow (j₁ - j₂ - m₃) * Real.sqrt (racahPrefactor j₁ j₂ j₃ m₁ m₂ m₃)) *
+        (((j₂ : ℝ) - m₂ + 1) * ((j₃ : ℝ) + m₃ + 1)) *
+        symmetricRacahSum (j₁ + j₂ - j₃) (j₁ - m₁) (j₂ + m₂ - 1) 0 (j₂ - j₃ - m₁)
+          (j₁ - j₃ + m₂ - 1) := by
+  obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩⟩, ⟨⟨p₁, hp₁⟩, ⟨q₁, hq₁⟩⟩, ⟨⟨p₂, hp₂⟩, ⟨q₂, hq₂⟩⟩,
+    ⟨⟨p₃, hp₃⟩, ⟨q₃, hq₃⟩⟩, hm⟩ := hL
+  have hJ : j₁ + j₂ + j₃ + 1 = ((a + b + c + 1 : ℕ) : ℚ) := by push_cast; linarith
+  have hPL0 := racahPrefactor_nonneg j₁ j₂ j₃ m₁ m₂ m₃
+  set σ : ℝ := signPow (j₁ - j₂ - m₃) with hσ
+  have hR : ∀ {x : ℚ} {n : ℕ}, x = n → (x : ℝ) = n := fun h => by rw [h]; simp
+  rcases q₂ with _ | u
+  · rw [symmetricRacahSum_eq_zero_of_forall_neg (fun s => by
+      by_contra! H; obtain ⟨h1, h2, h3, h4, h5, h6⟩ := H; push_cast at hq₂; linarith),
+      show ((j₂ : ℝ) + m₂) = 0 by have := hR hq₂; push_cast at this; linarith]
+    simp
+  rcases p₃ with _ | v
+  · rw [symmetricRacahSum_eq_zero_of_forall_neg (fun s => by
+      by_contra! H; obtain ⟨h1, h2, h3, h4, h5, h6⟩ := H; push_cast at hp₃; linarith),
+      show ((j₃ : ℝ) - m₃) = 0 by have := hR hp₃; push_cast at this; linarith]
+    simp
+  have hR1 : IsAdmissible3j j₁ j₂ j₃ m₁ (m₂ - 1) (m₃ + 1) :=
+    ⟨⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩⟩, ⟨⟨p₁, hp₁⟩, ⟨q₁, hq₁⟩⟩,
+      ⟨⟨p₂ + 1, by push_cast; linarith⟩, ⟨u, by push_cast at hq₂ ⊢; linarith⟩⟩,
+      ⟨⟨v, by push_cast at hp₃ ⊢; linarith⟩, ⟨q₃ + 1, by push_cast; linarith⟩⟩, by linarith⟩
+  have hm1 : (-1 : ℝ) ^ (-1 : ℤ) = -1 := by norm_num
+  rw [wigner3j_eq_signPow_mul_racahPrefactor hR1,
+    show j₁ - j₂ - (m₃ + 1) = j₁ - j₂ - m₃ + ((-1 : ℤ) : ℚ) by push_cast; ring,
+    signPow_add_intCast, hm1, ← hσ,
+    show symmetricRacahSum (j₁ + j₂ - j₃) (j₁ - m₁) (j₂ + (m₂ - 1)) 0 (j₂ - j₃ - m₁)
+        (j₁ - j₃ + (m₂ - 1)) =
+      symmetricRacahSum (j₁ + j₂ - j₃) (j₁ - m₁) (j₂ + m₂ - 1) 0 (j₂ - j₃ - m₁)
+        (j₁ - j₃ + m₂ - 1) by congr 1 <;> ring]
+  have h1 := hR hp₂; have h2 := hR hq₂; have h3 := hR hp₃; have h4 := hR hq₃
+  push_cast at h1 h2 h3 h4
+  have hX : (0 : ℝ) ≤ ((j₂ : ℝ) - m₂ + 1) * ((j₃ : ℝ) + m₃ + 1) := by
+    rw [show ((j₂ : ℝ) - m₂ + 1) = (p₂ : ℝ) + 1 by linarith,
+      show ((j₃ : ℝ) + m₃ + 1) = (q₃ : ℝ) + 1 by linarith]
+    positivity
+  have hQ : Real.sqrt ((j₂ - m₂ + 1) * (j₂ + m₂) * (j₃ - m₃) * (j₃ + m₃ + 1)) *
+      Real.sqrt (racahPrefactor j₁ j₂ j₃ m₁ (m₂ - 1) (m₃ + 1)) =
+      Real.sqrt (racahPrefactor j₁ j₂ j₃ m₁ m₂ m₃) *
+        (((j₂ : ℝ) - m₂ + 1) * ((j₃ : ℝ) + m₃ + 1)) := by
+    rw [← Real.sqrt_mul' _ (racahPrefactor_nonneg ..), ← Real.sqrt_sq hX,
+      ← Real.sqrt_mul hPL0]
+    congr 1
+    rw [show ((j₂ : ℝ) - m₂ + 1) = (p₂ : ℝ) + 1 by linarith,
+      show ((j₂ : ℝ) + m₂) = (u : ℝ) + 1 by linarith,
+      show ((j₃ : ℝ) - m₃) = (v : ℝ) + 1 by linarith,
+      show ((j₃ : ℝ) + m₃ + 1) = (q₃ : ℝ) + 1 by linarith, racahPrefactor, racahPrefactor,
+      ratFactorial_of_eq (n := u) (show j₂ + (m₂ - 1) = (u : ℚ) by push_cast at hq₂; linarith),
+      ratFactorial_of_eq (n := p₂ + 1) (show j₂ - (m₂ - 1) = ((p₂ + 1 : ℕ) : ℚ) by
+        push_cast; linarith),
+      ratFactorial_of_eq (n := q₃ + 1) (show j₃ + (m₃ + 1) = ((q₃ + 1 : ℕ) : ℚ) by
+        push_cast; linarith),
+      ratFactorial_of_eq (n := v) (show j₃ - (m₃ + 1) = (v : ℚ) by push_cast at hp₃; linarith),
+      ha, hb, hc, hJ, hq₁, hp₁, hq₂, hp₂, hq₃, hp₃]
+    simp only [ratFactorial_natCast, Nat.factorial_succ]
+    push_cast
+    field_simp
+  linear_combination (-(σ * symmetricRacahSum (j₁ + j₂ - j₃) (j₁ - m₁) (j₂ + m₂ - 1) 0
+    (j₂ - j₃ - m₁) (j₁ - j₃ + m₂ - 1))) * hQ
+
 /-- DLMF 34.3.14. Stated for all arguments (stronger than DLMF). -/
 @[dlmf 34.3.E14]
 theorem wigner3j_recursion_m (j₁ j₂ j₃ m₁ m₂ m₃ : ℚ) :
@@ -458,183 +677,302 @@ theorem wigner3j_recursion_m (j₁ j₂ j₃ m₁ m₂ m₃ : ℚ) :
           wigner3j j₁ j₂ j₃ m₁ (m₂ + 1) (m₃ - 1) +
         Real.sqrt ((j₂ - m₂ + 1) * (j₂ + m₂) * (j₃ - m₃) * (j₃ + m₃ + 1)) *
           wigner3j j₁ j₂ j₃ m₁ (m₂ - 1) (m₃ + 1) := by
-  have one : IsNatQ 1 := ⟨1, by simp⟩
   by_cases hL : IsAdmissible3j j₁ j₂ j₃ m₁ m₂ m₃
   swap
-  · have t1 : Real.sqrt ((j₂ - m₂) * (j₂ + m₂ + 1) * (j₃ - m₃ + 1) * (j₃ + m₃)) *
-        wigner3j j₁ j₂ j₃ m₁ (m₂ + 1) (m₃ - 1) = 0 := by
-      by_cases h1 : IsAdmissible3j j₁ j₂ j₃ m₁ (m₂ + 1) (m₃ - 1)
-      · obtain ⟨t, p1, ⟨⟨u, hu⟩, ⟨w, hw⟩⟩, ⟨⟨u', hu'⟩, ⟨w', hw'⟩⟩, hs⟩ := h1
-        rcases w with _ | w
-        · rw [show ((j₂ : ℝ) + m₂ + 1) = 0 by
-            have := congrArg (Rat.cast : ℚ → ℝ) hw; push_cast at this; linarith]
-          simp
-        rcases u' with _ | u'
-        · rw [show ((j₃ : ℝ) - m₃ + 1) = 0 by
-            have := congrArg (Rat.cast : ℚ → ℝ) hu'; push_cast at this; linarith]
-          simp
-        exfalso
-        exact hL ⟨t, p1, ⟨⟨u + 1, by push_cast; linarith⟩, ⟨w, by push_cast at hw ⊢; linarith⟩⟩,
-          ⟨⟨u', by push_cast at hu' ⊢; linarith⟩, ⟨w' + 1, by push_cast; linarith⟩⟩, by linarith⟩
-      · rw [wigner3j_of_not h1, mul_zero]
-    have t2 : Real.sqrt ((j₂ - m₂ + 1) * (j₂ + m₂) * (j₃ - m₃) * (j₃ + m₃ + 1)) *
-        wigner3j j₁ j₂ j₃ m₁ (m₂ - 1) (m₃ + 1) = 0 := by
-      by_cases h1 : IsAdmissible3j j₁ j₂ j₃ m₁ (m₂ - 1) (m₃ + 1)
-      · obtain ⟨t, p1, ⟨⟨u, hu⟩, ⟨w, hw⟩⟩, ⟨⟨u', hu'⟩, ⟨w', hw'⟩⟩, hs⟩ := h1
-        rcases u with _ | u
-        · rw [show ((j₂ : ℝ) - m₂ + 1) = 0 by
-            have := congrArg (Rat.cast : ℚ → ℝ) hu; push_cast at this; linarith]
-          simp
-        rcases w' with _ | w'
-        · rw [show ((j₃ : ℝ) + m₃ + 1) = 0 by
-            have := congrArg (Rat.cast : ℚ → ℝ) hw'; push_cast at this; linarith]
-          simp
-        exfalso
-        exact hL ⟨t, p1, ⟨⟨u, by push_cast at hu ⊢; linarith⟩, ⟨w + 1, by push_cast; linarith⟩⟩,
-          ⟨⟨u' + 1, by push_cast; linarith⟩, ⟨w', by push_cast at hw' ⊢; linarith⟩⟩, by linarith⟩
-      · rw [wigner3j_of_not h1, mul_zero]
-    rw [wigner3j_of_not hL, t1, t2]; ring
-  obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩⟩, ⟨⟨p₁, hp₁⟩, ⟨q₁, hq₁⟩⟩, ⟨⟨p₂, hp₂⟩, ⟨q₂, hq₂⟩⟩,
-    ⟨⟨p₃, hp₃⟩, ⟨q₃, hq₃⟩⟩, hm⟩ := id hL
-  have hJ : j₁ + j₂ + j₃ + 1 = ((a + b + c + 1 : ℕ) : ℚ) := by push_cast; linarith
-  set PL : ℝ := ratFactorial (j₁ + j₂ - j₃) * ratFactorial (j₁ - j₂ + j₃) *
-      ratFactorial (-j₁ + j₂ + j₃) /
-          ratFactorial (j₁ + j₂ + j₃ + 1) *
-              (ratFactorial (j₁ + m₁) * ratFactorial (j₁ - m₁) * ratFactorial (j₂ + m₂) *
-          ratFactorial (j₂ - m₂) * ratFactorial (j₃ + m₃) * ratFactorial (j₃ - m₃)) with hPL
-  have hPL0 : 0 ≤ PL := by rw [hPL]; wigner_cast_nonneg
-  set σ : ℝ := signPow (j₁ - j₂ - m₃) with hσ
-  have hR : ∀ {x : ℚ} {n : ℕ}, x = n → (x : ℝ) = n := fun h => by rw [h]; simp
-  have e1 : Real.sqrt ((j₂ - m₂) * (j₂ + m₂ + 1) * (j₃ - m₃ + 1) * (j₃ + m₃)) *
-      wigner3j j₁ j₂ j₃ m₁ (m₂ + 1) (m₃ - 1) =
-      -(σ * Real.sqrt PL) * (((j₂ : ℝ) + m₂ + 1) * ((j₃ : ℝ) - m₃ + 1)) *
-        symmetricRacahSum (j₁ + j₂ - j₃) (j₁ - m₁) (j₂ + m₂ + 1) 0 (j₂ - j₃ - m₁)
-          (j₁ - j₃ + m₂ + 1) := by
-    rcases p₂ with _ | u
-    · rw [symmetricRacahSum_eq_zero_of_forall_neg (fun s => by
-        by_contra! H; obtain ⟨h1, h2, h3, h4, h5, h6⟩ := H; push_cast at hp₂; linarith),
-        show ((j₂ : ℝ) - m₂) = 0 by have := hR hp₂; push_cast at this; linarith]
-      simp
-    rcases q₃ with _ | v
-    · rw [symmetricRacahSum_eq_zero_of_forall_neg (fun s => by
-        by_contra! H; obtain ⟨h1, h2, h3, h4, h5, h6⟩ := H; push_cast at hq₃; linarith),
-        show ((j₃ : ℝ) + m₃) = 0 by have := hR hq₃; push_cast at this; linarith]
-      simp
-    have hR1 : IsAdmissible3j j₁ j₂ j₃ m₁ (m₂ + 1) (m₃ - 1) :=
-      ⟨⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩⟩, ⟨⟨p₁, hp₁⟩, ⟨q₁, hq₁⟩⟩,
-        ⟨⟨u, by push_cast at hp₂ ⊢; linarith⟩, ⟨q₂ + 1, by push_cast; linarith⟩⟩,
-        ⟨⟨p₃ + 1, by push_cast; linarith⟩, ⟨v, by push_cast at hq₃ ⊢; linarith⟩⟩, by linarith⟩
-    rw [wigner3j_eq_sqrt_mul_symmetricRacahSum hR1,
-      show j₁ - j₂ - (m₃ - 1) = j₁ - j₂ - m₃ + ((1 : ℤ) : ℚ) by push_cast; ring,
-      signPow_add_intCast, zpow_one, ← hσ,
-      show symmetricRacahSum (j₁ + j₂ - j₃) (j₁ - m₁) (j₂ + (m₂ + 1)) 0 (j₂ - j₃ - m₁)
-          (j₁ - j₃ + (m₂ + 1)) =
-        symmetricRacahSum (j₁ + j₂ - j₃) (j₁ - m₁) (j₂ + m₂ + 1) 0 (j₂ - j₃ - m₁)
-          (j₁ - j₃ + m₂ + 1) by congr 1 <;> ring]
-    have hX : (0 : ℝ) ≤ ((j₂ : ℝ) + m₂ + 1) * ((j₃ : ℝ) - m₃ + 1) := by
-      have h1 := hR hq₂; have h2 := hR hp₃; push_cast at h1 h2
-      rw [show ((j₂ : ℝ) + m₂ + 1) = (q₂ : ℝ) + 1 by linarith,
-        show ((j₃ : ℝ) - m₃ + 1) = (p₃ : ℝ) + 1 by linarith]
-      positivity
-    have hQ : Real.sqrt ((j₂ - m₂) * (j₂ + m₂ + 1) * (j₃ - m₃ + 1) * (j₃ + m₃)) *
-        Real.sqrt (ratFactorial (j₁ + j₂ - j₃) * ratFactorial (j₁ - j₂ + j₃) *
-            ratFactorial (-j₁ + j₂ + j₃) /
-          ratFactorial (j₁ + j₂ + j₃ + 1) *
-              (ratFactorial (j₁ + m₁) * ratFactorial (j₁ - m₁) * ratFactorial (j₂ + (m₂ + 1)) *
-            ratFactorial (j₂ - (m₂ + 1)) * ratFactorial (j₃ + (m₃ - 1)) *
-                ratFactorial (j₃ - (m₃ - 1)))) =
-        Real.sqrt PL * (((j₂ : ℝ) + m₂ + 1) * ((j₃ : ℝ) - m₃ + 1)) := by
-      rw [← Real.sqrt_mul' _ (by wigner_cast_nonneg), ← Real.sqrt_sq hX,
-        ← Real.sqrt_mul hPL0]
-      congr 1
-      have h1 := hR hp₂; have h2 := hR hq₂; have h3 := hR hp₃; have h4 := hR hq₃
-      push_cast at h1 h2 h3 h4
-      rw [show ((j₂ : ℝ) - m₂) = (u : ℝ) + 1 by linarith,
-        show ((j₂ : ℝ) + m₂ + 1) = (q₂ : ℝ) + 1 by linarith,
-        show ((j₃ : ℝ) - m₃ + 1) = (p₃ : ℝ) + 1 by linarith,
-        show ((j₃ : ℝ) + m₃) = (v : ℝ) + 1 by linarith, hPL,
-        ratFactorial_of_eq (n := q₂ + 1) (show j₂ + (m₂ + 1) = ((q₂ + 1 : ℕ) : ℚ) by
-          push_cast; linarith),
-        ratFactorial_of_eq (n := u) (show j₂ - (m₂ + 1) = (u : ℚ) by push_cast at hp₂; linarith),
-        ratFactorial_of_eq (n := v) (show j₃ + (m₃ - 1) = (v : ℚ) by push_cast at hq₃; linarith),
-        ratFactorial_of_eq (n := p₃ + 1) (show j₃ - (m₃ - 1) = ((p₃ + 1 : ℕ) : ℚ) by
-          push_cast; linarith),
-        ha, hb, hc, hJ, hq₁, hp₁, hq₂, hp₂, hq₃, hp₃]
-      simp only [ratFactorial_natCast, Nat.factorial_succ]
-      push_cast
-      field_simp
-    linear_combination (-(σ * symmetricRacahSum (j₁ + j₂ - j₃) (j₁ - m₁) (j₂ + m₂ + 1) 0
-      (j₂ - j₃ - m₁) (j₁ - j₃ + m₂ + 1))) * hQ
-  have e2 : Real.sqrt ((j₂ - m₂ + 1) * (j₂ + m₂) * (j₃ - m₃) * (j₃ + m₃ + 1)) *
-      wigner3j j₁ j₂ j₃ m₁ (m₂ - 1) (m₃ + 1) =
-      -(σ * Real.sqrt PL) * (((j₂ : ℝ) - m₂ + 1) * ((j₃ : ℝ) + m₃ + 1)) *
-        symmetricRacahSum (j₁ + j₂ - j₃) (j₁ - m₁) (j₂ + m₂ - 1) 0 (j₂ - j₃ - m₁)
-          (j₁ - j₃ + m₂ - 1) := by
-    rcases q₂ with _ | u
-    · rw [symmetricRacahSum_eq_zero_of_forall_neg (fun s => by
-        by_contra! H; obtain ⟨h1, h2, h3, h4, h5, h6⟩ := H; push_cast at hq₂; linarith),
-        show ((j₂ : ℝ) + m₂) = 0 by have := hR hq₂; push_cast at this; linarith]
-      simp
-    rcases p₃ with _ | v
-    · rw [symmetricRacahSum_eq_zero_of_forall_neg (fun s => by
-        by_contra! H; obtain ⟨h1, h2, h3, h4, h5, h6⟩ := H; push_cast at hp₃; linarith),
-        show ((j₃ : ℝ) - m₃) = 0 by have := hR hp₃; push_cast at this; linarith]
-      simp
-    have hR1 : IsAdmissible3j j₁ j₂ j₃ m₁ (m₂ - 1) (m₃ + 1) :=
-      ⟨⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩⟩, ⟨⟨p₁, hp₁⟩, ⟨q₁, hq₁⟩⟩,
-        ⟨⟨p₂ + 1, by push_cast; linarith⟩, ⟨u, by push_cast at hq₂ ⊢; linarith⟩⟩,
-        ⟨⟨v, by push_cast at hp₃ ⊢; linarith⟩, ⟨q₃ + 1, by push_cast; linarith⟩⟩, by linarith⟩
-    have hm1 : (-1 : ℝ) ^ (-1 : ℤ) = -1 := by norm_num
-    rw [wigner3j_eq_sqrt_mul_symmetricRacahSum hR1,
-      show j₁ - j₂ - (m₃ + 1) = j₁ - j₂ - m₃ + ((-1 : ℤ) : ℚ) by push_cast; ring,
-      signPow_add_intCast, hm1, ← hσ,
-      show symmetricRacahSum (j₁ + j₂ - j₃) (j₁ - m₁) (j₂ + (m₂ - 1)) 0 (j₂ - j₃ - m₁)
-          (j₁ - j₃ + (m₂ - 1)) =
-        symmetricRacahSum (j₁ + j₂ - j₃) (j₁ - m₁) (j₂ + m₂ - 1) 0 (j₂ - j₃ - m₁)
-          (j₁ - j₃ + m₂ - 1) by congr 1 <;> ring]
-    have h1 := hR hp₂; have h2 := hR hq₂; have h3 := hR hp₃; have h4 := hR hq₃
-    push_cast at h1 h2 h3 h4
-    have hX : (0 : ℝ) ≤ ((j₂ : ℝ) - m₂ + 1) * ((j₃ : ℝ) + m₃ + 1) := by
-      rw [show ((j₂ : ℝ) - m₂ + 1) = (p₂ : ℝ) + 1 by linarith,
-        show ((j₃ : ℝ) + m₃ + 1) = (q₃ : ℝ) + 1 by linarith]
-      positivity
-    have hQ : Real.sqrt ((j₂ - m₂ + 1) * (j₂ + m₂) * (j₃ - m₃) * (j₃ + m₃ + 1)) *
-        Real.sqrt (ratFactorial (j₁ + j₂ - j₃) * ratFactorial (j₁ - j₂ + j₃) *
-            ratFactorial (-j₁ + j₂ + j₃) /
-          ratFactorial (j₁ + j₂ + j₃ + 1) *
-              (ratFactorial (j₁ + m₁) * ratFactorial (j₁ - m₁) * ratFactorial (j₂ + (m₂ - 1)) *
-            ratFactorial (j₂ - (m₂ - 1)) * ratFactorial (j₃ + (m₃ + 1)) *
-                ratFactorial (j₃ - (m₃ + 1)))) =
-        Real.sqrt PL * (((j₂ : ℝ) - m₂ + 1) * ((j₃ : ℝ) + m₃ + 1)) := by
-      rw [← Real.sqrt_mul' _ (by wigner_cast_nonneg), ← Real.sqrt_sq hX,
-        ← Real.sqrt_mul hPL0]
-      congr 1
-      rw [show ((j₂ : ℝ) - m₂ + 1) = (p₂ : ℝ) + 1 by linarith,
-        show ((j₂ : ℝ) + m₂) = (u : ℝ) + 1 by linarith,
-        show ((j₃ : ℝ) - m₃) = (v : ℝ) + 1 by linarith,
-        show ((j₃ : ℝ) + m₃ + 1) = (q₃ : ℝ) + 1 by linarith, hPL,
-        ratFactorial_of_eq (n := u) (show j₂ + (m₂ - 1) = (u : ℚ) by push_cast at hq₂; linarith),
-        ratFactorial_of_eq (n := p₂ + 1) (show j₂ - (m₂ - 1) = ((p₂ + 1 : ℕ) : ℚ) by
-          push_cast; linarith),
-        ratFactorial_of_eq (n := q₃ + 1) (show j₃ + (m₃ + 1) = ((q₃ + 1 : ℕ) : ℚ) by
-          push_cast; linarith),
-        ratFactorial_of_eq (n := v) (show j₃ - (m₃ + 1) = (v : ℚ) by push_cast at hp₃; linarith),
-        ha, hb, hc, hJ, hq₁, hp₁, hq₂, hp₂, hq₃, hp₃]
-      simp only [ratFactorial_natCast, Nat.factorial_succ]
-      push_cast
-      field_simp
-    linear_combination (-(σ * symmetricRacahSum (j₁ + j₂ - j₃) (j₁ - m₁) (j₂ + m₂ - 1) 0
-      (j₂ - j₃ - m₁) (j₁ - j₃ + m₂ - 1))) * hQ
+  · rw [wigner3j_of_not hL, sqrt_mul_wigner3j_raise_m₂_of_not hL,
+      sqrt_mul_wigner3j_lower_m₂_of_not hL]
+    ring
+  obtain ⟨⟨⟨a, ha⟩, -, -⟩, ⟨⟨p₁, hp₁⟩, -⟩, ⟨⟨p₂, hp₂⟩, ⟨q₂, hq₂⟩⟩, ⟨⟨p₃, hp₃⟩, -⟩, hm⟩ :=
+    id hL
   have key := symmetricRacahSum_three_term_x₃_y₃ (x₁ := j₁ + j₂ - j₃) (x₂ := j₁ - m₁)
     (x₃ := j₂ + m₂) (y₁ := 0) (y₂ := j₂ - j₃ - m₁) (y₃ := j₁ - j₃ + m₂) (n₁ := a) (n₂ := p₁)
     (n₃ := q₂) (k₁ := 0) (k₂ := (q₂ : ℤ) - p₃) (k₃ := (a : ℤ) - p₂) (by simp [ha])
     (by simp [hp₁]) (by simp [hq₂]) (by simp) (by push_cast; linarith) (by push_cast; linarith)
-  rw [e1, e2, wigner3j_eq_sqrt_mul_symmetricRacahSum hL, ← hPL, ← hσ]
+  rw [sqrt_mul_wigner3j_raise_m₂ hL, sqrt_mul_wigner3j_lower_m₂ hL,
+    wigner3j_eq_signPow_mul_racahPrefactor hL]
+  set σ : ℝ := signPow (j₁ - j₂ - m₃)
+  set PL := racahPrefactor j₁ j₂ j₃ m₁ m₂ m₃
   obtain rfl : m₃ = -m₁ - m₂ := by linarith
   push_cast at key ⊢
   linear_combination (σ * Real.sqrt PL) * key
 
-set_option maxHeartbeats 1600000 in
+/-- The first term on the right of 34.3.15 vanishes outside the admissible range. -/
+private lemma mul_wigner3j_lower_j₁_of_not {j₁ j₂ j₃ m₁ m₂ m₃ : ℚ}
+    (hL : ¬ IsAdmissible3j j₁ j₂ j₃ m₁ m₂ m₃) :
+    ((j₁ + 1 : ℚ) : ℝ) * Real.sqrt (j₁ ^ 2 - (j₂ - j₃) ^ 2) *
+      Real.sqrt ((j₂ + j₃ + 1) ^ 2 - j₁ ^ 2) * Real.sqrt (j₁ ^ 2 - m₁ ^ 2) *
+      wigner3j (j₁ - 1) j₂ j₃ m₁ m₂ m₃ = 0 := by
+  have hR : ∀ {x : ℚ} {n : ℕ}, x = n → (x : ℝ) = n := fun h => by rw [h]; simp
+  by_cases h1 : IsAdmissible3j (j₁ - 1) j₂ j₃ m₁ m₂ m₃
+  · obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩⟩, ⟨⟨p, hp⟩, ⟨q, hq⟩⟩, p2, p3, hs⟩ := h1
+    rcases c with _ | c
+    · rw [show ((j₂ : ℝ) + j₃ + 1) ^ 2 - (j₁ : ℝ) ^ 2 = 0 by
+        have := hR hc; push_cast at this
+        rw [show ((j₂ : ℝ) + j₃ + 1) ^ 2 - (j₁ : ℝ) ^ 2 =
+          (-(j₁ : ℝ) + j₂ + j₃ + 1) * (j₁ + j₂ + j₃ + 1) by ring]
+        rw [show -(j₁ : ℝ) + j₂ + j₃ + 1 = 0 by linarith]; ring]
+      simp
+    exfalso
+    exact hL ⟨⟨⟨a + 1, by push_cast; linarith⟩, ⟨b + 1, by push_cast; linarith⟩,
+      ⟨c, by push_cast at hc ⊢; linarith⟩⟩,
+      ⟨⟨p + 1, by push_cast; linarith⟩, ⟨q + 1, by push_cast; linarith⟩⟩, p2, p3, hs⟩
+  · rw [wigner3j_of_not h1, mul_zero]
+
+/-- The second term on the right of 34.3.15 vanishes outside the admissible range. -/
+private lemma mul_wigner3j_raise_j₁_of_not {j₁ j₂ j₃ m₁ m₂ m₃ : ℚ}
+    (hL : ¬ IsAdmissible3j j₁ j₂ j₃ m₁ m₂ m₃) :
+    (j₁ : ℝ) * Real.sqrt ((j₁ + 1) ^ 2 - (j₂ - j₃) ^ 2) *
+      Real.sqrt ((j₂ + j₃ + 1) ^ 2 - (j₁ + 1) ^ 2) * Real.sqrt ((j₁ + 1) ^ 2 - m₁ ^ 2) *
+      wigner3j (j₁ + 1) j₂ j₃ m₁ m₂ m₃ = 0 := by
+  have hR : ∀ {x : ℚ} {n : ℕ}, x = n → (x : ℝ) = n := fun h => by rw [h]; simp
+  by_cases h1 : IsAdmissible3j (j₁ + 1) j₂ j₃ m₁ m₂ m₃
+  · obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩⟩, ⟨⟨p, hp⟩, ⟨q, hq⟩⟩, p2, p3, hs⟩ := h1
+    have hA : ((j₁ : ℝ) + 1) ^ 2 - ((j₂ : ℝ) - j₃) ^ 2 =
+        ((j₁ : ℝ) + 1 + j₂ - j₃) * ((j₁ : ℝ) + 1 - j₂ + j₃) := by ring
+    have hM : ((j₁ : ℝ) + 1) ^ 2 - (m₁ : ℝ) ^ 2 =
+        ((j₁ : ℝ) + 1 - m₁) * ((j₁ : ℝ) + 1 + m₁) := by ring
+    have h1 := hR ha; have h2 := hR hb; have h3 := hR hp; have h4 := hR hq
+    push_cast at h1 h2 h3 h4
+    rcases a with _ | a
+    · rw [hA, show (j₁ : ℝ) + 1 + j₂ - j₃ = 0 by push_cast at h1; linarith]; simp
+    rcases b with _ | b
+    · rw [hA, show (j₁ : ℝ) + 1 - j₂ + j₃ = 0 by push_cast at h2; linarith]; simp
+    rcases p with _ | p
+    · rw [hM, show (j₁ : ℝ) + 1 - m₁ = 0 by push_cast at h3; linarith]; simp
+    rcases q with _ | q
+    · rw [hM, show (j₁ : ℝ) + 1 + m₁ = 0 by push_cast at h4; linarith]; simp
+    exfalso
+    exact hL ⟨⟨⟨a, by push_cast at ha; linarith⟩, ⟨b, by push_cast at hb; linarith⟩,
+      ⟨c + 1, by push_cast; linarith⟩⟩,
+      ⟨⟨p, by push_cast at hp; linarith⟩, ⟨q, by push_cast at hq; linarith⟩⟩, p2, p3, hs⟩
+  · rw [wigner3j_of_not h1, mul_zero]
+
+/-- The square-root factors of the first term of 34.3.15 combine with the factorial product of
+the symbol with `j₁ - 1` into that of the symbol with `j₁`. -/
+private lemma sqrt_mul_racahPrefactor_lower_j₁ {j₁ j₂ j₃ m₁ m₂ m₃ : ℚ} {a b c p q : ℕ}
+    (ha : j₁ + j₂ - j₃ = ((a + 1 : ℕ) : ℚ)) (hb : j₁ - j₂ + j₃ = ((b + 1 : ℕ) : ℚ))
+    (hc : -j₁ + j₂ + j₃ = c) (hp₁ : j₁ - m₁ = ((p + 1 : ℕ) : ℚ))
+    (hq₁ : j₁ + m₁ = ((q + 1 : ℕ) : ℚ)) :
+    Real.sqrt (((j₁ : ℝ) + j₂ - j₃) * ((j₁ : ℝ) - j₂ + j₃)) *
+        Real.sqrt ((-(j₁ : ℝ) + j₂ + j₃ + 1) * ((j₁ : ℝ) + j₂ + j₃ + 1)) *
+        Real.sqrt (((j₁ : ℝ) - m₁) * ((j₁ : ℝ) + m₁)) *
+        Real.sqrt (racahPrefactor (j₁ - 1) j₂ j₃ m₁ m₂ m₃) =
+      Real.sqrt (racahPrefactor j₁ j₂ j₃ m₁ m₂ m₃) *
+        ((-(j₁ : ℝ) + j₂ + j₃ + 1) * ((j₁ : ℝ) + j₂ + j₃ + 1)) := by
+  have hR : ∀ {x : ℚ} {n : ℕ}, x = n → (x : ℝ) = n := fun h => by rw [h]; simp
+  have r1 := hR ha; have r2 := hR hb; have r3 := hR hc; have r4 := hR hp₁; have r5 := hR hq₁
+  push_cast at r1 r2 r3 r4 r5
+  have hc0 : (0 : ℝ) ≤ c := Nat.cast_nonneg c
+  have ha0 : (0 : ℝ) ≤ a := Nat.cast_nonneg a
+  have hb0 : (0 : ℝ) ≤ b := Nat.cast_nonneg b
+  have hX : (0 : ℝ) ≤ (-(j₁ : ℝ) + j₂ + j₃ + 1) * ((j₁ : ℝ) + j₂ + j₃ + 1) :=
+    mul_nonneg (by linarith) (by linarith)
+  rw [show Real.sqrt (racahPrefactor j₁ j₂ j₃ m₁ m₂ m₃) *
+      ((-(j₁ : ℝ) + j₂ + j₃ + 1) * ((j₁ : ℝ) + j₂ + j₃ + 1)) =
+      Real.sqrt (racahPrefactor j₁ j₂ j₃ m₁ m₂ m₃ *
+        ((-(j₁ : ℝ) + j₂ + j₃ + 1) * ((j₁ : ℝ) + j₂ + j₃ + 1)) ^ 2) by
+    rw [Real.sqrt_mul (racahPrefactor_nonneg ..), Real.sqrt_sq hX]]
+  rw [show (j₁ : ℝ) + j₂ - j₃ = (a : ℝ) + 1 by linarith,
+    show (j₁ : ℝ) - j₂ + j₃ = (b : ℝ) + 1 by linarith,
+    show -(j₁ : ℝ) + j₂ + j₃ + 1 = (c : ℝ) + 1 by linarith,
+    show (j₁ : ℝ) + j₂ + j₃ + 1 = (a : ℝ) + b + c + 3 by linarith,
+    show (j₁ : ℝ) - m₁ = (p : ℝ) + 1 by linarith,
+    show (j₁ : ℝ) + m₁ = (q : ℝ) + 1 by linarith,
+    ← Real.sqrt_mul (by positivity : (0 : ℝ) ≤ ((a : ℝ) + 1) * ((b : ℝ) + 1)),
+    ← Real.sqrt_mul (by positivity : (0 : ℝ) ≤ ((a : ℝ) + 1) * ((b : ℝ) + 1) *
+      (((c : ℝ) + 1) * ((a : ℝ) + b + c + 3))),
+    ← Real.sqrt_mul (by positivity : (0 : ℝ) ≤ ((a : ℝ) + 1) * ((b : ℝ) + 1) *
+      (((c : ℝ) + 1) * ((a : ℝ) + b + c + 3)) * (((p : ℝ) + 1) * ((q : ℝ) + 1)))]
+  congr 1
+  rw [racahPrefactor, racahPrefactor,
+    ratFactorial_of_eq (n := a) (show j₁ - 1 + j₂ - j₃ = (a : ℚ) by push_cast at ha; linarith),
+    ratFactorial_of_eq (n := b) (show j₁ - 1 - j₂ + j₃ = (b : ℚ) by push_cast at hb; linarith),
+    ratFactorial_of_eq (n := c + 1) (show -(j₁ - 1) + j₂ + j₃ = ((c + 1 : ℕ) : ℚ) by
+      push_cast; linarith),
+    ratFactorial_of_eq (n := a + b + c + 2)
+        (show j₁ - 1 + j₂ + j₃ + 1 = ((a + b + c + 2 : ℕ) : ℚ) by
+      push_cast at ha hb ⊢; linarith),
+    ratFactorial_of_eq (n := q) (show j₁ - 1 + m₁ = (q : ℚ) by push_cast at hq₁; linarith),
+    ratFactorial_of_eq (n := p) (show j₁ - 1 - m₁ = (p : ℚ) by push_cast at hp₁; linarith),
+    ratFactorial_of_eq (n := a + b + c + 3)
+        (show j₁ + j₂ + j₃ + 1 = ((a + b + c + 3 : ℕ) : ℚ) by
+      push_cast at ha hb ⊢; linarith),
+    ha, hb, hc, hq₁, hp₁]
+  simp only [ratFactorial_natCast, Nat.factorial_succ]
+  push_cast
+  field_simp
+  ring
+
+/-- The first term on the right of 34.3.15 in Racah's symmetric form. -/
+private lemma mul_wigner3j_lower_j₁ {j₁ j₂ j₃ m₁ m₂ m₃ : ℚ}
+    (hL : IsAdmissible3j j₁ j₂ j₃ m₁ m₂ m₃) :
+    ((j₁ + 1 : ℚ) : ℝ) * Real.sqrt (j₁ ^ 2 - (j₂ - j₃) ^ 2) *
+      Real.sqrt ((j₂ + j₃ + 1) ^ 2 - j₁ ^ 2) * Real.sqrt (j₁ ^ 2 - m₁ ^ 2) *
+      wigner3j (j₁ - 1) j₂ j₃ m₁ m₂ m₃ =
+      -(signPow (j₁ - j₂ - m₃) * Real.sqrt (racahPrefactor j₁ j₂ j₃ m₁ m₂ m₃)) *
+        (((j₁ : ℝ) + 1) * ((-(j₁ : ℝ) + j₂ + j₃ + 1) * ((j₁ : ℝ) + j₂ + j₃ + 1))) *
+        symmetricRacahSum (j₁ + j₂ - j₃ - 1) (j₁ - m₁ - 1) (j₂ + m₂) 0 (j₂ - j₃ - m₁)
+          (j₁ - j₃ + m₂ - 1) := by
+  obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩⟩, ⟨⟨p₁, hp₁⟩, ⟨q₁, hq₁⟩⟩, ⟨⟨p₂, hp₂⟩, ⟨q₂, hq₂⟩⟩,
+    ⟨⟨p₃, hp₃⟩, ⟨q₃, hq₃⟩⟩, hm⟩ := hL
+  set σ : ℝ := signPow (j₁ - j₂ - m₃) with hσ
+  have hR : ∀ {x : ℚ} {n : ℕ}, x = n → (x : ℝ) = n := fun h => by rw [h]; simp
+  have hm1 : (-1 : ℝ) ^ (-1 : ℤ) = -1 := by norm_num
+  have r1 := hR ha; have r2 := hR hb; have r4 := hR hp₁; have r5 := hR hq₁
+  push_cast at r1 r2 r4 r5
+  have hA : (j₁ : ℝ) ^ 2 - ((j₂ : ℝ) - j₃) ^ 2 =
+      ((j₁ : ℝ) + j₂ - j₃) * ((j₁ : ℝ) - j₂ + j₃) := by ring
+  have hM : (j₁ : ℝ) ^ 2 - (m₁ : ℝ) ^ 2 = ((j₁ : ℝ) - m₁) * ((j₁ : ℝ) + m₁) := by ring
+  rcases a with _ | a
+  · rw [hA, show (j₁ : ℝ) + j₂ - j₃ = 0 by push_cast at r1; linarith,
+      symmetricRacahSum_eq_zero_of_forall_neg (fun s => by
+        by_contra! H; obtain ⟨h1, h2, h3, h4, h5, h6⟩ := H; push_cast at ha hq₂ hp₃; linarith)]
+    simp
+  rcases b with _ | b
+  · rw [hA, show (j₁ : ℝ) - j₂ + j₃ = 0 by push_cast at r2; linarith,
+      symmetricRacahSum_eq_zero_of_forall_neg (fun s => by
+        by_contra! H; obtain ⟨h1, h2, h3, h4, h5, h6⟩ := H; push_cast at hb hq₂ hp₃; linarith)]
+    simp
+  rcases p₁ with _ | p
+  · rw [hM, show (j₁ : ℝ) - m₁ = 0 by push_cast at r4; linarith,
+      symmetricRacahSum_eq_zero_of_forall_neg (fun s => by
+        by_contra! H; obtain ⟨h1, h2, h3, h4, h5, h6⟩ := H; push_cast at hp₁ hq₂ hp₃; linarith)]
+    simp
+  rcases q₁ with _ | q
+  · rw [hM, show (j₁ : ℝ) + m₁ = 0 by push_cast at r5; linarith,
+      symmetricRacahSum_eq_zero_of_forall_neg (fun s => by
+        by_contra! H; obtain ⟨h1, h2, h3, h4, h5, h6⟩ := H; push_cast at hq₁ hq₂ hp₃; linarith)]
+    simp
+  have hR1 : IsAdmissible3j (j₁ - 1) j₂ j₃ m₁ m₂ m₃ :=
+    ⟨⟨⟨a, by push_cast at ha; linarith⟩, ⟨b, by push_cast at hb; linarith⟩,
+      ⟨c + 1, by push_cast; linarith⟩⟩,
+      ⟨⟨p, by push_cast at hp₁; linarith⟩, ⟨q, by push_cast at hq₁; linarith⟩⟩,
+      ⟨⟨p₂, hp₂⟩, ⟨q₂, hq₂⟩⟩, ⟨⟨p₃, hp₃⟩, ⟨q₃, hq₃⟩⟩, hm⟩
+  rw [wigner3j_eq_signPow_mul_racahPrefactor hR1,
+    show j₁ - 1 - j₂ - m₃ = j₁ - j₂ - m₃ + ((-1 : ℤ) : ℚ) by push_cast; ring,
+    signPow_add_intCast, hm1, ← hσ,
+    show symmetricRacahSum (j₁ - 1 + j₂ - j₃) (j₁ - 1 - m₁) (j₂ + m₂) 0 (j₂ - j₃ - m₁)
+        (j₁ - 1 - j₃ + m₂) =
+      symmetricRacahSum (j₁ + j₂ - j₃ - 1) (j₁ - m₁ - 1) (j₂ + m₂) 0 (j₂ - j₃ - m₁)
+        (j₁ - j₃ + m₂ - 1) by congr 1 <;> ring,
+    hA, hM, show ((j₂ : ℝ) + j₃ + 1) ^ 2 - (j₁ : ℝ) ^ 2 =
+      (-(j₁ : ℝ) + j₂ + j₃ + 1) * ((j₁ : ℝ) + j₂ + j₃ + 1) by ring]
+  have hQ := sqrt_mul_racahPrefactor_lower_j₁ (m₂ := m₂) (m₃ := m₃) ha hb hc hp₁ hq₁
+  rw [show ((j₁ + 1 : ℚ) : ℝ) = (j₁ : ℝ) + 1 by push_cast; ring]
+  linear_combination (-(σ * ((j₁ : ℝ) + 1) *
+    symmetricRacahSum (j₁ + j₂ - j₃ - 1) (j₁ - m₁ - 1) (j₂ + m₂) 0 (j₂ - j₃ - m₁)
+        (j₁ - j₃ + m₂ - 1))) * hQ
+
+/-- The square-root factors of the second term of 34.3.15 combine with the factorial product of
+the symbol with `j₁ + 1` into that of the symbol with `j₁`. -/
+private lemma sqrt_mul_racahPrefactor_raise_j₁ {j₁ j₂ j₃ m₁ m₂ m₃ : ℚ} {a b c p₁ q₁ : ℕ}
+    (ha : j₁ + j₂ - j₃ = a) (hb : j₁ - j₂ + j₃ = b) (hc : -j₁ + j₂ + j₃ = ((c + 1 : ℕ) : ℚ))
+    (hp₁ : j₁ - m₁ = p₁) (hq₁ : j₁ + m₁ = q₁) :
+    Real.sqrt (((j₁ : ℝ) + j₂ - j₃ + 1) * ((j₁ : ℝ) - j₂ + j₃ + 1)) *
+        Real.sqrt ((-(j₁ : ℝ) + j₂ + j₃) * ((j₁ : ℝ) + j₂ + j₃ + 2)) *
+        Real.sqrt (((j₁ : ℝ) - m₁ + 1) * ((j₁ : ℝ) + m₁ + 1)) *
+        Real.sqrt (racahPrefactor (j₁ + 1) j₂ j₃ m₁ m₂ m₃) =
+      Real.sqrt (racahPrefactor j₁ j₂ j₃ m₁ m₂ m₃) *
+        (((j₁ : ℝ) + j₂ - j₃ + 1) * ((j₁ : ℝ) - j₂ + j₃ + 1) *
+          (((j₁ : ℝ) - m₁ + 1) * ((j₁ : ℝ) + m₁ + 1))) := by
+  have hR : ∀ {x : ℚ} {n : ℕ}, x = n → (x : ℝ) = n := fun h => by rw [h]; simp
+  have r1 := hR ha; have r2 := hR hb; have r3 := hR hc; have r4 := hR hp₁; have r5 := hR hq₁
+  push_cast at r1 r2 r3 r4 r5
+  have ha0 : (0 : ℝ) ≤ a := Nat.cast_nonneg a
+  have hb0 : (0 : ℝ) ≤ b := Nat.cast_nonneg b
+  have hp0 : (0 : ℝ) ≤ p₁ := Nat.cast_nonneg p₁
+  have hq0 : (0 : ℝ) ≤ q₁ := Nat.cast_nonneg q₁
+  have hX : (0 : ℝ) ≤ ((j₁ : ℝ) + j₂ - j₃ + 1) * ((j₁ : ℝ) - j₂ + j₃ + 1) *
+      (((j₁ : ℝ) - m₁ + 1) * ((j₁ : ℝ) + m₁ + 1)) :=
+    mul_nonneg (mul_nonneg (by linarith) (by linarith))
+      (mul_nonneg (by linarith) (by linarith))
+  rw [show Real.sqrt (racahPrefactor j₁ j₂ j₃ m₁ m₂ m₃) *
+      (((j₁ : ℝ) + j₂ - j₃ + 1) * ((j₁ : ℝ) - j₂ + j₃ + 1) *
+        (((j₁ : ℝ) - m₁ + 1) * ((j₁ : ℝ) + m₁ + 1))) =
+      Real.sqrt (racahPrefactor j₁ j₂ j₃ m₁ m₂ m₃ *
+        (((j₁ : ℝ) + j₂ - j₃ + 1) * ((j₁ : ℝ) - j₂ + j₃ + 1) *
+          (((j₁ : ℝ) - m₁ + 1) * ((j₁ : ℝ) + m₁ + 1))) ^ 2) by
+    rw [Real.sqrt_mul (racahPrefactor_nonneg ..), Real.sqrt_sq hX]]
+  rw [show (j₁ : ℝ) + j₂ - j₃ + 1 = (a : ℝ) + 1 by linarith,
+    show (j₁ : ℝ) - j₂ + j₃ + 1 = (b : ℝ) + 1 by linarith,
+    show -(j₁ : ℝ) + j₂ + j₃ = (c : ℝ) + 1 by linarith,
+    show (j₁ : ℝ) + j₂ + j₃ + 2 = (a : ℝ) + b + c + 3 by linarith,
+    show (j₁ : ℝ) - m₁ + 1 = (p₁ : ℝ) + 1 by linarith,
+    show (j₁ : ℝ) + m₁ + 1 = (q₁ : ℝ) + 1 by linarith,
+    ← Real.sqrt_mul (by positivity : (0 : ℝ) ≤ ((a : ℝ) + 1) * ((b : ℝ) + 1)),
+    ← Real.sqrt_mul (by positivity : (0 : ℝ) ≤ ((a : ℝ) + 1) * ((b : ℝ) + 1) *
+      (((c : ℝ) + 1) * ((a : ℝ) + b + c + 3))),
+    ← Real.sqrt_mul (by positivity : (0 : ℝ) ≤ ((a : ℝ) + 1) * ((b : ℝ) + 1) *
+      (((c : ℝ) + 1) * ((a : ℝ) + b + c + 3)) * (((p₁ : ℝ) + 1) * ((q₁ : ℝ) + 1)))]
+  congr 1
+  rw [racahPrefactor, racahPrefactor,
+    ratFactorial_of_eq (n := a + 1) (show j₁ + 1 + j₂ - j₃ = ((a + 1 : ℕ) : ℚ) by
+      push_cast; linarith),
+    ratFactorial_of_eq (n := b + 1) (show j₁ + 1 - j₂ + j₃ = ((b + 1 : ℕ) : ℚ) by
+      push_cast; linarith),
+    ratFactorial_of_eq (n := c)
+        (show -(j₁ + 1) + j₂ + j₃ = (c : ℚ) by push_cast at hc; linarith),
+    ratFactorial_of_eq (n := a + b + c + 3) (show j₁ + 1 + j₂ + j₃ + 1 =
+      ((a + b + c + 3 : ℕ) : ℚ) by push_cast at hc ⊢; linarith),
+    ratFactorial_of_eq (n := q₁ + 1)
+        (show j₁ + 1 + m₁ = ((q₁ + 1 : ℕ) : ℚ) by push_cast; linarith),
+    ratFactorial_of_eq (n := p₁ + 1)
+        (show j₁ + 1 - m₁ = ((p₁ + 1 : ℕ) : ℚ) by push_cast; linarith),
+    ratFactorial_of_eq (n := a + b + c + 2)
+        (show j₁ + j₂ + j₃ + 1 = ((a + b + c + 2 : ℕ) : ℚ) by
+      push_cast at hc ⊢; linarith),
+    ha, hb, hc, hq₁, hp₁]
+  simp only [ratFactorial_natCast, Nat.factorial_succ]
+  push_cast
+  field_simp
+  ring
+
+/-- The second term on the right of 34.3.15 in Racah's symmetric form. -/
+private lemma mul_wigner3j_raise_j₁ {j₁ j₂ j₃ m₁ m₂ m₃ : ℚ}
+    (hL : IsAdmissible3j j₁ j₂ j₃ m₁ m₂ m₃) :
+    (j₁ : ℝ) * Real.sqrt ((j₁ + 1) ^ 2 - (j₂ - j₃) ^ 2) *
+      Real.sqrt ((j₂ + j₃ + 1) ^ 2 - (j₁ + 1) ^ 2) * Real.sqrt ((j₁ + 1) ^ 2 - m₁ ^ 2) *
+      wigner3j (j₁ + 1) j₂ j₃ m₁ m₂ m₃ =
+      -(signPow (j₁ - j₂ - m₃) * Real.sqrt (racahPrefactor j₁ j₂ j₃ m₁ m₂ m₃)) *
+        ((j₁ : ℝ) * (((j₁ : ℝ) + j₂ - j₃ + 1) * ((j₁ : ℝ) - j₂ + j₃ + 1) *
+          (((j₁ : ℝ) - m₁ + 1) * ((j₁ : ℝ) + m₁ + 1)))) *
+        symmetricRacahSum (j₁ + j₂ - j₃ + 1) (j₁ - m₁ + 1) (j₂ + m₂) 0 (j₂ - j₃ - m₁)
+          (j₁ - j₃ + m₂ + 1) := by
+  obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩⟩, ⟨⟨p₁, hp₁⟩, ⟨q₁, hq₁⟩⟩, ⟨⟨p₂, hp₂⟩, ⟨q₂, hq₂⟩⟩,
+    ⟨⟨p₃, hp₃⟩, ⟨q₃, hq₃⟩⟩, hm⟩ := hL
+  set σ : ℝ := signPow (j₁ - j₂ - m₃) with hσ
+  have hR : ∀ {x : ℚ} {n : ℕ}, x = n → (x : ℝ) = n := fun h => by rw [h]; simp
+  have r3 := hR hc
+  push_cast at r3
+  have hA : ((j₁ : ℝ) + 1) ^ 2 - ((j₂ : ℝ) - j₃) ^ 2 =
+      ((j₁ : ℝ) + j₂ - j₃ + 1) * ((j₁ : ℝ) - j₂ + j₃ + 1) := by ring
+  have hC : ((j₂ : ℝ) + j₃ + 1) ^ 2 - ((j₁ : ℝ) + 1) ^ 2 =
+      (-(j₁ : ℝ) + j₂ + j₃) * ((j₁ : ℝ) + j₂ + j₃ + 2) := by ring
+  have hM : ((j₁ : ℝ) + 1) ^ 2 - (m₁ : ℝ) ^ 2 =
+      ((j₁ : ℝ) - m₁ + 1) * ((j₁ : ℝ) + m₁ + 1) := by ring
+  rcases c with _ | c
+  · rw [hC, show -(j₁ : ℝ) + j₂ + j₃ = 0 by push_cast at r3; linarith,
+      symmetricRacahSum_eq_zero_of_forall_neg (fun s => by
+        by_contra! H; obtain ⟨h1, h2, h3, h4, h5, h6⟩ := H; push_cast at hc hq₂ hp₂; linarith)]
+    simp
+  push_cast at r3
+  have hR1 : IsAdmissible3j (j₁ + 1) j₂ j₃ m₁ m₂ m₃ :=
+    ⟨⟨⟨a + 1, by push_cast; linarith⟩, ⟨b + 1, by push_cast; linarith⟩,
+      ⟨c, by push_cast at hc; linarith⟩⟩,
+      ⟨⟨p₁ + 1, by push_cast; linarith⟩, ⟨q₁ + 1, by push_cast; linarith⟩⟩,
+      ⟨⟨p₂, hp₂⟩, ⟨q₂, hq₂⟩⟩, ⟨⟨p₃, hp₃⟩, ⟨q₃, hq₃⟩⟩, hm⟩
+  rw [wigner3j_eq_signPow_mul_racahPrefactor hR1,
+    show j₁ + 1 - j₂ - m₃ = j₁ - j₂ - m₃ + ((1 : ℤ) : ℚ) by push_cast; ring,
+    signPow_add_intCast, zpow_one, ← hσ,
+    show symmetricRacahSum (j₁ + 1 + j₂ - j₃) (j₁ + 1 - m₁) (j₂ + m₂) 0 (j₂ - j₃ - m₁)
+        (j₁ + 1 - j₃ + m₂) =
+      symmetricRacahSum (j₁ + j₂ - j₃ + 1) (j₁ - m₁ + 1) (j₂ + m₂) 0 (j₂ - j₃ - m₁)
+        (j₁ - j₃ + m₂ + 1) by congr 1 <;> ring, hA, hC, hM]
+  have hQ := sqrt_mul_racahPrefactor_raise_j₁ (m₂ := m₂) (m₃ := m₃) ha hb hc hp₁ hq₁
+  linear_combination (-(σ * (j₁ : ℝ) *
+    symmetricRacahSum (j₁ + j₂ - j₃ + 1) (j₁ - m₁ + 1) (j₂ + m₂) 0 (j₂ - j₃ - m₁)
+        (j₁ - j₃ + m₂ + 1))) * hQ
+
 /-- DLMF 34.3.15. Stated for all arguments (stronger than DLMF). -/
 @[dlmf 34.3.E15]
 theorem wigner3j_recursion_j (j₁ j₂ j₃ m₁ m₂ m₃ : ℚ) :
@@ -646,252 +984,20 @@ theorem wigner3j_recursion_j (j₁ j₂ j₃ m₁ m₂ m₃ : ℚ) :
         (j₁ : ℝ) * Real.sqrt ((j₁ + 1) ^ 2 - (j₂ - j₃) ^ 2) *
           Real.sqrt ((j₂ + j₃ + 1) ^ 2 - (j₁ + 1) ^ 2) * Real.sqrt ((j₁ + 1) ^ 2 - m₁ ^ 2) *
           wigner3j (j₁ + 1) j₂ j₃ m₁ m₂ m₃ := by
-  have hR : ∀ {x : ℚ} {n : ℕ}, x = n → (x : ℝ) = n := fun h => by rw [h]; simp
   by_cases hL : IsAdmissible3j j₁ j₂ j₃ m₁ m₂ m₃
   swap
-  · have t1 : ((j₁ + 1 : ℚ) : ℝ) * Real.sqrt (j₁ ^ 2 - (j₂ - j₃) ^ 2) *
-          Real.sqrt ((j₂ + j₃ + 1) ^ 2 - j₁ ^ 2) * Real.sqrt (j₁ ^ 2 - m₁ ^ 2) *
-          wigner3j (j₁ - 1) j₂ j₃ m₁ m₂ m₃ = 0 := by
-      by_cases h1 : IsAdmissible3j (j₁ - 1) j₂ j₃ m₁ m₂ m₃
-      · obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩⟩, ⟨⟨p, hp⟩, ⟨q, hq⟩⟩, p2, p3, hs⟩ := h1
-        rcases c with _ | c
-        · rw [show ((j₂ : ℝ) + j₃ + 1) ^ 2 - (j₁ : ℝ) ^ 2 = 0 by
-            have := hR hc; push_cast at this
-            rw [show ((j₂ : ℝ) + j₃ + 1) ^ 2 - (j₁ : ℝ) ^ 2 =
-              (-(j₁ : ℝ) + j₂ + j₃ + 1) * (j₁ + j₂ + j₃ + 1) by ring]
-            rw [show -(j₁ : ℝ) + j₂ + j₃ + 1 = 0 by linarith]; ring]
-          simp
-        exfalso
-        exact hL ⟨⟨⟨a + 1, by push_cast; linarith⟩, ⟨b + 1, by push_cast; linarith⟩,
-          ⟨c, by push_cast at hc ⊢; linarith⟩⟩,
-          ⟨⟨p + 1, by push_cast; linarith⟩, ⟨q + 1, by push_cast; linarith⟩⟩, p2, p3, hs⟩
-      · rw [wigner3j_of_not h1, mul_zero]
-    have t2 : (j₁ : ℝ) * Real.sqrt ((j₁ + 1) ^ 2 - (j₂ - j₃) ^ 2) *
-          Real.sqrt ((j₂ + j₃ + 1) ^ 2 - (j₁ + 1) ^ 2) * Real.sqrt ((j₁ + 1) ^ 2 - m₁ ^ 2) *
-          wigner3j (j₁ + 1) j₂ j₃ m₁ m₂ m₃ = 0 := by
-      by_cases h1 : IsAdmissible3j (j₁ + 1) j₂ j₃ m₁ m₂ m₃
-      · obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩⟩, ⟨⟨p, hp⟩, ⟨q, hq⟩⟩, p2, p3, hs⟩ := h1
-        have hA : ((j₁ : ℝ) + 1) ^ 2 - ((j₂ : ℝ) - j₃) ^ 2 =
-            ((j₁ : ℝ) + 1 + j₂ - j₃) * ((j₁ : ℝ) + 1 - j₂ + j₃) := by ring
-        have hM : ((j₁ : ℝ) + 1) ^ 2 - (m₁ : ℝ) ^ 2 =
-            ((j₁ : ℝ) + 1 - m₁) * ((j₁ : ℝ) + 1 + m₁) := by ring
-        have h1 := hR ha; have h2 := hR hb; have h3 := hR hp; have h4 := hR hq
-        push_cast at h1 h2 h3 h4
-        rcases a with _ | a
-        · rw [hA, show (j₁ : ℝ) + 1 + j₂ - j₃ = 0 by push_cast at h1; linarith]; simp
-        rcases b with _ | b
-        · rw [hA, show (j₁ : ℝ) + 1 - j₂ + j₃ = 0 by push_cast at h2; linarith]; simp
-        rcases p with _ | p
-        · rw [hM, show (j₁ : ℝ) + 1 - m₁ = 0 by push_cast at h3; linarith]; simp
-        rcases q with _ | q
-        · rw [hM, show (j₁ : ℝ) + 1 + m₁ = 0 by push_cast at h4; linarith]; simp
-        exfalso
-        exact hL ⟨⟨⟨a, by push_cast at ha; linarith⟩, ⟨b, by push_cast at hb; linarith⟩,
-          ⟨c + 1, by push_cast; linarith⟩⟩,
-          ⟨⟨p, by push_cast at hp; linarith⟩, ⟨q, by push_cast at hq; linarith⟩⟩, p2, p3, hs⟩
-      · rw [wigner3j_of_not h1, mul_zero]
-    rw [wigner3j_of_not hL, t1, t2]; ring
-  obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩⟩, ⟨⟨p₁, hp₁⟩, ⟨q₁, hq₁⟩⟩, ⟨⟨p₂, hp₂⟩, ⟨q₂, hq₂⟩⟩,
-    ⟨⟨p₃, hp₃⟩, ⟨q₃, hq₃⟩⟩, hm⟩ := id hL
-  set PL : ℝ := ratFactorial (j₁ + j₂ - j₃) * ratFactorial (j₁ - j₂ + j₃) *
-      ratFactorial (-j₁ + j₂ + j₃) /
-          ratFactorial (j₁ + j₂ + j₃ + 1) *
-              (ratFactorial (j₁ + m₁) * ratFactorial (j₁ - m₁) * ratFactorial (j₂ + m₂) *
-          ratFactorial (j₂ - m₂) * ratFactorial (j₃ + m₃) * ratFactorial (j₃ - m₃)) with hPL
-  have hPL0 : 0 ≤ PL := by rw [hPL]; wigner_cast_nonneg
-  set σ : ℝ := signPow (j₁ - j₂ - m₃) with hσ
-  have hm1 : (-1 : ℝ) ^ (-1 : ℤ) = -1 := by norm_num
-  have r1 := hR ha; have r2 := hR hb; have r3 := hR hc; have r4 := hR hp₁; have r5 := hR hq₁
-  push_cast at r1 r2 r3 r4 r5
-  have eM : ((j₁ + 1 : ℚ) : ℝ) * Real.sqrt (j₁ ^ 2 - (j₂ - j₃) ^ 2) *
-      Real.sqrt ((j₂ + j₃ + 1) ^ 2 - j₁ ^ 2) * Real.sqrt (j₁ ^ 2 - m₁ ^ 2) *
-      wigner3j (j₁ - 1) j₂ j₃ m₁ m₂ m₃ =
-      -(σ * Real.sqrt PL) * (((j₁ : ℝ) + 1) * ((-(j₁ : ℝ) + j₂ + j₃ + 1) *
-        ((j₁ : ℝ) + j₂ + j₃ + 1))) *
-        symmetricRacahSum (j₁ + j₂ - j₃ - 1) (j₁ - m₁ - 1) (j₂ + m₂) 0 (j₂ - j₃ - m₁)
-          (j₁ - j₃ + m₂ - 1) := by
-    have hA : (j₁ : ℝ) ^ 2 - ((j₂ : ℝ) - j₃) ^ 2 =
-        ((j₁ : ℝ) + j₂ - j₃) * ((j₁ : ℝ) - j₂ + j₃) := by ring
-    have hM : (j₁ : ℝ) ^ 2 - (m₁ : ℝ) ^ 2 = ((j₁ : ℝ) - m₁) * ((j₁ : ℝ) + m₁) := by ring
-    rcases a with _ | a
-    · rw [hA, show (j₁ : ℝ) + j₂ - j₃ = 0 by push_cast at r1; linarith,
-        symmetricRacahSum_eq_zero_of_forall_neg (fun s => by
-          by_contra! H; obtain ⟨h1, h2, h3, h4, h5, h6⟩ := H; push_cast at ha hq₂ hp₃; linarith)]
-      simp
-    rcases b with _ | b
-    · rw [hA, show (j₁ : ℝ) - j₂ + j₃ = 0 by push_cast at r2; linarith,
-        symmetricRacahSum_eq_zero_of_forall_neg (fun s => by
-          by_contra! H; obtain ⟨h1, h2, h3, h4, h5, h6⟩ := H; push_cast at hb hq₂ hp₃; linarith)]
-      simp
-    rcases p₁ with _ | p
-    · rw [hM, show (j₁ : ℝ) - m₁ = 0 by push_cast at r4; linarith,
-        symmetricRacahSum_eq_zero_of_forall_neg (fun s => by
-          by_contra! H; obtain ⟨h1, h2, h3, h4, h5, h6⟩ := H; push_cast at hp₁ hq₂ hp₃; linarith)]
-      simp
-    rcases q₁ with _ | q
-    · rw [hM, show (j₁ : ℝ) + m₁ = 0 by push_cast at r5; linarith,
-        symmetricRacahSum_eq_zero_of_forall_neg (fun s => by
-          by_contra! H; obtain ⟨h1, h2, h3, h4, h5, h6⟩ := H; push_cast at hq₁ hq₂ hp₃; linarith)]
-      simp
-    push_cast at r1 r2 r4 r5
-    have hR1 : IsAdmissible3j (j₁ - 1) j₂ j₃ m₁ m₂ m₃ :=
-      ⟨⟨⟨a, by push_cast at ha; linarith⟩, ⟨b, by push_cast at hb; linarith⟩,
-        ⟨c + 1, by push_cast; linarith⟩⟩,
-        ⟨⟨p, by push_cast at hp₁; linarith⟩, ⟨q, by push_cast at hq₁; linarith⟩⟩,
-        ⟨⟨p₂, hp₂⟩, ⟨q₂, hq₂⟩⟩, ⟨⟨p₃, hp₃⟩, ⟨q₃, hq₃⟩⟩, hm⟩
-    rw [wigner3j_eq_sqrt_mul_symmetricRacahSum hR1,
-      show j₁ - 1 - j₂ - m₃ = j₁ - j₂ - m₃ + ((-1 : ℤ) : ℚ) by push_cast; ring,
-      signPow_add_intCast, hm1, ← hσ,
-      show symmetricRacahSum (j₁ - 1 + j₂ - j₃) (j₁ - 1 - m₁) (j₂ + m₂) 0 (j₂ - j₃ - m₁)
-          (j₁ - 1 - j₃ + m₂) =
-        symmetricRacahSum (j₁ + j₂ - j₃ - 1) (j₁ - m₁ - 1) (j₂ + m₂) 0 (j₂ - j₃ - m₁)
-          (j₁ - j₃ + m₂ - 1) by congr 1 <;> ring,
-      hA, hM, show ((j₂ : ℝ) + j₃ + 1) ^ 2 - (j₁ : ℝ) ^ 2 =
-        (-(j₁ : ℝ) + j₂ + j₃ + 1) * ((j₁ : ℝ) + j₂ + j₃ + 1) by ring]
-    have hc0 : (0 : ℝ) ≤ c := Nat.cast_nonneg c
-    have ha0 : (0 : ℝ) ≤ a := Nat.cast_nonneg a
-    have hb0 : (0 : ℝ) ≤ b := Nat.cast_nonneg b
-    have hX : (0 : ℝ) ≤ (-(j₁ : ℝ) + j₂ + j₃ + 1) * ((j₁ : ℝ) + j₂ + j₃ + 1) :=
-      mul_nonneg (by linarith) (by linarith)
-    have hQ : Real.sqrt (((j₁ : ℝ) + j₂ - j₃) * ((j₁ : ℝ) - j₂ + j₃)) *
-        Real.sqrt ((-(j₁ : ℝ) + j₂ + j₃ + 1) * ((j₁ : ℝ) + j₂ + j₃ + 1)) *
-        Real.sqrt (((j₁ : ℝ) - m₁) * ((j₁ : ℝ) + m₁)) *
-        Real.sqrt (ratFactorial (j₁ - 1 + j₂ - j₃) * ratFactorial (j₁ - 1 - j₂ + j₃) *
-          ratFactorial (-(j₁ - 1) + j₂ + j₃) / ratFactorial (j₁ - 1 + j₂ + j₃ + 1) *
-          (ratFactorial (j₁ - 1 + m₁) * ratFactorial (j₁ - 1 - m₁) * ratFactorial (j₂ + m₂) *
-            ratFactorial (j₂ - m₂) * ratFactorial (j₃ + m₃) * ratFactorial (j₃ - m₃))) =
-        Real.sqrt PL * ((-(j₁ : ℝ) + j₂ + j₃ + 1) * ((j₁ : ℝ) + j₂ + j₃ + 1)) := by
-      rw [show Real.sqrt PL * ((-(j₁ : ℝ) + j₂ + j₃ + 1) * ((j₁ : ℝ) + j₂ + j₃ + 1)) =
-          Real.sqrt (PL * ((-(j₁ : ℝ) + j₂ + j₃ + 1) * ((j₁ : ℝ) + j₂ + j₃ + 1)) ^ 2) by
-        rw [Real.sqrt_mul hPL0, Real.sqrt_sq hX]]
-      rw [show (j₁ : ℝ) + j₂ - j₃ = (a : ℝ) + 1 by linarith,
-        show (j₁ : ℝ) - j₂ + j₃ = (b : ℝ) + 1 by linarith,
-        show -(j₁ : ℝ) + j₂ + j₃ + 1 = (c : ℝ) + 1 by linarith,
-        show (j₁ : ℝ) + j₂ + j₃ + 1 = (a : ℝ) + b + c + 3 by linarith,
-        show (j₁ : ℝ) - m₁ = (p : ℝ) + 1 by linarith,
-        show (j₁ : ℝ) + m₁ = (q : ℝ) + 1 by linarith,
-        ← Real.sqrt_mul (by positivity : (0 : ℝ) ≤ ((a : ℝ) + 1) * ((b : ℝ) + 1)),
-        ← Real.sqrt_mul (by positivity : (0 : ℝ) ≤ ((a : ℝ) + 1) * ((b : ℝ) + 1) *
-          (((c : ℝ) + 1) * ((a : ℝ) + b + c + 3))),
-        ← Real.sqrt_mul (by positivity : (0 : ℝ) ≤ ((a : ℝ) + 1) * ((b : ℝ) + 1) *
-          (((c : ℝ) + 1) * ((a : ℝ) + b + c + 3)) * (((p : ℝ) + 1) * ((q : ℝ) + 1)))]
-      congr 1
-      rw [hPL,
-        ratFactorial_of_eq (n := a) (show j₁ - 1 + j₂ - j₃ = (a : ℚ) by push_cast at ha; linarith),
-        ratFactorial_of_eq (n := b) (show j₁ - 1 - j₂ + j₃ = (b : ℚ) by push_cast at hb; linarith),
-        ratFactorial_of_eq (n := c + 1) (show -(j₁ - 1) + j₂ + j₃ = ((c + 1 : ℕ) : ℚ) by
-          push_cast; linarith),
-        ratFactorial_of_eq (n := a + b + c + 2)
-            (show j₁ - 1 + j₂ + j₃ + 1 = ((a + b + c + 2 : ℕ) : ℚ) by
-          push_cast at ha hb ⊢; linarith),
-        ratFactorial_of_eq (n := q) (show j₁ - 1 + m₁ = (q : ℚ) by push_cast at hq₁; linarith),
-        ratFactorial_of_eq (n := p) (show j₁ - 1 - m₁ = (p : ℚ) by push_cast at hp₁; linarith),
-        ratFactorial_of_eq (n := a + b + c + 3)
-            (show j₁ + j₂ + j₃ + 1 = ((a + b + c + 3 : ℕ) : ℚ) by
-          push_cast at ha hb ⊢; linarith),
-        ha, hb, hc, hq₁, hp₁]
-      simp only [ratFactorial_natCast, Nat.factorial_succ]
-      push_cast
-      field_simp
-      ring
-    rw [show ((j₁ + 1 : ℚ) : ℝ) = (j₁ : ℝ) + 1 by push_cast; ring]
-    linear_combination (-(σ * ((j₁ : ℝ) + 1) *
-      symmetricRacahSum (j₁ + j₂ - j₃ - 1) (j₁ - m₁ - 1) (j₂ + m₂) 0 (j₂ - j₃ - m₁)
-          (j₁ - j₃ + m₂ - 1))) * hQ
-  have eP : (j₁ : ℝ) * Real.sqrt ((j₁ + 1) ^ 2 - (j₂ - j₃) ^ 2) *
-      Real.sqrt ((j₂ + j₃ + 1) ^ 2 - (j₁ + 1) ^ 2) * Real.sqrt ((j₁ + 1) ^ 2 - m₁ ^ 2) *
-      wigner3j (j₁ + 1) j₂ j₃ m₁ m₂ m₃ =
-      -(σ * Real.sqrt PL) * ((j₁ : ℝ) * (((j₁ : ℝ) + j₂ - j₃ + 1) * ((j₁ : ℝ) - j₂ + j₃ + 1) *
-        (((j₁ : ℝ) - m₁ + 1) * ((j₁ : ℝ) + m₁ + 1)))) *
-        symmetricRacahSum (j₁ + j₂ - j₃ + 1) (j₁ - m₁ + 1) (j₂ + m₂) 0 (j₂ - j₃ - m₁)
-          (j₁ - j₃ + m₂ + 1) := by
-    have hA : ((j₁ : ℝ) + 1) ^ 2 - ((j₂ : ℝ) - j₃) ^ 2 =
-        ((j₁ : ℝ) + j₂ - j₃ + 1) * ((j₁ : ℝ) - j₂ + j₃ + 1) := by ring
-    have hC : ((j₂ : ℝ) + j₃ + 1) ^ 2 - ((j₁ : ℝ) + 1) ^ 2 =
-        (-(j₁ : ℝ) + j₂ + j₃) * ((j₁ : ℝ) + j₂ + j₃ + 2) := by ring
-    have hM : ((j₁ : ℝ) + 1) ^ 2 - (m₁ : ℝ) ^ 2 =
-        ((j₁ : ℝ) - m₁ + 1) * ((j₁ : ℝ) + m₁ + 1) := by ring
-    rcases c with _ | c
-    · rw [hC, show -(j₁ : ℝ) + j₂ + j₃ = 0 by push_cast at r3; linarith,
-        symmetricRacahSum_eq_zero_of_forall_neg (fun s => by
-          by_contra! H; obtain ⟨h1, h2, h3, h4, h5, h6⟩ := H; push_cast at hc hq₂ hp₂; linarith)]
-      simp
-    push_cast at r3
-    have hR1 : IsAdmissible3j (j₁ + 1) j₂ j₃ m₁ m₂ m₃ :=
-      ⟨⟨⟨a + 1, by push_cast; linarith⟩, ⟨b + 1, by push_cast; linarith⟩,
-        ⟨c, by push_cast at hc; linarith⟩⟩,
-        ⟨⟨p₁ + 1, by push_cast; linarith⟩, ⟨q₁ + 1, by push_cast; linarith⟩⟩,
-        ⟨⟨p₂, hp₂⟩, ⟨q₂, hq₂⟩⟩, ⟨⟨p₃, hp₃⟩, ⟨q₃, hq₃⟩⟩, hm⟩
-    rw [wigner3j_eq_sqrt_mul_symmetricRacahSum hR1,
-      show j₁ + 1 - j₂ - m₃ = j₁ - j₂ - m₃ + ((1 : ℤ) : ℚ) by push_cast; ring,
-      signPow_add_intCast, zpow_one, ← hσ,
-      show symmetricRacahSum (j₁ + 1 + j₂ - j₃) (j₁ + 1 - m₁) (j₂ + m₂) 0 (j₂ - j₃ - m₁)
-          (j₁ + 1 - j₃ + m₂) =
-        symmetricRacahSum (j₁ + j₂ - j₃ + 1) (j₁ - m₁ + 1) (j₂ + m₂) 0 (j₂ - j₃ - m₁)
-          (j₁ - j₃ + m₂ + 1) by congr 1 <;> ring, hA, hC, hM]
-    have ha0 : (0 : ℝ) ≤ a := Nat.cast_nonneg a
-    have hb0 : (0 : ℝ) ≤ b := Nat.cast_nonneg b
-    have hp0 : (0 : ℝ) ≤ p₁ := Nat.cast_nonneg p₁
-    have hq0 : (0 : ℝ) ≤ q₁ := Nat.cast_nonneg q₁
-    have hX : (0 : ℝ) ≤ ((j₁ : ℝ) + j₂ - j₃ + 1) * ((j₁ : ℝ) - j₂ + j₃ + 1) *
-        (((j₁ : ℝ) - m₁ + 1) * ((j₁ : ℝ) + m₁ + 1)) :=
-      mul_nonneg (mul_nonneg (by linarith) (by linarith))
-        (mul_nonneg (by linarith) (by linarith))
-    have hQ : Real.sqrt (((j₁ : ℝ) + j₂ - j₃ + 1) * ((j₁ : ℝ) - j₂ + j₃ + 1)) *
-        Real.sqrt ((-(j₁ : ℝ) + j₂ + j₃) * ((j₁ : ℝ) + j₂ + j₃ + 2)) *
-        Real.sqrt (((j₁ : ℝ) - m₁ + 1) * ((j₁ : ℝ) + m₁ + 1)) *
-        Real.sqrt (ratFactorial (j₁ + 1 + j₂ - j₃) * ratFactorial (j₁ + 1 - j₂ + j₃) *
-          ratFactorial (-(j₁ + 1) + j₂ + j₃) / ratFactorial (j₁ + 1 + j₂ + j₃ + 1) *
-          (ratFactorial (j₁ + 1 + m₁) * ratFactorial (j₁ + 1 - m₁) * ratFactorial (j₂ + m₂) *
-            ratFactorial (j₂ - m₂) * ratFactorial (j₃ + m₃) * ratFactorial (j₃ - m₃))) =
-        Real.sqrt PL * (((j₁ : ℝ) + j₂ - j₃ + 1) * ((j₁ : ℝ) - j₂ + j₃ + 1) *
-          (((j₁ : ℝ) - m₁ + 1) * ((j₁ : ℝ) + m₁ + 1))) := by
-      rw [show Real.sqrt PL * (((j₁ : ℝ) + j₂ - j₃ + 1) * ((j₁ : ℝ) - j₂ + j₃ + 1) *
-          (((j₁ : ℝ) - m₁ + 1) * ((j₁ : ℝ) + m₁ + 1))) =
-          Real.sqrt (PL * (((j₁ : ℝ) + j₂ - j₃ + 1) * ((j₁ : ℝ) - j₂ + j₃ + 1) *
-            (((j₁ : ℝ) - m₁ + 1) * ((j₁ : ℝ) + m₁ + 1))) ^ 2) by
-        rw [Real.sqrt_mul hPL0, Real.sqrt_sq hX]]
-      rw [show (j₁ : ℝ) + j₂ - j₃ + 1 = (a : ℝ) + 1 by linarith,
-        show (j₁ : ℝ) - j₂ + j₃ + 1 = (b : ℝ) + 1 by linarith,
-        show -(j₁ : ℝ) + j₂ + j₃ = (c : ℝ) + 1 by linarith,
-        show (j₁ : ℝ) + j₂ + j₃ + 2 = (a : ℝ) + b + c + 3 by linarith,
-        show (j₁ : ℝ) - m₁ + 1 = (p₁ : ℝ) + 1 by linarith,
-        show (j₁ : ℝ) + m₁ + 1 = (q₁ : ℝ) + 1 by linarith,
-        ← Real.sqrt_mul (by positivity : (0 : ℝ) ≤ ((a : ℝ) + 1) * ((b : ℝ) + 1)),
-        ← Real.sqrt_mul (by positivity : (0 : ℝ) ≤ ((a : ℝ) + 1) * ((b : ℝ) + 1) *
-          (((c : ℝ) + 1) * ((a : ℝ) + b + c + 3))),
-        ← Real.sqrt_mul (by positivity : (0 : ℝ) ≤ ((a : ℝ) + 1) * ((b : ℝ) + 1) *
-          (((c : ℝ) + 1) * ((a : ℝ) + b + c + 3)) * (((p₁ : ℝ) + 1) * ((q₁ : ℝ) + 1)))]
-      congr 1
-      rw [hPL,
-        ratFactorial_of_eq (n := a + 1) (show j₁ + 1 + j₂ - j₃ = ((a + 1 : ℕ) : ℚ) by
-          push_cast; linarith),
-        ratFactorial_of_eq (n := b + 1) (show j₁ + 1 - j₂ + j₃ = ((b + 1 : ℕ) : ℚ) by
-          push_cast; linarith),
-        ratFactorial_of_eq (n := c)
-            (show -(j₁ + 1) + j₂ + j₃ = (c : ℚ) by push_cast at hc; linarith),
-        ratFactorial_of_eq (n := a + b + c + 3) (show j₁ + 1 + j₂ + j₃ + 1 =
-          ((a + b + c + 3 : ℕ) : ℚ) by push_cast at hc ⊢; linarith),
-        ratFactorial_of_eq (n := q₁ + 1)
-            (show j₁ + 1 + m₁ = ((q₁ + 1 : ℕ) : ℚ) by push_cast; linarith),
-        ratFactorial_of_eq (n := p₁ + 1)
-            (show j₁ + 1 - m₁ = ((p₁ + 1 : ℕ) : ℚ) by push_cast; linarith),
-        ratFactorial_of_eq (n := a + b + c + 2)
-            (show j₁ + j₂ + j₃ + 1 = ((a + b + c + 2 : ℕ) : ℚ) by
-          push_cast at hc ⊢; linarith),
-        ha, hb, hc, hq₁, hp₁]
-      simp only [ratFactorial_natCast, Nat.factorial_succ]
-      push_cast
-      field_simp
-      ring
-    linear_combination (-(σ * (j₁ : ℝ) *
-      symmetricRacahSum (j₁ + j₂ - j₃ + 1) (j₁ - m₁ + 1) (j₂ + m₂) 0 (j₂ - j₃ - m₁)
-          (j₁ - j₃ + m₂ + 1))) * hQ
+  · rw [wigner3j_of_not hL, mul_wigner3j_lower_j₁_of_not hL, mul_wigner3j_raise_j₁_of_not hL]
+    ring
+  obtain ⟨⟨⟨a, ha⟩, -, -⟩, ⟨⟨p₁, hp₁⟩, -⟩, ⟨⟨p₂, hp₂⟩, ⟨q₂, hq₂⟩⟩, ⟨⟨p₃, hp₃⟩, -⟩, hm⟩ :=
+    id hL
   have key := symmetricRacahSum_three_term_x₁_x₂_y₃ (x₁ := j₁ + j₂ - j₃) (x₂ := j₁ - m₁)
     (x₃ := j₂ + m₂) (y₂ := j₂ - j₃ - m₁) (y₃ := j₁ - j₃ + m₂) (n₁ := a) (n₂ := p₁)
     (n₃ := q₂) (k₂ := (q₂ : ℤ) - p₃) (k₃ := (a : ℤ) - p₂) (by simp [ha])
     (by simp [hp₁]) (by simp [hq₂]) (by push_cast; linarith) (by push_cast; linarith)
-  rw [eM, eP, wigner3j_eq_sqrt_mul_symmetricRacahSum hL, ← hPL, ← hσ]
+  rw [mul_wigner3j_lower_j₁ hL, mul_wigner3j_raise_j₁ hL,
+    wigner3j_eq_signPow_mul_racahPrefactor hL]
+  set σ : ℝ := signPow (j₁ - j₂ - m₃)
+  set PL := racahPrefactor j₁ j₂ j₃ m₁ m₂ m₃
   obtain rfl : m₃ = -m₁ - m₂ := by linarith
   push_cast at key ⊢
   linear_combination (σ * Real.sqrt PL / 2) * key

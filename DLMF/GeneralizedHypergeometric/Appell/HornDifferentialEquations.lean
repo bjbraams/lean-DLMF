@@ -131,7 +131,6 @@ private lemma appellThetaX_twice {f : ℂ → ℂ → ℂ} {x y : ℂ}
     hf.comp_of_eq (show AnalyticAt ℂ (fun z : ℂ => (z, y)) x from
       analyticAt_id.prod analyticAt_const) rfl
   unfold appellThetaX appellDx
-  change x * deriv (fun z => z * deriv (fun t => f t y) z) x = _
   have h := deriv_fun_mul differentiableAt_id hfx.deriv.differentiableAt
   dsimp only [id_eq] at h
   rw [h]
@@ -146,7 +145,6 @@ private lemma appellThetaY_twice {f : ℂ → ℂ → ℂ} {x y : ℂ}
   have hfy : AnalyticAt ℂ (f x) y :=
     hf.comp (analyticAt_const.prod analyticAt_id)
   unfold appellThetaY appellDy
-  change y * deriv (fun w => w * deriv (f x) w) y = _
   have h := deriv_fun_mul differentiableAt_id hfy.deriv.differentiableAt
   dsimp only [id_eq] at h
   rw [h]

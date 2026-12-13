@@ -538,7 +538,6 @@ theorem hermitePolynomialH_convolution (m n : ℕ) (x : ℝ) :
       push_cast
       ring
     apply (mul_left_cancel₀ hs.ne')
-    change (s * ∫ t, F t) = _
     rw [← hchange, ← hpow]
     field_simp
   have he := (hreduce m n).trans (hbase (m + n))

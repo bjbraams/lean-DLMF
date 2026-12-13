@@ -96,7 +96,6 @@ theorem jacobi_weighted_integral {α β : ℝ} (hα : -1 < α) (n : ℕ) {x : �
     have he := jacobi_weighted_derivative (α := α + 1) (β := β + 1)
       (by linarith) n (hmem t ht)
     simp only [ofReal_add, ofReal_one, add_sub_cancel_right] at he
-    change deriv g t = _ at he
     rw [he] at hh
     convert hh using 1; ring
   have hi : IntervalIntegrable (fun y : ℝ => 2 * (n + 1 : ℂ) *

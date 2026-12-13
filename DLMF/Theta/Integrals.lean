@@ -57,7 +57,6 @@ private lemma integrableOn_of_hasSum_of_summable_norm {ι : Type*} [Countable ι
     (hF : ∀ i, IntegrableOn (F i) S) (hsum : Summable fun i => ∫ x in S, ‖F i x‖)
     (hpt : ∀ x ∈ S, HasSum (fun i => F i x) (G x)) : IntegrableOn G S := by
   refine ⟨hGm, ?_⟩
-  show ∫⁻ x in S, ‖G x‖ₑ < ⊤
   calc ∫⁻ x in S, ‖G x‖ₑ ≤ ∫⁻ x in S, ∑' i, ‖F i x‖ₑ := by
         refine setLIntegral_mono_ae' hS (Eventually.of_forall fun x hx => ?_)
         rw [← (hpt x hx).tsum_eq]; exact eNorm_tsum_le_tsum_eNorm

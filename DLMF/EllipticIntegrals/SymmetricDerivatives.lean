@@ -446,7 +446,6 @@ private lemma deriv_deriv_comp_sqrt_sq_add {f : ℝ → ℂ} {x y : ℝ} (hr : 0
   rw [he.deriv_eq]
   have hd : DifferentiableAt ℝ (deriv f) r :=
     (hf.derivWithin (m := 1) (by norm_num)).differentiableAt (by norm_num)
-  change DifferentiableAt ℝ (deriv f) (Real.sqrt (x ^ 2 + y ^ 2)) at hd
   have H := (hp.smul (hd.hasDerivAt.scomp x (hu x hr))).deriv
   change deriv (fun s => (s / Real.sqrt (s ^ 2 + y ^ 2)) •
       deriv f (Real.sqrt (s ^ 2 + y ^ 2))) x =
@@ -477,7 +476,6 @@ private lemma sum_deriv2_comp_sqrt_sq_add {f : ℝ → ℂ} {x y : ℝ} (hr : 0 
   have H2 := congrArg (fun a : ℝ => (a : ℂ)) h2
   simp only [ofReal_add, ofReal_div, ofReal_one] at H1 H2
   simp only [ofReal_div]
-  change _ = deriv (deriv f) r + (1 / (r : ℂ)) * deriv f r
   linear_combination (deriv f r) * H1 + (deriv (deriv f) r) * H2
 
 /-- A real affine line through a holomorphic node function has a smooth local profile. -/

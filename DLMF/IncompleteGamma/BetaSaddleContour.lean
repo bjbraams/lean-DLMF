@@ -303,7 +303,6 @@ private theorem betaSaddlePhase_local_data {s x : ℝ} (hs : 0 < s) (hs1 : s < 1
     linarith
   let c := s + α * r / 4
   have hc : c ∈ Ioo s 1 := by
-    change s < c ∧ c < 1
     dsimp only [c]
     constructor <;> linarith [mul_pos hα hr]
   have hw (v : ℝ) (hv : v ∈ Icc (-r) r) : betaSaddleShift r v ∈ Metric.ball (0 : ℂ) R := by
@@ -312,7 +311,6 @@ private theorem betaSaddlePhase_local_data {s x : ℝ} (hs : 0 < s) (hs1 : s < 1
   have hb (v : ℝ) (hv : v ∈ Icc (-r) r) :=
     betaSaddleShift_re_im_bounds hα hr hv g (hU _ (hw v hv)).2.2.2
   have hgstrip (v : ℝ) (hv : v ∈ Icc (-r) r) : (g (betaSaddleShift r v)).re ∈ Ioo s 1 := by
-    change s < _ ∧ _ < 1
     have H := abs_le.mp (hb v hv).1
     constructor <;> linarith [mul_pos hα hr]
   have hrr : -r ≤ r := by linarith
@@ -348,9 +346,7 @@ private theorem betaSaddlePhase_local_data {s x : ℝ} (hs : 0 < s) (hs1 : s < 1
       rw [Metric.mem_ball, dist_eq_norm]
       have H := norm_le_abs_re_add_abs_im (z - (s : ℂ))
       simp only [sub_re, ofReal_re, sub_im, ofReal_im, sub_zero, hzim] at H
-      change |y| ≤ _ at hIm'
       linarith
-    change (betaSymmetricPhase s z).re ≤ -(r ^ 2 / 8)
     exact betaSymmetricPhase_re_bound hα hr hRe (hzim.symm ▸ hIm) (hzim.symm ▸ hIm') (hQ _ hz)
 
 /-! ## Bounds for the vertical line and connecting segments -/
@@ -811,13 +807,11 @@ private theorem betaSaddleDeformAmplitude {A : ℂ → ℂ} {r : ℝ}
   have hre : MapsTo (fun v : ℝ => (v : ℂ)) (uIcc (-r) r) U := by
     intro v hv
     rw [uIcc_of_le hrr] at hv
-    change (v : ℂ) ∈ Metric.ball 0 (2 * r)
     rw [Metric.mem_ball, dist_zero_right, norm_real, Real.norm_eq_abs]
     exact (abs_le.mpr hv).trans_lt (by linarith)
   have hshift : MapsTo (betaSaddleShift r) (uIcc (-r) r) U := by
     intro v hv
     rw [uIcc_of_le hrr] at hv
-    change betaSaddleShift r v ∈ Metric.ball 0 (2 * r)
     rw [Metric.mem_ball, dist_zero_right]
     linarith [norm_betaSaddleShift_le hr hv]
   have hFcont : ContinuousOn F U := hF.continuousOn
@@ -837,7 +831,6 @@ private theorem betaSaddleDeformAmplitude {A : ℂ → ℂ} {r : ℝ}
   have hJoinK (v : ℝ) (hv : |v| = r) : MapsTo (betaSaddleVertical v) (uIcc (-r / 4) 0) K := by
     intro y hy
     rw [uIcc_of_le he] at hy
-    change betaSaddleVertical v y ∈ Metric.closedBall 0 (3 * r / 2)
     rw [Metric.mem_closedBall, dist_zero_right]
     have H := norm_betaSaddleVertical_le v y
     rw [hv, abs_of_nonpos hy.2] at H
@@ -877,7 +870,6 @@ private theorem betaSaddleDeformAmplitude {A : ℂ → ℂ} {r : ℝ}
     rw [hFshift, hFreal, hJ (-r) hnr, hJ r hpr]
     push_cast
     ring
-  change ‖(∫ v in -r..r, F (betaSaddleShift r v)) - (∫ v in -r..r, F v)‖ ≤ _
   rw [hdiff]
   calc
     _ ≤ _ := norm_sub_le _ _
@@ -1030,7 +1022,6 @@ theorem betaSaddle_poleSubtractedIntegral {s x : ℝ} (hs : 0 < s) (hs1 : s < 1)
     dsimp only [X, Pw]
     rw [betaSaddlePole_whole hr ht' hη]
     ring
-  change ‖_ - Ar‖ ≤ (C₁ + C₂ + C₃) * E
   rw [hX, show X - Pw - Ar = (X - (Ac + Pc)) + (Ac - Ar) + (Pc - Pw) by ring]
   have H₁₂ := (norm_add_le (X - (Ac + Pc)) (Ac - Ar)).trans (add_le_add H₁ H₂)
   exact ((norm_add_le _ _).trans (add_le_add H₁₂ H₃)).trans_eq (by ring)

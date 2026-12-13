@@ -559,7 +559,6 @@ theorem IncompleteGammaCentral.mainTerm_comparison {s y B π' rT ry eT ey v₁ :
   have hπ'0 : 0 < π' := by linarith
   have hs3π : s/(3*π') ≤ s := div_le_self hs.le (by linarith)
   have hyB3 : |y|^3 ≤ B^3 := pow_le_pow_left₀ (abs_nonneg y) hy 3
-  have hyB2 : |y|^2 ≤ B^2 := pow_le_pow_left₀ (abs_nonneg y) hy 2
   set ρ := v₁ - (s*y - (s*y)^2/3) with hρdef
   have hρb : |ρ| ≤ 6 * s^3 * B^3 := by
     calc |ρ| ≤ 6*|s*y|^3 := hρ
@@ -615,7 +614,199 @@ theorem IncompleteGammaCentral.mainTerm_comparison {s y B π' rT ry eT ey v₁ :
     _ ≤ c₁^2 * s^2 + 6 * B^3 * s^2 + c₁ * s^2 := by linarith
     _ = _ := by ring
 
-set_option maxHeartbeats 1600000 in
+/-- Splitting `U' = 1 + 2v/3 + h` in the Gaussian integral:
+`∫ e^{-v²/s²} U' = ∫ e^{-v²/s²} + (2/3) ∫ v e^{-v²/s²} + ∫ e^{-v²/s²} (U' - 1 - 2v/3)`
+for `U'` continuous on `[α, β]`. -/
+theorem IncompleteGammaCentral.integral_gauss_mul_eq_add {s α β : ℝ} {f : ℝ → ℝ}
+    (hf : ContinuousOn f (uIcc α β)) :
+    ∫ v in α..β, Real.exp (-v^2/s^2) * f v =
+      (∫ v in α..β, Real.exp (-v^2/s^2)) + 2/3 * (∫ v in α..β, v * Real.exp (-v^2/s^2)) +
+      ∫ v in α..β, Real.exp (-v^2/s^2) * (f v - 1 - 2/3*v) := by
+  have i1 : IntervalIntegrable (fun v => Real.exp (-v^2/s^2)) volume α β :=
+    (by fun_prop : Continuous fun v : ℝ => Real.exp (-v^2/s^2)).intervalIntegrable _ _
+  have i2 : IntervalIntegrable (fun v => v * Real.exp (-v^2/s^2)) volume α β :=
+    (by fun_prop : Continuous fun v : ℝ => v * Real.exp (-v^2/s^2)).intervalIntegrable _ _
+  have i3 : IntervalIntegrable (fun v => Real.exp (-v^2/s^2) * (f v - 1 - 2/3*v)) volume α β :=
+    ContinuousOn.intervalIntegrable ((by fun_prop : Continuous fun v : ℝ =>
+      Real.exp (-v^2/s^2)).continuousOn.mul ((hf.sub continuousOn_const).sub (by fun_prop)))
+  rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_add i1 (i2.const_mul _),
+    ← intervalIntegral.integral_add (i1.add (i2.const_mul _)) i3]
+  refine intervalIntegral.integral_congr fun v _ => ?_
+  ring
+
+/-- Gaussian tail bounds at the matching point `M = w₀/s`: `e^{-w₀²/s²} ≤ 2 s⁴/w₀⁴` and
+`1 - erf(w₀/s) ≤ e^{-w₀²/s²}/(w₀/s)`. -/
+theorem IncompleteGammaCentral.gauss_tail_bounds {s w₀ : ℝ} (hs : 0 < s) (hw0 : 0 < w₀) :
+    Real.exp (-w₀^2/s^2) ≤ 2 * s^4 / w₀^4 ∧
+      1 - TauCeti.Real.erf (w₀/s) ≤ Real.exp (-w₀^2/s^2) / (w₀/s) := by
+  constructor
+  · have := IncompleteGammaCentral.exp_neg_le (x := w₀^2/s^2) (by positivity)
+    rw [neg_div]; refine this.trans (le_of_eq ?_); field_simp
+  · have := IncompleteGammaCentral.one_sub_erf_le (M := w₀/s) (by positivity)
+    rwa [div_pow, ← neg_div] at this
+
+/-- The Stirling prefactor in the variable `s = √(2/a)`: `√a/√(2π) = 1/(s√π)`. -/
+theorem IncompleteGammaCentral.sqrt_div_sqrt_two_pi {a s : ℝ} (hs : 0 < s) (ha : a = 2/s^2) :
+    Real.sqrt a / Real.sqrt (2*π) = 1/(s*Real.sqrt π) := by
+  rw [ha, Real.sqrt_div' _ (by positivity : (0:ℝ) ≤ s^2), Real.sqrt_sq hs.le,
+    Real.sqrt_mul (by norm_num : (0:ℝ) ≤ 2)]
+  have : Real.sqrt 2 ≠ 0 := by positivity
+  field_simp
+
+/-- The kernel integral `∫_{-1}^{U(v₁)} (1+u)^a e^{-au} du`, `a = 2/s²`, split at `U(-w₀)` and
+transformed by the saddle substitution `u = U(v)` on `[-w₀, v₁]`: it is the left piece plus
+`s(√π/2)(erf(v₁/s) + erf(w₀/s)) + (2/3)(s²/2)(e^{-w₀²/s²} - e^{-v₁²/s²})` plus the error
+`∫_{-w₀}^{v₁} e^{-v²/s²} (U'(v) - 1 - 2v/3) dv`. -/
+theorem IncompleteGammaCentral.integral_kernel_eq_add {U : ℝ → ℝ} {w₀ s a v₁ : ℝ} (hs : 0 < s)
+    (ha : a = 2/s^2)
+    (hU : ∀ v ∈ Icc (-w₀) w₀, HasDerivAt U (deriv U v) v ∧ ContinuousAt (deriv U) v ∧
+      -1/2 < U v ∧ phi (U v) = v^2/2) (hv₁ : v₁ ∈ Icc (-w₀) w₀) :
+    ∫ u in (-1:ℝ)..U v₁, (1+u)^a * Real.exp (-a*u) =
+      (∫ u in (-1:ℝ)..U (-w₀), (1+u)^a * Real.exp (-a*u)) +
+        s * (Real.sqrt π/2) * (TauCeti.Real.erf (v₁/s) + TauCeti.Real.erf (w₀/s)) +
+        2/3 * (s^2/2 * (Real.exp (-w₀^2/s^2) - Real.exp (-v₁^2/s^2))) +
+        ∫ v in (-w₀)..v₁, Real.exp (-v^2/s^2) * (deriv U v - 1 - 2/3*v) := by
+  have hgc := IncompleteGammaCentral.continuous_kernel (a := a) (by rw [ha]; positivity)
+  have hIcc1 : uIcc (-w₀) v₁ ⊆ Icc (-w₀) w₀ := by
+    rw [uIcc_of_le hv₁.1]; exact Icc_subset_Icc le_rfl hv₁.2
+  have hchange : ∫ u in U (-w₀)..U v₁, (1+u)^a * Real.exp (-a*u) =
+      ∫ v in (-w₀)..v₁, Real.exp (-v^2/s^2) * deriv U v := by
+    rw [← intervalIntegral.integral_comp_mul_deriv (fun x hx => (hU x (hIcc1 hx)).1)
+      (fun x hx => (hU x (hIcc1 hx)).2.1.continuousWithinAt) hgc]
+    refine intervalIntegral.integral_congr fun v hv => ?_
+    obtain ⟨-, -, h1, h2⟩ := hU v (hIcc1 hv)
+    simp only [Function.comp_apply]
+    rw [IncompleteGammaCentral.kernel_eq a (by linarith), h2]
+    congr 2
+    rw [ha]; field_simp
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hgc.intervalIntegrable _ (U (-w₀)))
+    (hgc.intervalIntegrable _ _), hchange, IncompleteGammaCentral.integral_gauss_mul_eq_add
+    (fun x hx => (hU x (hIcc1 hx)).2.1.continuousWithinAt),
+    IncompleteGammaCentral.integral_gauss hs, neg_div, TauCeti.Real.erf_neg,
+    IncompleteGammaCentral.integral_mul_gauss hs, neg_sq]
+  ring
+
+/-- Stirling's formula with Binet's remainder in the variable `s = √(2/a)`:
+`∫₀^{a(1+u₁)} t^a e^{-t} dt / Γ(a+1) = e^{-Φ(a)} ∫_{-1}^{u₁} (1+u)^a e^{-au} du / (s√π)`. -/
+theorem IncompleteGammaCentral.integral_div_Gamma_eq {a s u₁ : ℝ} (hs : 0 < s) (ha : a = 2/s^2)
+    (hu : -1 ≤ u₁) :
+    (∫ t in (0:ℝ)..a*(1+u₁), t^a * Real.exp (-t)) / Real.Gamma (a+1) =
+      Real.exp (-DLMF.Gamma.binetIntegral a) *
+        ((∫ u in (-1:ℝ)..u₁, (1+u)^a * Real.exp (-a*u)) / (s*Real.sqrt π)) := by
+  have ha0 : 0 < a := by rw [ha]; positivity
+  have hst := IncompleteGammaCentral.stirling ha0
+  rw [IncompleteGammaCentral.sqrt_div_sqrt_two_pi hs ha] at hst
+  rw [IncompleteGammaCentral.integral_subst ha0 hu, mul_div_right_comm, hst]
+  ring
+
+/-- The left piece `J₁ = ∫_{-1}^{U(-w₀)} (1+u)^a e^{-au} du`, `a = 2/s²`, lies between `0` and
+`e^{-w₀²/s²}` when `-1 < U(-w₀) ≤ 0` and `φ(U(-w₀)) = w₀²/2`. -/
+theorem IncompleteGammaCentral.leftPiece_bounds {b w₀ s a : ℝ} (hs : 0 < s) (ha : a = 2/s^2)
+    (hb1 : -1 < b) (hb0 : b ≤ 0) (hφ : phi b = w₀^2/2) :
+    0 ≤ ∫ u in (-1:ℝ)..b, (1+u)^a * Real.exp (-a*u) ∧
+      ∫ u in (-1:ℝ)..b, (1+u)^a * Real.exp (-a*u) ≤ Real.exp (-w₀^2/s^2) := by
+  obtain ⟨h0, h1⟩ := IncompleteGammaCentral.leftPiece_mem (a := a) (by rw [ha]; positivity) hb1 hb0
+  refine ⟨h0, h1.trans_eq ?_⟩
+  rw [hφ, ha]; congr 1; field_simp
+
+/-- Binet's remainder in the variable `s = √(2/a)`: `0 < Φ(a) < s²/24`. -/
+theorem IncompleteGammaCentral.binetIntegral_bounds {a s : ℝ} (hs : 0 < s) (ha : a = 2/s^2) :
+    0 < DLMF.Gamma.binetIntegral a ∧ DLMF.Gamma.binetIntegral a < s^2/24 := by
+  obtain ⟨hΦ0, hΦ1⟩ := DLMF.Gamma.binetIntegral_pos_lt (show 0 < a by rw [ha]; positivity)
+  refine ⟨hΦ0, hΦ1.trans_eq ?_⟩
+  rw [ha]; field_simp; ring
+
+/-- Step A of the central estimate: the Gaussian main part. With `π' = √π ≥ 1`, `0 < s ≤ 1`,
+`0 < w₀ < 1`, the left piece `0 ≤ J₁ ≤ e_M ≤ 2s⁴/w₀⁴`, the erf tail
+`0 ≤ 1 - r_M ≤ e_M/(w₀/s)` and the error `|E| ≤ 6 C₂ s³`, the combination
+`J₁/(sπ') - (1 - r_M)/2 + s e_M/(3π') + E/(sπ')` is `O(s²)`. -/
+theorem IncompleteGammaCentral.gaussianPart_bound {s w₀ C₂ π' J₁ rM eM E : ℝ} (hs : 0 < s)
+    (hs1 : s ≤ 1) (hw0 : 0 < w₀) (hw1 : w₀ < 1) (hπ'1 : 1 ≤ π') (hJ₁0 : 0 ≤ J₁)
+    (hJ₁1 : J₁ ≤ eM) (heM : eM ≤ 2 * s^4 / w₀^4) (heM0 : 0 ≤ eM)
+    (hrM1 : 1 - rM ≤ eM / (w₀/s)) (hrM0 : 0 ≤ 1 - rM) (hC₂ : 0 ≤ C₂)
+    (hEb : |E| ≤ 6 * C₂ * s^3) :
+    |J₁/(s*π') - (1 - rM)/2 + s/(3*π') * eM + E/(s*π')| ≤ (5/w₀^5 + 6*C₂) * s^2 := by
+  have hπ'0 : 0 < π' := by linarith
+  have hsπ1 : s ≤ s*π' := le_mul_of_one_le_right hs.le hπ'1
+  have hsπ : s^2 ≤ s*π' := by rw [sq]; exact mul_le_mul_of_nonneg_left (hs1.trans hπ'1) hs.le
+  have hs3π : s/(3*π') ≤ s := div_le_self hs.le (by linarith)
+  have hs4 : s^4 ≤ s^2 := pow_le_pow_of_le_one hs.le hs1 (by norm_num)
+  have hs3 : s^3 ≤ s^2 := pow_le_pow_of_le_one hs.le hs1 (by norm_num)
+  have hs5 : s^5 ≤ s^2 := pow_le_pow_of_le_one hs.le hs1 (by norm_num)
+  have hw45 : 1/w₀^4 ≤ 1/w₀^5 := by
+    apply one_div_le_one_div_of_le (by positivity)
+    exact pow_le_pow_of_le_one hw0.le hw1.le (by norm_num)
+  have t1 : |J₁/(s*π')| ≤ 2 * s^2 * (1/w₀^4) := by
+    rw [abs_div, abs_of_nonneg hJ₁0, abs_of_pos (by positivity), div_le_iff₀ (by positivity)]
+    calc J₁ ≤ 2*s^4/w₀^4 := hJ₁1.trans heM
+      _ = 2*s^2*(1/w₀^4) * (s^2) := by ring
+      _ ≤ 2*s^2*(1/w₀^4) * (s*π') := by gcongr
+  have t2 : |(1 - rM)/2| ≤ s^2 * (1/w₀^5) := by
+    rw [abs_of_nonneg (by linarith)]
+    have : eM / (w₀/s) ≤ 2*s^5/w₀^5 := by
+      rw [div_div_eq_mul_div]
+      calc eM * s / w₀ ≤ 2*s^4/w₀^4 * s / w₀ := by gcongr
+        _ = 2*s^5/w₀^5 := by field_simp
+    have h5 : 2*s^5/w₀^5 ≤ 2*s^2/w₀^5 := by gcongr
+    have h6 := hrM1.trans (this.trans h5)
+    calc (1 - rM)/2 ≤ (2*s^2/w₀^5)/2 := by gcongr
+      _ = s^2 * (1/w₀^5) := by ring
+  have t3 : |s/(3*π') * eM| ≤ 2 * s^2 * (1/w₀^4) := by
+    rw [abs_of_nonneg (by positivity)]
+    calc s/(3*π') * eM ≤ s * (2 * s^4 / w₀^4) := by gcongr
+      _ = 2 * s^5 * (1/w₀^4) := by ring
+      _ ≤ 2 * s^2 * (1/w₀^4) := by gcongr
+  have t4 : |E/(s*π')| ≤ 6 * C₂ * s^2 := by
+    rw [abs_div, abs_of_pos (show 0 < s*π' by positivity), div_le_iff₀ (by positivity)]
+    calc |E| ≤ 6 * C₂ * s^3 := hEb
+      _ = 6 * C₂ * s^2 * s := by ring
+      _ ≤ 6 * C₂ * s^2 * (s * π') := by gcongr
+  have : 2 * s^2 * (1/w₀^4) ≤ 2 * s^2 * (1/w₀^5) := by gcongr
+  calc _ ≤ |J₁/(s*π') - (1 - rM)/2 + s/(3*π') * eM| + |E/(s*π')| := abs_add_le _ _
+    _ ≤ |J₁/(s*π') - (1 - rM)/2| + |s/(3*π') * eM| + |E/(s*π')| := by
+        gcongr; exact abs_add_le _ _
+    _ ≤ |J₁/(s*π')| + |(1 - rM)/2| + |s/(3*π') * eM| + |E/(s*π')| := by
+        gcongr; exact abs_sub _ _
+    _ ≤ 2*s^2*(1/w₀^5) + s^2*(1/w₀^5) + 2*s^2*(1/w₀^5) + 6*C₂*s^2 := by linarith
+    _ = _ := by ring
+
+/-- The target `(1 + erf y)/2 - s/(3π')(1 + y²) e^{-y²}` of the central estimate is bounded
+by `2 + B²` for `|y| ≤ B`, `0 < s ≤ 1` and `π' ≥ 1`. -/
+theorem IncompleteGammaCentral.abs_centralTarget_le {s y B π' : ℝ} (hs : 0 < s) (hs1 : s ≤ 1)
+    (hy : |y| ≤ B) (hπ'1 : 1 ≤ π') :
+    |(1 + TauCeti.Real.erf y)/2 - s/(3*π')*(1+y^2)*Real.exp (-y^2)| ≤ 1 + (1 + B^2) := by
+  have h1 : |(1 + TauCeti.Real.erf y)/2| ≤ 1 := by
+    rw [abs_le]; constructor <;>
+      linarith [TauCeti.Real.erf_le_one y, TauCeti.Real.neg_one_lt_erf y]
+  have h2 : |s/(3*π')*(1+y^2)*Real.exp (-y^2)| ≤ 1 + B^2 := by
+    have hπ'0 : 0 < π' := by linarith
+    rw [abs_of_nonneg (by positivity)]
+    have h3 : s/(3*π') ≤ 1 := (div_le_self hs.le (by linarith)).trans hs1
+    have h4 : y^2 ≤ B^2 := by rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg y) hy 2
+    have hey1 : Real.exp (-y^2) ≤ 1 := Real.exp_le_one_iff.2 (neg_nonpos.2 (sq_nonneg y))
+    calc s/(3*π')*(1+y^2)*Real.exp (-y^2) ≤ 1 * (1 + B^2) * 1 := by gcongr
+      _ = 1 + B^2 := by ring
+  exact (abs_sub _ _).trans (by linarith)
+
+/-- Step C of the central estimate: the Binet factor. If `|K - t| ≤ D s²`, `|t| ≤ 2 + B²`,
+`0 < s ≤ 1` and `0 < Φ < s²/24`, then `|e^{-Φ} K - t| ≤ (D + (2 + B² + D)/24) s²`. -/
+theorem IncompleteGammaCentral.binetFactor_bound {K t D B Φ s : ℝ} (hD0 : 0 ≤ D) (hs : 0 < s)
+    (hs1 : s ≤ 1) (hKt : |K - t| ≤ D * s^2) (ht : |t| ≤ 1 + (1 + B^2)) (hΦ0 : 0 < Φ)
+    (hΦ1 : Φ < s^2/24) :
+    |Real.exp (-Φ) * K - t| ≤ (D + (2 + B^2 + D)/24) * s^2 := by
+  have hKb : |K| ≤ 2 + B^2 + D := by
+    have := abs_sub_abs_le_abs_sub K t
+    have : D * s^2 ≤ D := mul_le_of_le_one_right hD0 (by nlinarith)
+    linarith
+  have hexp : |Real.exp (-Φ) - 1| ≤ s^2/24 := by
+    rw [abs_sub_comm, abs_of_nonneg (by linarith [Real.exp_le_one_iff.2 (by linarith : -Φ ≤ 0)])]
+    linarith [Real.add_one_le_exp (-Φ)]
+  rw [show Real.exp (-Φ) * K - t = (Real.exp (-Φ) - 1) * K + (K - t) by ring]
+  calc _ ≤ |(Real.exp (-Φ) - 1) * K| + |K - t| := abs_add_le _ _
+    _ ≤ s^2/24 * (2 + B^2 + D) + D * s^2 := by
+        rw [abs_mul]; gcongr
+    _ = _ := by ring
+
 /-- The central estimate behind 8.11.10, in the variable `s = √(2/a)`:
 `P(a+1, a(1+sy)) = (1 + erf y)/2 - s/(3√π) (1+y²) e^{-y²} + O(s²)` uniformly for `|y| ≤ B`. -/
 theorem IncompleteGammaCentral.central_estimate {B : ℝ} (hB : 0 < B) : ∃ C s₀ : ℝ, 0 < s₀ ∧ s₀ ≤ 1 ∧
@@ -656,160 +847,49 @@ theorem IncompleteGammaCentral.central_estimate {B : ℝ} (hB : 0 < B) : ∃ C s
   have hv1sq : v₁^2 = 2 * phi u₁ := by rw [← hUv₁, hφv1]; ring
   have hρ := IncompleteGammaCentral.v_approx hu₁h hv1sq (by rw [← hUv₁, mul_comm]; exact hsign)
   -- the integral as `J₁ + G₀ + (2/3) G₁ + E`
-  set g : ℝ → ℝ := fun u => (1+u)^a * Real.exp (-a*u) with hg
-  have hgc : Continuous g := IncompleteGammaCentral.continuous_kernel ha.le
-  have hsub : ∫ t in (0:ℝ)..a*(1+u₁), t^a * Real.exp (-t) =
-      a^(a+1) * Real.exp (-a) * ∫ u in (-1:ℝ)..u₁, g u :=
-    IncompleteGammaCentral.integral_subst ha (by linarith [neg_abs_le u₁])
-  have hsplit : ∫ u in (-1:ℝ)..u₁, g u =
-      (∫ u in (-1:ℝ)..U (-w₀), g u) + ∫ u in U (-w₀)..u₁, g u :=
-    (intervalIntegral.integral_add_adjacent_intervals (hgc.intervalIntegrable _ _)
-      (hgc.intervalIntegrable _ _)).symm
+  have hJ := IncompleteGammaCentral.integral_kernel_eq_add hs ha_def (fun v hv =>
+    ⟨(hU v hv).1, (hU v hv).2.1, (hU v hv).2.2.1, (hU v hv).2.2.2.1⟩) hv₁
+  have hP := IncompleteGammaCentral.integral_div_Gamma_eq hs ha_def
+    (show -1 ≤ u₁ by linarith [neg_abs_le u₁])
+  rw [hUv₁] at hJ
   have hIcc1 : uIcc (-w₀) v₁ ⊆ Icc (-w₀) w₀ := by
     rw [uIcc_of_le hv₁.1]; exact Icc_subset_Icc le_rfl hv₁.2
-  have hchange : ∫ u in U (-w₀)..u₁, g u =
-      ∫ v in (-w₀)..v₁, Real.exp (-v^2/s^2) * deriv U v := by
-    rw [← hUv₁, ← intervalIntegral.integral_comp_mul_deriv (fun x hx => (hU x (hIcc1 hx)).1)
-      (fun x hx => (hU x (hIcc1 hx)).2.1.continuousWithinAt) hgc]
-    refine intervalIntegral.integral_congr fun v hv => ?_
-    obtain ⟨-, -, h1, h2, -, -⟩ := hU v (hIcc1 hv)
-    simp only [Function.comp_apply, hg]
-    rw [IncompleteGammaCentral.kernel_eq a (by linarith), h2]
-    congr 2
-    rw [ha_def]; field_simp
-  set h : ℝ → ℝ := fun v => deriv U v - 1 - 2/3*v with hh
-  have hcU' : ContinuousOn (deriv U) (uIcc (-w₀) v₁) := fun x hx =>
-    (hU x (hIcc1 hx)).2.1.continuousWithinAt
-  have hdec : ∫ v in (-w₀)..v₁, Real.exp (-v^2/s^2) * deriv U v =
-      (∫ v in (-w₀)..v₁, Real.exp (-v^2/s^2)) +
-      2/3 * (∫ v in (-w₀)..v₁, v * Real.exp (-v^2/s^2)) +
-      ∫ v in (-w₀)..v₁, Real.exp (-v^2/s^2) * h v := by
-    have i1 : IntervalIntegrable (fun v => Real.exp (-v^2/s^2)) volume (-w₀) v₁ :=
-      (by fun_prop : Continuous fun v : ℝ => Real.exp (-v^2/s^2)).intervalIntegrable _ _
-    have i2 : IntervalIntegrable (fun v => v * Real.exp (-v^2/s^2)) volume (-w₀) v₁ :=
-      (by fun_prop : Continuous fun v : ℝ => v * Real.exp (-v^2/s^2)).intervalIntegrable _ _
-    have i3 : IntervalIntegrable (fun v => Real.exp (-v^2/s^2) * h v) volume (-w₀) v₁ :=
-      ContinuousOn.intervalIntegrable ((by fun_prop : Continuous fun v : ℝ =>
-        Real.exp (-v^2/s^2)).continuousOn.mul ((hcU'.sub continuousOn_const).sub
-          (by fun_prop)))
-    rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_add i1 (i2.const_mul _),
-      ← intervalIntegral.integral_add (i1.add (i2.const_mul _)) i3]
-    refine intervalIntegral.integral_congr fun v _ => ?_
-    simp only [hh]; ring
+  set g : ℝ → ℝ := fun u => (1+u)^a * Real.exp (-a*u) with hg
   -- the pieces
   set J₁ := ∫ u in (-1:ℝ)..U (-w₀), g u with hJ₁
-  set E := ∫ v in (-w₀)..v₁, Real.exp (-v^2/s^2) * h v with hE
+  set E := ∫ v in (-w₀)..v₁, Real.exp (-v^2/s^2) * (deriv U v - 1 - 2/3*v) with hE
   set π' := Real.sqrt π with hπ'
   have hπ'1 : 1 ≤ π' := by rw [hπ', Real.one_le_sqrt]; linarith [Real.pi_gt_three]
-  have hπ'0 : 0 < π' := by linarith
-  have hsπ1 : s ≤ s*π' := le_mul_of_one_le_right hs.le hπ'1
-  have hsπ : s^2 ≤ s*π' := by rw [sq]; exact mul_le_mul_of_nonneg_left (hs1.trans hπ'1) hs.le
-  have hs3π : s/(3*π') ≤ s := div_le_self hs.le (by linarith)
-  set eM := Real.exp (-w₀^2/s^2) with heM
+  set eM := Real.exp (-w₀^2/s^2)
   set eT := Real.exp (-v₁^2/s^2) with heT
   set ey := Real.exp (-y^2) with hey
   set rT := TauCeti.Real.erf (v₁/s) with hrT
   set rM := TauCeti.Real.erf (w₀/s) with hrM
   set ry := TauCeti.Real.erf y with hry
-  have hG₀ : ∫ v in (-w₀)..v₁, Real.exp (-v^2/s^2) = s * (π'/2) * (rT + rM) := by
-    rw [IncompleteGammaCentral.integral_gauss hs, neg_div, TauCeti.Real.erf_neg]; ring
-  have hG₁ : ∫ v in (-w₀)..v₁, v * Real.exp (-v^2/s^2) = s^2/2 * (eM - eT) := by
-    rw [IncompleteGammaCentral.integral_mul_gauss hs, neg_sq]
-  have hJ : ∫ u in (-1:ℝ)..u₁, g u = J₁ + s * (π'/2) * (rT + rM) + 2/3 *
-      (s^2/2 * (eM - eT)) + E := by
-    rw [hsplit, hchange, hdec, hG₀, hG₁]; ring
   -- bounds on the pieces
-  have hUw : -1 < U (-w₀) := by linarith [(hU (-w₀) ⟨le_rfl, by linarith⟩).2.2.1]
-  obtain ⟨hJ₁0, hJ₁1⟩ := IncompleteGammaCentral.leftPiece_mem ha hUw hUm.le
-  have hφw : phi (U (-w₀)) = w₀^2/2 := by
-    rw [(hU (-w₀) ⟨le_rfl, by linarith⟩).2.2.2.1, neg_sq]
-  have haw : -a * (w₀^2/2) = -w₀^2/s^2 := by
-    rw [ha_def]; field_simp
-  rw [hφw, haw] at hJ₁1
+  obtain ⟨hJ₁0, hJ₁1⟩ := IncompleteGammaCentral.leftPiece_bounds (w₀ := w₀) hs ha_def
+    (by linarith [(hU (-w₀) ⟨le_rfl, by linarith⟩).2.2.1]) hUm.le
+    (by rw [(hU (-w₀) ⟨le_rfl, by linarith⟩).2.2.2.1, neg_sq])
   have hEb : |E| ≤ 6 * C₂ * s^3 :=
     IncompleteGammaCentral.error_bound hs hC₂ hv₁.1 fun v hv =>
         (hU v (hIcc1 (by rw [uIcc_of_le hv₁.1]; exact hv))).2.2.2.2.2
-  have hM : 0 < w₀/s := by positivity
-  have hrM1 : 1 - rM ≤ eM / (w₀/s) := by
-    have := IncompleteGammaCentral.one_sub_erf_le hM
-    rwa [div_pow, ← neg_div] at this
+  obtain ⟨heM, hrM1⟩ := IncompleteGammaCentral.gauss_tail_bounds hs hw0
   have hrM0 : 0 ≤ 1 - rM := by linarith [TauCeti.Real.erf_le_one (w₀/s)]
-  have heM : eM ≤ 2 * s^4 / w₀^4 := by
-    have := IncompleteGammaCentral.exp_neg_le (x := w₀^2/s^2) (by positivity)
-    rw [heM, neg_div]; refine this.trans (le_of_eq ?_); field_simp
   have heM0 : 0 ≤ eM := (Real.exp_pos _).le
-  -- Stirling
-  have hst := IncompleteGammaCentral.stirling ha
-  have hsa : Real.sqrt a / Real.sqrt (2*π) = 1/(s*π') := by
-    rw [ha_def, Real.sqrt_div' _ (by positivity : (0:ℝ) ≤ s^2), Real.sqrt_sq hs.le,
-      Real.sqrt_mul (by norm_num : (0:ℝ) ≤ 2), hπ']
-    have : Real.sqrt 2 ≠ 0 := by positivity
-    field_simp
-  rw [hsa] at hst
-  set Φ := DLMF.Gamma.binetIntegral a with hΦ
-  obtain ⟨hΦ0, hΦ1⟩ := DLMF.Gamma.binetIntegral_pos_lt ha
-  have hΦs : 1/(12*a) = s^2/24 := by
-    rw [ha_def]; field_simp; ring
-  rw [hΦs] at hΦ1
-  have hP : (∫ t in (0:ℝ)..a*(1+s*y), t^a * Real.exp (-t)) / Real.Gamma (a+1) =
-      Real.exp (-Φ) * ((∫ u in (-1:ℝ)..u₁, g u) / (s*π')) := by
-    rw [← hu₁, hsub, mul_div_right_comm, hst]; ring
+  obtain ⟨hΦ0, hΦ1⟩ := IncompleteGammaCentral.binetIntegral_bounds hs ha_def
   rw [hP]
   -- step A: the Gaussian main part `X`
   set K := (∫ u in (-1:ℝ)..u₁, g u) / (s*π') with hK
   set X := (1 + rT)/2 - s/(3*π') * eT with hX
   have hA : |K - X| ≤ (5/w₀^5 + 6*C₂) * s^2 := by
     have hid : K - X = J₁/(s*π') - (1 - rM)/2 + s/(3*π') * eM + E/(s*π') := by
+      have hπ'0 : 0 < π' := by linarith
       rw [hK, hJ, hX]; field_simp; ring
     rw [hid]
-    have hw1' : w₀ ≤ 1 := by linarith
-    have hs4 : s^4 ≤ s^2 := pow_le_pow_of_le_one hs.le hs1 (by norm_num)
-    have hs3 : s^3 ≤ s^2 := pow_le_pow_of_le_one hs.le hs1 (by norm_num)
-    have hs5 : s^5 ≤ s^2 := pow_le_pow_of_le_one hs.le hs1 (by norm_num)
-    have hw45 : 1/w₀^4 ≤ 1/w₀^5 := by
-      apply one_div_le_one_div_of_le (by positivity)
-      exact pow_le_pow_of_le_one hw0.le hw1' (by norm_num)
-    have t1 : |J₁/(s*π')| ≤ 2 * s^2 / w₀^4 := by
-      rw [abs_div, abs_of_nonneg hJ₁0, abs_of_pos (by positivity)]
-      rw [div_le_iff₀ (by positivity)]
-      have : J₁ ≤ 2*s^4/w₀^4 := hJ₁1.trans heM
-      calc J₁ ≤ 2*s^4/w₀^4 := this
-        _ = 2*s^2/w₀^4 * (s^2) := by ring
-        _ ≤ 2*s^2/w₀^4 * (s*π') := by gcongr
-    have t2 : |(1 - rM)/2| ≤ s^2 / w₀^5 := by
-      rw [abs_of_nonneg (by linarith)]
-      have : eM / (w₀/s) ≤ 2*s^5/w₀^5 := by
-        rw [div_div_eq_mul_div]
-        calc eM * s / w₀ ≤ 2*s^4/w₀^4 * s / w₀ := by gcongr
-          _ = 2*s^5/w₀^5 := by field_simp
-      have h5 : 2*s^5/w₀^5 ≤ 2*s^2/w₀^5 := by gcongr
-      have h6 := hrM1.trans (this.trans h5)
-      calc (1 - rM)/2 ≤ (2*s^2/w₀^5)/2 := by gcongr
-        _ = s^2/w₀^5 := by ring
-    have t3 : |s/(3*π') * eM| ≤ 2 * s^2 / w₀^4 := by
-      rw [abs_of_nonneg (by positivity)]
-      calc s/(3*π') * eM ≤ s * (2 * s^4 / w₀^4) := by gcongr
-        _ = 2 * s^5 / w₀^4 := by ring
-        _ ≤ 2 * s^2 / w₀^4 := by gcongr
-    have t4 : |E/(s*π')| ≤ 6 * C₂ * s^2 := by
-      rw [abs_div, abs_of_pos (show 0 < s*π' by positivity), div_le_iff₀ (by positivity)]
-      calc |E| ≤ 6 * C₂ * s^3 := hEb
-        _ = 6 * C₂ * s^2 * s := by ring
-        _ ≤ 6 * C₂ * s^2 * (s * π') := by gcongr
-    have e1 : 2 * s^2 / w₀^4 = 2 * s^2 * (1/w₀^4) := by ring
-    have e2 : s^2 / w₀^5 = s^2 * (1/w₀^5) := by ring
-    have : 2 * s^2 * (1/w₀^4) ≤ 2 * s^2 * (1/w₀^5) := by gcongr
-    calc _ ≤ |J₁/(s*π') - (1 - rM)/2 + s/(3*π') * eM| + |E/(s*π')| := abs_add_le _ _
-      _ ≤ |J₁/(s*π') - (1 - rM)/2| + |s/(3*π') * eM| + |E/(s*π')| := by
-          gcongr; exact abs_add_le _ _
-      _ ≤ |J₁/(s*π')| + |(1 - rM)/2| + |s/(3*π') * eM| + |E/(s*π')| := by
-          gcongr; exact abs_sub _ _
-      _ ≤ 2*s^2*(1/w₀^5) + s^2*(1/w₀^5) + 2*s^2*(1/w₀^5) + 6*C₂*s^2 := by
-          rw [e1] at t1 t3; rw [e2] at t2; linarith
-      _ = _ := by ring
+    exact IncompleteGammaCentral.gaussianPart_bound hs hs1 hw0 (by linarith) hπ'1 hJ₁0 hJ₁1
+      heM heM0 hrM1 hrM0 hC₂ hEb
   -- step B: comparison of `X` with the target
   set tgt := (1 + ry)/2 - s/(3*π')*(1+y^2)*ey with htgt
-  have hyB2 : |y|^2 ≤ B^2 := pow_le_pow_left₀ (abs_nonneg y) hy 2
   have hey1 : ey ≤ 1 := by rw [hey]; exact Real.exp_le_one_iff.2 (neg_nonpos.2 (sq_nonneg y))
   have hey0 : 0 ≤ ey := (Real.exp_pos _).le
   have hB' : |X - tgt| ≤ (c₁^2 + c₁ + 6*B^3) * s^2 := by
@@ -824,33 +904,9 @@ theorem IncompleteGammaCentral.central_estimate {B : ℝ} (hB : 0 < B) : ∃ C s
   have hKt : |K - tgt| ≤ D * s^2 := by
     have := abs_sub_le K X tgt
     rw [hD]; linarith
-  have htgtb : |tgt| ≤ 1 + (1 + B^2) := by
-    rw [htgt]
-    have h1 : |(1 + ry)/2| ≤ 1 := by
-      rw [abs_le]; constructor <;>
-        linarith [TauCeti.Real.erf_le_one y, TauCeti.Real.neg_one_lt_erf y]
-    have h2 : |s/(3*π')*(1+y^2)*ey| ≤ 1 + B^2 := by
-      rw [abs_of_nonneg (by positivity)]
-      have h3 : s/(3*π') ≤ 1 := hs3π.trans hs1
-      have h4 : y^2 ≤ B^2 := by rw [← sq_abs]; exact hyB2
-      calc s/(3*π')*(1+y^2)*ey ≤ 1 * (1 + B^2) * 1 := by gcongr
-        _ = 1 + B^2 := by ring
-    exact (abs_sub _ _).trans (by linarith)
-  have hKb : |K| ≤ 2 + B^2 + D := by
-    have := abs_sub_abs_le_abs_sub K tgt
-    have : D * s^2 ≤ D := by
-      have : s^2 ≤ 1 := by nlinarith
-      exact mul_le_of_le_one_right hD0 this
-    linarith
-  have hexp : |Real.exp (-Φ) - 1| ≤ s^2/24 := by
-    rw [abs_sub_comm, abs_of_nonneg (by linarith [Real.exp_le_one_iff.2 (by linarith : -Φ ≤ 0)])]
-    linarith [Real.add_one_le_exp (-Φ)]
-  have hid : Real.exp (-Φ) * K - tgt = (Real.exp (-Φ) - 1) * K + (K - tgt) := by ring
-  rw [hid]
-  calc _ ≤ |(Real.exp (-Φ) - 1) * K| + |K - tgt| := abs_add_le _ _
-    _ ≤ s^2/24 * (2 + B^2 + D) + D * s^2 := by
-        rw [abs_mul]; gcongr
-    _ = _ := by ring
+  exact IncompleteGammaCentral.binetFactor_bound hD0 hs hs1 hKt
+    (IncompleteGammaCentral.abs_centralTarget_le hs hs1 hy hπ'1) hΦ0 hΦ1
+
 /-- Uniform large positive parameter with bounded real central variable. -/
 @[expose]
 def gammaCentralFilter (B : ℝ) : Filter (ℝ × ℝ) :=
@@ -1062,7 +1118,6 @@ private theorem hasDerivAt_negativeCentralActual {a s y : ℝ} (ha : 0 < a)
   have hlin : HasDerivAt (fun z : ℝ => a + Real.sqrt (2 * a) * z) (Real.sqrt (2 * a)) y := by
     simpa using ((hasDerivAt_id y).const_mul (Real.sqrt (2 * a))).const_add a
   have hd := hasDerivAt_negativeCentralScaled ha hx0
-  change HasDerivAt _ _ (a + Real.sqrt (2 * a) * y) at hd
   refine (hd.scomp y hlin).congr_deriv ?_
   have hnorm : (Real.sqrt (2 * π) : ℂ) / Real.sqrt a * Real.sqrt (2 * a) = 2 * Real.sqrt π := by
     have h : Real.sqrt (2 * π) / Real.sqrt a * Real.sqrt (2 * a) = 2 * Real.sqrt π := by
@@ -1080,6 +1135,7 @@ private theorem hasDerivAt_negativeCentralActual {a s y : ℝ} (ha : 0 < a)
     ring
   have he := Gamma_mul_exp_negativeCentral ha x
   rw [hp, ← ofReal_exp] at he
+  -- `change` turns the real scalar action of the chain rule into complex multiplication
   change (Real.sqrt (2 * a) : ℂ) *
     (negativeCentralSine a * Gamma a * exp (x - (a : ℂ) * Real.log x)) = _
   calc
@@ -1182,6 +1238,7 @@ theorem tricomiIncompleteGamma_central_expansion {B : ℝ} (hB : 0 < B) :
     have hV' : V t = negativeCentralSine a * (2 * Real.sqrt π) *
         ((gammaScaled a - 1) * (P : ℂ) + ((P - Q : ℝ) : ℂ)) := by
       unfold V
+      -- `change` folds the abbreviations `P` and `Q` back into the unfolded `V t`
       change _ * (gammaScaled a * (P : ℂ) - (Q : ℂ)) = _
       push_cast
       ring
@@ -1205,7 +1262,6 @@ theorem tricomiIncompleteGamma_central_expansion {B : ℝ} (hB : 0 < B) :
     simpa only [R, negativeCentralModel, mul_zero, add_zero, ofReal_zero, dawsonF_def,
       zero_pow (by decide : (2 : ℕ) ≠ 0), DLMF.Core.primitive_zero, zero_add, sub_zero, mul_one,
       Real.exp_zero, ofReal_one, norm_inv, norm_real, Real.norm_eq_abs, abs_of_pos ha] using hdiag
-  change ‖R y‖ ≤ (C * B + C₀) * ‖a⁻¹‖
   calc
     ‖R y‖ = ‖(R y - R 0) + R 0‖ := by rw [sub_add_cancel]
     _ ≤ ‖R y - R 0‖ + ‖R 0‖ := norm_add_le _ _

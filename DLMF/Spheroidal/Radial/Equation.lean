@@ -435,7 +435,6 @@ private lemma summable_radialSeries_weightedMajorant {n m : ℕ} (hmn : m ≤ n)
     ring
   have hs := summable_abs_spheroidalCoeffNeg_mul hmn hγ2 hM
     (tendsto_hankelPolynomialErrorMajorant_ratio n hR) hL
-  change Summable fun k : ℤ => |spheroidalCoeffNeg n m γ2 k| * M ((n : ℤ) + 2 * k).toNat
   refine Summable.of_nat_of_neg ?_ ?_
   · convert hs using 1
     funext k

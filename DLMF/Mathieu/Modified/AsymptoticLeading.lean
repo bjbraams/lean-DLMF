@@ -49,7 +49,6 @@ theorem parameterSector_mono (first : Bool) (h : ℂ) {δ ε : ℝ} (hδε : ε 
   apply inf_le_inf_left
   apply Filter.principal_mono.mpr
   intro z hz
-  change _ ≤ Complex.arg h + z.im ∧ Complex.arg h + z.im ≤ _ at hz ⊢
   constructor <;> linarith [hz.1, hz.2]
 
 /-- Nonzero complex scaling places the exponential J solution on the chosen logarithmic sheet. -/

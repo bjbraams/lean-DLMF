@@ -430,7 +430,6 @@ private theorem tendsto_tsum_polynomial_weight {a : ℕ → ℝ} {s : ℝ}
   let x := Real.exp (-t * (n : ℝ)⁻¹)
   have hx : x ∈ Ioo (0 : ℝ) 1 := ⟨Real.exp_pos _, Real.exp_lt_one_iff.mpr
     (mul_neg_of_neg_of_pos (neg_neg_of_pos ht) (inv_pos.mpr (Nat.cast_pos.mpr hn)))⟩
-  change _ = (n : ℝ)⁻¹ * ∑' k, a k * x ^ k * Q.eval (x ^ k)
   rw [(summable_polynomial_weight hsum hx Q).2, mul_sum]
   refine sum_congr rfl fun j _ => ?_
   have hp : x ^ (j + 1) = Real.exp (-(t * ((j : ℝ) + 1)) * (n : ℝ)⁻¹) := by
@@ -463,7 +462,6 @@ private theorem tendsto_tsum_indicator_weight {a : ℕ → ℝ} {s : ℝ}
       (fun k => mul_nonneg (by positivity [ha k, hx.1]) (by split_ifs <;> norm_num))
       (fun k => mul_le_of_le_one_right (by positivity [ha k, hx.1]) (by split_ifs <;> norm_num))
       (hsum x hx)
-  change Tendsto _ _ (𝓝 (L * (1 - b)))
   refine tendsto_order.2 ⟨fun c hc => ?_, fun d hd => ?_⟩
   · let η := (L * (1 - b) - c) / (L + 1)
     have hη : 0 < η := div_pos (sub_pos.mpr hc) (by positivity)

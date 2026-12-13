@@ -55,7 +55,6 @@ theorem mul_iteratedDeriv_two_rpow_neg_quarter {f : ℝ → ℝ} {t : ℝ}
     norm_num
   simp only [iteratedDeriv_succ, iteratedDeriv_zero]
   rw [Real.deriv_deriv_rpow_const_comp hf ht.ne']
-  change A * ((_ + _) * A) = _
   calc
     _ = (-(1 : ℝ) / 4 * (-(1 : ℝ) / 4 - 1)) * deriv f t ^ 2 * (A ^ 2 / f t ^ 2) +
         (-(1 : ℝ) / 4) * deriv (deriv f) t * (A ^ 2 / f t) := by ring
@@ -292,10 +291,8 @@ theorem errorDensity_inverseSquare {c t : ℝ} (hc : 0 < c) (ht : 0 < t) (r : �
     rw [Real.sqrt_div hc.le, Real.sqrt_sq ht.le]
   have hAd := Real.deriv_deriv_rpow_const_comp (p := -(1 : ℝ) / 4) hSc hSp.ne'
   rw [hSd, hSdd] at hAd
-  change deriv (deriv A) t = _ at hAd
   have hA'' : deriv (deriv A) t = (-1 / (4 * t ^ 2)) * A t := by
     rw [hAd]
-    change _ * A t = _ * A t
     congr 1
     dsimp only [S]
     field_simp [htn, hc.ne']
@@ -306,7 +303,6 @@ theorem errorDensity_inverseSquare {c t : ℝ} (hc : 0 < c) (ht : 0 < t) (r : �
     calc
       _ = (-1 / (4 * t ^ 2)) * A t ^ 2 := by rw [hA'']; ring
       _ = _ := by rw [hA2']; field_simp [htn, hrc0]
-  change ((A t * iteratedDeriv 2 A t : ℝ) : ℂ) - _ = _
   simp only [iteratedDeriv_succ, iteratedDeriv_zero]
   rw [hAeq, hroot]
   have hrc : (Real.sqrt c : ℂ) ≠ 0 := ofReal_ne_zero.mpr (Real.sqrt_pos.mpr hc).ne'

@@ -164,7 +164,6 @@ lemma mul_sqrt_inv_sub_one_mul_sqrt_inv_add_one {z : ℂ} (hz : z ∈ arcsechDom
     z*(Complex.sqrt (z⁻¹-1)*Complex.sqrt (z⁻¹+1)) = Complex.sqrt (1-z^2) := by
   have hVo : IsOpen arcsechDomain := by
     have hA : IsOpen arccoshDomain := by
-      change IsOpen ({z:ℂ | z.im≠0}∪{z:ℂ | 1<z.re})
       exact (isOpen_ne.preimage Complex.continuous_im).union
         (isOpen_lt continuous_const Complex.continuous_re)
     have : arcsechDomain = {z : ℂ | z ≠ 0} ∩ (fun z : ℂ => z⁻¹) ⁻¹' arccoshDomain := rfl

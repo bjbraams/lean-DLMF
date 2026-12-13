@@ -100,8 +100,6 @@ private theorem norm_primitive_and_damped_le {D : Set ℂ} (hD : IsOpen D)
   have hP : IntervalIntegrable P volume a t :=
     hγt.intervalIntegrable_deriv.continuousOn_mul (hF.comp hγt.continuousOn hγD)
   obtain ⟨h₁, h₂⟩ := integral_primitive_and_damped_eq hD hB hy hΘ hB' hy' hγt hγD
-  change (∫ s in a..t, P s) = _ at h₁
-  change (∫ s in a..t, K s * P s) = _ at h₂
   have h₁' : B (γ t) = B (γ a) - ∫ s in a..t, P s := by linear_combination h₁
   have h₂' : y (γ t) = H * y (γ a) - ∫ s in a..t, K s * P s := by
     dsimp only [H] at *

@@ -326,7 +326,6 @@ lemma continuousAt_qPsi_finite {a b : List (ℂ → ℂ)} {z : ℂ → ℂ} {x :
     ContinuousAt (fun y => qPsi (q ^ (-(N : ℤ)) :: a.map fun f => f y)
       (q ^ (M + 1) :: b.map fun f => f y) q (z y)) x := by
   simp_rw [qPsi_eq_sum_Icc hq0 M N]
-  change Tendsto _ (𝓝 x) (𝓝 _)
   apply tendsto_finsetSum
   intro k hk
   have hA : ∀ f ∈ (fun _ : ℂ => q ^ (-(N : ℤ))) :: a, ContinuousAt f x := by
@@ -467,7 +466,6 @@ lemma continuousAt_qPsi_finite_of_regularThrough {a b : List (ℂ → ℂ)} {z :
     ContinuousAt (fun y => qPsi (q ^ (-(N : ℤ)) :: a.map fun f => f y)
       (q ^ (N + 1) :: b.map fun f => f y) q (z y)) x := by
   simp_rw [qPsi_eq_sum_Icc hq0 N N]
-  change Tendsto _ (𝓝 x) (𝓝 _)
   apply tendsto_finsetSum
   intro k hk
   have hA : ∀ f ∈ (fun _ : ℂ => q ^ (-(N : ℤ))) :: a, ContinuousAt f x := by

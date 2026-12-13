@@ -141,7 +141,6 @@ theorem Real.jacobiThetaThreeNullQ_sq_add_jacobiThetaFourNullQ_sq {q : ℝ} (hq0
   have hHs : Summable H := hP3.add hP4
   rw [Real.jacobiThetaThreeNullQ, Real.jacobiThetaFourNullQ, Real.jacobiThetaThreeNullQ, sq, sq, sq,
       h33, h44, h33', ← hP3.tsum_add hP4]
-  change ∑' p, H p = _
   rw [← hHs.tsum_subtype_add_tsum_subtype_compl {p : ℤ × ℤ | Even (p.1 + p.2)}]
   have hodd : ∀ p : ↥({p : ℤ × ℤ | Even (p.1 + p.2)}ᶜ), H p = 0 := by
     rintro ⟨⟨a, b⟩, hp⟩

@@ -189,7 +189,6 @@ theorem cosh_sub_cosh_div_sinh_eq_mul_exp {u v : ℝ} (hu : 0 < u) (hv : v ∈ I
     rw [hsum, hdiff, Real.cosh_add, Real.cosh_sub]
     ring
   rw [he]
-  change _ = _ * Real.exp (logSinhRatio p + logSinhRatio q - logSinhRatio u)
   rw [Real.exp_sub, Real.exp_add, logSinhRatio, logSinhRatio, logSinhRatio,
     Real.exp_log (div_pos (Real.sinh_pos_iff.mpr hp) hp),
     Real.exp_log (div_pos (Real.sinh_pos_iff.mpr hq) hq), Real.exp_log (div_pos hs hu)]

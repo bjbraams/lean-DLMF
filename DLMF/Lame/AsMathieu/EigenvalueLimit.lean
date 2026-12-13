@@ -94,8 +94,6 @@ private theorem eventually_lame_modulus_small {k : ℕ → ℝ} (hk : Tendsto k 
   have h := hk.mono_right nhdsWithin_le_nhds
   filter_upwards [hk.eventually self_mem_nhdsWithin,
     h.eventually (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2))] with j hj hj'
-  change 0 < k j at hj
-  change k j < 1 / 2 at hj'
   exact ⟨hj, by linarith, by nlinarith⟩
 
 /-- Under Mathieu scaling each transformed eigenvalue tends to the corresponding ordered limit

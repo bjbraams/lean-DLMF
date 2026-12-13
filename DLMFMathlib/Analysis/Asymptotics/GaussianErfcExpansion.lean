@@ -352,7 +352,6 @@ private theorem abs_setIntegral_gaussianWeight_displacement_le {t M : ℝ} (ht :
   let F (v : ℝ) := gaussianWeight t v * (v * q v)
   have hF := integrable_gaussianWeight_mul_displacement ht hq hb
   have hG := integrable_abs_id_mul_gaussianWeight ht
-  change |∫ v in U, F v| ≤ _
   rw [← Real.norm_eq_abs, ← integral_const_mul]
   refine (norm_integral_le_integral_norm F).trans ?_
   refine integral_mono_ae hF.norm.integrableOn (hG.const_mul M).integrableOn (ae_of_all _ ?_)

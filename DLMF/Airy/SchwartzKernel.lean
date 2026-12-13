@@ -412,7 +412,6 @@ private lemma integral_airyAi_affine (g : 𝓢(ℝ, ℂ)) (u b : ℝ) (hb : b �
   have hs : (∫ ξ : ℝ, F ((2*π)*ξ)) = (↑((2*π)⁻¹ : ℝ) : ℂ) * ∫ s : ℝ, F s := by
     rw [Measure.integral_comp_mul_left, abs_of_nonneg (by positivity)]
     rfl
-  change _ * (∫ s : ℝ, F s) = _
   rw [← hs]
   apply integral_congr_ae (ae_of_all _ fun ξ => ?_)
   dsimp only [F]

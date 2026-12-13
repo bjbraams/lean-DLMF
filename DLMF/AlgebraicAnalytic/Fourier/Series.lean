@@ -568,6 +568,129 @@ private lemma fourierPartialSum_eq_integral {f : ℝ → ℂ}
     ring_nf
 
 
+/-- For a `2π`-periodic `f` integrable on bounded intervals, the Dirichlet-kernel integral
+centred at `x` folds to `[0, π]`:
+`∫_{-π}^{π} f(t) K_N(t - x) dt = ∫_0^π (f(x + u) + f(x - u)) K_N(u) du`. -/
+private lemma integral_mul_cosinePartialSumKernel_sub_eq_integral_fold {f : ℝ → ℂ}
+    (hfint : ∀ a b, IntervalIntegrable f volume a b) (hper : Function.Periodic f (2 * π))
+    (x : ℝ) (N : ℕ) :
+    ∫ t in (-π)..π, f t * (Real.cosinePartialSumKernel N (t - x) : ℂ) =
+      ∫ u in (0 : ℝ)..π, (f (x + u) + f (x - u)) * (Real.cosinePartialSumKernel N u : ℂ) := by
+  have hKc : Continuous fun u => (Real.cosinePartialSumKernel N u : ℂ) :=
+    Complex.continuous_ofReal.comp (Real.continuous_cosinePartialSumKernel N)
+  -- shift to the point `x`
+  have hP : Function.Periodic
+      (fun t => f t * (Real.cosinePartialSumKernel N (t - x) : ℂ)) (2 * π) := by
+    intro t
+    simp only
+    rw [hper t, show t + 2 * π - x = (t - x) + 2 * π by ring,
+      Real.cosinePartialSumKernel_add_two_pi]
+  have h1 := intervalIntegral.integral_comp_add_left
+    (fun t => f t * (Real.cosinePartialSumKernel N (t - x) : ℂ)) x (a := -π) (b := π)
+  simp only [add_sub_cancel_left] at h1
+  have hshift : ∫ t in (-π)..π, f t * (Real.cosinePartialSumKernel N (t - x) : ℂ) =
+      ∫ u in (-π)..π, f (x + u) * (Real.cosinePartialSumKernel N u : ℂ) := by
+    rw [h1, show x + π = x + -π + 2 * π by ring, hP.intervalIntegral_add_eq (x + -π) (-π),
+      show -π + 2 * π = π by ring]
+  rw [hshift]
+  -- fold to `[0, π]`
+  have hG : ∀ a b, IntervalIntegrable (fun u => f (x + u) * (Real.cosinePartialSumKernel N u : ℂ))
+      volume a b := fun a b => by
+    simpa using ((hfint (x + a) (x + b)).comp_add_left x).mul_continuousOn hKc.continuousOn
+  have hG' : ∀ a b,
+      IntervalIntegrable (fun u => f (x - u) * (Real.cosinePartialSumKernel N u : ℂ))
+      volume a b := fun a b => by
+    simpa using ((hfint (x - a) (x - b)).comp_sub_left x).mul_continuousOn hKc.continuousOn
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hG (-π) 0) (hG 0 π)]
+  have hneg := intervalIntegral.integral_comp_neg (a := 0) (b := π)
+    (fun u => f (x + u) * (Real.cosinePartialSumKernel N u : ℂ))
+  simp only [neg_zero, Real.cosinePartialSumKernel_neg, ← sub_eq_add_neg] at hneg
+  rw [← hneg, ← intervalIntegral.integral_add (hG' 0 π) (hG 0 π)]
+  refine intervalIntegral.integral_congr fun u _ => ?_
+  ring
+
+/-- If `f` has one-sided limits `f(x∓)` and one-sided derivatives at `x` (difference quotients
+`(f(x + h) - f(x∓))/h` converge as `h → 0∓`), then
+`(f(x + u) - f(x+)) + (f(x - u) - f(x-)) = O(u)` as `u → 0+`. -/
+private lemma exists_norm_sub_add_sub_le_mul_of_oneSidedDeriv {f : ℝ → ℂ} {x : ℝ}
+    {fL fR dL dR : ℂ}
+    (hL : Tendsto (fun h : ℝ => (f (x + h) - fL) / h) (𝓝[<] 0) (𝓝 dL))
+    (hR : Tendsto (fun h : ℝ => (f (x + h) - fR) / h) (𝓝[>] 0) (𝓝 dR)) :
+    ∃ C δ : ℝ, 0 ≤ C ∧ 0 < δ ∧
+      ∀ u ∈ Ioo 0 δ, ‖(f (x + u) - fR) + (f (x - u) - fL)‖ ≤ C * u := by
+  have hL' : Tendsto (fun u : ℝ => (f (x + -u) - fL) / ((-u : ℝ) : ℂ)) (𝓝[>] 0) (𝓝 dL) := by
+    have := hL.comp (by simpa using (tendsto_neg_nhdsGT_neg (a := (0 : ℝ))))
+    simpa [Function.comp_def] using this
+  have e1 := hR.norm.eventually (gt_mem_nhds (lt_add_one ‖dR‖))
+  have e2 := hL'.norm.eventually (gt_mem_nhds (lt_add_one ‖dL‖))
+  obtain ⟨δ, hδ, hsub⟩ := mem_nhdsGT_iff_exists_Ioo_subset.1 (e1.and e2)
+  refine ⟨‖dR‖ + 1 + (‖dL‖ + 1), δ, by positivity, hδ, fun u hu => ?_⟩
+  obtain ⟨h1, h2⟩ := hsub hu
+  have hu0 : 0 < u := hu.1
+  simp only [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_neg, abs_of_pos hu0,
+    ← sub_eq_add_neg] at h1 h2
+  rw [div_lt_iff₀ hu0] at h1 h2
+  calc ‖(f (x + u) - fR) + (f (x - u) - fL)‖ ≤ ‖f (x + u) - fR‖ + ‖f (x - u) - fL‖ :=
+        norm_add_le _ _
+    _ ≤ _ := by nlinarith
+
+/-- If `ψ` is integrable on `(0, π]` and `‖ψ(u)‖ ≤ C u` on `(0, δ)`, then
+`ψ(u) / (2 sin(u/2))` is integrable on `(0, π]`. -/
+private lemma integrableOn_mul_inv_two_sin_half {ψ : ℝ → ℂ} (hψI : IntegrableOn ψ (Ioc 0 π))
+    {C δ : ℝ} (hC : 0 ≤ C) (hδ : 0 < δ) (hCδ : ∀ u ∈ Ioo 0 δ, ‖ψ u‖ ≤ C * u) :
+    IntegrableOn (fun u => ψ u * ((1 / (2 * Real.sin (u / 2)) : ℝ) : ℂ)) (Ioc 0 π) := by
+  have hconst : IntegrableOn (fun _ : ℝ => C) (Ioc 0 π) :=
+    integrableOn_const measure_Ioc_lt_top.ne
+  refine Integrable.mono' ((hconst.add (hψI.norm.div_const δ)).const_mul (π / 2)) ?_ ?_
+  · have hm : Measurable fun u : ℝ => ((1 / (2 * Real.sin (u / 2)) : ℝ) : ℂ) := by fun_prop
+    exact hψI.aestronglyMeasurable.mul hm.aestronglyMeasurable
+  refine (ae_restrict_iff' measurableSet_Ioc).2 (Eventually.of_forall fun u hu => ?_)
+  have hu0 : 0 < u := hu.1
+  have hs : 2 / π * (u / 2) ≤ Real.sin (u / 2) :=
+    Real.mul_le_sin (by linarith) (by linarith [hu.2])
+  have hs0 : 0 < Real.sin (u / 2) :=
+    lt_of_lt_of_le (by have := pi_pos; positivity) hs
+  have hkey : ‖ψ u * ((1 / (2 * Real.sin (u / 2)) : ℝ) : ℂ)‖ ≤ ‖ψ u‖ * (π / (2 * u)) := by
+    simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+    rw [abs_of_pos (by positivity)]
+    refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
+    rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    have := pi_pos
+    have h2 : 2 / π * (u / 2) * π = u := by field_simp
+    nlinarith
+  refine hkey.trans ?_
+  simp only [Pi.add_apply]
+  rcases lt_or_ge u δ with huδ | huδ
+  · have h := hCδ u ⟨hu0, huδ⟩
+    have : ‖ψ u‖ * (π / (2 * u)) ≤ C * u * (π / (2 * u)) :=
+      mul_le_mul_of_nonneg_right h (by have := pi_pos; positivity)
+    have h3 : C * u * (π / (2 * u)) = π / 2 * C := by field_simp
+    have h4 : 0 ≤ ‖ψ u‖ / δ := by positivity
+    have := pi_pos
+    nlinarith
+  · have h5 : ‖ψ u‖ * (π / (2 * u)) ≤ ‖ψ u‖ * (π / (2 * δ)) :=
+      mul_le_mul_of_nonneg_left
+        (div_le_div_of_nonneg_left pi_pos.le (by positivity) (by linarith)) (norm_nonneg _)
+    have h6 : ‖ψ u‖ * (π / (2 * δ)) = π / 2 * (‖ψ u‖ / δ) := by field_simp
+    have := pi_pos
+    nlinarith
+
+/-- Riemann–Lebesgue along the half-odd frequencies: for `φ` integrable on `(0, π]`,
+`∫_0^π φ(u) sin((N + ½) u) du → 0` as `N → ∞`. -/
+private lemma tendsto_intervalIntegral_mul_sin_half_odd {φ : ℝ → ℂ}
+    (hφi : IntegrableOn φ (Ioc 0 π)) :
+    Tendsto (fun N : ℕ => ∫ u in (0 : ℝ)..π, φ u * (Real.sin ((N + 1 / 2) * u) : ℂ))
+      atTop (𝓝 0) := by
+  have h := Real.tendsto_integral_mul_sin_atTop (hφi.integrable_indicator measurableSet_Ioc)
+  have hη : Tendsto (fun N : ℕ => (N : ℝ) + 1 / 2) atTop atTop :=
+    tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds
+  refine (h.comp hη).congr fun N => ?_
+  simp only [Function.comp_apply]
+  rw [intervalIntegral.integral_of_le pi_pos.le, ← integral_indicator measurableSet_Ioc]
+  congr 1
+  funext v
+  by_cases hv : v ∈ Ioc 0 π <;> simp [hv]
+
 /-- DLMF 1.8.11, stronger than DLMF, which also assumes that `f` is continuous except at
 finitely many points of every bounded interval: for `f` integrable on `[-π, π]` and of period
 `2π`, at a point `x` where `f` has one-sided limits `f(x∓)` and one-sided derivatives, the
@@ -592,37 +715,6 @@ theorem tendsto_fourierPartialSum_of_oneSidedDeriv' {f : ℝ → ℂ}
     simpa using (hfint (x - a) (x - b)).comp_sub_left x
   have hKc : ∀ N, Continuous fun u => (Real.cosinePartialSumKernel N u : ℂ) := fun N =>
     Complex.continuous_ofReal.comp (Real.continuous_cosinePartialSumKernel N)
-  -- shift to the point `x`
-  have hshift : ∀ N, ∫ t in (-π)..π, f t * (Real.cosinePartialSumKernel N (t - x) : ℂ) =
-      ∫ u in (-π)..π, f (x + u) * (Real.cosinePartialSumKernel N u : ℂ) := by
-    intro N
-    have hP : Function.Periodic
-        (fun t => f t * (Real.cosinePartialSumKernel N (t - x) : ℂ)) (2 * π) := by
-      intro t
-      simp only
-      rw [hper t, show t + 2 * π - x = (t - x) + 2 * π by ring,
-        Real.cosinePartialSumKernel_add_two_pi]
-    have h1 := intervalIntegral.integral_comp_add_left
-      (fun t => f t * (Real.cosinePartialSumKernel N (t - x) : ℂ)) x (a := -π) (b := π)
-    simp only [add_sub_cancel_left] at h1
-    rw [h1, show x + π = x + -π + 2 * π by ring, hP.intervalIntegral_add_eq (x + -π) (-π),
-      show -π + 2 * π = π by ring]
-  -- fold to `[0, π]`
-  have hfold : ∀ N, ∫ u in (-π)..π, f (x + u) * (Real.cosinePartialSumKernel N u : ℂ) =
-      ∫ u in (0 : ℝ)..π, (f (x + u) + f (x - u)) * (Real.cosinePartialSumKernel N u : ℂ) := by
-    intro N
-    have hG : ∀ a b, IntervalIntegrable (fun u => f (x + u) * (Real.cosinePartialSumKernel N u : ℂ))
-        volume a b := fun a b => (hfx a b).mul_continuousOn (hKc N).continuousOn
-    have hG' : ∀ a b,
-        IntervalIntegrable (fun u => f (x - u) * (Real.cosinePartialSumKernel N u : ℂ))
-        volume a b := fun a b => (hfx' a b).mul_continuousOn (hKc N).continuousOn
-    rw [← intervalIntegral.integral_add_adjacent_intervals (hG (-π) 0) (hG 0 π)]
-    have hneg := intervalIntegral.integral_comp_neg (a := 0) (b := π)
-      (fun u => f (x + u) * (Real.cosinePartialSumKernel N u : ℂ))
-    simp only [neg_zero, Real.cosinePartialSumKernel_neg, ← sub_eq_add_neg] at hneg
-    rw [← hneg, ← intervalIntegral.integral_add (hG' 0 π) (hG 0 π)]
-    refine intervalIntegral.integral_congr fun u _ => ?_
-    ring
   set ψ : ℝ → ℂ := fun u => (f (x + u) - fR) + (f (x - u) - fL) with hψ
   set φ : ℝ → ℂ := fun u => ψ u * ((1 / (2 * Real.sin (u / 2)) : ℝ) : ℂ) with hφ
   have hψi : IntervalIntegrable ψ volume 0 π :=
@@ -632,7 +724,8 @@ theorem tendsto_fourierPartialSum_of_oneSidedDeriv' {f : ℝ → ℂ}
           fourierSinCoeff f (n + 1) * (Real.sin ((n + 1 : ℕ) * x) : ℂ))) - (fL / 2 + fR / 2) =
       (1 / π : ℂ) * ∫ u in (0 : ℝ)..π, φ u * (Real.sin ((N + 1 / 2) * u) : ℂ) := by
     intro N
-    rw [fourierPartialSum_eq_integral hf x N, hshift, hfold]
+    rw [fourierPartialSum_eq_integral hf x N,
+      integral_mul_cosinePartialSumKernel_sub_eq_integral_fold hfint hper x N]
     have hK : ∫ u in (0 : ℝ)..π, (Real.cosinePartialSumKernel N u : ℂ) = ((π / 2 : ℝ) : ℂ) := by
       rw [intervalIntegral.integral_ofReal, Real.integral_cosinePartialSumKernel]
     have hsplit : ∫ u in (0 : ℝ)..π,
@@ -660,70 +753,10 @@ theorem tendsto_fourierPartialSum_of_oneSidedDeriv' {f : ℝ → ℂ}
     field_simp
     ring
   -- `ψ(u) = O(u)` near `0`
-  obtain ⟨C, δ, hC, hδ, hCδ⟩ : ∃ C δ : ℝ, 0 ≤ C ∧ 0 < δ ∧ ∀ u ∈ Ioo 0 δ, ‖ψ u‖ ≤ C * u := by
-    have hL' : Tendsto (fun u : ℝ => (f (x + -u) - fL) / ((-u : ℝ) : ℂ)) (𝓝[>] 0) (𝓝 dL) := by
-      have := hL.comp (by simpa using (tendsto_neg_nhdsGT_neg (a := (0 : ℝ))))
-      simpa [Function.comp_def] using this
-    have e1 := hR.norm.eventually (gt_mem_nhds (lt_add_one ‖dR‖))
-    have e2 := hL'.norm.eventually (gt_mem_nhds (lt_add_one ‖dL‖))
-    obtain ⟨δ, hδ, hsub⟩ := mem_nhdsGT_iff_exists_Ioo_subset.1 (e1.and e2)
-    refine ⟨‖dR‖ + 1 + (‖dL‖ + 1), δ, by positivity, hδ, fun u hu => ?_⟩
-    obtain ⟨h1, h2⟩ := hsub hu
-    have hu0 : 0 < u := hu.1
-    simp only [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_neg, abs_of_pos hu0,
-      ← sub_eq_add_neg] at h1 h2
-    rw [div_lt_iff₀ hu0] at h1 h2
-    calc ‖ψ u‖ ≤ ‖f (x + u) - fR‖ + ‖f (x - u) - fL‖ := norm_add_le _ _
-      _ ≤ _ := by nlinarith
-  have hφi : IntegrableOn φ (Ioc 0 π) := by
-    have hψI : IntegrableOn ψ (Ioc 0 π) :=
-      (intervalIntegrable_iff_integrableOn_Ioc_of_le pi_pos.le).1 hψi
-    have hconst : IntegrableOn (fun _ : ℝ => C) (Ioc 0 π) :=
-      integrableOn_const measure_Ioc_lt_top.ne
-    refine Integrable.mono' ((hconst.add (hψI.norm.div_const δ)).const_mul (π / 2)) ?_ ?_
-    · have hm : Measurable fun u : ℝ => ((1 / (2 * Real.sin (u / 2)) : ℝ) : ℂ) := by fun_prop
-      exact hψI.aestronglyMeasurable.mul hm.aestronglyMeasurable
-    · refine (ae_restrict_iff' measurableSet_Ioc).2 (Eventually.of_forall fun u hu => ?_)
-      have hu0 : 0 < u := hu.1
-      have hs : 2 / π * (u / 2) ≤ Real.sin (u / 2) :=
-        Real.mul_le_sin (by linarith) (by linarith [hu.2])
-      have hs0 : 0 < Real.sin (u / 2) :=
-        lt_of_lt_of_le (by have := pi_pos; positivity) hs
-      have hkey : ‖φ u‖ ≤ ‖ψ u‖ * (π / (2 * u)) := by
-        simp only [hφ, norm_mul, Complex.norm_real, Real.norm_eq_abs]
-        rw [abs_of_pos (by positivity)]
-        refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
-        rw [div_le_div_iff₀ (by positivity) (by positivity)]
-        have := pi_pos
-        have h2 : 2 / π * (u / 2) * π = u := by field_simp
-        nlinarith
-      change ‖φ u‖ ≤ π / 2 * (C + ‖ψ u‖ / δ)
-      refine hkey.trans ?_
-      rcases lt_or_ge u δ with huδ | huδ
-      · have h := hCδ u ⟨hu0, huδ⟩
-        have : ‖ψ u‖ * (π / (2 * u)) ≤ C * u * (π / (2 * u)) :=
-          mul_le_mul_of_nonneg_right h (by have := pi_pos; positivity)
-        have h3 : C * u * (π / (2 * u)) = π / 2 * C := by field_simp
-        have h4 : 0 ≤ ‖ψ u‖ / δ := by positivity
-        have := pi_pos
-        nlinarith
-      · have h5 : ‖ψ u‖ * (π / (2 * u)) ≤ ‖ψ u‖ * (π / (2 * δ)) :=
-          mul_le_mul_of_nonneg_left
-            (div_le_div_of_nonneg_left pi_pos.le (by positivity) (by linarith)) (norm_nonneg _)
-        have h6 : ‖ψ u‖ * (π / (2 * δ)) = π / 2 * (‖ψ u‖ / δ) := by field_simp
-        have := pi_pos
-        nlinarith
-  have hRL : Tendsto (fun N : ℕ => ∫ u in (0 : ℝ)..π, φ u * (Real.sin ((N + 1 / 2) * u) : ℂ))
-      atTop (𝓝 0) := by
-    have h := Real.tendsto_integral_mul_sin_atTop (hφi.integrable_indicator measurableSet_Ioc)
-    have hη : Tendsto (fun N : ℕ => (N : ℝ) + 1 / 2) atTop atTop :=
-      tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds
-    refine (h.comp hη).congr fun N => ?_
-    simp only [Function.comp_apply]
-    rw [intervalIntegral.integral_of_le pi_pos.le, ← integral_indicator measurableSet_Ioc]
-    congr 1
-    funext v
-    by_cases hv : v ∈ Ioc 0 π <;> simp [hv]
+  obtain ⟨C, δ, hC, hδ, hCδ⟩ := exists_norm_sub_add_sub_le_mul_of_oneSidedDeriv hL hR
+  have hφi : IntegrableOn φ (Ioc 0 π) := integrableOn_mul_inv_two_sin_half
+    ((intervalIntegrable_iff_integrableOn_Ioc_of_le pi_pos.le).1 hψi) hC hδ hCδ
+  have hRL := tendsto_intervalIntegral_mul_sin_half_odd hφi
   refine tendsto_sub_nhds_zero_iff.1 ?_
   simp_rw [hmain]
   simpa using hRL.const_mul (1 / π : ℂ)
@@ -985,6 +1018,7 @@ theorem hasSum_exp_neg_sq_mul {ω : ℂ} (hω : 0 < ω.re) (x : ℂ) :
   rw [← hsum]
   convert hmain.hasSum using 1
   rw [he]
+  -- expose the factor `a ^ (1/2)` and its inverse for `field_simp`
   change a ^ (1 / 2 : ℂ) * (1 / a ^ (1 / 2 : ℂ) * _) = _
   field_simp [cpow_ne_zero_iff.mpr (Or.inl ha0)]
   simp only [mul_comm]

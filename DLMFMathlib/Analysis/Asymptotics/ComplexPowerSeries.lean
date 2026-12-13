@@ -95,7 +95,6 @@ theorem cpow (hf : HasAsymptoticPowerSeries l w P f) (hw : Tendsto w l (𝓝 0))
   have hu := (hf.const_mul hw c⁻¹).sub (one hw)
   have hu0 : constantCoeff (C c⁻¹ * P - 1) = 0 := by simp [c, hc]
   have hp := (hu.one_add_cpow hw hu0 β).const_mul hw (Complex.exp (β * Complex.log c))
-  change HasAsymptoticPowerSeries l w (logarithmicPower P (Complex.log c) β) _
   refine hp.congr' ?_
   have hlog := (hf.tendsto hw).eventually
     (Complex.eventually_log_eq_log_add_log_normalized hP)

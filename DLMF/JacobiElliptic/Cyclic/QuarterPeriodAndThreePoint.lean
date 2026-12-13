@@ -208,6 +208,70 @@ lemma jacobiCyclicArg_two_three_values {k : ℂ} (hk : k ∈ jacobiModulusDomain
   · rw [jacobiCyclicC, g3, (jacobiCn_shift hk _).2.2.2.1, e5]
   · rw [jacobiCyclicD, g3, (jacobiDn_shift hk _).2.2.2.1, e6]
 
+namespace ThreePointAlgebra
+
+/-- The pairwise sum of the values of `sn` at three points spaced by `4K/3`, in algebraic form
+(notation of `DLMF.JacobiElliptic.ThreePointAlgebra.dn_pairwise_sum`): if `x₁ = s` and
+`x₂, x₃ = (-s ca κ ± sa c d) / D`, then `x₁ x₂ + x₂ x₃ + x₃ x₁ = (κ² - 1) / k²`. -/
+theorem sn_pairwise_sum {s c d sa ca κ k D x₁ x₂ x₃ : ℂ} (h1 : s ^ 2 + c ^ 2 = 1)
+    (h2 : k ^ 2 * s ^ 2 + d ^ 2 = 1) (ha1 : sa ^ 2 + ca ^ 2 = 1)
+    (ha2 : k ^ 2 * sa ^ 2 + κ ^ 2 = 1) (hca : ca * (1 + κ) = κ)
+    (hDdef : 1 - k ^ 2 * s ^ 2 * sa ^ 2 = D) (hD : D ≠ 0) (hk0 : k ≠ 0)
+    (e₁ : x₁ = s) (e₂ : x₂ = (-s * ca * κ + sa * c * d) / D)
+    (e₃ : x₃ = (-s * ca * κ - sa * c * d) / D) :
+    x₁ * x₂ + x₂ * x₃ + x₃ * x₁ = (κ ^ 2 - 1) / k ^ 2 := by
+  subst x₁ x₂ x₃
+  field_simp
+  linear_combination (D * κ ^ 2 - D + κ ^ 2 + k ^ 2 * s ^ 2 * (-κ ^ 2 * sa ^ 2 + 2 * κ * ca +
+      sa ^ 2) - 1) * hDdef + (-d ^ 2 * k ^ 2 * sa ^ 2) * h1 + (k ^ 2 * sa ^ 2 * (s ^ 2 - 1)) * h2 +
+      (k ^ 2 * s ^ 2 * (2 * κ ^ 2 + k ^ 2 * s ^ 2 * sa ^ 2 * (1 - κ ^ 2) - 1)) * ha1 + (k ^ 2 *
+      s ^ 2 - 1) * ha2 + (k ^ 2 * s ^ 2 * (-κ * ca - κ + ca + k ^ 2 * s ^ 2 * sa ^ 2 * (κ * ca + κ -
+      ca))) * hca
+
+/-- The pairwise sum of the values of `cn` at three points spaced by `4K/3`, in algebraic form:
+if `x₁ = c` and `x₂, x₃ = (-c ca ∓ s d sa κ) / D`, then
+`x₁ x₂ + x₂ x₃ + x₃ x₁ = -κ (κ + 2) / (1 + κ)²`. -/
+theorem cn_pairwise_sum {s c d sa ca κ k D x₁ x₂ x₃ : ℂ} (h1 : s ^ 2 + c ^ 2 = 1)
+    (h2 : k ^ 2 * s ^ 2 + d ^ 2 = 1) (ha1 : sa ^ 2 + ca ^ 2 = 1)
+    (ha2 : k ^ 2 * sa ^ 2 + κ ^ 2 = 1) (hca : ca * (1 + κ) = κ)
+    (hDdef : 1 - k ^ 2 * s ^ 2 * sa ^ 2 = D) (hD : D ≠ 0) (hF : 1 + κ ≠ 0)
+    (e₁ : x₁ = c) (e₂ : x₂ = (-c * ca - s * d * sa * κ) / D)
+    (e₃ : x₃ = (-c * ca + s * d * sa * κ) / D) :
+    x₁ * x₂ + x₂ * x₃ + x₃ * x₁ = -(κ * (κ + 2)) / (1 + κ) ^ 2 := by
+  subst x₁ x₂ x₃
+  field_simp
+  linear_combination (-D * κ ^ 2 - 2 * D * κ - κ ^ 2 + κ * k ^ 2 * s ^ 2 * sa ^ 2 * (κ + 2) - 2 *
+      κ + 2 * c ^ 2 * ca * (κ ^ 2 + 2 * κ + 1)) * hDdef + (ca * (κ ^ 2 * ca - 2 * κ ^ 2 + 2 * κ *
+      ca - 4 * κ + ca + 2 * k ^ 2 * s ^ 2 * sa ^ 2 * (κ ^ 2 + 2 * κ + 1) - 2)) * h1 + (-κ ^ 2 *
+      s ^ 2 * sa ^ 2 * (κ ^ 2 + 2 * κ + 1)) * h2 + (κ * s ^ 2 * (-κ * (κ ^ 2 + 2 * κ + 1) + k ^ 2 *
+      s ^ 2 * (κ ^ 3 + 2 * κ ^ 2 + κ * k ^ 2 * sa ^ 2 - κ + 2 * k ^ 2 * sa ^ 2 - 2))) * ha1 +
+      (s ^ 2 * (-2 * κ + k ^ 2 * s ^ 2 * (2 * κ + ca ^ 2))) * ha2 + (κ * ca - κ + ca + k ^ 2 *
+      s ^ 4 * (-κ ^ 3 * ca - κ ^ 3 - κ ^ 2 * ca - κ * ca * k ^ 2 * sa ^ 2 + κ * ca - κ * k ^ 2 *
+      sa ^ 2 - 2 * κ * sa ^ 2 + κ - ca * k ^ 2 * sa ^ 2 + ca - 2 * sa ^ 2) + s ^ 2 * (κ ^ 3 * ca +
+      κ ^ 3 + κ ^ 2 * ca - κ * ca + 2 * κ * k ^ 2 * sa ^ 2 + κ - ca + 2 * k ^ 2 * sa ^ 2 + 2) - 2) *
+      hca
+
+/-- The triple product of the values of `sn` at three points spaced by `4K/3`, in algebraic
+form: with `x₁, x₂, x₃` as in `sn_pairwise_sum`,
+`x₁ x₂ x₃ = -(1 / (1 - κ²)) · (x₁ + x₂ + x₃)`. -/
+theorem sn_triple_prod {s c d sa ca κ k D x₁ x₂ x₃ : ℂ} (h1 : s ^ 2 + c ^ 2 = 1)
+    (h2 : k ^ 2 * s ^ 2 + d ^ 2 = 1) (ha1 : sa ^ 2 + ca ^ 2 = 1)
+    (ha2 : k ^ 2 * sa ^ 2 + κ ^ 2 = 1) (hca : ca * (1 + κ) = κ)
+    (hDdef : 1 - k ^ 2 * s ^ 2 * sa ^ 2 = D) (hD : D ≠ 0) (hE : 1 - κ ^ 2 ≠ 0)
+    (e₁ : x₁ = s) (e₂ : x₂ = (-s * ca * κ + sa * c * d) / D)
+    (e₃ : x₃ = (-s * ca * κ - sa * c * d) / D) :
+    x₁ * x₂ * x₃ = -(1 / (1 - κ ^ 2)) * (x₁ + x₂ + x₃) := by
+  subst x₁ x₂ x₃
+  field_simp
+  linear_combination (s * (-D + 2 * κ * ca + k ^ 2 * s ^ 2 * sa ^ 2 - 1)) * hDdef + (d ^ 2 * s *
+      sa ^ 2 * (κ ^ 2 - 1)) * h1 + (s * sa ^ 2 * (κ ^ 2 + s ^ 2 * (1 - κ ^ 2) - 1)) * h2 + (s *
+      (κ ^ 2 + k ^ 2 * s ^ 4 * (κ ^ 2 + k ^ 2 * sa ^ 2 - 1) + s ^ 2 * (1 - κ ^ 2) - 1)) * ha1 +
+      (s ^ 3 * (-κ ^ 2 + 2 * κ - 2 * ca + k ^ 2 * s ^ 2 * (1 - ca ^ 2) - 1)) * ha2 + (s * (-κ * ca -
+      κ + ca + s ^ 2 * (-κ ^ 3 * ca - κ ^ 3 + κ ^ 2 * ca + 2 * κ ^ 2 + κ * ca + κ - ca + 2 * k ^ 2 *
+      sa ^ 2 - 2))) * hca
+
+end ThreePointAlgebra
+
 /-- DLMF 22.9.8: cyclic identity (three points, rank 2), at points where the functions
 are finite. -/
 @[dlmf 22.9.E7, dlmf 22.9.E8]
@@ -217,115 +281,13 @@ theorem jacobiCyclicS_pairwise_sum_three_points {k : ℂ} (hk : k ∈ jacobiModu
       jacobiCyclicS 4 3 3 z k + jacobiCyclicS 4 3 3 z k * jacobiCyclicS 4 1 3 z k =
         (jacobiCyclicKappa k ^ 2 - 1) / k ^ 2 := by
   have V := jacobiCyclicArg_four_three_values hk z hreg4
-  have W := jacobiSnCnDnk_two_mul_completeEllipticK_div_three hk
-  simp only at V W
+  simp only at V
   obtain ⟨hn, hD, e1, e2, e3, e4, e5, e6, e7, e8, e9⟩ := V
-  obtain ⟨hna, -, hsa, -, -, -, -, E1, E2⟩ := W
+  have R := jacobiSnCnDn_two_mul_completeEllipticK_div_three_relations hk
+  simp only at R
+  obtain ⟨ha1, ha2, hca, hk0, -, -, -⟩ := R
   obtain ⟨h1, h2⟩ := jacobi_sq_sum hk hn
-  obtain ⟨ha1, ha2⟩ := jacobi_sq_sum hk hna
-  have hκ := jacobiDn_two_mul_completeEllipticK_div_three_ne_zero hk
-  have hk0 : k ≠ 0 := ne_zero_of_mem_jacobiModulusDomain hk
-  simp only [jacobiCyclicKappa, e1, e4, e7]
-  generalize jacobiSn z k = s at *
-  generalize jacobiCn z k = c at *
-  generalize jacobiDn z k = d at *
-  generalize jacobiSn (2 * completeEllipticK k / 3) k = sa at *
-  generalize jacobiCn (2 * completeEllipticK k / 3) k = ca at *
-  generalize jacobiDn (2 * completeEllipticK k / 3) k = κ at *
-  generalize hDdef : 1 - k ^ 2 * s ^ 2 * sa ^ 2 = D at hD ⊢
-  have hE : 1 - κ ^ 2 ≠ 0 := by
-    intro h; apply hsa; have : k ^ 2 * sa ^ 2 = 0 := by linear_combination ha2 + h
-    simpa [hk0] using this
-  have hF : 1 + κ ≠ 0 := by
-    intro h; apply hE; have : κ = -1 := by linear_combination h
-    rw [this]; ring
-  have hX := mul_inv_cancel₀ hκ
-  generalize κ⁻¹ = X at hX
-  field_simp
-  linear_combination (d ^ 2 * ca ^ 2 * k ^ 2 - d ^ 2 * k ^ 2) * h1 + (-d ^ 2 * ca ^ 3 * κ
-      - 1 / 2 * ca ^ 4 * κ ^ 2 - 1 / 2 * ca ^ 4 * κ * X - d ^ 2 * ca ^ 3 + d ^ 2 * ca ^ 2 * κ
-      - ca ^ 4 * κ - ca ^ 2 * κ ^ 2 * D - ca ^ 2 * κ * D * X + d ^ 2 * ca * κ + 3 / 2 * ca ^ 3 * κ
-      + ca ^ 2 * κ ^ 2 + ca ^ 3 * X + d ^ 2 * ca + 5 / 2 * ca ^ 3 - d ^ 2 * κ - 1 / 2 * ca ^ 2 * κ
-      + 2 * ca ^ 2 * D - 2 * ca * κ * D + κ ^ 2 * D + κ * D * X - 1 / 2 * ca ^ 2 - 3 / 2 * ca * κ
-      + 1 / 2 * κ ^ 2 - ca * X + 1 / 2 * κ * X - 5 / 2 * ca + 3 / 2 * κ - 2 * D + 1 / 2) * h2
-      + (-1 / 2 * d ^ 4 * sa ^ 2 * ca * k ^ 2 * X - 1 / 2 * d ^ 2 * sa ^ 2 * ca * k ^ 4 * X
-      - 1 / 2 * d ^ 2 * sa ^ 2 * k ^ 4 * X ^ 2 + 1 / 2 * d ^ 4 * sa ^ 2 * k ^ 2 * X
-      + 1 / 2 * d ^ 2 * sa ^ 2 * ca * κ * k ^ 2 * X - 1 / 2 * d ^ 2 * sa ^ 2 * k ^ 4 * X
-      + s ^ 2 * d ^ 2 * ca * κ * k ^ 2 + 1 / 2 * d ^ 2 * sa ^ 2 * ca * κ * k ^ 2
-      + 1 / 2 * s ^ 2 * ca ^ 2 * κ ^ 2 * k ^ 2 + 1 / 2 * d ^ 4 * ca * κ ^ 2 * X
-      + 1 / 2 * d ^ 2 * ca ^ 2 * κ ^ 3 * X + 3 / 4 * d ^ 2 * sa ^ 2 * ca * k ^ 2 * X
-      + 1 / 2 * s ^ 2 * ca ^ 2 * κ * k ^ 2 * X - 1 / 2 * d ^ 2 * ca * κ ^ 2 * k ^ 2 * X
-      - 1 / 2 * d ^ 2 * sa ^ 2 * k ^ 2 * D * X - 1 / 4 * sa ^ 2 * ca * κ * k ^ 2 * D * X
-      + 1 / 2 * d ^ 2 * κ ^ 2 * k ^ 2 * X ^ 2 + s ^ 2 * d ^ 2 * ca * k ^ 2
-      - s ^ 2 * d ^ 2 * κ * k ^ 2 + s ^ 2 * ca ^ 2 * κ * k ^ 2 - 3 / 2 * d ^ 2 * sa ^ 2 * k ^ 2 * D
-      - 1 / 4 * sa ^ 2 * ca * κ * k ^ 2 * D + s ^ 2 * κ ^ 2 * k ^ 2 * D - 1 / 2 * d ^ 4 * κ ^ 2 * X
-      - 1 / 2 * d ^ 2 * ca * κ ^ 3 * X - 3 / 4 * d ^ 2 * sa ^ 2 * k ^ 2 * X
-      - 1 / 4 * sa ^ 2 * ca * κ * k ^ 2 * X - 1 / 2 * d ^ 2 * κ ^ 2 * k ^ 2 * X
-      + d ^ 2 * κ ^ 3 * D * X - 1 / 4 * sa ^ 2 * ca * k ^ 2 * D * X + s ^ 2 * κ * k ^ 2 * D * X
-      - 1 / 4 * sa ^ 2 * κ * k ^ 2 * D * X + 1 / 2 * sa ^ 2 * k ^ 2 * D * X ^ 2
-      + 1 / 2 * d ^ 2 * ca * κ ^ 3 - s ^ 2 * d ^ 2 * k ^ 2 - c ^ 2 * d ^ 2 * k ^ 2
-      - 3 / 2 * s ^ 2 * ca * κ * k ^ 2 - 1 / 4 * sa ^ 2 * ca * κ * k ^ 2
-      + 1 / 2 * s ^ 2 * κ ^ 2 * k ^ 2 - 1 / 4 * sa ^ 2 * ca * k ^ 2 * D
-      - 1 / 4 * sa ^ 2 * κ * k ^ 2 * D - 7 / 4 * d ^ 2 * ca * κ ^ 2 * X + 1 / 2 * d ^ 2 * κ ^ 3 * X
-      - 1 / 2 * ca ^ 2 * κ ^ 3 * X - s ^ 2 * ca * k ^ 2 * X + d ^ 2 * ca * k ^ 2 * X
-      + 1 / 2 * s ^ 2 * κ * k ^ 2 * X - 1 / 4 * sa ^ 2 * κ * k ^ 2 * X
-      + 1 / 2 * d ^ 2 * κ ^ 2 * D * X + 1 / 4 * ca * κ ^ 3 * D * X + 5 / 4 * sa ^ 2 * k ^ 2 * D * X
-      - 5 / 2 * s ^ 2 * ca * k ^ 2 + d ^ 2 * ca * k ^ 2 + 1 / 4 * sa ^ 2 * ca * k ^ 2
-      + 3 / 2 * s ^ 2 * κ * k ^ 2 - 1 / 4 * sa ^ 2 * κ * k ^ 2 - 3 / 2 * d ^ 2 * κ ^ 2 * D
-      - 1 / 4 * ca * κ ^ 3 * D - 2 * s ^ 2 * k ^ 2 * D + 7 / 4 * sa ^ 2 * k ^ 2 * D
-      + 3 / 4 * d ^ 2 * κ ^ 2 * X + 1 / 4 * ca * κ ^ 3 * X + 1 / 4 * ca * κ ^ 2 * D * X
-      - 3 / 4 * κ ^ 3 * D * X - 1 / 2 * κ ^ 2 * D * X ^ 2 - 1 / 4 * ca * κ ^ 3
-      + 1 / 2 * s ^ 2 * k ^ 2 - 1 / 4 * sa ^ 2 * k ^ 2 - 1 / 4 * ca * κ ^ 2 * D - 1 / 4 * κ ^ 3 * D
-      + ca * κ ^ 2 * X - 1 / 4 * κ ^ 3 * X - 1 / 4 * κ ^ 2 * D * X + 1 / 4 * ca * κ ^ 2
-      - 1 / 4 * κ ^ 3 + 7 / 4 * κ ^ 2 * D - 1 / 4 * κ ^ 2) * ha1 + (1 / 2 * d ^ 4 * ca ^ 3 * X
-      + 1 / 2 * d ^ 2 * ca ^ 3 * k ^ 2 * X + 1 / 2 * d ^ 2 * ca ^ 2 * k ^ 2 * X ^ 2
-      - 1 / 2 * d ^ 4 * ca ^ 2 * X - 1 / 2 * d ^ 2 * ca ^ 3 * κ * X
-      + 1 / 2 * d ^ 2 * ca ^ 2 * k ^ 2 * X - 1 / 2 * d ^ 2 * ca ^ 3 * κ - 1 / 2 * d ^ 4 * ca * X
-      - 3 / 4 * d ^ 2 * ca ^ 3 * X - 1 / 2 * d ^ 2 * ca * k ^ 2 * X + 1 / 2 * d ^ 2 * ca ^ 2 * D * X
-      + 1 / 4 * ca ^ 3 * κ * D * X - 1 / 2 * d ^ 2 * k ^ 2 * X ^ 2 + 3 / 2 * d ^ 2 * ca ^ 2 * D
-      + 1 / 4 * ca ^ 3 * κ * D + 1 / 2 * d ^ 4 * X + 3 / 4 * d ^ 2 * ca ^ 2 * X
-      + 1 / 2 * d ^ 2 * ca * κ * X + 1 / 4 * ca ^ 3 * κ * X - 1 / 2 * d ^ 2 * k ^ 2 * X
-      + 1 / 4 * ca ^ 3 * D * X + 1 / 4 * ca ^ 2 * κ * D * X - 1 / 2 * ca ^ 2 * D * X ^ 2
-      + 1 / 2 * d ^ 2 * ca * κ + 1 / 4 * ca ^ 3 * κ + 1 / 4 * ca ^ 3 * D + 1 / 4 * ca ^ 2 * κ * D
-      - 1 / 4 * d ^ 2 * ca * X + 1 / 4 * ca ^ 2 * κ * X - 1 / 2 * d ^ 2 * D * X
-      - 5 / 4 * ca ^ 2 * D * X - 1 / 4 * ca * κ * D * X - d ^ 2 * ca - 1 / 4 * ca ^ 3
-      + 1 / 4 * ca ^ 2 * κ - 3 / 2 * d ^ 2 * D - 7 / 4 * ca ^ 2 * D - 1 / 4 * ca * κ * D
-      - 3 / 4 * d ^ 2 * X - 1 / 4 * ca * κ * X - 1 / 4 * ca * D * X - 1 / 4 * κ * D * X
-      + 1 / 2 * D * X ^ 2 + 1 / 4 * ca ^ 2 - 1 / 4 * ca * κ - 1 / 4 * ca * D - 1 / 4 * κ * D
-      - 1 / 4 * κ * X + 5 / 4 * D * X + 1 / 4 * ca - 1 / 4 * κ + 7 / 4 * D - 1 / 4) * ha2
-      + (-1 / 2 * d ^ 4 * ca * X - 1 / 2 * d ^ 2 * ca * k ^ 2 * X - 1 / 2 * d ^ 2 * k ^ 2 * X ^ 2
-      + 1 / 2 * d ^ 4 * X + 1 / 2 * d ^ 2 * ca * κ * X - 1 / 2 * d ^ 2 * k ^ 2 * X
-      + 1 / 2 * d ^ 2 * ca * κ + 3 / 4 * d ^ 2 * ca * X - 1 / 2 * d ^ 2 * D * X
-      - 1 / 4 * ca * κ * D * X - 3 / 2 * d ^ 2 * D - 1 / 4 * ca * κ * D - 3 / 4 * d ^ 2 * X
-      - 1 / 4 * ca * κ * X - 1 / 4 * ca * D * X - 1 / 4 * κ * D * X + 1 / 2 * D * X ^ 2
-      - 1 / 4 * ca * κ - 1 / 4 * ca * D - 1 / 4 * κ * D - 1 / 4 * κ * X + 5 / 4 * D * X + 1 / 4 * ca
-      - 1 / 4 * κ + 7 / 4 * D - 1 / 4) * E1 + (1 / 2 * d ^ 4 * ca * X
-      + 1 / 2 * d ^ 2 * ca ^ 2 * κ * X - 1 / 2 * d ^ 2 * ca * k ^ 2 * X
-      + 1 / 2 * d ^ 2 * k ^ 2 * X ^ 2 - 1 / 2 * d ^ 4 * X - 1 / 2 * d ^ 2 * ca * κ * X
-      - 1 / 2 * d ^ 2 * k ^ 2 * X + d ^ 2 * κ * D * X + 1 / 2 * d ^ 2 * ca * κ
-      - 7 / 4 * d ^ 2 * ca * X + 1 / 2 * d ^ 2 * κ * X - 1 / 2 * ca ^ 2 * κ * X
-      + 1 / 2 * d ^ 2 * D * X + 1 / 4 * ca * κ * D * X - 3 / 2 * d ^ 2 * D - 1 / 4 * ca * κ * D
-      + 3 / 4 * d ^ 2 * X + 1 / 4 * ca * κ * X + 1 / 4 * ca * D * X - 3 / 4 * κ * D * X
-      - 1 / 2 * D * X ^ 2 - 1 / 4 * ca * κ - 1 / 4 * ca * D - 1 / 4 * κ * D + ca * X - 1 / 4 * κ * X
-      - 1 / 4 * D * X + 1 / 4 * ca - 1 / 4 * κ + 7 / 4 * D - 1 / 4) * E2 + (d ^ 2 * ca * κ
-      + 1 / 2 * ca ^ 2 * κ ^ 2 + 1 / 2 * ca ^ 2 * κ * X + d ^ 2 * ca - d ^ 2 * κ + ca ^ 2 * κ
-      + κ ^ 2 * D + κ * D * X - d ^ 2 - 3 / 2 * ca * κ + 1 / 2 * κ ^ 2 - ca * X + 1 / 2 * κ * X
-      - 5 / 2 * ca + 3 / 2 * κ - 2 * D + 1 / 2) * hDdef + (-d ^ 4 * ca ^ 3 * κ
-      - 1 / 2 * d ^ 2 * ca ^ 4 * κ ^ 2 - d ^ 2 * ca ^ 2 * κ * k ^ 2 * X - d ^ 4 * ca ^ 3
-      + d ^ 4 * ca ^ 2 * κ - d ^ 2 * ca ^ 4 * κ + d ^ 2 * ca ^ 3 * κ ^ 2 + d ^ 2 * ca ^ 3 * k ^ 2
-      - d ^ 2 * ca ^ 2 * κ ^ 2 * D - d ^ 2 * ca ^ 2 * k ^ 2 * X + d ^ 4 * ca * κ
-      + 7 / 2 * d ^ 2 * ca ^ 3 * κ + 1 / 2 * ca ^ 4 * κ ^ 2 - d ^ 2 * ca ^ 2 * k ^ 2
-      - 3 * d ^ 2 * ca ^ 2 * κ * D - 1 / 2 * ca ^ 3 * κ ^ 2 * D - d ^ 2 * ca * k ^ 2 * X
-      + d ^ 2 * κ * k ^ 2 * X + d ^ 4 * ca + 7 / 2 * d ^ 2 * ca ^ 3 - d ^ 4 * κ
-      - 3 / 2 * d ^ 2 * ca ^ 2 * κ + ca ^ 4 * κ - d ^ 2 * ca * κ ^ 2 - 1 / 2 * ca ^ 3 * κ ^ 2
-      - d ^ 2 * ca * k ^ 2 - d ^ 2 * ca ^ 2 * D - ca ^ 3 * κ * D + d ^ 2 * κ ^ 2 * D
-      + 1 / 2 * ca ^ 2 * κ ^ 2 * D + ca ^ 2 * κ * D * X - 1 / 2 * d ^ 2 * ca ^ 2
-      - 3 / 2 * d ^ 2 * ca * κ - 3 / 2 * ca ^ 3 * κ + 1 / 2 * d ^ 2 * κ ^ 2 - 1 / 2 * ca ^ 2 * κ ^ 2
-      + d ^ 2 * k ^ 2 - d ^ 2 * ca * D - 1 / 2 * ca ^ 3 * D + d ^ 2 * κ * D + 5 / 2 * ca ^ 2 * κ * D
-      + 1 / 2 * ca * κ ^ 2 * D + ca ^ 2 * D * X - 3 / 2 * d ^ 2 * ca - 2 * ca ^ 3
-      + 3 / 2 * d ^ 2 * κ + 1 / 2 * ca * κ ^ 2 - d ^ 2 * D + 3 / 2 * ca ^ 2 * D - 1 / 2 * κ ^ 2 * D
-      + ca * D * X - κ * D * X - 1 / 2 * d ^ 2 + 1 / 2 * ca * κ + 5 / 2 * ca * D - 3 / 2 * κ * D
-      + D ^ 2 - 1 / 2 * D) * hX
+  exact ThreePointAlgebra.sn_pairwise_sum h1 h2 ha1 ha2 hca rfl hD hk0 e1 e4 e7
 
 /-- DLMF 22.9.9: cyclic identity (three points, rank 2), at points where the functions
 are finite. -/
@@ -336,220 +298,13 @@ theorem jacobiCyclicC_pairwise_sum_three_points {k : ℂ} (hk : k ∈ jacobiModu
       jacobiCyclicC 4 3 3 z k + jacobiCyclicC 4 3 3 z k * jacobiCyclicC 4 1 3 z k =
         -(jacobiCyclicKappa k * (jacobiCyclicKappa k + 2)) / (1 + jacobiCyclicKappa k) ^ 2 := by
   have V := jacobiCyclicArg_four_three_values hk z hreg4
-  have W := jacobiSnCnDnk_two_mul_completeEllipticK_div_three hk
-  simp only at V W
+  simp only at V
   obtain ⟨hn, hD, e1, e2, e3, e4, e5, e6, e7, e8, e9⟩ := V
-  obtain ⟨hna, -, hsa, -, -, -, -, E1, E2⟩ := W
+  have R := jacobiSnCnDn_two_mul_completeEllipticK_div_three_relations hk
+  simp only at R
+  obtain ⟨ha1, ha2, hca, -, hF, -, -⟩ := R
   obtain ⟨h1, h2⟩ := jacobi_sq_sum hk hn
-  obtain ⟨ha1, ha2⟩ := jacobi_sq_sum hk hna
-  have hκ := jacobiDn_two_mul_completeEllipticK_div_three_ne_zero hk
-  have hk0 : k ≠ 0 := ne_zero_of_mem_jacobiModulusDomain hk
-  simp only [jacobiCyclicKappa, e2, e5, e8]
-  generalize jacobiSn z k = s at *
-  generalize jacobiCn z k = c at *
-  generalize jacobiDn z k = d at *
-  generalize jacobiSn (2 * completeEllipticK k / 3) k = sa at *
-  generalize jacobiCn (2 * completeEllipticK k / 3) k = ca at *
-  generalize jacobiDn (2 * completeEllipticK k / 3) k = κ at *
-  generalize hDdef : 1 - k ^ 2 * s ^ 2 * sa ^ 2 = D at hD ⊢
-  have hE : 1 - κ ^ 2 ≠ 0 := by
-    intro h; apply hsa; have : k ^ 2 * sa ^ 2 = 0 := by linear_combination ha2 + h
-    simpa [hk0] using this
-  have hF : 1 + κ ≠ 0 := by
-    intro h; apply hE; have : κ = -1 := by linear_combination h
-    rw [this]; ring
-  have hX := mul_inv_cancel₀ hκ
-  generalize κ⁻¹ = X at hX
-  field_simp
-  linear_combination (-d ^ 2 * ca ^ 4 * κ ^ 3 * k ^ 2 * X - 2 * d ^ 2 * ca ^ 4 * κ ^ 2 * k ^ 2 * X
-      - 2 * d ^ 2 * ca ^ 4 * κ * k ^ 2 * X + 2 * d ^ 2 * ca ^ 2 * κ ^ 3 * k ^ 2 * X
-      - 2 * d ^ 2 * ca ^ 4 * k ^ 2 * X + 4 * d ^ 2 * ca ^ 2 * κ ^ 2 * k ^ 2 * X
-      + d ^ 2 * ca ^ 2 * κ ^ 4 + 4 * d ^ 2 * ca ^ 2 * κ * k ^ 2 * X + ca ^ 4 * κ * k ^ 2 * X
-      - d ^ 2 * κ ^ 3 * k ^ 2 * X - 2 * ca ^ 3 * κ * k ^ 2 * D * X + 2 * d ^ 2 * ca ^ 2 * κ ^ 3
-      + 4 * d ^ 2 * ca ^ 2 * k ^ 2 * X + 2 * ca ^ 4 * k ^ 2 * X - 2 * d ^ 2 * κ ^ 2 * k ^ 2 * X
-      - 2 * ca ^ 3 * k ^ 2 * D * X + d ^ 2 * ca ^ 2 * κ ^ 2 - d ^ 2 * κ ^ 4
-      - 2 * d ^ 2 * κ * k ^ 2 * X - ca ^ 2 * κ * k ^ 2 * X - 2 * ca ^ 2 * k ^ 2 * D * X
-      + 2 * ca * κ * k ^ 2 * D * X - 2 * d ^ 2 * κ ^ 3 - 2 * d ^ 2 * k ^ 2 * X
-      - 2 * ca ^ 2 * k ^ 2 * X + 2 * ca * k ^ 2 * D * X - d ^ 2 * κ ^ 2 + 2 * k ^ 2 * D * X) * h1
-      + (1 / 2 * ca ^ 4 * κ ^ 3 + 1 / 2 * ca ^ 4 * κ ^ 2 * X + ca ^ 4 * κ ^ 2 - 2 * ca ^ 4 * κ * D
-      - 2 * ca ^ 4 * D * X - ca ^ 2 * κ ^ 3 - 4 * ca ^ 4 * D + 3 * ca ^ 3 * κ * D
-      + ca ^ 2 * κ ^ 2 * D - 2 * c ^ 2 * ca ^ 2 * X - ca ^ 2 * κ ^ 2 * X + ca ^ 2 * κ * D * X
-      - 2 * c ^ 2 * ca ^ 2 - 3 / 2 * ca ^ 3 * κ - 2 * ca ^ 2 * κ ^ 2 + 3 * ca ^ 3 * D
-      + 3 * ca ^ 2 * κ * D + 4 * ca ^ 2 * D * X - 3 / 2 * ca ^ 3 + 1 / 2 * κ ^ 3 + 5 * ca ^ 2 * D
-      - 3 * ca * κ * D - κ ^ 2 * D + 2 * c ^ 2 * X + 1 / 2 * κ ^ 2 * X - κ * D * X + 2 * c ^ 2
-      + 3 / 2 * ca * κ + κ ^ 2 - 3 * ca * D - κ * D - 2 * D * X + 3 / 2 * ca - D) * h2
-      + (s ^ 2 * d ^ 2 * ca ^ 2 * κ ^ 3 * k ^ 2 * X + c ^ 2 * d ^ 2 * ca ^ 2 * κ ^ 3 * k ^ 2 * X
-      + 2 * s ^ 2 * d ^ 2 * ca ^ 2 * κ ^ 2 * k ^ 2 * X
-      + 2 * c ^ 2 * d ^ 2 * ca ^ 2 * κ ^ 2 * k ^ 2 * X + c ^ 2 * d ^ 2 * sa ^ 2 * ca * k ^ 2 * X ^ 2
-      + c ^ 2 * d ^ 2 * sa ^ 2 * ca * k ^ 2 * X + 2 * s ^ 2 * d ^ 2 * ca ^ 2 * κ * k ^ 2 * X
-      + 2 * c ^ 2 * d ^ 2 * ca ^ 2 * κ * k ^ 2 * X - s ^ 2 * d ^ 2 * κ ^ 3 * k ^ 2 * X
-      - c ^ 2 * d ^ 2 * κ ^ 3 * k ^ 2 * X - d ^ 2 * ca ^ 2 * κ ^ 3 * k ^ 2 * X
-      - 1 / 2 * d ^ 2 * sa ^ 2 * ca * κ * k ^ 2 * D * X - 1 / 4 * sa ^ 2 * ca * k ^ 4 * D * X ^ 2
-      - 1 / 2 * s ^ 2 * ca ^ 2 * κ ^ 3 * k ^ 2 - 1 / 2 * d ^ 2 * sa ^ 2 * ca * κ * k ^ 2 * D
-      - 1 / 2 * d ^ 2 * ca ^ 2 * κ ^ 4 * X + c ^ 2 * d ^ 2 * sa ^ 2 * k ^ 2 * X
-      + 2 * s ^ 2 * d ^ 2 * ca ^ 2 * k ^ 2 * X + 2 * c ^ 2 * d ^ 2 * ca ^ 2 * k ^ 2 * X
-      - 2 * s ^ 2 * d ^ 2 * κ ^ 2 * k ^ 2 * X - 2 * c ^ 2 * d ^ 2 * κ ^ 2 * k ^ 2 * X
-      - 1 / 2 * s ^ 2 * ca ^ 2 * κ ^ 2 * k ^ 2 * X - 2 * d ^ 2 * ca ^ 2 * κ ^ 2 * k ^ 2 * X
-      + d ^ 2 * sa ^ 2 * ca * k ^ 2 * D * X - 1 / 2 * d ^ 2 * sa ^ 2 * κ * k ^ 2 * D * X
-      - 1 / 2 * sa ^ 2 * ca * k ^ 4 * D * X - c ^ 2 * d ^ 2 * ca * κ ^ 2 * X ^ 2
-      - c ^ 2 * sa ^ 2 * ca * k ^ 2 * X ^ 2 + 1 / 4 * sa ^ 2 * ca * k ^ 4 * X ^ 2
-      + c ^ 2 * sa ^ 2 * k ^ 2 * D * X ^ 2 - 1 / 4 * sa ^ 2 * k ^ 4 * D * X ^ 2
-      - sa ^ 2 * ca * k ^ 2 * D ^ 2 * X ^ 2 - s ^ 2 * d ^ 2 * κ ^ 4 - s ^ 2 * ca ^ 2 * κ ^ 2 * k ^ 2
-      - 1 / 2 * d ^ 2 * sa ^ 2 * ca * k ^ 2 * D - 1 / 2 * d ^ 2 * sa ^ 2 * κ * k ^ 2 * D
-      + 2 * s ^ 2 * ca ^ 2 * κ * k ^ 2 * D + c ^ 2 * d ^ 2 * ca * κ ^ 2 * X
-      - c ^ 2 * sa ^ 2 * ca * k ^ 2 * X - 2 * s ^ 2 * d ^ 2 * κ * k ^ 2 * X
-      - 2 * c ^ 2 * d ^ 2 * κ * k ^ 2 * X - s ^ 2 * ca ^ 2 * κ * k ^ 2 * X
-      - c ^ 2 * ca ^ 2 * κ * k ^ 2 * X - 2 * d ^ 2 * ca ^ 2 * κ * k ^ 2 * X
-      + d ^ 2 * κ ^ 3 * k ^ 2 * X + 1 / 2 * sa ^ 2 * ca * k ^ 4 * X
-      + 2 * d ^ 2 * ca ^ 2 * κ ^ 2 * D * X + 1 / 2 * d ^ 2 * ca * κ ^ 3 * D * X
-      + 2 * c ^ 2 * sa ^ 2 * k ^ 2 * D * X - 3 / 2 * d ^ 2 * sa ^ 2 * k ^ 2 * D * X
-      + 2 * s ^ 2 * ca ^ 2 * k ^ 2 * D * X + 2 * s ^ 2 * ca * κ * k ^ 2 * D * X
-      + 2 * c ^ 2 * ca * κ * k ^ 2 * D * X - 1 / 2 * ca ^ 2 * κ ^ 2 * k ^ 2 * D * X
-      - 1 / 2 * sa ^ 2 * k ^ 4 * D * X - 2 * sa ^ 2 * ca * k ^ 2 * D ^ 2 * X
-      + 1 / 4 * sa ^ 2 * k ^ 4 * X ^ 2 + 5 / 4 * sa ^ 2 * ca * k ^ 2 * D * X ^ 2
-      + 1 / 4 * ca * κ ^ 2 * k ^ 2 * D * X ^ 2 - sa ^ 2 * k ^ 2 * D ^ 2 * X ^ 2
-      - 2 * s ^ 2 * d ^ 2 * κ ^ 3 + 3 / 4 * d ^ 2 * sa ^ 2 * ca * k ^ 2
-      + 1 / 2 * s ^ 2 * κ ^ 3 * k ^ 2 - 1 / 2 * d ^ 2 * ca * κ ^ 3 * D + c ^ 2 * sa ^ 2 * k ^ 2 * D
-      + 4 * s ^ 2 * ca ^ 2 * k ^ 2 * D - 3 * s ^ 2 * ca * κ * k ^ 2 * D - s ^ 2 * κ ^ 2 * k ^ 2 * D
-      - sa ^ 2 * ca * k ^ 2 * D ^ 2 + c ^ 2 * d ^ 2 * κ ^ 2 * X + 1 / 2 * d ^ 2 * κ ^ 4 * X
-      + 1 / 2 * ca ^ 2 * κ ^ 4 * X + 2 * s ^ 2 * c ^ 2 * k ^ 2 * X - 2 * s ^ 2 * d ^ 2 * k ^ 2 * X
-      - 2 * c ^ 2 * d ^ 2 * k ^ 2 * X - c ^ 2 * sa ^ 2 * k ^ 2 * X
-      + 3 / 4 * d ^ 2 * sa ^ 2 * k ^ 2 * X - 2 * s ^ 2 * ca ^ 2 * k ^ 2 * X
-      - 2 * c ^ 2 * ca ^ 2 * k ^ 2 * X - 2 * d ^ 2 * ca ^ 2 * k ^ 2 * X
-      + 1 / 2 * s ^ 2 * κ ^ 2 * k ^ 2 * X + 2 * d ^ 2 * κ ^ 2 * k ^ 2 * X
-      + 1 / 2 * ca ^ 2 * κ ^ 2 * k ^ 2 * X + 1 / 2 * sa ^ 2 * k ^ 4 * X - d ^ 2 * ca * κ ^ 2 * D * X
-      - 1 / 2 * d ^ 2 * κ ^ 3 * D * X + 2 * s ^ 2 * ca * k ^ 2 * D * X
-      + 2 * c ^ 2 * ca * k ^ 2 * D * X + sa ^ 2 * ca * k ^ 2 * D * X - s ^ 2 * κ * k ^ 2 * D * X
-      + 3 / 4 * sa ^ 2 * κ * k ^ 2 * D * X - 1 / 2 * ca * κ ^ 2 * k ^ 2 * D * X
-      - 1 / 2 * sa ^ 2 * k ^ 2 * D ^ 2 * X + c ^ 2 * ca * κ ^ 2 * X ^ 2
-      - 1 / 4 * sa ^ 2 * ca * k ^ 2 * X ^ 2 - 1 / 4 * ca * κ ^ 2 * k ^ 2 * X ^ 2
-      - c ^ 2 * κ ^ 2 * D * X ^ 2 + 1 / 4 * sa ^ 2 * k ^ 2 * D * X ^ 2
-      + 1 / 4 * κ ^ 2 * k ^ 2 * D * X ^ 2 + ca * κ ^ 2 * D ^ 2 * X ^ 2 - s ^ 2 * d ^ 2 * κ ^ 2
-      + 2 * s ^ 2 * c ^ 2 * k ^ 2 + 3 / 4 * d ^ 2 * sa ^ 2 * k ^ 2 + 3 / 2 * s ^ 2 * ca * κ * k ^ 2
-      + s ^ 2 * κ ^ 2 * k ^ 2 - 1 / 2 * d ^ 2 * ca * κ ^ 2 * D - 1 / 2 * d ^ 2 * κ ^ 3 * D
-      - 3 * s ^ 2 * ca * k ^ 2 * D + 5 / 4 * sa ^ 2 * ca * k ^ 2 * D - s ^ 2 * κ * k ^ 2 * D
-      + 3 / 4 * sa ^ 2 * κ * k ^ 2 * D + 1 / 2 * ca ^ 2 * κ * k ^ 2 * D
-      + 1 / 2 * sa ^ 2 * k ^ 2 * D ^ 2 - c ^ 2 * ca * κ ^ 2 * X - 1 / 2 * sa ^ 2 * ca * k ^ 2 * X
-      + 2 * d ^ 2 * κ * k ^ 2 * X + 1 / 4 * sa ^ 2 * κ * k ^ 2 * X + ca ^ 2 * κ * k ^ 2 * X
-      + 1 / 2 * ca * κ ^ 2 * k ^ 2 * X - 1 / 2 * d ^ 2 * κ ^ 2 * D * X - 2 * ca ^ 2 * κ ^ 2 * D * X
-      + 2 * c ^ 2 * k ^ 2 * D * X + 3 / 4 * sa ^ 2 * k ^ 2 * D * X + 1 / 2 * ca ^ 2 * k ^ 2 * D * X
-      - 5 / 2 * ca * κ * k ^ 2 * D * X - 1 / 4 * sa ^ 2 * k ^ 2 * X ^ 2
-      - 1 / 4 * κ ^ 2 * k ^ 2 * X ^ 2 - 5 / 4 * ca * κ ^ 2 * D * X ^ 2 + κ ^ 2 * D ^ 2 * X ^ 2
-      + 3 / 4 * d ^ 2 * ca * κ ^ 2 + 3 / 2 * s ^ 2 * ca * k ^ 2 - sa ^ 2 * ca * k ^ 2
-      + 1 / 4 * sa ^ 2 * κ * k ^ 2 - 1 / 2 * ca ^ 2 * κ * k ^ 2 + c ^ 2 * κ ^ 2 * D
-      - s ^ 2 * k ^ 2 * D - sa ^ 2 * k ^ 2 * D + ca ^ 2 * k ^ 2 * D - ca * κ ^ 2 * D ^ 2
-      - c ^ 2 * κ ^ 2 * X - 3 / 4 * d ^ 2 * κ ^ 2 * X - 1 / 2 * κ ^ 4 * X + 2 * d ^ 2 * k ^ 2 * X
-      - 1 / 2 * sa ^ 2 * k ^ 2 * X + 3 / 2 * ca ^ 2 * k ^ 2 * X + 1 / 2 * ca * κ * k ^ 2 * X
-      + 3 / 2 * ca * κ ^ 2 * D * X + 1 / 4 * κ ^ 3 * D * X - 3 / 2 * ca * k ^ 2 * D * X
-      - 1 / 2 * κ * k ^ 2 * D * X - 3 / 2 * κ ^ 2 * D ^ 2 * X + 1 / 4 * ca * κ ^ 2 * X ^ 2
-      - 1 / 4 * κ ^ 2 * D * X ^ 2 + 3 / 4 * d ^ 2 * κ ^ 2 - 1 / 4 * sa ^ 2 * k ^ 2 - ca ^ 2 * k ^ 2
-      + 5 / 4 * ca * κ ^ 2 * D + 3 / 4 * κ ^ 3 * D + ca * k ^ 2 * D - 1 / 2 * κ * k ^ 2 * D
-      + 1 / 2 * κ ^ 2 * D ^ 2 - 1 / 4 * κ ^ 3 * X - 1 / 2 * ca * k ^ 2 * X + 1 / 2 * κ * k ^ 2 * X
-      + 7 / 4 * κ ^ 2 * D * X - 2 * k ^ 2 * D * X + 1 / 4 * κ ^ 2 * X ^ 2 - ca * κ ^ 2
-      + 1 / 4 * κ ^ 3 - ca * k ^ 2 + 1 / 2 * κ * k ^ 2 - κ ^ 2 * D - 1 / 4 * κ ^ 2) * ha1
-      + (-c ^ 2 * d ^ 2 * ca ^ 2 * κ ^ 3 * X - 2 * c ^ 2 * d ^ 2 * ca ^ 2 * κ ^ 2 * X
-      - c ^ 2 * d ^ 2 * ca ^ 3 * X ^ 2 - c ^ 2 * d ^ 2 * ca ^ 3 * X
-      - 2 * c ^ 2 * d ^ 2 * ca ^ 2 * κ * X + c ^ 2 * d ^ 2 * κ ^ 3 * X + d ^ 2 * ca ^ 2 * κ ^ 3 * X
-      + 1 / 2 * d ^ 2 * ca ^ 3 * κ * D * X + 1 / 4 * ca ^ 3 * k ^ 2 * D * X ^ 2
-      + 1 / 2 * d ^ 2 * ca ^ 3 * κ * D - 3 * c ^ 2 * d ^ 2 * ca ^ 2 * X
-      + 2 * c ^ 2 * d ^ 2 * κ ^ 2 * X + 2 * d ^ 2 * ca ^ 2 * κ ^ 2 * X - d ^ 2 * ca ^ 3 * D * X
-      + 1 / 2 * d ^ 2 * ca ^ 2 * κ * D * X + 1 / 2 * ca ^ 3 * k ^ 2 * D * X
-      + c ^ 2 * d ^ 2 * ca * X ^ 2 + c ^ 2 * ca ^ 3 * X ^ 2 - 1 / 4 * ca ^ 3 * k ^ 2 * X ^ 2
-      - c ^ 2 * ca ^ 2 * D * X ^ 2 + 1 / 4 * ca ^ 2 * k ^ 2 * D * X ^ 2 + ca ^ 3 * D ^ 2 * X ^ 2
-      + 1 / 2 * d ^ 2 * ca ^ 3 * D + 1 / 2 * d ^ 2 * ca ^ 2 * κ * D + c ^ 2 * d ^ 2 * ca * X
-      + c ^ 2 * ca ^ 3 * X + 2 * c ^ 2 * d ^ 2 * κ * X + c ^ 2 * ca ^ 2 * κ * X
-      + 2 * d ^ 2 * ca ^ 2 * κ * X - d ^ 2 * κ ^ 3 * X - 1 / 2 * ca ^ 3 * k ^ 2 * X
-      - 2 * c ^ 2 * ca ^ 2 * D * X + 3 / 2 * d ^ 2 * ca ^ 2 * D * X - 2 * c ^ 2 * ca * κ * D * X
-      - 1 / 2 * d ^ 2 * ca * κ * D * X + 1 / 2 * ca ^ 2 * k ^ 2 * D * X + 2 * ca ^ 3 * D ^ 2 * X
-      - 1 / 4 * ca ^ 2 * k ^ 2 * X ^ 2 - 5 / 4 * ca ^ 3 * D * X ^ 2 - 1 / 4 * ca * k ^ 2 * D * X ^ 2
-      + ca ^ 2 * D ^ 2 * X ^ 2 - 3 / 4 * d ^ 2 * ca ^ 3 - c ^ 2 * ca ^ 2 * D
-      - 1 / 2 * d ^ 2 * ca * κ * D + ca ^ 3 * D ^ 2 + 3 * c ^ 2 * d ^ 2 * X + 3 * c ^ 2 * ca ^ 2 * X
-      + 5 / 4 * d ^ 2 * ca ^ 2 * X - 2 * d ^ 2 * κ ^ 2 * X - 1 / 2 * ca ^ 2 * k ^ 2 * X
-      - 2 * c ^ 2 * ca * D * X + d ^ 2 * ca * D * X - ca ^ 3 * D * X - 1 / 2 * d ^ 2 * κ * D * X
-      - 3 / 4 * ca ^ 2 * κ * D * X - 1 / 2 * ca * k ^ 2 * D * X + 1 / 2 * ca ^ 2 * D ^ 2 * X
-      - c ^ 2 * ca * X ^ 2 + 1 / 4 * ca ^ 3 * X ^ 2 + 1 / 4 * ca * k ^ 2 * X ^ 2 + c ^ 2 * D * X ^ 2
-      - 1 / 4 * ca ^ 2 * D * X ^ 2 - 1 / 4 * k ^ 2 * D * X ^ 2 - ca * D ^ 2 * X ^ 2
-      - 3 / 4 * d ^ 2 * ca ^ 2 - 1 / 2 * d ^ 2 * ca * D - 5 / 4 * ca ^ 3 * D - 1 / 2 * d ^ 2 * κ * D
-      - 5 / 4 * ca ^ 2 * κ * D - 1 / 2 * ca ^ 2 * D ^ 2 - c ^ 2 * ca * X + 1 / 2 * ca ^ 3 * X
-      - 2 * d ^ 2 * κ * X - 5 / 4 * ca ^ 2 * κ * X + 1 / 2 * ca * k ^ 2 * X - 3 / 2 * d ^ 2 * D * X
-      - 5 / 4 * ca ^ 2 * D * X + 5 / 2 * ca * κ * D * X - 1 / 2 * k ^ 2 * D * X - 2 * ca * D ^ 2 * X
-      + 1 / 4 * ca ^ 2 * X ^ 2 + 1 / 4 * k ^ 2 * X ^ 2 + 5 / 4 * ca * D * X ^ 2 - D ^ 2 * X ^ 2
-      + 3 / 4 * d ^ 2 * ca + ca ^ 3 + 1 / 4 * ca ^ 2 * κ + c ^ 2 * D - ca * D ^ 2 - c ^ 2 * X
-      - 5 / 4 * d ^ 2 * X - ca ^ 2 * X - 1 / 2 * ca * κ * X + 1 / 2 * k ^ 2 * X + 5 / 2 * ca * D * X
-      + 5 / 4 * κ * D * X - 1 / 2 * D ^ 2 * X - 1 / 4 * ca * X ^ 2 + 1 / 4 * D * X ^ 2
-      + 3 / 4 * d ^ 2 + 5 / 4 * ca ^ 2 + 1 / 4 * ca * D + 5 / 4 * κ * D + 1 / 2 * D ^ 2
-      - 1 / 4 * κ * X + 11 / 4 * D * X - 1 / 4 * X ^ 2 - 1 / 4 * κ - D - 1 / 2 * X - 1 / 4) * ha2
-      + (c ^ 2 * d ^ 2 * ca * X ^ 2 + c ^ 2 * d ^ 2 * ca * X - 1 / 2 * d ^ 2 * ca * κ * D * X
-      - 1 / 4 * ca * k ^ 2 * D * X ^ 2 - 1 / 2 * d ^ 2 * ca * κ * D + c ^ 2 * d ^ 2 * X
-      + d ^ 2 * ca * D * X - 1 / 2 * d ^ 2 * κ * D * X - 1 / 2 * ca * k ^ 2 * D * X
-      - c ^ 2 * ca * X ^ 2 + 1 / 4 * ca * k ^ 2 * X ^ 2 + c ^ 2 * D * X ^ 2
-      - 1 / 4 * k ^ 2 * D * X ^ 2 - ca * D ^ 2 * X ^ 2 - 1 / 2 * d ^ 2 * ca * D
-      - 1 / 2 * d ^ 2 * κ * D - c ^ 2 * ca * X + 1 / 2 * ca * k ^ 2 * X + 2 * c ^ 2 * D * X
-      - 3 / 2 * d ^ 2 * D * X - 1 / 2 * k ^ 2 * D * X - 2 * ca * D ^ 2 * X + 1 / 4 * k ^ 2 * X ^ 2
-      + 5 / 4 * ca * D * X ^ 2 - D ^ 2 * X ^ 2 + 3 / 4 * d ^ 2 * ca + c ^ 2 * D - ca * D ^ 2
-      - c ^ 2 * X + 3 / 4 * d ^ 2 * X + 1 / 2 * k ^ 2 * X + ca * D * X + 3 / 4 * κ * D * X
-      - 1 / 2 * D ^ 2 * X - 1 / 4 * ca * X ^ 2 + 1 / 4 * D * X ^ 2 + 3 / 4 * d ^ 2 + 5 / 4 * ca * D
-      + 3 / 4 * κ * D + 1 / 2 * D ^ 2 - 1 / 2 * ca * X + 1 / 4 * κ * X + 3 / 4 * D * X
-      - 1 / 4 * X ^ 2 - ca + 1 / 4 * κ - D - 1 / 2 * X - 1 / 4) * E1
-      + (-1 / 2 * d ^ 2 * ca ^ 2 * κ ^ 2 * X - c ^ 2 * d ^ 2 * ca * X ^ 2 + c ^ 2 * d ^ 2 * ca * X
-      + 2 * d ^ 2 * ca ^ 2 * D * X + 1 / 2 * d ^ 2 * ca * κ * D * X - 1 / 2 * ca ^ 2 * k ^ 2 * D * X
-      + 1 / 4 * ca * k ^ 2 * D * X ^ 2 - 1 / 2 * d ^ 2 * ca * κ * D + c ^ 2 * d ^ 2 * X
-      + 1 / 2 * d ^ 2 * κ ^ 2 * X + 1 / 2 * ca ^ 2 * κ ^ 2 * X + 1 / 2 * ca ^ 2 * k ^ 2 * X
-      - d ^ 2 * ca * D * X - 1 / 2 * d ^ 2 * κ * D * X - 1 / 2 * ca * k ^ 2 * D * X
-      + c ^ 2 * ca * X ^ 2 - 1 / 4 * ca * k ^ 2 * X ^ 2 - c ^ 2 * D * X ^ 2
-      + 1 / 4 * k ^ 2 * D * X ^ 2 + ca * D ^ 2 * X ^ 2 - 1 / 2 * d ^ 2 * ca * D
-      - 1 / 2 * d ^ 2 * κ * D - c ^ 2 * ca * X + 1 / 2 * ca * k ^ 2 * X - 1 / 2 * d ^ 2 * D * X
-      - 2 * ca ^ 2 * D * X - 1 / 4 * k ^ 2 * X ^ 2 - 5 / 4 * ca * D * X ^ 2 + D ^ 2 * X ^ 2
-      + 3 / 4 * d ^ 2 * ca + c ^ 2 * D - ca * D ^ 2 - c ^ 2 * X - 3 / 4 * d ^ 2 * X
-      - 1 / 2 * κ ^ 2 * X + 3 / 2 * ca * D * X + 1 / 4 * κ * D * X - 3 / 2 * D ^ 2 * X
-      + 1 / 4 * ca * X ^ 2 - 1 / 4 * D * X ^ 2 + 3 / 4 * d ^ 2 + 5 / 4 * ca * D + 3 / 4 * κ * D
-      + 1 / 2 * D ^ 2 - 1 / 4 * κ * X + 7 / 4 * D * X + 1 / 4 * X ^ 2 - ca + 1 / 4 * κ - D
-      - 1 / 4) * E2 + (d ^ 2 * ca ^ 2 * κ ^ 3 * X + 2 * d ^ 2 * ca ^ 2 * κ ^ 2 * X
-      + 2 * d ^ 2 * ca ^ 2 * κ * X - d ^ 2 * κ ^ 3 * X - 1 / 2 * ca ^ 2 * κ ^ 3
-      + 2 * d ^ 2 * ca ^ 2 * X - 2 * d ^ 2 * κ ^ 2 * X - 1 / 2 * ca ^ 2 * κ ^ 2 * X - ca ^ 2 * κ ^ 2
-      + 2 * ca ^ 2 * κ * D - 2 * d ^ 2 * κ * X - ca ^ 2 * κ * X + 2 * ca ^ 2 * D * X
-      + 2 * ca * κ * D * X + 1 / 2 * κ ^ 3 + 4 * ca ^ 2 * D - 3 * ca * κ * D - κ ^ 2 * D
-      + 2 * c ^ 2 * X - 2 * d ^ 2 * X - 2 * ca ^ 2 * X + 1 / 2 * κ ^ 2 * X + 2 * ca * D * X
-      - κ * D * X + 2 * c ^ 2 + 3 / 2 * ca * κ + κ ^ 2 - 3 * ca * D - κ * D + 3 / 2 * ca
-      - D) * hDdef + (c ^ 2 * d ^ 2 * ca ^ 2 * κ ^ 4 + 2 * c ^ 2 * d ^ 2 * ca ^ 2 * κ ^ 3
-      + 1 / 2 * d ^ 2 * ca ^ 4 * κ ^ 3 + 2 * c ^ 2 * d ^ 2 * ca ^ 3 * κ * X
-      + c ^ 2 * d ^ 2 * ca ^ 2 * κ ^ 2 + d ^ 2 * ca ^ 4 * κ ^ 2 - c ^ 2 * d ^ 2 * κ ^ 4
-      - d ^ 2 * ca ^ 2 * κ ^ 4 - 2 * d ^ 2 * ca ^ 4 * κ * D - d ^ 2 * ca ^ 3 * κ ^ 2 * D
-      + 1 / 2 * ca ^ 4 * κ * k ^ 2 * D + 2 * c ^ 2 * d ^ 2 * ca ^ 3 * X
-      - 1 / 2 * ca ^ 3 * κ * k ^ 2 * D * X - 2 * c ^ 2 * d ^ 2 * κ ^ 3 - 3 * d ^ 2 * ca ^ 2 * κ ^ 3
-      - 1 / 2 * ca ^ 4 * κ ^ 3 - 1 / 2 * ca ^ 4 * κ * k ^ 2 - 4 * d ^ 2 * ca ^ 4 * D
-      + d ^ 2 * ca ^ 3 * κ * D + d ^ 2 * ca ^ 2 * κ ^ 2 * D + ca ^ 4 * k ^ 2 * D
-      + 2 * c ^ 2 * d ^ 2 * ca ^ 2 * X - 2 * c ^ 2 * d ^ 2 * ca * κ * X - 2 * c ^ 2 * ca ^ 3 * κ * X
-      + 1 / 2 * ca ^ 3 * κ * k ^ 2 * X + 2 * c ^ 2 * ca ^ 2 * κ * D * X
-      - 1 / 2 * ca ^ 3 * k ^ 2 * D * X - 1 / 2 * ca ^ 2 * κ * k ^ 2 * D * X
-      - 2 * ca ^ 3 * κ * D ^ 2 * X - 2 * c ^ 2 * d ^ 2 * ca ^ 2 - c ^ 2 * d ^ 2 * κ ^ 2
-      - c ^ 2 * ca ^ 2 * κ ^ 2 - 3 * d ^ 2 * ca ^ 2 * κ ^ 2 - ca ^ 4 * κ ^ 2 + d ^ 2 * κ ^ 4
-      - ca ^ 4 * k ^ 2 + 2 * d ^ 2 * ca ^ 3 * D + 2 * c ^ 2 * ca ^ 2 * κ * D
-      + 3 * d ^ 2 * ca ^ 2 * κ * D + 2 * ca ^ 4 * κ * D + 2 * c ^ 2 * ca * κ ^ 2 * D
-      + d ^ 2 * ca * κ ^ 2 * D + ca ^ 3 * k ^ 2 * D - ca ^ 2 * κ * k ^ 2 * D
-      - 2 * ca ^ 3 * κ * D ^ 2 - 2 * c ^ 2 * ca ^ 3 * X + 1 / 2 * ca ^ 3 * k ^ 2 * X
-      + 1 / 2 * ca ^ 2 * κ * k ^ 2 * X + 2 * c ^ 2 * ca ^ 2 * D * X + 5 / 2 * ca ^ 3 * κ * D * X
-      - ca ^ 2 * k ^ 2 * D * X + 1 / 2 * ca * κ * k ^ 2 * D * X - 2 * ca ^ 3 * D ^ 2 * X
-      - 2 * ca ^ 2 * κ * D ^ 2 * X - 2 * c ^ 2 * ca ^ 2 * κ + 5 / 2 * d ^ 2 * κ ^ 3 + ca ^ 2 * κ ^ 3
-      - ca ^ 3 * k ^ 2 + ca ^ 2 * κ * k ^ 2 + 2 * c ^ 2 * ca ^ 2 * D + 5 * d ^ 2 * ca ^ 2 * D
-      + 4 * ca ^ 4 * D + 2 * c ^ 2 * ca * κ * D - 3 * d ^ 2 * ca * κ * D - 1 / 2 * ca ^ 3 * κ * D
-      - d ^ 2 * κ ^ 2 * D + 1 / 2 * ca ^ 2 * κ ^ 2 * D - ca ^ 2 * k ^ 2 * D - 2 * ca ^ 3 * D ^ 2
-      + ca ^ 2 * κ * D ^ 2 - 2 * c ^ 2 * ca ^ 2 * X + 2 * c ^ 2 * ca * κ * X
-      - 1 / 2 * ca ^ 3 * κ * X + ca ^ 2 * k ^ 2 * X - 1 / 2 * ca * κ * k ^ 2 * X
-      + 2 * c ^ 2 * ca * D * X + 5 / 2 * ca ^ 3 * D * X - 2 * c ^ 2 * κ * D * X
-      + 1 / 2 * ca ^ 2 * κ * D * X - 1 / 2 * ca * k ^ 2 * D * X + 1 / 2 * κ * k ^ 2 * D * X
-      - 4 * ca ^ 2 * D ^ 2 * X + 2 * ca * κ * D ^ 2 * X + 2 * c ^ 2 * d ^ 2 + c ^ 2 * ca ^ 2
-      + 3 / 2 * d ^ 2 * ca ^ 2 - 1 / 2 * ca ^ 3 * κ + 2 * d ^ 2 * κ ^ 2 + 5 / 2 * ca ^ 2 * κ ^ 2
-      + ca ^ 2 * k ^ 2 + 2 * c ^ 2 * ca * D - 3 * d ^ 2 * ca * D - 1 / 2 * ca ^ 3 * D
-      - d ^ 2 * κ * D - 7 / 2 * ca ^ 2 * κ * D - 5 / 2 * ca * κ ^ 2 * D - ca * k ^ 2 * D
-      + 1 / 2 * κ * k ^ 2 * D - 3 * ca ^ 2 * D ^ 2 + 2 * ca * κ * D ^ 2 - 1 / 2 * ca ^ 3 * X
-      - 1 / 2 * ca ^ 2 * κ * X + 1 / 2 * ca * k ^ 2 * X - 1 / 2 * κ * k ^ 2 * X + 3 * ca ^ 2 * D * X
-      - 5 / 2 * ca * κ * D * X - 2 * ca * D ^ 2 * X + 2 * κ * D ^ 2 * X + 3 / 2 * d ^ 2 * ca
-      - 1 / 2 * ca ^ 3 + 3 / 2 * ca ^ 2 * κ + 1 / 2 * ca * κ ^ 2 - 1 / 2 * κ ^ 3 + ca * k ^ 2
-      - 1 / 2 * κ * k ^ 2 - 2 * c ^ 2 * D - d ^ 2 * D - 2 * ca ^ 2 * D + 1 / 2 * ca * κ * D
-      - κ ^ 2 * D + 3 * ca * D ^ 2 - κ * D ^ 2 - ca ^ 2 * X + 1 / 2 * ca * κ * X
-      + 1 / 2 * ca * D * X - 1 / 2 * κ * D * X - 3 / 2 * ca ^ 2 + 1 / 2 * ca * κ - 1 / 2 * ca * D
-      - 1 / 2 * κ * D + D ^ 2 - 1 / 2 * ca * X + 1 / 2 * κ * X - ca + 1 / 2 * κ) * hX
+  exact ThreePointAlgebra.cn_pairwise_sum h1 h2 ha1 ha2 hca rfl hD hF e2 e5 e8
 
 /-- DLMF 22.9.10: cyclic identity (three points, rank 2), at points where the
 functions are finite. -/
@@ -565,421 +320,22 @@ theorem jacobiCyclicD_pairwise_sum_three_points {k : ℂ} (hk : k ∈ jacobiModu
         jacobiCyclicKappa k * (jacobiCyclicKappa k + 2) := by
   constructor
   · have V := jacobiCyclicArg_two_three_values hk z hreg2
-    have W := jacobiSnCnDnk_two_mul_completeEllipticK_div_three hk
-    simp only at V W
+    simp only at V
     obtain ⟨hn, hD, e1, e2, e3, e4, e5, e6, e7, e8, e9⟩ := V
-    obtain ⟨hna, -, hsa, -, -, -, -, E1, E2⟩ := W
+    have R := jacobiSnCnDn_two_mul_completeEllipticK_div_three_relations hk
+    simp only at R
+    obtain ⟨ha1, ha2, hca, -⟩ := R
     obtain ⟨h1, h2⟩ := jacobi_sq_sum hk hn
-    obtain ⟨ha1, ha2⟩ := jacobi_sq_sum hk hna
-    have hκ := jacobiDn_two_mul_completeEllipticK_div_three_ne_zero hk
-    have hk0 : k ≠ 0 := ne_zero_of_mem_jacobiModulusDomain hk
-    simp only [jacobiCyclicKappa, e3, e6, e9]
-    generalize jacobiSn z k = s at *
-    generalize jacobiCn z k = c at *
-    generalize jacobiDn z k = d at *
-    generalize jacobiSn (2 * completeEllipticK k / 3) k = sa at *
-    generalize jacobiCn (2 * completeEllipticK k / 3) k = ca at *
-    generalize jacobiDn (2 * completeEllipticK k / 3) k = κ at *
-    generalize hDdef : 1 - k ^ 2 * s ^ 2 * sa ^ 2 = D at hD ⊢
-    have hE : 1 - κ ^ 2 ≠ 0 := by
-      intro h; apply hsa; have : k ^ 2 * sa ^ 2 = 0 := by linear_combination ha2 + h
-      simpa [hk0] using this
-    have hF : 1 + κ ≠ 0 := by
-      intro h; apply hE; have : κ = -1 := by linear_combination h
-      rw [this]; ring
-    have hX := mul_inv_cancel₀ hκ
-    generalize κ⁻¹ = X at hX
-    field_simp
-    linear_combination (-d ^ 2 * ca ^ 4 * k ^ 2 + d ^ 2 * ca ^ 2 * k ^ 2 + ca ^ 4 * k ^ 2
-        - ca ^ 2 * k ^ 2) * h1 + (d ^ 2 * ca ^ 5 * κ + c ^ 2 * ca ^ 4 * k ^ 2
-        + 1 / 2 * ca ^ 5 * κ ^ 2 * D + 1 / 2 * ca ^ 5 * κ * D * X + d ^ 2 * ca ^ 5
-        - d ^ 2 * ca ^ 4 * κ + ca ^ 5 * κ * D - d ^ 2 * ca ^ 3 * κ - 2 * ca ^ 5 * κ
-        - c ^ 2 * ca ^ 2 * k ^ 2 + 1 / 2 * ca ^ 4 * κ * D - 1 / 2 * ca ^ 3 * κ ^ 2 * D - ca ^ 5 * X
-        - 1 / 2 * ca ^ 3 * κ * D * X - d ^ 2 * ca ^ 3 - 3 * ca ^ 5 + d ^ 2 * ca ^ 2 * κ
-        + 2 * ca ^ 4 * κ + 1 / 2 * ca ^ 4 * D - 3 / 2 * ca ^ 3 * κ * D - 3 / 2 * ca ^ 2 * κ ^ 2 * D
-        - 3 / 2 * ca ^ 2 * κ * D * X + ca ^ 4 + 3 * ca ^ 3 * κ - ca ^ 2 * κ ^ 2 - 1 / 2 * ca ^ 3 * D
-        - 2 * ca ^ 2 * κ * D + ca ^ 3 * X - ca ^ 2 * κ * X + 4 * ca ^ 3 - 3 * ca ^ 2 * κ
-        + ca ^ 2 * D + 1 / 2 * ca * κ * D + 3 / 2 * κ ^ 2 * D + 3 / 2 * κ * D * X - ca * κ + κ ^ 2
-        + 1 / 2 * ca * D + 3 / 2 * κ * D + κ * X - ca + κ - 3 / 2 * D - 1) * h2
-        + (1 / 2 * d ^ 4 * sa ^ 2 * ca ^ 3 * k ^ 2 * X + 1 / 2 * d ^ 2 * sa ^ 2 * ca ^ 3 * k ^ 4 * X
-        + 1 / 2 * d ^ 2 * sa ^ 2 * ca ^ 2 * k ^ 4 * X ^ 2
-        - 1 / 2 * d ^ 4 * sa ^ 2 * ca ^ 2 * k ^ 2 * X + 1 / 2 * d ^ 2 * sa ^ 2 * ca ^ 2 * k ^ 4 * X
-        - s ^ 2 * d ^ 2 * ca ^ 3 * κ * k ^ 2 - s ^ 2 * c ^ 2 * ca ^ 2 * k ^ 4
-        - 1 / 2 * s ^ 2 * ca ^ 3 * κ ^ 2 * k ^ 2 * D - 1 / 2 * d ^ 4 * ca ^ 3 * κ ^ 2 * X
-        - d ^ 2 * sa ^ 2 * ca ^ 3 * k ^ 2 * X + 1 / 2 * d ^ 2 * sa ^ 2 * ca ^ 2 * κ * k ^ 2 * X
-        + 1 / 2 * d ^ 2 * ca ^ 3 * κ ^ 2 * k ^ 2 * X - 1 / 2 * sa ^ 2 * ca ^ 3 * k ^ 4 * X
-        - 1 / 2 * d ^ 2 * ca ^ 3 * κ ^ 3 * D * X + 1 / 4 * d ^ 2 * sa ^ 2 * ca ^ 2 * k ^ 2 * D * X
-        - 1 / 2 * s ^ 2 * ca ^ 3 * κ * k ^ 2 * D * X
-        + 1 / 4 * sa ^ 2 * ca ^ 2 * κ * k ^ 2 * D ^ 2 * X
-        - 1 / 2 * d ^ 2 * ca ^ 2 * κ ^ 2 * k ^ 2 * X ^ 2 - 1 / 2 * sa ^ 2 * ca ^ 2 * k ^ 4 * X ^ 2
-        - s ^ 2 * d ^ 2 * ca ^ 3 * k ^ 2 + s ^ 2 * d ^ 2 * ca ^ 2 * κ * k ^ 2
-        + 1 / 2 * d ^ 2 * sa ^ 2 * ca ^ 2 * κ * k ^ 2 - s ^ 2 * ca ^ 3 * κ * k ^ 2 * D
-        + 1 / 4 * sa ^ 2 * ca ^ 2 * κ * k ^ 2 * D ^ 2 + 1 / 2 * d ^ 4 * ca ^ 2 * κ ^ 2 * X
-        + d ^ 2 * sa ^ 2 * ca ^ 2 * k ^ 2 * X + 1 / 2 * d ^ 2 * sa ^ 2 * ca * κ * k ^ 2 * X
-        + 1 / 2 * d ^ 2 * ca ^ 2 * κ ^ 2 * k ^ 2 * X - 1 / 2 * sa ^ 2 * ca ^ 2 * k ^ 4 * X
-        - 3 / 4 * d ^ 2 * sa ^ 2 * ca * k ^ 2 * D * X - 1 / 4 * sa ^ 2 * ca ^ 2 * κ * k ^ 2 * D * X
-        + 1 / 4 * sa ^ 2 * ca ^ 2 * k ^ 2 * D ^ 2 * X + 1 / 4 * sa ^ 2 * ca * κ * k ^ 2 * D ^ 2 * X
-        - 1 / 2 * sa ^ 2 * ca ^ 2 * k ^ 2 * D * X ^ 2 + s ^ 2 * d ^ 2 * ca ^ 2 * k ^ 2
-        - 1 / 2 * d ^ 2 * sa ^ 2 * ca ^ 2 * k ^ 2 + 1 / 2 * d ^ 2 * sa ^ 2 * ca * κ * k ^ 2
-        + 2 * s ^ 2 * ca ^ 3 * κ * k ^ 2 - 1 / 2 * d ^ 2 * sa ^ 2 * ca * k ^ 2 * D
-        - 1 / 2 * s ^ 2 * ca ^ 2 * κ * k ^ 2 * D - 1 / 4 * sa ^ 2 * ca ^ 2 * κ * k ^ 2 * D
-        + 1 / 4 * sa ^ 2 * ca ^ 2 * k ^ 2 * D ^ 2 + 1 / 4 * sa ^ 2 * ca * κ * k ^ 2 * D ^ 2
-        + 2 * d ^ 2 * ca ^ 3 * κ ^ 2 * X - 1 / 2 * d ^ 2 * ca ^ 2 * κ ^ 3 * X
-        + s ^ 2 * ca ^ 3 * k ^ 2 * X - d ^ 2 * ca ^ 3 * k ^ 2 * X
-        + 1 / 2 * sa ^ 2 * ca ^ 3 * k ^ 2 * X + 1 / 2 * d ^ 2 * sa ^ 2 * κ * k ^ 2 * X
-        - 1 / 2 * sa ^ 2 * ca ^ 2 * κ * k ^ 2 * X - 1 / 2 * ca ^ 3 * κ ^ 2 * k ^ 2 * X
-        - 1 / 4 * d ^ 2 * ca ^ 2 * κ ^ 2 * D * X + 1 / 2 * ca ^ 3 * κ ^ 3 * D * X
-        + 1 / 4 * d ^ 2 * sa ^ 2 * k ^ 2 * D * X - 3 / 2 * sa ^ 2 * ca ^ 2 * k ^ 2 * D * X
-        - 1 / 4 * sa ^ 2 * ca * κ * k ^ 2 * D * X - 1 / 4 * ca ^ 2 * κ ^ 3 * D ^ 2 * X
-        + 1 / 4 * sa ^ 2 * ca * k ^ 2 * D ^ 2 * X + 1 / 4 * sa ^ 2 * κ * k ^ 2 * D ^ 2 * X
-        + 1 / 2 * sa ^ 2 * ca ^ 2 * k ^ 2 * X ^ 2 + 1 / 2 * ca ^ 2 * κ ^ 2 * k ^ 2 * X ^ 2
-        + 1 / 2 * d ^ 2 * ca ^ 2 * κ ^ 3 - 1 / 2 * d ^ 2 * sa ^ 2 * ca * k ^ 2
-        + 3 * s ^ 2 * ca ^ 3 * k ^ 2 - d ^ 2 * ca ^ 3 * k ^ 2 + 1 / 2 * d ^ 2 * sa ^ 2 * κ * k ^ 2
-        - 2 * s ^ 2 * ca ^ 2 * κ * k ^ 2 - 1 / 2 * sa ^ 2 * ca ^ 2 * κ * k ^ 2
-        - 1 / 2 * d ^ 2 * sa ^ 2 * k ^ 2 * D - 1 / 2 * s ^ 2 * ca ^ 2 * k ^ 2 * D
-        - 3 / 4 * sa ^ 2 * ca ^ 2 * k ^ 2 * D + 1 / 2 * s ^ 2 * ca * κ * k ^ 2 * D
-        - 1 / 4 * sa ^ 2 * ca * κ * k ^ 2 * D + 3 / 2 * s ^ 2 * κ ^ 2 * k ^ 2 * D
-        + 1 / 4 * ca ^ 2 * κ ^ 3 * D ^ 2 + 1 / 4 * sa ^ 2 * ca * k ^ 2 * D ^ 2
-        + 1 / 4 * sa ^ 2 * κ * k ^ 2 * D ^ 2 - d ^ 2 * ca ^ 2 * κ ^ 2 * X
-        - 1 / 2 * d ^ 2 * ca * κ ^ 3 * X - 1 / 2 * d ^ 2 * sa ^ 2 * k ^ 2 * X
-        + 1 / 2 * sa ^ 2 * ca ^ 2 * k ^ 2 * X - 1 / 2 * sa ^ 2 * ca * κ * k ^ 2 * X
-        - 1 / 2 * ca ^ 2 * κ ^ 2 * k ^ 2 * X + 3 / 4 * d ^ 2 * ca * κ ^ 2 * D * X
-        + 3 / 2 * d ^ 2 * κ ^ 3 * D * X + 1 / 4 * ca ^ 2 * κ ^ 3 * D * X
-        + 1 / 2 * sa ^ 2 * ca * k ^ 2 * D * X + 3 / 2 * s ^ 2 * κ * k ^ 2 * D * X
-        - 1 / 4 * sa ^ 2 * κ * k ^ 2 * D * X - 1 / 4 * ca ^ 2 * κ ^ 2 * D ^ 2 * X
-        - 1 / 4 * ca * κ ^ 3 * D ^ 2 * X - 1 / 4 * sa ^ 2 * k ^ 2 * D ^ 2 * X
-        + 1 / 2 * ca ^ 2 * κ ^ 2 * D * X ^ 2 - 1 / 2 * d ^ 2 * ca ^ 2 * κ ^ 2
-        + 1 / 2 * d ^ 2 * ca * κ ^ 3 - d ^ 2 * sa ^ 2 * k ^ 2 - 2 * s ^ 2 * ca ^ 2 * k ^ 2
-        + sa ^ 2 * ca ^ 2 * k ^ 2 - s ^ 2 * ca * κ * k ^ 2 - 1 / 2 * sa ^ 2 * ca * κ * k ^ 2
-        + s ^ 2 * κ ^ 2 * k ^ 2 - 1 / 2 * d ^ 2 * ca * κ ^ 2 * D - 1 / 4 * ca ^ 2 * κ ^ 3 * D
-        + 1 / 2 * s ^ 2 * ca * k ^ 2 * D + 1 / 4 * sa ^ 2 * ca * k ^ 2 * D
-        + 3 / 2 * s ^ 2 * κ * k ^ 2 * D - 1 / 4 * sa ^ 2 * κ * k ^ 2 * D
-        + 1 / 4 * ca ^ 2 * κ ^ 2 * D ^ 2 + 1 / 4 * ca * κ ^ 3 * D ^ 2
-        - 1 / 4 * sa ^ 2 * k ^ 2 * D ^ 2 - 3 / 2 * ca ^ 3 * κ ^ 2 * X + 1 / 2 * d ^ 2 * κ ^ 3 * X
-        + 1 / 2 * ca ^ 2 * κ ^ 3 * X + ca ^ 3 * k ^ 2 * X + s ^ 2 * κ * k ^ 2 * X
-        - 1 / 2 * sa ^ 2 * κ * k ^ 2 * X - ca ^ 2 * κ * k ^ 2 * X - 1 / 4 * d ^ 2 * κ ^ 2 * D * X
-        + 1 / 2 * ca ^ 2 * κ ^ 2 * D * X + 1 / 4 * ca * κ ^ 3 * D * X
-        + 1 / 2 * sa ^ 2 * k ^ 2 * D * X - 1 / 4 * ca * κ ^ 2 * D ^ 2 * X
-        - 1 / 4 * κ ^ 3 * D ^ 2 * X - 1 / 2 * ca ^ 2 * κ ^ 2 * X ^ 2 - 1 / 2 * d ^ 2 * ca * κ ^ 2
-        + 1 / 2 * d ^ 2 * κ ^ 3 - 1 / 2 * ca ^ 2 * κ ^ 3 - s ^ 2 * ca * k ^ 2
-        + 1 / 2 * sa ^ 2 * ca * k ^ 2 + ca ^ 3 * k ^ 2 + s ^ 2 * κ * k ^ 2
-        - 1 / 2 * sa ^ 2 * κ * k ^ 2 - 1 / 2 * d ^ 2 * κ ^ 2 * D - 3 / 4 * ca ^ 2 * κ ^ 2 * D
-        - 1 / 4 * ca * κ ^ 3 * D - 3 / 2 * s ^ 2 * k ^ 2 * D + 5 / 4 * sa ^ 2 * k ^ 2 * D
-        + 1 / 4 * ca * κ ^ 2 * D ^ 2 + 1 / 4 * κ ^ 3 * D ^ 2 + 1 / 2 * d ^ 2 * κ ^ 2 * X
-        + 1 / 2 * ca ^ 2 * κ ^ 2 * X + 1 / 2 * ca * κ ^ 3 * X - 1 / 2 * ca * κ ^ 2 * D * X
-        - 5 / 4 * κ ^ 3 * D * X + 1 / 4 * κ ^ 2 * D ^ 2 * X - d ^ 2 * κ ^ 2 + ca ^ 2 * κ ^ 2
-        - 1 / 2 * ca * κ ^ 3 - s ^ 2 * k ^ 2 + 1 / 2 * sa ^ 2 * k ^ 2 + ca ^ 2 * k ^ 2
-        + 1 / 4 * ca * κ ^ 2 * D - 1 / 4 * κ ^ 3 * D - 1 / 4 * κ ^ 2 * D ^ 2 - 1 / 2 * κ ^ 3 * X
-        - 1 / 2 * κ ^ 2 * D * X + 1 / 2 * ca * κ ^ 2 - 1 / 2 * κ ^ 3 + 5 / 4 * κ ^ 2 * D
-        + 1 / 2 * κ ^ 2) * ha1 + (-1 / 2 * d ^ 4 * ca ^ 5 * X - 1 / 2 * d ^ 2 * ca ^ 5 * k ^ 2 * X
-        - 1 / 2 * d ^ 2 * ca ^ 4 * k ^ 2 * X ^ 2 + 1 / 2 * d ^ 4 * ca ^ 4 * X
-        - 1 / 2 * d ^ 2 * ca ^ 4 * k ^ 2 * X + 1 / 2 * d ^ 4 * ca ^ 3 * X + d ^ 2 * ca ^ 5 * X
-        - 1 / 2 * d ^ 2 * ca ^ 4 * κ * X + 1 / 2 * d ^ 2 * ca ^ 3 * k ^ 2 * X
-        + 1 / 2 * ca ^ 5 * k ^ 2 * X - 1 / 4 * d ^ 2 * ca ^ 4 * D * X
-        - 1 / 4 * ca ^ 4 * κ * D ^ 2 * X + 1 / 2 * d ^ 2 * ca ^ 2 * k ^ 2 * X ^ 2
-        + 1 / 2 * ca ^ 4 * k ^ 2 * X ^ 2 - 1 / 2 * d ^ 2 * ca ^ 4 * κ - 1 / 4 * ca ^ 4 * κ * D ^ 2
-        - 1 / 2 * d ^ 4 * ca ^ 2 * X - d ^ 2 * ca ^ 4 * X - 1 / 2 * d ^ 2 * ca ^ 3 * κ * X
-        + 1 / 2 * d ^ 2 * ca ^ 2 * k ^ 2 * X + 1 / 2 * ca ^ 4 * k ^ 2 * X
-        + 3 / 4 * d ^ 2 * ca ^ 3 * D * X + 1 / 4 * ca ^ 4 * κ * D * X - 1 / 4 * ca ^ 4 * D ^ 2 * X
-        - 1 / 4 * ca ^ 3 * κ * D ^ 2 * X + 1 / 2 * ca ^ 4 * D * X ^ 2 + 1 / 2 * d ^ 2 * ca ^ 4
-        - 1 / 2 * d ^ 2 * ca ^ 3 * κ + 1 / 2 * d ^ 2 * ca ^ 3 * D + 1 / 4 * ca ^ 4 * κ * D
-        - 1 / 4 * ca ^ 4 * D ^ 2 - 1 / 4 * ca ^ 3 * κ * D ^ 2 - 1 / 2 * ca ^ 5 * X
-        + 1 / 2 * ca ^ 4 * κ * X - 1 / 2 * ca ^ 3 * k ^ 2 * X + 3 / 2 * ca ^ 4 * D * X
-        + 1 / 4 * ca ^ 3 * κ * D * X - 1 / 4 * ca ^ 3 * D ^ 2 * X - 1 / 2 * ca ^ 4 * X ^ 2
-        - 1 / 2 * ca ^ 2 * k ^ 2 * X ^ 2 + 3 / 2 * d ^ 2 * ca ^ 3 + 1 / 2 * ca ^ 4 * κ
-        + 1 / 2 * d ^ 2 * ca ^ 2 * D + 3 / 4 * ca ^ 4 * D + 1 / 4 * ca ^ 3 * κ * D
-        - 1 / 4 * ca ^ 3 * D ^ 2 + 3 / 2 * d ^ 2 * ca ^ 2 * X - 1 / 2 * ca ^ 4 * X
-        + 1 / 2 * d ^ 2 * ca * κ * X + 1 / 2 * ca ^ 3 * κ * X - 1 / 2 * ca ^ 2 * k ^ 2 * X
-        - 3 / 4 * d ^ 2 * ca * D * X - 1 / 2 * ca ^ 3 * D * X + 1 / 2 * ca ^ 2 * D ^ 2 * X
-        + 1 / 4 * ca * κ * D ^ 2 * X - 1 / 2 * ca ^ 2 * D * X ^ 2 + 1 / 2 * d ^ 2 * ca ^ 2 - ca ^ 4
-        + 1 / 2 * d ^ 2 * ca * κ + 1 / 2 * ca ^ 3 * κ - 1 / 2 * d ^ 2 * ca * D - 1 / 4 * ca ^ 3 * D
-        + 1 / 2 * ca ^ 2 * D ^ 2 + 1 / 4 * ca * κ * D ^ 2 - 1 / 2 * ca ^ 3 * X
-        + 1 / 2 * d ^ 2 * κ * X + ca ^ 2 * κ * X + 1 / 4 * d ^ 2 * D * X - 2 * ca ^ 2 * D * X
-        - 1 / 4 * ca * κ * D * X + 1 / 4 * ca * D ^ 2 * X + 1 / 4 * κ * D ^ 2 * X
-        + 1 / 2 * ca ^ 2 * X ^ 2 - 1 / 2 * d ^ 2 * ca - 3 / 2 * ca ^ 3 + 1 / 2 * d ^ 2 * κ
-        - 1 / 2 * d ^ 2 * D - 2 * ca ^ 2 * D - 1 / 4 * ca * κ * D + 1 / 4 * ca * D ^ 2
-        + 1 / 4 * κ * D ^ 2 - 1 / 2 * d ^ 2 * X + 1 / 2 * ca ^ 2 * X - 1 / 2 * ca * κ * X
-        + 1 / 2 * ca * D * X - 1 / 4 * κ * D * X - 1 / 4 * D ^ 2 * X - d ^ 2 - 1 / 2 * ca ^ 2
-        - 1 / 2 * ca * κ + 1 / 4 * ca * D - 1 / 4 * κ * D - 1 / 4 * D ^ 2 - 1 / 2 * κ * X
-        + 1 / 2 * D * X + 1 / 2 * ca - 1 / 2 * κ + 5 / 4 * D + 1 / 2) * ha2
-        + (1 / 2 * d ^ 4 * ca ^ 3 * X + 1 / 2 * d ^ 2 * ca ^ 3 * k ^ 2 * X
-        + 1 / 2 * d ^ 2 * ca ^ 2 * k ^ 2 * X ^ 2 - 1 / 2 * d ^ 4 * ca ^ 2 * X
-        + 1 / 2 * d ^ 2 * ca ^ 2 * k ^ 2 * X - d ^ 2 * ca ^ 3 * X + 1 / 2 * d ^ 2 * ca ^ 2 * κ * X
-        - 1 / 2 * ca ^ 3 * k ^ 2 * X + 1 / 4 * d ^ 2 * ca ^ 2 * D * X
-        + 1 / 4 * ca ^ 2 * κ * D ^ 2 * X - 1 / 2 * ca ^ 2 * k ^ 2 * X ^ 2
-        + 1 / 2 * d ^ 2 * ca ^ 2 * κ + 1 / 4 * ca ^ 2 * κ * D ^ 2 + d ^ 2 * ca ^ 2 * X
-        + 1 / 2 * d ^ 2 * ca * κ * X - 1 / 2 * ca ^ 2 * k ^ 2 * X - 3 / 4 * d ^ 2 * ca * D * X
-        - 1 / 4 * ca ^ 2 * κ * D * X + 1 / 4 * ca ^ 2 * D ^ 2 * X + 1 / 4 * ca * κ * D ^ 2 * X
-        - 1 / 2 * ca ^ 2 * D * X ^ 2 - 1 / 2 * d ^ 2 * ca ^ 2 + 1 / 2 * d ^ 2 * ca * κ
-        - 1 / 2 * d ^ 2 * ca * D - 1 / 4 * ca ^ 2 * κ * D + 1 / 4 * ca ^ 2 * D ^ 2
-        + 1 / 4 * ca * κ * D ^ 2 + 1 / 2 * ca ^ 3 * X + 1 / 2 * d ^ 2 * κ * X
-        - 1 / 2 * ca ^ 2 * κ * X + 1 / 4 * d ^ 2 * D * X - 3 / 2 * ca ^ 2 * D * X
-        - 1 / 4 * ca * κ * D * X + 1 / 4 * ca * D ^ 2 * X + 1 / 4 * κ * D ^ 2 * X
-        + 1 / 2 * ca ^ 2 * X ^ 2 - 1 / 2 * d ^ 2 * ca + 1 / 2 * d ^ 2 * κ - 1 / 2 * ca ^ 2 * κ
-        - 1 / 2 * d ^ 2 * D - 3 / 4 * ca ^ 2 * D - 1 / 4 * ca * κ * D + 1 / 4 * ca * D ^ 2
-        + 1 / 4 * κ * D ^ 2 - 1 / 2 * d ^ 2 * X + 1 / 2 * ca ^ 2 * X - 1 / 2 * ca * κ * X
-        + 1 / 2 * ca * D * X - 1 / 4 * κ * D * X - 1 / 4 * D ^ 2 * X - d ^ 2 + ca ^ 2
-        - 1 / 2 * ca * κ + 1 / 4 * ca * D - 1 / 4 * κ * D - 1 / 4 * D ^ 2 - 1 / 2 * κ * X
-        + 1 / 2 * D * X + 1 / 2 * ca - 1 / 2 * κ + 5 / 4 * D + 1 / 2) * E1
-        + (-1 / 2 * d ^ 4 * ca ^ 3 * X + 1 / 2 * d ^ 2 * ca ^ 3 * k ^ 2 * X
-        - 1 / 2 * d ^ 2 * ca ^ 3 * κ * D * X - 1 / 2 * d ^ 2 * ca ^ 2 * k ^ 2 * X ^ 2
-        + 1 / 2 * d ^ 4 * ca ^ 2 * X + 1 / 2 * d ^ 2 * ca ^ 2 * k ^ 2 * X + 2 * d ^ 2 * ca ^ 3 * X
-        - 1 / 2 * d ^ 2 * ca ^ 2 * κ * X - 1 / 2 * ca ^ 3 * k ^ 2 * X
-        - 1 / 4 * d ^ 2 * ca ^ 2 * D * X + 1 / 2 * ca ^ 3 * κ * D * X
-        - 1 / 4 * ca ^ 2 * κ * D ^ 2 * X + 1 / 2 * ca ^ 2 * k ^ 2 * X ^ 2
-        + 1 / 2 * d ^ 2 * ca ^ 2 * κ + 1 / 4 * ca ^ 2 * κ * D ^ 2 - d ^ 2 * ca ^ 2 * X
-        - 1 / 2 * d ^ 2 * ca * κ * X - 1 / 2 * ca ^ 2 * k ^ 2 * X + 3 / 4 * d ^ 2 * ca * D * X
-        + 3 / 2 * d ^ 2 * κ * D * X + 1 / 4 * ca ^ 2 * κ * D * X - 1 / 4 * ca ^ 2 * D ^ 2 * X
-        - 1 / 4 * ca * κ * D ^ 2 * X + 1 / 2 * ca ^ 2 * D * X ^ 2 - 1 / 2 * d ^ 2 * ca ^ 2
-        + 1 / 2 * d ^ 2 * ca * κ - 1 / 2 * d ^ 2 * ca * D - 1 / 4 * ca ^ 2 * κ * D
-        + 1 / 4 * ca ^ 2 * D ^ 2 + 1 / 4 * ca * κ * D ^ 2 - 3 / 2 * ca ^ 3 * X
-        + 1 / 2 * d ^ 2 * κ * X + 1 / 2 * ca ^ 2 * κ * X - 1 / 4 * d ^ 2 * D * X
-        + 1 / 2 * ca ^ 2 * D * X + 1 / 4 * ca * κ * D * X - 1 / 4 * ca * D ^ 2 * X
-        - 1 / 4 * κ * D ^ 2 * X - 1 / 2 * ca ^ 2 * X ^ 2 - 1 / 2 * d ^ 2 * ca + 1 / 2 * d ^ 2 * κ
-        - 1 / 2 * ca ^ 2 * κ - 1 / 2 * d ^ 2 * D - 3 / 4 * ca ^ 2 * D - 1 / 4 * ca * κ * D
-        + 1 / 4 * ca * D ^ 2 + 1 / 4 * κ * D ^ 2 + 1 / 2 * d ^ 2 * X + 1 / 2 * ca ^ 2 * X
-        + 1 / 2 * ca * κ * X - 1 / 2 * ca * D * X - 5 / 4 * κ * D * X + 1 / 4 * D ^ 2 * X - d ^ 2
-        + ca ^ 2 - 1 / 2 * ca * κ + 1 / 4 * ca * D - 1 / 4 * κ * D - 1 / 4 * D ^ 2 - 1 / 2 * κ * X
-        - 1 / 2 * D * X + 1 / 2 * ca - 1 / 2 * κ + 5 / 4 * D + 1 / 2) * E2 + (-d ^ 2 * ca ^ 3 * κ
-        - 1 / 2 * ca ^ 3 * κ ^ 2 * D - 1 / 2 * ca ^ 3 * κ * D * X - d ^ 2 * ca ^ 3
-        + d ^ 2 * ca ^ 2 * κ - ca ^ 3 * κ * D + d ^ 2 * ca ^ 2 + 2 * ca ^ 3 * κ
-        - 1 / 2 * ca ^ 2 * κ * D + ca ^ 3 * X + 3 * ca ^ 3 - 2 * ca ^ 2 * κ - 1 / 2 * ca ^ 2 * D
-        + 1 / 2 * ca * κ * D + 3 / 2 * κ ^ 2 * D + 3 / 2 * κ * D * X - 2 * ca ^ 2 - ca * κ + κ ^ 2
-        + 1 / 2 * ca * D + 3 / 2 * κ * D + κ * X - ca + κ - 3 / 2 * D - 1) * hDdef
-        + (d ^ 4 * ca ^ 5 * κ + 1 / 2 * d ^ 2 * ca ^ 5 * κ ^ 2 * D + d ^ 2 * ca ^ 4 * κ * k ^ 2 * X
-        + d ^ 4 * ca ^ 5 - d ^ 4 * ca ^ 4 * κ - d ^ 2 * ca ^ 5 * k ^ 2 + d ^ 2 * ca ^ 5 * κ * D
-        + d ^ 2 * ca ^ 4 * k ^ 2 * X - d ^ 4 * ca ^ 3 * κ - 3 * d ^ 2 * ca ^ 5 * κ
-        + d ^ 2 * ca ^ 4 * κ ^ 2 + d ^ 2 * ca ^ 4 * k ^ 2 + 1 / 2 * d ^ 2 * ca ^ 4 * κ * D
-        - 1 / 2 * d ^ 2 * ca ^ 3 * κ ^ 2 * D - 1 / 2 * ca ^ 5 * κ ^ 2 * D
-        + 1 / 2 * ca ^ 4 * κ ^ 2 * D ^ 2 + d ^ 2 * ca ^ 3 * k ^ 2 * X
-        - d ^ 2 * ca ^ 2 * κ * k ^ 2 * X - ca ^ 4 * κ * k ^ 2 * X - d ^ 4 * ca ^ 3
-        - 4 * d ^ 2 * ca ^ 5 + d ^ 4 * ca ^ 2 * κ + 3 * d ^ 2 * ca ^ 4 * κ + d ^ 2 * ca ^ 3 * κ ^ 2
-        + d ^ 2 * ca ^ 3 * k ^ 2 + ca ^ 5 * k ^ 2 + 1 / 2 * d ^ 2 * ca ^ 4 * D
-        - 3 / 2 * d ^ 2 * ca ^ 3 * κ * D - ca ^ 5 * κ * D - 3 / 2 * d ^ 2 * ca ^ 2 * κ ^ 2 * D
-        - 1 / 2 * ca ^ 4 * κ ^ 2 * D + ca ^ 4 * κ * D ^ 2 + 1 / 2 * ca ^ 3 * κ ^ 2 * D ^ 2
-        - ca ^ 4 * k ^ 2 * X - ca ^ 4 * κ * D * X + 4 * d ^ 2 * ca ^ 3 * κ + 2 * ca ^ 5 * κ
-        - d ^ 2 * ca ^ 2 * κ ^ 2 - ca ^ 4 * κ ^ 2 - d ^ 2 * ca ^ 2 * k ^ 2
-        - 1 / 2 * d ^ 2 * ca ^ 3 * D - 3 * d ^ 2 * ca ^ 2 * κ * D - 5 / 2 * ca ^ 4 * κ * D
-        + 1 / 2 * ca ^ 4 * D ^ 2 + 3 / 2 * ca ^ 3 * κ * D ^ 2 + ca ^ 4 * κ * X - ca ^ 3 * k ^ 2 * X
-        + ca ^ 2 * κ * k ^ 2 * X - ca ^ 4 * D * X + 2 * d ^ 2 * ca ^ 3 + 3 * ca ^ 5
-        - 3 * d ^ 2 * ca ^ 2 * κ - ca ^ 4 * κ - d ^ 2 * ca * κ ^ 2 - ca ^ 3 * κ ^ 2 - ca ^ 3 * k ^ 2
-        - d ^ 2 * ca ^ 2 * D - 2 * ca ^ 4 * D + 3 / 2 * d ^ 2 * ca * κ * D
-        + 3 / 2 * d ^ 2 * κ ^ 2 * D + 3 / 2 * ca ^ 2 * κ ^ 2 * D + 1 / 2 * ca ^ 3 * D ^ 2
-        - 1 / 2 * ca * κ ^ 2 * D ^ 2 + ca ^ 4 * X - ca ^ 3 * D * X + ca ^ 2 * κ * D * X
-        - d ^ 2 * ca ^ 2 + ca ^ 4 + d ^ 2 * ca * κ - 3 * ca ^ 3 * κ + 1 / 2 * d ^ 2 * ca * D
-        - 2 * ca ^ 3 * D - 1 / 2 * d ^ 2 * κ * D + 5 * ca ^ 2 * κ * D + 1 / 2 * ca * κ ^ 2 * D
-        - 1 / 2 * κ ^ 2 * D ^ 2 + ca ^ 3 * X - ca ^ 2 * κ * X - d ^ 2 * ca + ca ^ 3 + d ^ 2 * κ
-        + ca * κ ^ 2 - 3 / 2 * d ^ 2 * D + 3 * ca ^ 2 * D - 3 / 2 * ca * κ * D - κ ^ 2 * D
-        - 1 / 2 * ca * D ^ 2 + 1 / 2 * κ * D ^ 2 - d ^ 2 - ca * κ + ca * D - κ * D + 3 / 2 * D ^ 2
-        + D) * hX
+    exact ThreePointAlgebra.dn_pairwise_sum h1 h2 ha1 ha2 hca rfl hD e3 e6 e9
   · have V := jacobiCyclicArg_four_three_values hk z hreg4
-    have W := jacobiSnCnDnk_two_mul_completeEllipticK_div_three hk
-    simp only at V W
+    simp only at V
     obtain ⟨hn, hD, e1, e2, e3, e4, e5, e6, e7, e8, e9⟩ := V
-    obtain ⟨hna, -, hsa, -, -, -, -, E1, E2⟩ := W
+    have R := jacobiSnCnDn_two_mul_completeEllipticK_div_three_relations hk
+    simp only at R
+    obtain ⟨ha1, ha2, hca, -⟩ := R
     obtain ⟨h1, h2⟩ := jacobi_sq_sum hk hn
-    obtain ⟨ha1, ha2⟩ := jacobi_sq_sum hk hna
-    have hκ := jacobiDn_two_mul_completeEllipticK_div_three_ne_zero hk
-    have hk0 : k ≠ 0 := ne_zero_of_mem_jacobiModulusDomain hk
-    simp only [jacobiCyclicKappa, e3, e6, e9]
-    generalize jacobiSn z k = s at *
-    generalize jacobiCn z k = c at *
-    generalize jacobiDn z k = d at *
-    generalize jacobiSn (2 * completeEllipticK k / 3) k = sa at *
-    generalize jacobiCn (2 * completeEllipticK k / 3) k = ca at *
-    generalize jacobiDn (2 * completeEllipticK k / 3) k = κ at *
-    generalize hDdef : 1 - k ^ 2 * s ^ 2 * sa ^ 2 = D at hD ⊢
-    have hE : 1 - κ ^ 2 ≠ 0 := by
-      intro h; apply hsa; have : k ^ 2 * sa ^ 2 = 0 := by linear_combination ha2 + h
-      simpa [hk0] using this
-    have hF : 1 + κ ≠ 0 := by
-      intro h; apply hE; have : κ = -1 := by linear_combination h
-      rw [this]; ring
-    have hX := mul_inv_cancel₀ hκ
-    generalize κ⁻¹ = X at hX
-    field_simp
-    linear_combination (-d ^ 2 * ca ^ 4 * k ^ 2 + d ^ 2 * ca ^ 2 * k ^ 2 + ca ^ 4 * k ^ 2
-        - ca ^ 2 * k ^ 2) * h1 + (d ^ 2 * ca ^ 5 * κ + c ^ 2 * ca ^ 4 * k ^ 2
-        + 1 / 2 * ca ^ 5 * κ ^ 2 * D + 1 / 2 * ca ^ 5 * κ * D * X + d ^ 2 * ca ^ 5
-        - d ^ 2 * ca ^ 4 * κ + ca ^ 5 * κ * D - d ^ 2 * ca ^ 3 * κ - 2 * ca ^ 5 * κ
-        - c ^ 2 * ca ^ 2 * k ^ 2 + 1 / 2 * ca ^ 4 * κ * D - 1 / 2 * ca ^ 3 * κ ^ 2 * D - ca ^ 5 * X
-        - 1 / 2 * ca ^ 3 * κ * D * X - d ^ 2 * ca ^ 3 - 3 * ca ^ 5 + d ^ 2 * ca ^ 2 * κ
-        + 2 * ca ^ 4 * κ + 1 / 2 * ca ^ 4 * D - 3 / 2 * ca ^ 3 * κ * D - 3 / 2 * ca ^ 2 * κ ^ 2 * D
-        - 3 / 2 * ca ^ 2 * κ * D * X + ca ^ 4 + 3 * ca ^ 3 * κ - ca ^ 2 * κ ^ 2 - 1 / 2 * ca ^ 3 * D
-        - 2 * ca ^ 2 * κ * D + ca ^ 3 * X - ca ^ 2 * κ * X + 4 * ca ^ 3 - 3 * ca ^ 2 * κ
-        + ca ^ 2 * D + 1 / 2 * ca * κ * D + 3 / 2 * κ ^ 2 * D + 3 / 2 * κ * D * X - ca * κ + κ ^ 2
-        + 1 / 2 * ca * D + 3 / 2 * κ * D + κ * X - ca + κ - 3 / 2 * D - 1) * h2
-        + (1 / 2 * d ^ 4 * sa ^ 2 * ca ^ 3 * k ^ 2 * X + 1 / 2 * d ^ 2 * sa ^ 2 * ca ^ 3 * k ^ 4 * X
-        + 1 / 2 * d ^ 2 * sa ^ 2 * ca ^ 2 * k ^ 4 * X ^ 2
-        - 1 / 2 * d ^ 4 * sa ^ 2 * ca ^ 2 * k ^ 2 * X + 1 / 2 * d ^ 2 * sa ^ 2 * ca ^ 2 * k ^ 4 * X
-        - s ^ 2 * d ^ 2 * ca ^ 3 * κ * k ^ 2 - s ^ 2 * c ^ 2 * ca ^ 2 * k ^ 4
-        - 1 / 2 * s ^ 2 * ca ^ 3 * κ ^ 2 * k ^ 2 * D - 1 / 2 * d ^ 4 * ca ^ 3 * κ ^ 2 * X
-        - d ^ 2 * sa ^ 2 * ca ^ 3 * k ^ 2 * X + 1 / 2 * d ^ 2 * sa ^ 2 * ca ^ 2 * κ * k ^ 2 * X
-        + 1 / 2 * d ^ 2 * ca ^ 3 * κ ^ 2 * k ^ 2 * X - 1 / 2 * sa ^ 2 * ca ^ 3 * k ^ 4 * X
-        - 1 / 2 * d ^ 2 * ca ^ 3 * κ ^ 3 * D * X + 1 / 4 * d ^ 2 * sa ^ 2 * ca ^ 2 * k ^ 2 * D * X
-        - 1 / 2 * s ^ 2 * ca ^ 3 * κ * k ^ 2 * D * X
-        + 1 / 4 * sa ^ 2 * ca ^ 2 * κ * k ^ 2 * D ^ 2 * X
-        - 1 / 2 * d ^ 2 * ca ^ 2 * κ ^ 2 * k ^ 2 * X ^ 2 - 1 / 2 * sa ^ 2 * ca ^ 2 * k ^ 4 * X ^ 2
-        - s ^ 2 * d ^ 2 * ca ^ 3 * k ^ 2 + s ^ 2 * d ^ 2 * ca ^ 2 * κ * k ^ 2
-        + 1 / 2 * d ^ 2 * sa ^ 2 * ca ^ 2 * κ * k ^ 2 - s ^ 2 * ca ^ 3 * κ * k ^ 2 * D
-        + 1 / 4 * sa ^ 2 * ca ^ 2 * κ * k ^ 2 * D ^ 2 + 1 / 2 * d ^ 4 * ca ^ 2 * κ ^ 2 * X
-        + d ^ 2 * sa ^ 2 * ca ^ 2 * k ^ 2 * X + 1 / 2 * d ^ 2 * sa ^ 2 * ca * κ * k ^ 2 * X
-        + 1 / 2 * d ^ 2 * ca ^ 2 * κ ^ 2 * k ^ 2 * X - 1 / 2 * sa ^ 2 * ca ^ 2 * k ^ 4 * X
-        - 3 / 4 * d ^ 2 * sa ^ 2 * ca * k ^ 2 * D * X - 1 / 4 * sa ^ 2 * ca ^ 2 * κ * k ^ 2 * D * X
-        + 1 / 4 * sa ^ 2 * ca ^ 2 * k ^ 2 * D ^ 2 * X + 1 / 4 * sa ^ 2 * ca * κ * k ^ 2 * D ^ 2 * X
-        - 1 / 2 * sa ^ 2 * ca ^ 2 * k ^ 2 * D * X ^ 2 + s ^ 2 * d ^ 2 * ca ^ 2 * k ^ 2
-        - 1 / 2 * d ^ 2 * sa ^ 2 * ca ^ 2 * k ^ 2 + 1 / 2 * d ^ 2 * sa ^ 2 * ca * κ * k ^ 2
-        + 2 * s ^ 2 * ca ^ 3 * κ * k ^ 2 - 1 / 2 * d ^ 2 * sa ^ 2 * ca * k ^ 2 * D
-        - 1 / 2 * s ^ 2 * ca ^ 2 * κ * k ^ 2 * D - 1 / 4 * sa ^ 2 * ca ^ 2 * κ * k ^ 2 * D
-        + 1 / 4 * sa ^ 2 * ca ^ 2 * k ^ 2 * D ^ 2 + 1 / 4 * sa ^ 2 * ca * κ * k ^ 2 * D ^ 2
-        + 2 * d ^ 2 * ca ^ 3 * κ ^ 2 * X - 1 / 2 * d ^ 2 * ca ^ 2 * κ ^ 3 * X
-        + s ^ 2 * ca ^ 3 * k ^ 2 * X - d ^ 2 * ca ^ 3 * k ^ 2 * X
-        + 1 / 2 * sa ^ 2 * ca ^ 3 * k ^ 2 * X + 1 / 2 * d ^ 2 * sa ^ 2 * κ * k ^ 2 * X
-        - 1 / 2 * sa ^ 2 * ca ^ 2 * κ * k ^ 2 * X - 1 / 2 * ca ^ 3 * κ ^ 2 * k ^ 2 * X
-        - 1 / 4 * d ^ 2 * ca ^ 2 * κ ^ 2 * D * X + 1 / 2 * ca ^ 3 * κ ^ 3 * D * X
-        + 1 / 4 * d ^ 2 * sa ^ 2 * k ^ 2 * D * X - 3 / 2 * sa ^ 2 * ca ^ 2 * k ^ 2 * D * X
-        - 1 / 4 * sa ^ 2 * ca * κ * k ^ 2 * D * X - 1 / 4 * ca ^ 2 * κ ^ 3 * D ^ 2 * X
-        + 1 / 4 * sa ^ 2 * ca * k ^ 2 * D ^ 2 * X + 1 / 4 * sa ^ 2 * κ * k ^ 2 * D ^ 2 * X
-        + 1 / 2 * sa ^ 2 * ca ^ 2 * k ^ 2 * X ^ 2 + 1 / 2 * ca ^ 2 * κ ^ 2 * k ^ 2 * X ^ 2
-        + 1 / 2 * d ^ 2 * ca ^ 2 * κ ^ 3 - 1 / 2 * d ^ 2 * sa ^ 2 * ca * k ^ 2
-        + 3 * s ^ 2 * ca ^ 3 * k ^ 2 - d ^ 2 * ca ^ 3 * k ^ 2 + 1 / 2 * d ^ 2 * sa ^ 2 * κ * k ^ 2
-        - 2 * s ^ 2 * ca ^ 2 * κ * k ^ 2 - 1 / 2 * sa ^ 2 * ca ^ 2 * κ * k ^ 2
-        - 1 / 2 * d ^ 2 * sa ^ 2 * k ^ 2 * D - 1 / 2 * s ^ 2 * ca ^ 2 * k ^ 2 * D
-        - 3 / 4 * sa ^ 2 * ca ^ 2 * k ^ 2 * D + 1 / 2 * s ^ 2 * ca * κ * k ^ 2 * D
-        - 1 / 4 * sa ^ 2 * ca * κ * k ^ 2 * D + 3 / 2 * s ^ 2 * κ ^ 2 * k ^ 2 * D
-        + 1 / 4 * ca ^ 2 * κ ^ 3 * D ^ 2 + 1 / 4 * sa ^ 2 * ca * k ^ 2 * D ^ 2
-        + 1 / 4 * sa ^ 2 * κ * k ^ 2 * D ^ 2 - d ^ 2 * ca ^ 2 * κ ^ 2 * X
-        - 1 / 2 * d ^ 2 * ca * κ ^ 3 * X - 1 / 2 * d ^ 2 * sa ^ 2 * k ^ 2 * X
-        + 1 / 2 * sa ^ 2 * ca ^ 2 * k ^ 2 * X - 1 / 2 * sa ^ 2 * ca * κ * k ^ 2 * X
-        - 1 / 2 * ca ^ 2 * κ ^ 2 * k ^ 2 * X + 3 / 4 * d ^ 2 * ca * κ ^ 2 * D * X
-        + 3 / 2 * d ^ 2 * κ ^ 3 * D * X + 1 / 4 * ca ^ 2 * κ ^ 3 * D * X
-        + 1 / 2 * sa ^ 2 * ca * k ^ 2 * D * X + 3 / 2 * s ^ 2 * κ * k ^ 2 * D * X
-        - 1 / 4 * sa ^ 2 * κ * k ^ 2 * D * X - 1 / 4 * ca ^ 2 * κ ^ 2 * D ^ 2 * X
-        - 1 / 4 * ca * κ ^ 3 * D ^ 2 * X - 1 / 4 * sa ^ 2 * k ^ 2 * D ^ 2 * X
-        + 1 / 2 * ca ^ 2 * κ ^ 2 * D * X ^ 2 - 1 / 2 * d ^ 2 * ca ^ 2 * κ ^ 2
-        + 1 / 2 * d ^ 2 * ca * κ ^ 3 - d ^ 2 * sa ^ 2 * k ^ 2 - 2 * s ^ 2 * ca ^ 2 * k ^ 2
-        + sa ^ 2 * ca ^ 2 * k ^ 2 - s ^ 2 * ca * κ * k ^ 2 - 1 / 2 * sa ^ 2 * ca * κ * k ^ 2
-        + s ^ 2 * κ ^ 2 * k ^ 2 - 1 / 2 * d ^ 2 * ca * κ ^ 2 * D - 1 / 4 * ca ^ 2 * κ ^ 3 * D
-        + 1 / 2 * s ^ 2 * ca * k ^ 2 * D + 1 / 4 * sa ^ 2 * ca * k ^ 2 * D
-        + 3 / 2 * s ^ 2 * κ * k ^ 2 * D - 1 / 4 * sa ^ 2 * κ * k ^ 2 * D
-        + 1 / 4 * ca ^ 2 * κ ^ 2 * D ^ 2 + 1 / 4 * ca * κ ^ 3 * D ^ 2
-        - 1 / 4 * sa ^ 2 * k ^ 2 * D ^ 2 - 3 / 2 * ca ^ 3 * κ ^ 2 * X + 1 / 2 * d ^ 2 * κ ^ 3 * X
-        + 1 / 2 * ca ^ 2 * κ ^ 3 * X + ca ^ 3 * k ^ 2 * X + s ^ 2 * κ * k ^ 2 * X
-        - 1 / 2 * sa ^ 2 * κ * k ^ 2 * X - ca ^ 2 * κ * k ^ 2 * X - 1 / 4 * d ^ 2 * κ ^ 2 * D * X
-        + 1 / 2 * ca ^ 2 * κ ^ 2 * D * X + 1 / 4 * ca * κ ^ 3 * D * X
-        + 1 / 2 * sa ^ 2 * k ^ 2 * D * X - 1 / 4 * ca * κ ^ 2 * D ^ 2 * X
-        - 1 / 4 * κ ^ 3 * D ^ 2 * X - 1 / 2 * ca ^ 2 * κ ^ 2 * X ^ 2 - 1 / 2 * d ^ 2 * ca * κ ^ 2
-        + 1 / 2 * d ^ 2 * κ ^ 3 - 1 / 2 * ca ^ 2 * κ ^ 3 - s ^ 2 * ca * k ^ 2
-        + 1 / 2 * sa ^ 2 * ca * k ^ 2 + ca ^ 3 * k ^ 2 + s ^ 2 * κ * k ^ 2
-        - 1 / 2 * sa ^ 2 * κ * k ^ 2 - 1 / 2 * d ^ 2 * κ ^ 2 * D - 3 / 4 * ca ^ 2 * κ ^ 2 * D
-        - 1 / 4 * ca * κ ^ 3 * D - 3 / 2 * s ^ 2 * k ^ 2 * D + 5 / 4 * sa ^ 2 * k ^ 2 * D
-        + 1 / 4 * ca * κ ^ 2 * D ^ 2 + 1 / 4 * κ ^ 3 * D ^ 2 + 1 / 2 * d ^ 2 * κ ^ 2 * X
-        + 1 / 2 * ca ^ 2 * κ ^ 2 * X + 1 / 2 * ca * κ ^ 3 * X - 1 / 2 * ca * κ ^ 2 * D * X
-        - 5 / 4 * κ ^ 3 * D * X + 1 / 4 * κ ^ 2 * D ^ 2 * X - d ^ 2 * κ ^ 2 + ca ^ 2 * κ ^ 2
-        - 1 / 2 * ca * κ ^ 3 - s ^ 2 * k ^ 2 + 1 / 2 * sa ^ 2 * k ^ 2 + ca ^ 2 * k ^ 2
-        + 1 / 4 * ca * κ ^ 2 * D - 1 / 4 * κ ^ 3 * D - 1 / 4 * κ ^ 2 * D ^ 2 - 1 / 2 * κ ^ 3 * X
-        - 1 / 2 * κ ^ 2 * D * X + 1 / 2 * ca * κ ^ 2 - 1 / 2 * κ ^ 3 + 5 / 4 * κ ^ 2 * D
-        + 1 / 2 * κ ^ 2) * ha1 + (-1 / 2 * d ^ 4 * ca ^ 5 * X - 1 / 2 * d ^ 2 * ca ^ 5 * k ^ 2 * X
-        - 1 / 2 * d ^ 2 * ca ^ 4 * k ^ 2 * X ^ 2 + 1 / 2 * d ^ 4 * ca ^ 4 * X
-        - 1 / 2 * d ^ 2 * ca ^ 4 * k ^ 2 * X + 1 / 2 * d ^ 4 * ca ^ 3 * X + d ^ 2 * ca ^ 5 * X
-        - 1 / 2 * d ^ 2 * ca ^ 4 * κ * X + 1 / 2 * d ^ 2 * ca ^ 3 * k ^ 2 * X
-        + 1 / 2 * ca ^ 5 * k ^ 2 * X - 1 / 4 * d ^ 2 * ca ^ 4 * D * X
-        - 1 / 4 * ca ^ 4 * κ * D ^ 2 * X + 1 / 2 * d ^ 2 * ca ^ 2 * k ^ 2 * X ^ 2
-        + 1 / 2 * ca ^ 4 * k ^ 2 * X ^ 2 - 1 / 2 * d ^ 2 * ca ^ 4 * κ - 1 / 4 * ca ^ 4 * κ * D ^ 2
-        - 1 / 2 * d ^ 4 * ca ^ 2 * X - d ^ 2 * ca ^ 4 * X - 1 / 2 * d ^ 2 * ca ^ 3 * κ * X
-        + 1 / 2 * d ^ 2 * ca ^ 2 * k ^ 2 * X + 1 / 2 * ca ^ 4 * k ^ 2 * X
-        + 3 / 4 * d ^ 2 * ca ^ 3 * D * X + 1 / 4 * ca ^ 4 * κ * D * X - 1 / 4 * ca ^ 4 * D ^ 2 * X
-        - 1 / 4 * ca ^ 3 * κ * D ^ 2 * X + 1 / 2 * ca ^ 4 * D * X ^ 2 + 1 / 2 * d ^ 2 * ca ^ 4
-        - 1 / 2 * d ^ 2 * ca ^ 3 * κ + 1 / 2 * d ^ 2 * ca ^ 3 * D + 1 / 4 * ca ^ 4 * κ * D
-        - 1 / 4 * ca ^ 4 * D ^ 2 - 1 / 4 * ca ^ 3 * κ * D ^ 2 - 1 / 2 * ca ^ 5 * X
-        + 1 / 2 * ca ^ 4 * κ * X - 1 / 2 * ca ^ 3 * k ^ 2 * X + 3 / 2 * ca ^ 4 * D * X
-        + 1 / 4 * ca ^ 3 * κ * D * X - 1 / 4 * ca ^ 3 * D ^ 2 * X - 1 / 2 * ca ^ 4 * X ^ 2
-        - 1 / 2 * ca ^ 2 * k ^ 2 * X ^ 2 + 3 / 2 * d ^ 2 * ca ^ 3 + 1 / 2 * ca ^ 4 * κ
-        + 1 / 2 * d ^ 2 * ca ^ 2 * D + 3 / 4 * ca ^ 4 * D + 1 / 4 * ca ^ 3 * κ * D
-        - 1 / 4 * ca ^ 3 * D ^ 2 + 3 / 2 * d ^ 2 * ca ^ 2 * X - 1 / 2 * ca ^ 4 * X
-        + 1 / 2 * d ^ 2 * ca * κ * X + 1 / 2 * ca ^ 3 * κ * X - 1 / 2 * ca ^ 2 * k ^ 2 * X
-        - 3 / 4 * d ^ 2 * ca * D * X - 1 / 2 * ca ^ 3 * D * X + 1 / 2 * ca ^ 2 * D ^ 2 * X
-        + 1 / 4 * ca * κ * D ^ 2 * X - 1 / 2 * ca ^ 2 * D * X ^ 2 + 1 / 2 * d ^ 2 * ca ^ 2 - ca ^ 4
-        + 1 / 2 * d ^ 2 * ca * κ + 1 / 2 * ca ^ 3 * κ - 1 / 2 * d ^ 2 * ca * D - 1 / 4 * ca ^ 3 * D
-        + 1 / 2 * ca ^ 2 * D ^ 2 + 1 / 4 * ca * κ * D ^ 2 - 1 / 2 * ca ^ 3 * X
-        + 1 / 2 * d ^ 2 * κ * X + ca ^ 2 * κ * X + 1 / 4 * d ^ 2 * D * X - 2 * ca ^ 2 * D * X
-        - 1 / 4 * ca * κ * D * X + 1 / 4 * ca * D ^ 2 * X + 1 / 4 * κ * D ^ 2 * X
-        + 1 / 2 * ca ^ 2 * X ^ 2 - 1 / 2 * d ^ 2 * ca - 3 / 2 * ca ^ 3 + 1 / 2 * d ^ 2 * κ
-        - 1 / 2 * d ^ 2 * D - 2 * ca ^ 2 * D - 1 / 4 * ca * κ * D + 1 / 4 * ca * D ^ 2
-        + 1 / 4 * κ * D ^ 2 - 1 / 2 * d ^ 2 * X + 1 / 2 * ca ^ 2 * X - 1 / 2 * ca * κ * X
-        + 1 / 2 * ca * D * X - 1 / 4 * κ * D * X - 1 / 4 * D ^ 2 * X - d ^ 2 - 1 / 2 * ca ^ 2
-        - 1 / 2 * ca * κ + 1 / 4 * ca * D - 1 / 4 * κ * D - 1 / 4 * D ^ 2 - 1 / 2 * κ * X
-        + 1 / 2 * D * X + 1 / 2 * ca - 1 / 2 * κ + 5 / 4 * D + 1 / 2) * ha2
-        + (1 / 2 * d ^ 4 * ca ^ 3 * X + 1 / 2 * d ^ 2 * ca ^ 3 * k ^ 2 * X
-        + 1 / 2 * d ^ 2 * ca ^ 2 * k ^ 2 * X ^ 2 - 1 / 2 * d ^ 4 * ca ^ 2 * X
-        + 1 / 2 * d ^ 2 * ca ^ 2 * k ^ 2 * X - d ^ 2 * ca ^ 3 * X + 1 / 2 * d ^ 2 * ca ^ 2 * κ * X
-        - 1 / 2 * ca ^ 3 * k ^ 2 * X + 1 / 4 * d ^ 2 * ca ^ 2 * D * X
-        + 1 / 4 * ca ^ 2 * κ * D ^ 2 * X - 1 / 2 * ca ^ 2 * k ^ 2 * X ^ 2
-        + 1 / 2 * d ^ 2 * ca ^ 2 * κ + 1 / 4 * ca ^ 2 * κ * D ^ 2 + d ^ 2 * ca ^ 2 * X
-        + 1 / 2 * d ^ 2 * ca * κ * X - 1 / 2 * ca ^ 2 * k ^ 2 * X - 3 / 4 * d ^ 2 * ca * D * X
-        - 1 / 4 * ca ^ 2 * κ * D * X + 1 / 4 * ca ^ 2 * D ^ 2 * X + 1 / 4 * ca * κ * D ^ 2 * X
-        - 1 / 2 * ca ^ 2 * D * X ^ 2 - 1 / 2 * d ^ 2 * ca ^ 2 + 1 / 2 * d ^ 2 * ca * κ
-        - 1 / 2 * d ^ 2 * ca * D - 1 / 4 * ca ^ 2 * κ * D + 1 / 4 * ca ^ 2 * D ^ 2
-        + 1 / 4 * ca * κ * D ^ 2 + 1 / 2 * ca ^ 3 * X + 1 / 2 * d ^ 2 * κ * X
-        - 1 / 2 * ca ^ 2 * κ * X + 1 / 4 * d ^ 2 * D * X - 3 / 2 * ca ^ 2 * D * X
-        - 1 / 4 * ca * κ * D * X + 1 / 4 * ca * D ^ 2 * X + 1 / 4 * κ * D ^ 2 * X
-        + 1 / 2 * ca ^ 2 * X ^ 2 - 1 / 2 * d ^ 2 * ca + 1 / 2 * d ^ 2 * κ - 1 / 2 * ca ^ 2 * κ
-        - 1 / 2 * d ^ 2 * D - 3 / 4 * ca ^ 2 * D - 1 / 4 * ca * κ * D + 1 / 4 * ca * D ^ 2
-        + 1 / 4 * κ * D ^ 2 - 1 / 2 * d ^ 2 * X + 1 / 2 * ca ^ 2 * X - 1 / 2 * ca * κ * X
-        + 1 / 2 * ca * D * X - 1 / 4 * κ * D * X - 1 / 4 * D ^ 2 * X - d ^ 2 + ca ^ 2
-        - 1 / 2 * ca * κ + 1 / 4 * ca * D - 1 / 4 * κ * D - 1 / 4 * D ^ 2 - 1 / 2 * κ * X
-        + 1 / 2 * D * X + 1 / 2 * ca - 1 / 2 * κ + 5 / 4 * D + 1 / 2) * E1
-        + (-1 / 2 * d ^ 4 * ca ^ 3 * X + 1 / 2 * d ^ 2 * ca ^ 3 * k ^ 2 * X
-        - 1 / 2 * d ^ 2 * ca ^ 3 * κ * D * X - 1 / 2 * d ^ 2 * ca ^ 2 * k ^ 2 * X ^ 2
-        + 1 / 2 * d ^ 4 * ca ^ 2 * X + 1 / 2 * d ^ 2 * ca ^ 2 * k ^ 2 * X + 2 * d ^ 2 * ca ^ 3 * X
-        - 1 / 2 * d ^ 2 * ca ^ 2 * κ * X - 1 / 2 * ca ^ 3 * k ^ 2 * X
-        - 1 / 4 * d ^ 2 * ca ^ 2 * D * X + 1 / 2 * ca ^ 3 * κ * D * X
-        - 1 / 4 * ca ^ 2 * κ * D ^ 2 * X + 1 / 2 * ca ^ 2 * k ^ 2 * X ^ 2
-        + 1 / 2 * d ^ 2 * ca ^ 2 * κ + 1 / 4 * ca ^ 2 * κ * D ^ 2 - d ^ 2 * ca ^ 2 * X
-        - 1 / 2 * d ^ 2 * ca * κ * X - 1 / 2 * ca ^ 2 * k ^ 2 * X + 3 / 4 * d ^ 2 * ca * D * X
-        + 3 / 2 * d ^ 2 * κ * D * X + 1 / 4 * ca ^ 2 * κ * D * X - 1 / 4 * ca ^ 2 * D ^ 2 * X
-        - 1 / 4 * ca * κ * D ^ 2 * X + 1 / 2 * ca ^ 2 * D * X ^ 2 - 1 / 2 * d ^ 2 * ca ^ 2
-        + 1 / 2 * d ^ 2 * ca * κ - 1 / 2 * d ^ 2 * ca * D - 1 / 4 * ca ^ 2 * κ * D
-        + 1 / 4 * ca ^ 2 * D ^ 2 + 1 / 4 * ca * κ * D ^ 2 - 3 / 2 * ca ^ 3 * X
-        + 1 / 2 * d ^ 2 * κ * X + 1 / 2 * ca ^ 2 * κ * X - 1 / 4 * d ^ 2 * D * X
-        + 1 / 2 * ca ^ 2 * D * X + 1 / 4 * ca * κ * D * X - 1 / 4 * ca * D ^ 2 * X
-        - 1 / 4 * κ * D ^ 2 * X - 1 / 2 * ca ^ 2 * X ^ 2 - 1 / 2 * d ^ 2 * ca + 1 / 2 * d ^ 2 * κ
-        - 1 / 2 * ca ^ 2 * κ - 1 / 2 * d ^ 2 * D - 3 / 4 * ca ^ 2 * D - 1 / 4 * ca * κ * D
-        + 1 / 4 * ca * D ^ 2 + 1 / 4 * κ * D ^ 2 + 1 / 2 * d ^ 2 * X + 1 / 2 * ca ^ 2 * X
-        + 1 / 2 * ca * κ * X - 1 / 2 * ca * D * X - 5 / 4 * κ * D * X + 1 / 4 * D ^ 2 * X - d ^ 2
-        + ca ^ 2 - 1 / 2 * ca * κ + 1 / 4 * ca * D - 1 / 4 * κ * D - 1 / 4 * D ^ 2 - 1 / 2 * κ * X
-        - 1 / 2 * D * X + 1 / 2 * ca - 1 / 2 * κ + 5 / 4 * D + 1 / 2) * E2 + (-d ^ 2 * ca ^ 3 * κ
-        - 1 / 2 * ca ^ 3 * κ ^ 2 * D - 1 / 2 * ca ^ 3 * κ * D * X - d ^ 2 * ca ^ 3
-        + d ^ 2 * ca ^ 2 * κ - ca ^ 3 * κ * D + d ^ 2 * ca ^ 2 + 2 * ca ^ 3 * κ
-        - 1 / 2 * ca ^ 2 * κ * D + ca ^ 3 * X + 3 * ca ^ 3 - 2 * ca ^ 2 * κ - 1 / 2 * ca ^ 2 * D
-        + 1 / 2 * ca * κ * D + 3 / 2 * κ ^ 2 * D + 3 / 2 * κ * D * X - 2 * ca ^ 2 - ca * κ + κ ^ 2
-        + 1 / 2 * ca * D + 3 / 2 * κ * D + κ * X - ca + κ - 3 / 2 * D - 1) * hDdef
-        + (d ^ 4 * ca ^ 5 * κ + 1 / 2 * d ^ 2 * ca ^ 5 * κ ^ 2 * D + d ^ 2 * ca ^ 4 * κ * k ^ 2 * X
-        + d ^ 4 * ca ^ 5 - d ^ 4 * ca ^ 4 * κ - d ^ 2 * ca ^ 5 * k ^ 2 + d ^ 2 * ca ^ 5 * κ * D
-        + d ^ 2 * ca ^ 4 * k ^ 2 * X - d ^ 4 * ca ^ 3 * κ - 3 * d ^ 2 * ca ^ 5 * κ
-        + d ^ 2 * ca ^ 4 * κ ^ 2 + d ^ 2 * ca ^ 4 * k ^ 2 + 1 / 2 * d ^ 2 * ca ^ 4 * κ * D
-        - 1 / 2 * d ^ 2 * ca ^ 3 * κ ^ 2 * D - 1 / 2 * ca ^ 5 * κ ^ 2 * D
-        + 1 / 2 * ca ^ 4 * κ ^ 2 * D ^ 2 + d ^ 2 * ca ^ 3 * k ^ 2 * X
-        - d ^ 2 * ca ^ 2 * κ * k ^ 2 * X - ca ^ 4 * κ * k ^ 2 * X - d ^ 4 * ca ^ 3
-        - 4 * d ^ 2 * ca ^ 5 + d ^ 4 * ca ^ 2 * κ + 3 * d ^ 2 * ca ^ 4 * κ + d ^ 2 * ca ^ 3 * κ ^ 2
-        + d ^ 2 * ca ^ 3 * k ^ 2 + ca ^ 5 * k ^ 2 + 1 / 2 * d ^ 2 * ca ^ 4 * D
-        - 3 / 2 * d ^ 2 * ca ^ 3 * κ * D - ca ^ 5 * κ * D - 3 / 2 * d ^ 2 * ca ^ 2 * κ ^ 2 * D
-        - 1 / 2 * ca ^ 4 * κ ^ 2 * D + ca ^ 4 * κ * D ^ 2 + 1 / 2 * ca ^ 3 * κ ^ 2 * D ^ 2
-        - ca ^ 4 * k ^ 2 * X - ca ^ 4 * κ * D * X + 4 * d ^ 2 * ca ^ 3 * κ + 2 * ca ^ 5 * κ
-        - d ^ 2 * ca ^ 2 * κ ^ 2 - ca ^ 4 * κ ^ 2 - d ^ 2 * ca ^ 2 * k ^ 2
-        - 1 / 2 * d ^ 2 * ca ^ 3 * D - 3 * d ^ 2 * ca ^ 2 * κ * D - 5 / 2 * ca ^ 4 * κ * D
-        + 1 / 2 * ca ^ 4 * D ^ 2 + 3 / 2 * ca ^ 3 * κ * D ^ 2 + ca ^ 4 * κ * X - ca ^ 3 * k ^ 2 * X
-        + ca ^ 2 * κ * k ^ 2 * X - ca ^ 4 * D * X + 2 * d ^ 2 * ca ^ 3 + 3 * ca ^ 5
-        - 3 * d ^ 2 * ca ^ 2 * κ - ca ^ 4 * κ - d ^ 2 * ca * κ ^ 2 - ca ^ 3 * κ ^ 2 - ca ^ 3 * k ^ 2
-        - d ^ 2 * ca ^ 2 * D - 2 * ca ^ 4 * D + 3 / 2 * d ^ 2 * ca * κ * D
-        + 3 / 2 * d ^ 2 * κ ^ 2 * D + 3 / 2 * ca ^ 2 * κ ^ 2 * D + 1 / 2 * ca ^ 3 * D ^ 2
-        - 1 / 2 * ca * κ ^ 2 * D ^ 2 + ca ^ 4 * X - ca ^ 3 * D * X + ca ^ 2 * κ * D * X
-        - d ^ 2 * ca ^ 2 + ca ^ 4 + d ^ 2 * ca * κ - 3 * ca ^ 3 * κ + 1 / 2 * d ^ 2 * ca * D
-        - 2 * ca ^ 3 * D - 1 / 2 * d ^ 2 * κ * D + 5 * ca ^ 2 * κ * D + 1 / 2 * ca * κ ^ 2 * D
-        - 1 / 2 * κ ^ 2 * D ^ 2 + ca ^ 3 * X - ca ^ 2 * κ * X - d ^ 2 * ca + ca ^ 3 + d ^ 2 * κ
-        + ca * κ ^ 2 - 3 / 2 * d ^ 2 * D + 3 * ca ^ 2 * D - 3 / 2 * ca * κ * D - κ ^ 2 * D
-        - 1 / 2 * ca * D ^ 2 + 1 / 2 * κ * D ^ 2 - d ^ 2 - ca * κ + ca * D - κ * D + 3 / 2 * D ^ 2
-        + D) * hX
+    rw [jacobiCyclicKappa_def]
+    linear_combination ThreePointAlgebra.dn_pairwise_sum h1 h2 ha1 ha2 hca rfl hD e3 e9 e6
 
 /-- DLMF 22.9.11: cyclic identity (two points, rank 3 (both signs)), at points where
 the functions are finite. -/
@@ -1030,124 +386,13 @@ theorem jacobiCyclicS_triple_prod_three_points {k : ℂ} (hk : k ∈ jacobiModul
       (1 - jacobiCyclicKappa k ^ 2)) * (jacobiCyclicS 4 1 3 z k + jacobiCyclicS 4 2 3 z k +
         jacobiCyclicS 4 3 3 z k) := by
   have V := jacobiCyclicArg_four_three_values hk z hreg4
-  have W := jacobiSnCnDnk_two_mul_completeEllipticK_div_three hk
-  simp only at V W
+  simp only at V
   obtain ⟨hn, hD, e1, e2, e3, e4, e5, e6, e7, e8, e9⟩ := V
-  obtain ⟨hna, -, hsa, -, -, -, -, E1, E2⟩ := W
+  have R := jacobiSnCnDn_two_mul_completeEllipticK_div_three_relations hk
+  simp only at R
+  obtain ⟨ha1, ha2, hca, -, -, hE, -⟩ := R
   obtain ⟨h1, h2⟩ := jacobi_sq_sum hk hn
-  obtain ⟨ha1, ha2⟩ := jacobi_sq_sum hk hna
-  have hκ := jacobiDn_two_mul_completeEllipticK_div_three_ne_zero hk
-  have hk0 : k ≠ 0 := ne_zero_of_mem_jacobiModulusDomain hk
-  simp only [jacobiCyclicKappa, e1, e4, e7]
-  generalize jacobiSn z k = s at *
-  generalize jacobiCn z k = c at *
-  generalize jacobiDn z k = d at *
-  generalize jacobiSn (2 * completeEllipticK k / 3) k = sa at *
-  generalize jacobiCn (2 * completeEllipticK k / 3) k = ca at *
-  generalize jacobiDn (2 * completeEllipticK k / 3) k = κ at *
-  generalize hDdef : 1 - k ^ 2 * s ^ 2 * sa ^ 2 = D at hD ⊢
-  have hE : 1 - κ ^ 2 ≠ 0 := by
-    intro h; apply hsa; have : k ^ 2 * sa ^ 2 = 0 := by linear_combination ha2 + h
-    simpa [hk0] using this
-  have hF : 1 + κ ≠ 0 := by
-    intro h; apply hE; have : κ = -1 := by linear_combination h
-    rw [this]; ring
-  have hX := mul_inv_cancel₀ hκ
-  generalize κ⁻¹ = X at hX
-  field_simp
-  linear_combination (-s * d ^ 2 * ca ^ 4 * κ * k ^ 2 * X + s * ca ^ 4 * κ ^ 3 * k ^ 2 * X
-      + 2 * s * d ^ 2 * ca ^ 2 * κ * k ^ 2 * X - s * ca ^ 2 * κ ^ 3 * k ^ 2 * X - s * ca ^ 2 * κ ^ 4
-      - s * d ^ 2 * κ * k ^ 2 * X + s * ca ^ 2 * κ ^ 2) * h1 + (-1 / 2 * s * ca ^ 4 * κ ^ 2
-      - 1 / 2 * s * ca ^ 4 * κ * X - s * ca ^ 4 * κ - s * ca ^ 3 * κ * D + 1 / 2 * s * ca ^ 3 * κ
-      - s * ca ^ 3 * D + s * ca ^ 2 * κ * D + 1 / 2 * s * ca ^ 3 + 1 / 2 * s * ca ^ 2 * κ
-      + s * ca ^ 2 * D + s * ca * κ * D + 1 / 2 * s * ca ^ 2 - 1 / 2 * s * ca * κ
-      + 1 / 2 * s * κ ^ 2 + s * ca * D - s * κ * D + 1 / 2 * s * κ * X - 1 / 2 * s * ca
-      + 1 / 2 * s * κ - s * D - 1 / 2 * s) * h2 + (s ^ 3 * d ^ 2 * ca ^ 2 * κ * k ^ 2 * X
-      + s * c ^ 2 * d ^ 2 * ca ^ 2 * κ * k ^ 2 * X - s ^ 3 * ca ^ 2 * κ ^ 3 * k ^ 2 * X
-      - s * c ^ 2 * ca ^ 2 * κ ^ 3 * k ^ 2 * X + 1 / 2 * s * d ^ 2 * sa ^ 2 * ca * κ * k ^ 2 * X
-      - 1 / 2 * s * d ^ 2 * sa ^ 2 * ca * k ^ 2 * D * X
-      + 1 / 2 * s * d ^ 2 * sa ^ 2 * ca * κ * k ^ 2 + 1 / 2 * s ^ 3 * ca ^ 2 * κ ^ 2 * k ^ 2
-      + 1 / 2 * s * d ^ 2 * ca ^ 2 * κ ^ 3 * X + 1 / 4 * s * d ^ 2 * sa ^ 2 * ca * k ^ 2 * X
-      - s ^ 3 * d ^ 2 * κ * k ^ 2 * X - s * c ^ 2 * d ^ 2 * κ * k ^ 2 * X
-      + 1 / 2 * s * d ^ 2 * sa ^ 2 * κ * k ^ 2 * X + 1 / 2 * s ^ 3 * ca ^ 2 * κ * k ^ 2 * X
-      - s * d ^ 2 * ca ^ 2 * κ * k ^ 2 * X + s * ca ^ 2 * κ ^ 3 * k ^ 2 * X
-      + 1 / 2 * s * d ^ 2 * sa ^ 2 * k ^ 2 * D * X + 1 / 4 * s * sa ^ 2 * ca * κ * k ^ 2 * D * X
-      + 1 / 2 * s * d ^ 2 * sa ^ 2 * κ * k ^ 2 + s ^ 3 * ca ^ 2 * κ * k ^ 2
-      + s ^ 3 * ca * κ * k ^ 2 * D + 1 / 4 * s * sa ^ 2 * ca * κ * k ^ 2 * D
-      - 1 / 2 * s * d ^ 2 * ca * κ ^ 3 * X - 1 / 4 * s * d ^ 2 * sa ^ 2 * k ^ 2 * X
-      - 1 / 4 * s * sa ^ 2 * ca * κ * k ^ 2 * X + 1 / 2 * s * d ^ 2 * ca * κ ^ 2 * D * X
-      - 1 / 4 * s * sa ^ 2 * ca * k ^ 2 * D * X + 1 / 4 * s * sa ^ 2 * κ * k ^ 2 * D * X
-      - 1 / 2 * s * sa ^ 2 * k ^ 2 * D ^ 2 * X + s * c ^ 2 * d ^ 2 * κ ^ 2
-      + 1 / 2 * s * d ^ 2 * ca * κ ^ 3 - 1 / 2 * s * d ^ 2 * sa ^ 2 * k ^ 2
-      - 1 / 2 * s ^ 3 * ca * κ * k ^ 2 - 1 / 4 * s * sa ^ 2 * ca * κ * k ^ 2
-      + 1 / 2 * s ^ 3 * κ ^ 2 * k ^ 2 + s ^ 3 * ca * k ^ 2 * D - 3 / 4 * s * sa ^ 2 * ca * k ^ 2 * D
-      - s ^ 3 * κ * k ^ 2 * D + 1 / 4 * s * sa ^ 2 * κ * k ^ 2 * D
-      - 1 / 2 * s * sa ^ 2 * k ^ 2 * D ^ 2 - 1 / 4 * s * d ^ 2 * ca * κ ^ 2 * X
-      - 1 / 2 * s * ca ^ 2 * κ ^ 3 * X + 1 / 2 * s ^ 3 * κ * k ^ 2 * X + s * d ^ 2 * κ * k ^ 2 * X
-      - 1 / 4 * s * sa ^ 2 * κ * k ^ 2 * X - 1 / 2 * s * d ^ 2 * κ ^ 2 * D * X
-      - 1 / 4 * s * ca * κ ^ 3 * D * X + 1 / 4 * s * sa ^ 2 * k ^ 2 * D * X
-      + 1 / 2 * s * d ^ 2 * κ ^ 3 - 1 / 2 * s ^ 3 * ca * k ^ 2 + 1 / 4 * s * sa ^ 2 * ca * k ^ 2
-      + 1 / 2 * s ^ 3 * κ * k ^ 2 - 1 / 4 * s * sa ^ 2 * κ * k ^ 2 + 1 / 4 * s * ca * κ ^ 3 * D
-      - s ^ 3 * k ^ 2 * D + 3 / 4 * s * sa ^ 2 * k ^ 2 * D + 1 / 4 * s * d ^ 2 * κ ^ 2 * X
-      + 1 / 4 * s * ca * κ ^ 3 * X + 1 / 4 * s * ca * κ ^ 2 * D * X - 1 / 4 * s * κ ^ 3 * D * X
-      + 1 / 2 * s * κ ^ 2 * D ^ 2 * X - s * c ^ 2 * d ^ 2 - 1 / 2 * s * d ^ 2 * κ ^ 2
-      - 1 / 4 * s * ca * κ ^ 3 - 1 / 2 * s ^ 3 * k ^ 2 + 1 / 4 * s * sa ^ 2 * k ^ 2
-      - 3 / 4 * s * ca * κ ^ 2 * D + 1 / 4 * s * κ ^ 3 * D - 1 / 2 * s * κ ^ 2 * D ^ 2
-      - 1 / 4 * s * κ ^ 3 * X - 1 / 4 * s * κ ^ 2 * D * X + 1 / 4 * s * ca * κ ^ 2
-      - 1 / 4 * s * κ ^ 3 + 3 / 4 * s * κ ^ 2 * D + 1 / 4 * s * κ ^ 2) * ha1
-      + (-s * c ^ 2 * d ^ 2 * ca ^ 2 * κ * X + s * c ^ 2 * ca ^ 2 * κ ^ 3 * X
-      - 1 / 2 * s * d ^ 2 * ca ^ 3 * κ * X + 1 / 2 * s * d ^ 2 * ca ^ 3 * D * X
-      - 1 / 2 * s * d ^ 2 * ca ^ 3 * κ - 1 / 4 * s * d ^ 2 * ca ^ 3 * X + s * c ^ 2 * d ^ 2 * κ * X
-      + 1 / 2 * s * d ^ 2 * ca ^ 2 * κ * X - s * ca ^ 2 * κ ^ 3 * X
-      - 1 / 2 * s * d ^ 2 * ca ^ 2 * D * X - 1 / 4 * s * ca ^ 3 * κ * D * X
-      - 1 / 2 * s * d ^ 2 * ca ^ 2 * κ - 1 / 4 * s * ca ^ 3 * κ * D + 1 / 4 * s * d ^ 2 * ca ^ 2 * X
-      + 1 / 2 * s * d ^ 2 * ca * κ * X + 1 / 4 * s * ca ^ 3 * κ * X - 1 / 2 * s * d ^ 2 * ca * D * X
-      + 1 / 4 * s * ca ^ 3 * D * X - 1 / 4 * s * ca ^ 2 * κ * D * X + 1 / 2 * s * ca ^ 2 * D ^ 2 * X
-      + 1 / 2 * s * d ^ 2 * ca ^ 2 + 1 / 2 * s * d ^ 2 * ca * κ + 1 / 4 * s * ca ^ 3 * κ
-      + 3 / 4 * s * ca ^ 3 * D - 1 / 4 * s * ca ^ 2 * κ * D + 1 / 2 * s * ca ^ 2 * D ^ 2
-      + 1 / 4 * s * d ^ 2 * ca * X - 1 / 2 * s * d ^ 2 * κ * X + 1 / 4 * s * ca ^ 2 * κ * X
-      + 1 / 2 * s * d ^ 2 * D * X - 1 / 4 * s * ca ^ 2 * D * X + 1 / 4 * s * ca * κ * D * X
-      - 1 / 4 * s * ca ^ 3 + 1 / 2 * s * d ^ 2 * κ + 1 / 4 * s * ca ^ 2 * κ - 3 / 4 * s * ca ^ 2 * D
-      + 1 / 4 * s * ca * κ * D - 1 / 4 * s * d ^ 2 * X - 1 / 4 * s * ca * κ * X
-      - 1 / 4 * s * ca * D * X + 1 / 4 * s * κ * D * X - 1 / 2 * s * D ^ 2 * X - 1 / 2 * s * d ^ 2
-      - 1 / 4 * s * ca ^ 2 - 1 / 4 * s * ca * κ - 3 / 4 * s * ca * D + 1 / 4 * s * κ * D
-      - 1 / 2 * s * D ^ 2 - 1 / 4 * s * κ * X + 1 / 4 * s * D * X + 1 / 4 * s * ca - 1 / 4 * s * κ
-      + 3 / 4 * s * D + 1 / 4 * s) * ha2 + (1 / 2 * s * d ^ 2 * ca * κ * X
-      - 1 / 2 * s * d ^ 2 * ca * D * X + 1 / 2 * s * d ^ 2 * ca * κ + 1 / 4 * s * d ^ 2 * ca * X
-      + 1 / 2 * s * d ^ 2 * κ * X + 1 / 2 * s * d ^ 2 * D * X + 1 / 4 * s * ca * κ * D * X
-      + 1 / 2 * s * d ^ 2 * κ + 1 / 4 * s * ca * κ * D - 1 / 4 * s * d ^ 2 * X
-      - 1 / 4 * s * ca * κ * X - 1 / 4 * s * ca * D * X + 1 / 4 * s * κ * D * X
-      - 1 / 2 * s * D ^ 2 * X - 1 / 2 * s * d ^ 2 - 1 / 4 * s * ca * κ - 3 / 4 * s * ca * D
-      + 1 / 4 * s * κ * D - 1 / 2 * s * D ^ 2 - 1 / 4 * s * κ * X + 1 / 4 * s * D * X
-      + 1 / 4 * s * ca - 1 / 4 * s * κ + 3 / 4 * s * D + 1 / 4 * s) * E1
-      + (1 / 2 * s * d ^ 2 * ca ^ 2 * κ * X - 1 / 2 * s * d ^ 2 * ca * κ * X
-      + 1 / 2 * s * d ^ 2 * ca * D * X + 1 / 2 * s * d ^ 2 * ca * κ - 1 / 4 * s * d ^ 2 * ca * X
-      - 1 / 2 * s * ca ^ 2 * κ * X - 1 / 2 * s * d ^ 2 * D * X - 1 / 4 * s * ca * κ * D * X
-      + 1 / 2 * s * d ^ 2 * κ + 1 / 4 * s * ca * κ * D + 1 / 4 * s * d ^ 2 * X
-      + 1 / 4 * s * ca * κ * X + 1 / 4 * s * ca * D * X - 1 / 4 * s * κ * D * X
-      + 1 / 2 * s * D ^ 2 * X - 1 / 2 * s * d ^ 2 - 1 / 4 * s * ca * κ - 3 / 4 * s * ca * D
-      + 1 / 4 * s * κ * D - 1 / 2 * s * D ^ 2 - 1 / 4 * s * κ * X - 1 / 4 * s * D * X
-      + 1 / 4 * s * ca - 1 / 4 * s * κ + 3 / 4 * s * D + 1 / 4 * s) * E2
-      + (s * d ^ 2 * ca ^ 2 * κ * X - s * ca ^ 2 * κ ^ 3 * X + 1 / 2 * s * ca ^ 2 * κ ^ 2
-      - s * d ^ 2 * κ * X + 1 / 2 * s * ca ^ 2 * κ * X + s * ca ^ 2 * κ + s * ca * κ * D
-      - 1 / 2 * s * ca * κ + 1 / 2 * s * κ ^ 2 + s * ca * D - s * κ * D + 1 / 2 * s * κ * X
-      - 1 / 2 * s * ca + 1 / 2 * s * κ - s * D - 1 / 2 * s) * hDdef
-      + (s * c ^ 2 * d ^ 2 * ca ^ 2 * κ ^ 2 - 1 / 2 * s * d ^ 2 * ca ^ 4 * κ ^ 2
-      - s * c ^ 2 * ca ^ 2 * κ ^ 4 - s * d ^ 2 * ca ^ 4 * κ + s * d ^ 2 * ca ^ 3 * κ ^ 2
-      - s * d ^ 2 * ca ^ 3 * κ * D - s * c ^ 2 * d ^ 2 * ca ^ 2 + 3 / 2 * s * d ^ 2 * ca ^ 3 * κ
-      - s * c ^ 2 * d ^ 2 * κ ^ 2 + s * c ^ 2 * ca ^ 2 * κ ^ 2 + 1 / 2 * s * ca ^ 4 * κ ^ 2
-      + s * ca ^ 2 * κ ^ 4 - s * d ^ 2 * ca ^ 3 * D + s * d ^ 2 * ca ^ 2 * κ * D
-      + 1 / 2 * s * ca ^ 3 * κ ^ 2 * D + 1 / 2 * s * d ^ 2 * ca ^ 3 + 1 / 2 * s * d ^ 2 * ca ^ 2 * κ
-      + s * ca ^ 4 * κ - s * d ^ 2 * ca * κ ^ 2 - 1 / 2 * s * ca ^ 3 * κ ^ 2
-      + s * d ^ 2 * ca ^ 2 * D + s * d ^ 2 * ca * κ * D - 1 / 2 * s * ca ^ 2 * κ ^ 2 * D
-      - s * ca ^ 2 * κ * D ^ 2 + s * c ^ 2 * d ^ 2 - 1 / 2 * s * d ^ 2 * ca ^ 2
-      + 1 / 2 * s * d ^ 2 * ca * κ - 1 / 2 * s * ca ^ 3 * κ + 1 / 2 * s * d ^ 2 * κ ^ 2
-      - 1 / 2 * s * ca ^ 2 * κ ^ 2 + s * d ^ 2 * ca * D - 1 / 2 * s * ca ^ 3 * D - s * d ^ 2 * κ * D
-      + 3 / 2 * s * ca ^ 2 * κ * D - 1 / 2 * s * ca * κ ^ 2 * D - s * ca ^ 2 * D ^ 2
-      - 1 / 2 * s * d ^ 2 * ca + 1 / 2 * s * d ^ 2 * κ + 1 / 2 * s * ca * κ ^ 2 - s * d ^ 2 * D
-      + 1 / 2 * s * ca ^ 2 * D + s * ca * κ * D - 1 / 2 * s * κ ^ 2 * D - s * ca * D ^ 2
-      + s * κ * D ^ 2 - 1 / 2 * s * d ^ 2 - 1 / 2 * s * ca * κ + 1 / 2 * s * ca * D
-      - 1 / 2 * s * κ * D + 1 / 2 * s * D) * hX
+  exact ThreePointAlgebra.sn_triple_prod h1 h2 ha1 ha2 hca rfl hD hE e1 e4 e7
 
 end DLMF.JacobiElliptic
 end

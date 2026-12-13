@@ -177,6 +177,243 @@ theorem sum_antidiagonal_eq_add_sum_range {M : Type*} [AddCommMonoid M] (f : ℕ
   rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, Finset.sum_range_succ', add_comm,
     Nat.sub_zero]
 
+namespace ShiftedTurningPoint
+
+variable {D : Set ℂ} {Φ : ℂ → ℂ} {ψ : ℕ → ℂ → ℂ}
+
+/-- The displaced argument `S = z + h * Φ` as a power series in `h`. -/
+private def shiftSeries (Φ : ℂ → ℂ) : PowerSeries (ℂ → ℂ) :=
+  PowerSeries.C id + PowerSeries.X * PowerSeries.C Φ
+
+/-- The derivative `T = 1 + h * Φ'` of the displaced argument. -/
+private def slopeSeries (Φ : ℂ → ℂ) : PowerSeries (ℂ → ℂ) :=
+  1 + PowerSeries.X * PowerSeries.C (deriv Φ)
+
+/-- The defect `Δ = 2 Φ Φ' + z Φ'^2 + h Φ Φ'^2 - ψ`. -/
+private def defectSeries (Φ : ℂ → ℂ) (ψ : ℕ → ℂ → ℂ) : PowerSeries (ℂ → ℂ) :=
+  PowerSeries.C (fun z => 2 * Φ z * deriv Φ z + z * deriv Φ z ^ 2) +
+    PowerSeries.X * PowerSeries.C (fun z => Φ z * deriv Φ z ^ 2) - PowerSeries.mk ψ
+
+/-- The multiplier `T^2 + h S Φ''` of `B` in the first residual. -/
+private def firstBSeries (Φ : ℂ → ℂ) : PowerSeries (ℂ → ℂ) :=
+  slopeSeries Φ ^ 2 + PowerSeries.X * shiftSeries Φ * PowerSeries.C (deriv (deriv Φ))
+
+/-- The multiplier `2 S T` of `B'` in the first residual. -/
+private def firstDerivBSeries (Φ : ℂ → ℂ) : PowerSeries (ℂ → ℂ) :=
+  2 * shiftSeries Φ * slopeSeries Φ
+
+/-- The multiplier `2 T` of `A'` in the second residual. -/
+private def secondDerivASeries (Φ : ℂ → ℂ) : PowerSeries (ℂ → ℂ) :=
+  2 * slopeSeries Φ
+
+/-- The multiplier `h Φ''` of `A` in the second residual. -/
+private def secondASeries (Φ : ℂ → ℂ) : PowerSeries (ℂ → ℂ) :=
+  PowerSeries.X * PowerSeries.C (deriv (deriv Φ))
+
+/-- The residuals written with the named multiplier series. -/
+private theorem shiftedTurningPointResiduals_eq (A B : ℕ → ℂ → ℂ) :
+    shiftedTurningPointResiduals Φ (PowerSeries.mk ψ) (PowerSeries.mk A) (PowerSeries.mk B) =
+      (coefficientDerivative (coefficientDerivative (PowerSeries.mk A)) +
+        defectSeries Φ ψ * PowerSeries.mk A + firstBSeries Φ * PowerSeries.mk B +
+        firstDerivBSeries Φ * coefficientDerivative (PowerSeries.mk B),
+      secondDerivASeries Φ * coefficientDerivative (PowerSeries.mk A) +
+        secondASeries Φ * PowerSeries.mk A +
+        PowerSeries.X ^ 2 * (coefficientDerivative (coefficientDerivative (PowerSeries.mk B)) +
+          defectSeries Φ ψ * PowerSeries.mk B)) := rfl
+
+/-- The displaced argument has analytic coefficients. -/
+private theorem analyticOnNhd_coeff_shiftSeries (hΦ : AnalyticOnNhd ℂ Φ D) (n : ℕ) :
+    AnalyticOnNhd ℂ (PowerSeries.coeff n (shiftSeries Φ)) D :=
+  analyticOnNhd_coeff_add (analyticOnNhd_coeff_C analyticOnNhd_id)
+    (analyticOnNhd_coeff_mul analyticOnNhd_coeff_X (analyticOnNhd_coeff_C hΦ)) n
+
+/-- The slope series has analytic coefficients. -/
+private theorem analyticOnNhd_coeff_slopeSeries (hΦ : AnalyticOnNhd ℂ Φ D) (n : ℕ) :
+    AnalyticOnNhd ℂ (PowerSeries.coeff n (slopeSeries Φ)) D :=
+  analyticOnNhd_coeff_add analyticOnNhd_coeff_one
+    (analyticOnNhd_coeff_mul analyticOnNhd_coeff_X (analyticOnNhd_coeff_C hΦ.deriv)) n
+
+/-- The defect series has analytic coefficients. -/
+private theorem analyticOnNhd_coeff_defectSeries (hΦ : AnalyticOnNhd ℂ Φ D)
+    (hψ : ∀ n, AnalyticOnNhd ℂ (ψ n) D) (n : ℕ) :
+    AnalyticOnNhd ℂ (PowerSeries.coeff n (defectSeries Φ ψ)) D := by
+  refine analyticOnNhd_coeff_sub (analyticOnNhd_coeff_add (analyticOnNhd_coeff_C ?_)
+    (analyticOnNhd_coeff_mul analyticOnNhd_coeff_X (analyticOnNhd_coeff_C ?_))) ?_ n
+  · exact fun z hz => (((analyticAt_const.mul (hΦ z hz)).mul (hΦ.deriv z hz)).add
+      (analyticAt_id.mul ((hΦ.deriv z hz).pow 2)))
+  · exact fun z hz => (hΦ z hz).mul ((hΦ.deriv z hz).pow 2)
+  · intro n
+    rw [PowerSeries.coeff_mk]
+    exact hψ n
+
+/-- The `B` multiplier of the first residual has analytic coefficients. -/
+private theorem analyticOnNhd_coeff_firstBSeries (hΦ : AnalyticOnNhd ℂ Φ D) (n : ℕ) :
+    AnalyticOnNhd ℂ (PowerSeries.coeff n (firstBSeries Φ)) D := by
+  have hTa := analyticOnNhd_coeff_slopeSeries hΦ
+  rw [firstBSeries, sq]
+  exact analyticOnNhd_coeff_add (analyticOnNhd_coeff_mul hTa hTa)
+    (analyticOnNhd_coeff_mul (analyticOnNhd_coeff_mul analyticOnNhd_coeff_X
+      (analyticOnNhd_coeff_shiftSeries hΦ)) (analyticOnNhd_coeff_C hΦ.deriv.deriv)) n
+
+/-- The `B'` multiplier `2 S T` of the first residual has analytic coefficients. -/
+private theorem analyticOnNhd_coeff_firstDerivBSeries
+    (hΦ : AnalyticOnNhd ℂ Φ D) (n : ℕ) :
+    AnalyticOnNhd ℂ (PowerSeries.coeff n (firstDerivBSeries Φ)) D := by
+  have hSa := analyticOnNhd_coeff_shiftSeries hΦ
+  rw [firstDerivBSeries, two_mul]
+  exact analyticOnNhd_coeff_mul (analyticOnNhd_coeff_add hSa hSa)
+    (analyticOnNhd_coeff_slopeSeries hΦ) n
+
+/-- The `A'` multiplier `2 T` of the second residual has analytic coefficients. -/
+private theorem analyticOnNhd_coeff_secondDerivASeries (hΦ : AnalyticOnNhd ℂ Φ D)
+    (n : ℕ) : AnalyticOnNhd ℂ (PowerSeries.coeff n (secondDerivASeries Φ)) D := by
+  have hTa := analyticOnNhd_coeff_slopeSeries hΦ
+  rw [secondDerivASeries, two_mul]
+  exact analyticOnNhd_coeff_add hTa hTa n
+
+/-- The `A` multiplier of the second residual has analytic coefficients. -/
+private theorem analyticOnNhd_coeff_secondASeries (hΦ : AnalyticOnNhd ℂ Φ D) (n : ℕ) :
+    AnalyticOnNhd ℂ (PowerSeries.coeff n (secondASeries Φ)) D :=
+  analyticOnNhd_coeff_mul analyticOnNhd_coeff_X (analyticOnNhd_coeff_C hΦ.deriv.deriv) n
+
+/-- The contribution of the lower-order coefficients `a_k, b_k` (`k < n`) to the
+`h^n` coefficient of the first residual. -/
+private def lowerOrderFirst (Φ : ℂ → ℂ) (ψ : ℕ → ℂ → ℂ) (n : ℕ) (a b : ℕ → ℂ → ℂ)
+    (z : ℂ) : ℂ :=
+  ∑ k ∈ Finset.range n, (PowerSeries.coeff (k + 1) (defectSeries Φ ψ) z * a (n - (k + 1)) z +
+    PowerSeries.coeff (k + 1) (firstBSeries Φ) z * b (n - (k + 1)) z +
+    PowerSeries.coeff (k + 1) (firstDerivBSeries Φ) z *
+      deriv (b (n - (k + 1))) z)
+
+/-- The contribution of the lower-order coefficients `a_k, b_k` (`k < n`) to the
+`h^n` coefficient of the second residual. -/
+private def lowerOrderSecond (Φ : ℂ → ℂ) (ψ : ℕ → ℂ → ℂ) (n : ℕ) (a b : ℕ → ℂ → ℂ)
+    (z : ℂ) : ℂ :=
+  (∑ k ∈ Finset.range n, (PowerSeries.coeff (k + 1) (secondDerivASeries Φ) z *
+      deriv (a (n - (k + 1))) z +
+    PowerSeries.coeff (k + 1) (secondASeries Φ) z * a (n - (k + 1)) z)) +
+  if 2 ≤ n then deriv (deriv (b (n - 2))) z +
+    ∑ p ∈ Finset.antidiagonal (n - 2), PowerSeries.coeff p.1 (defectSeries Φ ψ) z * b p.2 z
+  else 0
+
+/-- The `h^n` coefficient of the first residual: the leading part
+`a_n'' + Δ_0 a_n + b_n + 2 z b_n'` plus lower-order terms. -/
+private theorem coeff_shiftedTurningPointResiduals_fst (A B : ℕ → ℂ → ℂ) (n : ℕ) (z : ℂ) :
+    PowerSeries.coeff n (shiftedTurningPointResiduals Φ (PowerSeries.mk ψ)
+      (PowerSeries.mk A) (PowerSeries.mk B)).1 z =
+    deriv (deriv (A n)) z + PowerSeries.coeff 0 (defectSeries Φ ψ) z * A n z + B n z +
+      2 * z * deriv (B n) z + lowerOrderFirst Φ ψ n A B z := by
+  have hU0 : PowerSeries.coeff 0 (firstBSeries Φ) z = 1 := by
+    simp [firstBSeries, slopeSeries, PowerSeries.coeff_zero_eq_constantCoeff_apply]
+  have hV0 : PowerSeries.coeff 0 (firstDerivBSeries Φ) z = 2 * z := by
+    simp [firstDerivBSeries, slopeSeries, shiftSeries,
+      PowerSeries.coeff_zero_eq_constantCoeff_apply, map_ofNat]
+  rw [shiftedTurningPointResiduals_eq]
+  simp only [map_add, Pi.add_apply, coeff_coefficientDerivative, PowerSeries.coeff_mk,
+    coeff_mul_apply_eq_sum]
+  rw [sum_antidiagonal_eq_add_sum_range, sum_antidiagonal_eq_add_sum_range,
+    sum_antidiagonal_eq_add_sum_range]
+  simp only [hU0, hV0, lowerOrderFirst, Finset.sum_add_distrib]
+  ring
+
+/-- The `h^n` coefficient of the second residual: the leading part `2 a_n'` plus
+lower-order terms. -/
+private theorem coeff_shiftedTurningPointResiduals_snd (A B : ℕ → ℂ → ℂ) (n : ℕ) (z : ℂ) :
+    PowerSeries.coeff n (shiftedTurningPointResiduals Φ (PowerSeries.mk ψ)
+      (PowerSeries.mk A) (PowerSeries.mk B)).2 z =
+      2 * deriv (A n) z + lowerOrderSecond Φ ψ n A B z := by
+  have hW0 : PowerSeries.coeff 0 (secondDerivASeries Φ) z = 2 := by
+    simp [secondDerivASeries, slopeSeries, PowerSeries.coeff_zero_eq_constantCoeff_apply]
+  have hY0 : PowerSeries.coeff 0 (secondASeries Φ) z = 0 := by
+    simp [secondASeries, PowerSeries.coeff_zero_eq_constantCoeff_apply]
+  rw [shiftedTurningPointResiduals_eq]
+  simp only [map_add, Pi.add_apply, coeff_coefficientDerivative, PowerSeries.coeff_mk,
+    coeff_mul_apply_eq_sum, PowerSeries.coeff_X_pow_mul']
+  rw [sum_antidiagonal_eq_add_sum_range, sum_antidiagonal_eq_add_sum_range]
+  simp only [hW0, hY0, lowerOrderSecond, Finset.sum_add_distrib]
+  split_ifs
+  · simp only [Pi.add_apply, PowerSeries.coeff_mk, coeff_mul_apply_eq_sum]
+    ring
+  · simp only [Pi.zero_apply]
+    ring
+
+/-- The lower-order contributions at order `n` depend only on the coefficients of
+index `k < n`. -/
+private theorem lowerOrder_congr (n : ℕ) (a b a' b' : ℕ → ℂ → ℂ)
+    (h : ∀ k < n, a k = a' k ∧ b k = b' k) :
+    lowerOrderFirst Φ ψ n a b = lowerOrderFirst Φ ψ n a' b' ∧
+      lowerOrderSecond Φ ψ n a b = lowerOrderSecond Φ ψ n a' b' := by
+  refine ⟨funext fun z => Finset.sum_congr rfl fun k hk => ?_, funext fun z => ?_⟩
+  · have hk' := Finset.mem_range.1 hk
+    rw [(h (n - (k + 1)) (by omega)).1, (h (n - (k + 1)) (by omega)).2]
+  · simp only [lowerOrderSecond]
+    congr 1
+    · refine Finset.sum_congr rfl fun k hk => ?_
+      have hk' := Finset.mem_range.1 hk
+      rw [(h (n - (k + 1)) (by omega)).1]
+    · split_ifs with h2
+      · rw [(h (n - 2) (by omega)).2]
+        congr 1
+        refine Finset.sum_congr rfl fun p hp => ?_
+        have hp'' := Finset.mem_antidiagonal.1 hp
+        rw [(h p.2 (by omega)).2]
+      · rfl
+
+/-- The lower-order contributions of analytic coefficients are analytic. -/
+private theorem analyticOnNhd_lowerOrder (hΦ : AnalyticOnNhd ℂ Φ D)
+    (hψ : ∀ n, AnalyticOnNhd ℂ (ψ n) D) (n : ℕ) (a b : ℕ → ℂ → ℂ)
+    (h : ∀ k, AnalyticOnNhd ℂ (a k) D ∧ AnalyticOnNhd ℂ (b k) D) :
+    AnalyticOnNhd ℂ (lowerOrderFirst Φ ψ n a b) D ∧
+      AnalyticOnNhd ℂ (lowerOrderSecond Φ ψ n a b) D := by
+  have hΔa := analyticOnNhd_coeff_defectSeries hΦ hψ
+  refine ⟨fun z hz => ?_, fun z hz => ?_⟩
+  · refine Finset.analyticAt_fun_sum _ fun k _ => ?_
+    exact (((hΔa _ z hz).mul ((h _).1 z hz)).add
+      ((analyticOnNhd_coeff_firstBSeries hΦ _ z hz).mul ((h _).2 z hz))).add
+      ((analyticOnNhd_coeff_firstDerivBSeries hΦ _ z hz).mul
+        ((h _).2.deriv z hz))
+  · refine (Finset.analyticAt_fun_sum _ fun k _ => ?_).add ?_
+    · exact ((analyticOnNhd_coeff_secondDerivASeries hΦ _ z hz).mul
+        ((h _).1.deriv z hz)).add
+        ((analyticOnNhd_coeff_secondASeries hΦ _ z hz).mul ((h _).1 z hz))
+    · split_ifs
+      · exact ((h _).2.deriv.deriv z hz).add (Finset.analyticAt_fun_sum _ fun p _ =>
+          (hΔa _ z hz).mul ((h _).2 z hz))
+      · exact analyticAt_const
+
+/-- One step of the triangular algorithm: given analytic lower-order coefficients, the
+second residual at order `n` determines `a_n` up to the constant `a_n(0) = c`, and then
+the first residual determines `b_n` through `2 z b_n' + b_n`.
+Olver, Chapter 11, §11, pp. 428–429. -/
+private theorem exists_coefficient_step (hD : IsOpen D) (hsc : IsSimplyConnected D)
+    (hzero : 0 ∈ D) (hΦ : AnalyticOnNhd ℂ Φ D) (hψ : ∀ n, AnalyticOnNhd ℂ (ψ n) D)
+    (c : ℂ) (n : ℕ) (a b : ℕ → ℂ → ℂ)
+    (hab : ∀ k, AnalyticOnNhd ℂ (a k) D ∧ AnalyticOnNhd ℂ (b k) D) :
+    ∃ p : (ℂ → ℂ) × (ℂ → ℂ), (AnalyticOnNhd ℂ p.1 D ∧ AnalyticOnNhd ℂ p.2 D) ∧
+      p.1 0 = c ∧ (∀ z ∈ D, 2 * deriv p.1 z + lowerOrderSecond Φ ψ n a b z = 0) ∧
+      ∀ z ∈ D, deriv (deriv p.1) z + PowerSeries.coeff 0 (defectSeries Φ ψ) z * p.1 z +
+        p.2 z + 2 * z * deriv p.2 z + lowerOrderFirst Φ ψ n a b z = 0 := by
+  obtain ⟨hl₁, hl₂⟩ := analyticOnNhd_lowerOrder hΦ hψ n a b hab
+  have hK : AnalyticOnNhd ℂ (fun z => -(1 / 2 : ℂ) * lowerOrderSecond Φ ψ n a b z) D :=
+    fun z hz => analyticAt_const.mul (hl₂ z hz)
+  obtain ⟨P, hP0, hP⟩ := (TauCeti.Contour.isExactOn_of_filledHull_subset hD
+    (hsc.filledHull_subset hD) hK.differentiableOn).with_val_at 0 c
+  have hPd : DifferentiableOn ℂ P D := fun z hz =>
+    (hP z hz).differentiableAt.differentiableWithinAt
+  have hPa : AnalyticOnNhd ℂ P D := hPd.analyticOnNhd hD
+  obtain ⟨b', hb, hbeq⟩ := exists_analyticOnNhd_two_mul_deriv_add_eq hD hsc hzero
+    (H := fun z => -(deriv (deriv P) z + PowerSeries.coeff 0 (defectSeries Φ ψ) z * P z +
+      lowerOrderFirst Φ ψ n a b z))
+    fun z hz => (((hPa.deriv.deriv z hz).add
+      ((analyticOnNhd_coeff_defectSeries hΦ hψ 0 z hz).mul (hPa z hz))).add (hl₁ z hz)).neg
+  refine ⟨(P, b'), ⟨hPa, hb⟩, hP0, fun z hz => ?_, fun z hz => ?_⟩
+  · rw [(hP z hz).deriv]
+    ring
+  · linear_combination hbeq z hz
+
+end ShiftedTurningPoint
+
+open ShiftedTurningPoint in
 /-- Every prescribed sequence of integration constants is realized by analytic
 formal coefficients. At each order the first residual determines `B_s` through
 `2*z*B_s'+B_s`, and the second determines `A_(s+1)'`; the removable weighted
@@ -195,162 +432,17 @@ theorem exists_shiftedTurningPoint_formal_coefficients {D : Set ℂ}
           (PowerSeries.mk ψ) (PowerSeries.mk A) (PowerSeries.mk B)).1 z = 0 ∧
         PowerSeries.coeff n (shiftedTurningPointResiduals Φ
           (PowerSeries.mk ψ) (PowerSeries.mk A) (PowerSeries.mk B)).2 z = 0 := by
-  have key : ∀ H : ℂ → ℂ, AnalyticOnNhd ℂ H D → ∃ b : ℂ → ℂ, AnalyticOnNhd ℂ b D ∧
-      ∀ z ∈ D, 2 * z * deriv b z + b z = H z := by
-    intro H hH
-    obtain ⟨A, B, hseq, han, -⟩ :=
-      exists_turningPointCoefficientSequence_complex_on_simplyConnected hD hsc hzero hH
-        fun _ => 0
-    refine ⟨B 0, (han 0).2, fun z hz => ?_⟩
-    have hA : A 0 =ᶠ[𝓝 z] fun _ => 1 :=
-      Filter.eventually_of_mem (hD.mem_nhds hz) hseq.2.2.1
-    have h := hseq.2.2.2.1 0 z hz
-    rw [hA.deriv.deriv_eq, hseq.2.2.1 z hz] at h
-    simpa using h
-  have hHull := hsc.filledHull_subset hD
-  set S : PowerSeries (ℂ → ℂ) := PowerSeries.C id + PowerSeries.X * PowerSeries.C Φ with hS
-  set T : PowerSeries (ℂ → ℂ) := 1 + PowerSeries.X * PowerSeries.C (deriv Φ) with hT
-  set Δ : PowerSeries (ℂ → ℂ) :=
-    PowerSeries.C (fun z => 2 * Φ z * deriv Φ z + z * deriv Φ z ^ 2) +
-      PowerSeries.X * PowerSeries.C (fun z => Φ z * deriv Φ z ^ 2) - PowerSeries.mk ψ
-  set U : PowerSeries (ℂ → ℂ) := T ^ 2 + PowerSeries.X * S * PowerSeries.C (deriv (deriv Φ))
-    with hU
-  set V : PowerSeries (ℂ → ℂ) := 2 * S * T with hV
-  set W : PowerSeries (ℂ → ℂ) := 2 * T with hW
-  set Y : PowerSeries (ℂ → ℂ) := PowerSeries.X * PowerSeries.C (deriv (deriv Φ)) with hY
-  have hR (A B : ℕ → ℂ → ℂ) : shiftedTurningPointResiduals Φ (PowerSeries.mk ψ)
-      (PowerSeries.mk A) (PowerSeries.mk B) =
-      (coefficientDerivative (coefficientDerivative (PowerSeries.mk A)) +
-        Δ * PowerSeries.mk A + U * PowerSeries.mk B +
-        V * coefficientDerivative (PowerSeries.mk B),
-      W * coefficientDerivative (PowerSeries.mk A) + Y * PowerSeries.mk A +
-        PowerSeries.X ^ 2 * (coefficientDerivative (coefficientDerivative (PowerSeries.mk B)) +
-          Δ * PowerSeries.mk B)) := rfl
-  have hXa := analyticOnNhd_coeff_X (D := D)
-  have hSa : ∀ n, AnalyticOnNhd ℂ (PowerSeries.coeff n S) D :=
-    analyticOnNhd_coeff_add (analyticOnNhd_coeff_C analyticOnNhd_id)
-      (analyticOnNhd_coeff_mul hXa (analyticOnNhd_coeff_C hΦ))
-  have hTa : ∀ n, AnalyticOnNhd ℂ (PowerSeries.coeff n T) D :=
-    analyticOnNhd_coeff_add analyticOnNhd_coeff_one
-      (analyticOnNhd_coeff_mul hXa (analyticOnNhd_coeff_C hΦ.deriv))
-  have hΔa : ∀ n, AnalyticOnNhd ℂ (PowerSeries.coeff n Δ) D := by
-    refine analyticOnNhd_coeff_sub (analyticOnNhd_coeff_add (analyticOnNhd_coeff_C ?_)
-      (analyticOnNhd_coeff_mul hXa (analyticOnNhd_coeff_C ?_))) ?_
-    · exact fun z hz => (((analyticAt_const.mul (hΦ z hz)).mul (hΦ.deriv z hz)).add
-        (analyticAt_id.mul ((hΦ.deriv z hz).pow 2)))
-    · exact fun z hz => (hΦ z hz).mul ((hΦ.deriv z hz).pow 2)
-    · intro n
-      rw [PowerSeries.coeff_mk]
-      exact hψ n
-  have hUa : ∀ n, AnalyticOnNhd ℂ (PowerSeries.coeff n U) D := by
-    rw [hU, sq]
-    exact analyticOnNhd_coeff_add (analyticOnNhd_coeff_mul hTa hTa)
-      (analyticOnNhd_coeff_mul (analyticOnNhd_coeff_mul hXa hSa)
-        (analyticOnNhd_coeff_C hΦ.deriv.deriv))
-  have hVa : ∀ n, AnalyticOnNhd ℂ (PowerSeries.coeff n V) D := by
-    rw [hV, two_mul]
-    exact analyticOnNhd_coeff_mul (analyticOnNhd_coeff_add hSa hSa) hTa
-  have hWa : ∀ n, AnalyticOnNhd ℂ (PowerSeries.coeff n W) D := by
-    rw [hW, two_mul]
-    exact analyticOnNhd_coeff_add hTa hTa
-  have hYa : ∀ n, AnalyticOnNhd ℂ (PowerSeries.coeff n Y) D :=
-    analyticOnNhd_coeff_mul hXa (analyticOnNhd_coeff_C hΦ.deriv.deriv)
-  have hU0 : ∀ z, PowerSeries.coeff 0 U z = 1 := fun z => by
-    simp [hU, hT, PowerSeries.coeff_zero_eq_constantCoeff_apply]
-  have hV0 : ∀ z, PowerSeries.coeff 0 V z = 2 * z := fun z => by
-    simp [hV, hT, hS, PowerSeries.coeff_zero_eq_constantCoeff_apply, map_ofNat]
-  have hW0 : ∀ z, PowerSeries.coeff 0 W z = 2 := fun z => by
-    simp [hW, hT, PowerSeries.coeff_zero_eq_constantCoeff_apply]
-  have hY0 : ∀ z, PowerSeries.coeff 0 Y z = 0 := fun z => by
-    simp [hY, PowerSeries.coeff_zero_eq_constantCoeff_apply]
-  let low₁ : ℕ → (ℕ → ℂ → ℂ) → (ℕ → ℂ → ℂ) → ℂ → ℂ := fun n a b z =>
-    ∑ k ∈ Finset.range n, (PowerSeries.coeff (k + 1) Δ z * a (n - (k + 1)) z +
-      PowerSeries.coeff (k + 1) U z * b (n - (k + 1)) z +
-      PowerSeries.coeff (k + 1) V z * deriv (b (n - (k + 1))) z)
-  let low₂ : ℕ → (ℕ → ℂ → ℂ) → (ℕ → ℂ → ℂ) → ℂ → ℂ := fun n a b z =>
-    (∑ k ∈ Finset.range n, (PowerSeries.coeff (k + 1) W z * deriv (a (n - (k + 1))) z +
-      PowerSeries.coeff (k + 1) Y z * a (n - (k + 1)) z)) +
-    if 2 ≤ n then deriv (deriv (b (n - 2))) z +
-      ∑ p ∈ Finset.antidiagonal (n - 2), PowerSeries.coeff p.1 Δ z * b p.2 z else 0
-  have hR₁ (A B : ℕ → ℂ → ℂ) (n : ℕ) (z : ℂ) :
-      PowerSeries.coeff n (shiftedTurningPointResiduals Φ (PowerSeries.mk ψ)
-        (PowerSeries.mk A) (PowerSeries.mk B)).1 z =
-      deriv (deriv (A n)) z + PowerSeries.coeff 0 Δ z * A n z + B n z +
-        2 * z * deriv (B n) z + low₁ n A B z := by
-    rw [hR]
-    simp only [map_add, Pi.add_apply, coeff_coefficientDerivative, PowerSeries.coeff_mk,
-      coeff_mul_apply_eq_sum]
-    rw [sum_antidiagonal_eq_add_sum_range, sum_antidiagonal_eq_add_sum_range,
-      sum_antidiagonal_eq_add_sum_range]
-    simp only [hU0, hV0, low₁, Finset.sum_add_distrib]
-    ring
-  have hR₂ (A B : ℕ → ℂ → ℂ) (n : ℕ) (z : ℂ) :
-      PowerSeries.coeff n (shiftedTurningPointResiduals Φ (PowerSeries.mk ψ)
-        (PowerSeries.mk A) (PowerSeries.mk B)).2 z = 2 * deriv (A n) z + low₂ n A B z := by
-    rw [hR]
-    simp only [map_add, Pi.add_apply, coeff_coefficientDerivative, PowerSeries.coeff_mk,
-      coeff_mul_apply_eq_sum, PowerSeries.coeff_X_pow_mul']
-    rw [sum_antidiagonal_eq_add_sum_range, sum_antidiagonal_eq_add_sum_range]
-    simp only [hW0, hY0, low₂, Finset.sum_add_distrib]
-    split_ifs
-    · simp only [Pi.add_apply, PowerSeries.coeff_mk, coeff_mul_apply_eq_sum]
-      ring
-    · simp only [Pi.zero_apply]
-      ring
-  have hlow (n : ℕ) (a b a' b' : ℕ → ℂ → ℂ) (h : ∀ k < n, a k = a' k ∧ b k = b' k) :
-      low₁ n a b = low₁ n a' b' ∧ low₂ n a b = low₂ n a' b' := by
-    refine ⟨funext fun z => Finset.sum_congr rfl fun k hk => ?_, funext fun z => ?_⟩
-    · have hk' := Finset.mem_range.1 hk
-      rw [(h (n - (k + 1)) (by omega)).1, (h (n - (k + 1)) (by omega)).2]
-    · simp only [low₂]
-      congr 1
-      · refine Finset.sum_congr rfl fun k hk => ?_
-        have hk' := Finset.mem_range.1 hk
-        rw [(h (n - (k + 1)) (by omega)).1]
-      · split_ifs with h2
-        · rw [(h (n - 2) (by omega)).2]
-          congr 1
-          refine Finset.sum_congr rfl fun p hp => ?_
-          have hp'' := Finset.mem_antidiagonal.1 hp
-          rw [(h p.2 (by omega)).2]
-        · rfl
-  have hlowa (n : ℕ) (a b : ℕ → ℂ → ℂ)
-      (h : ∀ k, AnalyticOnNhd ℂ (a k) D ∧ AnalyticOnNhd ℂ (b k) D) :
-      AnalyticOnNhd ℂ (low₁ n a b) D ∧ AnalyticOnNhd ℂ (low₂ n a b) D := by
-    refine ⟨fun z hz => ?_, fun z hz => ?_⟩
-    · refine Finset.analyticAt_fun_sum _ fun k _ => ?_
-      exact (((hΔa _ z hz).mul ((h _).1 z hz)).add ((hUa _ z hz).mul ((h _).2 z hz))).add
-        ((hVa _ z hz).mul ((h _).2.deriv z hz))
-    · refine (Finset.analyticAt_fun_sum _ fun k _ => ?_).add ?_
-      · exact ((hWa _ z hz).mul ((h _).1.deriv z hz)).add ((hYa _ z hz).mul ((h _).1 z hz))
-      · split_ifs
-        · exact ((h _).2.deriv.deriv z hz).add (Finset.analyticAt_fun_sum _ fun p _ =>
-            (hΔa _ z hz).mul ((h _).2 z hz))
-        · exact analyticAt_const
   let St := {p : (ℂ → ℂ) × (ℂ → ℂ) // AnalyticOnNhd ℂ p.1 D ∧ AnalyticOnNhd ℂ p.2 D}
   have hstep : ∀ (n : ℕ) (q : ℕ → St), ∃ r : St, r.1.1 0 = c n ∧
       (∀ z ∈ D, 2 * deriv r.1.1 z +
-        low₂ n (fun k => (q k).1.1) (fun k => (q k).1.2) z = 0) ∧
-      ∀ z ∈ D, deriv (deriv r.1.1) z + PowerSeries.coeff 0 Δ z * r.1.1 z + r.1.2 z +
-        2 * z * deriv r.1.2 z + low₁ n (fun k => (q k).1.1) (fun k => (q k).1.2) z = 0 := by
+        lowerOrderSecond Φ ψ n (fun k => (q k).1.1) (fun k => (q k).1.2) z = 0) ∧
+      ∀ z ∈ D, deriv (deriv r.1.1) z + PowerSeries.coeff 0 (defectSeries Φ ψ) z * r.1.1 z +
+        r.1.2 z + 2 * z * deriv r.1.2 z +
+          lowerOrderFirst Φ ψ n (fun k => (q k).1.1) (fun k => (q k).1.2) z = 0 := by
     intro n q
-    obtain ⟨hl₁, hl₂⟩ := hlowa n (fun k => (q k).1.1) (fun k => (q k).1.2) fun k => (q k).2
-    have hK : AnalyticOnNhd ℂ
-        (fun z => -(1 / 2 : ℂ) * low₂ n (fun k => (q k).1.1) (fun k => (q k).1.2) z) D :=
-      fun z hz => analyticAt_const.mul (hl₂ z hz)
-    obtain ⟨P, hP0, hP⟩ := (TauCeti.Contour.isExactOn_of_filledHull_subset hD hHull
-      hK.differentiableOn).with_val_at 0 (c n)
-    have hPd : DifferentiableOn ℂ P D := fun z hz =>
-      (hP z hz).differentiableAt.differentiableWithinAt
-    have hPa : AnalyticOnNhd ℂ P D := hPd.analyticOnNhd hD
-    obtain ⟨b, hb, hbeq⟩ := key (fun z => -(deriv (deriv P) z +
-        PowerSeries.coeff 0 Δ z * P z + low₁ n (fun k => (q k).1.1) (fun k => (q k).1.2) z))
-      fun z hz => (((hPa.deriv.deriv z hz).add ((hΔa 0 z hz).mul (hPa z hz))).add
-        (hl₁ z hz)).neg
-    refine ⟨⟨(P, b), hPa, hb⟩, hP0, fun z hz => ?_, fun z hz => ?_⟩
-    · rw [(hP z hz).deriv]
-      ring
-    · linear_combination hbeq z hz
+    obtain ⟨p, hp, h0, h2, h1⟩ := exists_coefficient_step hD hsc hzero hΦ hψ (c n) n
+      (fun k => (q k).1.1) (fun k => (q k).1.2) fun k => (q k).2
+    exact ⟨⟨p, hp⟩, h0, h2, h1⟩
   choose Step hStep0 hStep2 hStep1 using hstep
   let dflt : St := ⟨(0, 0), fun _ _ => analyticAt_const, fun _ _ => analyticAt_const⟩
   let Pq : ℕ → ℕ → St := fun n => Nat.rec (fun _ => dflt)
@@ -369,16 +461,17 @@ theorem exists_shiftedTurningPoint_formal_coefficients {D : Set ℂ}
   set B : ℕ → ℂ → ℂ := fun k => (Pq (k + 1) k).1.2
   have hPA (k : ℕ) : Pq (k + 1) k = Step k (Pq k) := by
     rw [hPsucc, Function.update_self]
-  have hagree (n : ℕ) := hlow n (fun k => (Pq n k).1.1) (fun k => (Pq n k).1.2) A B
-    fun k hk => by rw [hstable n k hk]; exact ⟨rfl, rfl⟩
+  have hagree (n : ℕ) := lowerOrder_congr (Φ := Φ) (ψ := ψ) n (fun k => (Pq n k).1.1)
+    (fun k => (Pq n k).1.2) A B fun k hk => by rw [hstable n k hk]; exact ⟨rfl, rfl⟩
   have hAk (k : ℕ) : A k = (Step k (Pq k)).1.1 := congrArg (fun r : St => r.1.1) (hPA k)
   have hBk (k : ℕ) : B k = (Step k (Pq k)).1.2 := congrArg (fun r : St => r.1.2) (hPA k)
   have hA0 : ∀ z ∈ D, A 0 z = 1 := by
     have hconn : IsPreconnected D := hsc.isPathConnected.isConnected.isPreconnected
     have hd : ∀ z ∈ D, deriv (A 0) z = 0 := fun z hz => by
       have h := hStep2 0 (Pq 0) z hz
-      have h0 : low₂ 0 (fun k => (Pq 0 k).1.1) (fun k => (Pq 0 k).1.2) z = 0 := by
-        simp [low₂]
+      have h0 : lowerOrderSecond Φ ψ 0 (fun k => (Pq 0 k).1.1) (fun k => (Pq 0 k).1.2) z =
+          0 := by
+        simp [lowerOrderSecond]
       rw [hAk]
       linear_combination (h - h0) / 2
     have hAa : AnalyticOnNhd ℂ (A 0) D := (Pq 1 0).2.1
@@ -387,9 +480,9 @@ theorem exists_shiftedTurningPoint_formal_coefficients {D : Set ℂ}
     exact fun z hz => heq hz
   refine ⟨A, B, fun n => (Pq (n + 1) n).2, hA0, fun n => by rw [hAk]; exact hStep0 n _,
     fun n z hz => ⟨?_, ?_⟩⟩
-  · rw [hR₁, ← (hagree n).1, hAk, hBk]
+  · rw [coeff_shiftedTurningPointResiduals_fst, ← (hagree n).1, hAk, hBk]
     exact hStep1 n (Pq n) z hz
-  · rw [hR₂, ← (hagree n).2, hAk]
+  · rw [coeff_shiftedTurningPointResiduals_snd, ← (hagree n).2, hAk]
     exact hStep2 n (Pq n) z hz
 
 end ODE

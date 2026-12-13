@@ -295,7 +295,6 @@ lemma Trigonometric.hasDerivAt_arcsin {z:ℂ} (hz:z∈arcsinCutPlane) :
 @[dlmf 4.23.ii]
 theorem analytic_arcsin_principal : AnalyticOnNhd ℂ arcsinPrincipal arcsinCutPlane := by
   have hU:IsOpen arcsinCutPlane := by
-    change IsOpen ({z:ℂ | z.im≠0}∪{z:ℂ | |z.re|<1})
     exact (isOpen_ne.preimage Complex.continuous_im).union
       (isOpen_lt (continuous_abs.comp Complex.continuous_re) continuous_const)
   exact (show DifferentiableOn ℂ arcsinPrincipal arcsinCutPlane from fun z hz=>
@@ -323,14 +322,12 @@ lemma continuousAt_arcsin_principal_of_norm_le_one {z : ℂ} (hz : ‖z‖≤1) 
 @[dlmf 4.23.ii]
 theorem analytic_arccos_principal : AnalyticOnNhd ℂ arccosPrincipal arcsinCutPlane := by
   intro z hz
-  change AnalyticAt ℂ (fun w=>(π:ℂ)/2-arcsinPrincipal w) z
   exact analyticAt_const.sub (analytic_arcsin_principal z hz)
 
 /-- DLMF 4.23.ii: analytic arctan principal. -/
 @[dlmf 4.23.ii]
 theorem analytic_arctan_principal : AnalyticOnNhd ℂ Complex.arctan arctanCutPlane := by
   have hU:IsOpen arctanCutPlane := by
-    change IsOpen ({z:ℂ|z.re≠0}∪{z:ℂ | |z.im|<1})
     exact (isOpen_ne.preimage Complex.continuous_re).union
       (isOpen_lt (continuous_abs.comp Complex.continuous_im) continuous_const)
   exact (show DifferentiableOn ℂ Complex.arctan arctanCutPlane from fun z hz=>

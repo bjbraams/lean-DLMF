@@ -449,8 +449,6 @@ theorem symmetricEllipticRJ_asymp_large_p {p : ℝ} (hp : 0 < p) :
       _ = (3 / p ^ 2) * (√q.1 + √q.2.1 + √q.2.2) := by ring
   refine isBigO_iff.mpr ⟨(9 / p ^ 2) * √(3 * p) / B, ?_⟩
   filter_upwards [self_mem_nhdsWithin] with q hq
-  change q ∈ smallTriple at hq
-  change ‖symmetricEllipticRJ _ _ _ p - (3 / (p : ℂ) * symmetricEllipticRF _ _ _ - B)‖ ≤ _
   rw [Complex.norm_real, Real.norm_eq_abs,
     abs_of_nonneg (mul_nonneg hB.le (Real.sqrt_nonneg _))]
   have hsum : 0 ≤ q.1 + q.2.1 + q.2.2 := by linarith [hq.1, hq.2.1, hq.2.2.1]
@@ -508,7 +506,6 @@ theorem symmetricEllipticRJ_asymp_small_x {y z p : ℝ} (hy : 0 < y) (hz : 0 < z
       _ = _ := by ring
   refine isBigO_iff.mpr ⟨(3 / 2 : ℝ) * I / A, ?_⟩
   filter_upwards [self_mem_nhdsWithin] with x hx
-  change 0 ≤ x at hx
   have href : 3 * √x / (h * p) * ((b / h + h / p) * √(x / h)) = A * x := by
     rw [Real.sqrt_div hx, div_eq_mul_inv]
     dsimp only [A]

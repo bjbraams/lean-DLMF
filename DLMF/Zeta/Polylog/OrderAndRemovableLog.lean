@@ -65,7 +65,6 @@ private theorem differentiableOn_polylogMellinIntegral :
   have hU : IsOpen U := (isOpen_lt continuous_const Complex.continuous_re).prod isOpen_slitOne
   let f (p : ℂ × ℂ) (t : ℝ) := (t : ℂ) ^ (p.1 - 1) * exp (-(t : ℂ)) /
     (1 - p.2 * exp (-(t : ℂ)))
-  change DifferentiableOn ℂ (fun p => lerchIntegral p.1 1 p.2) U
   have hF : (fun p : ℂ × ℂ => lerchIntegral p.1 1 p.2) =
       fun p => ∫ t in Ioi (0 : ℝ), f p t := by
     funext p

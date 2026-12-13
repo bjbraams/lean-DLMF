@@ -70,7 +70,6 @@ theorem integral_mul_deriv_path_eq_sub {f P : ℂ → ℂ} {U : Set ℂ}
     (∫ y in a..b, f (γ y) * γ' y) = P (γ b) - P (γ a) := by
   apply intervalIntegral.integral_eq_sub_of_hasDerivAt
   · intro y hy
-    change HasDerivAt (fun z : ℝ => P (γ z)) _ y
     simpa only [Function.comp_def, smul_eq_mul, mul_comm] using! (hP _ (hγU hy)).scomp y (hγ y hy)
   · exact ((hF.comp (HasDerivAt.continuousOn hγ) hγU).mul hγ').intervalIntegrable
 

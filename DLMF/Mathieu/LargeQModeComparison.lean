@@ -387,9 +387,6 @@ private theorem difference_tail_norm_bound (sine : Bool) (m : ℕ) :
       have h₁ := (le_abs_self _).trans hFr
       have h₂ := (neg_le_abs _).trans hRm
       have h₃ := (neg_le_abs _).trans hFo
-      change u (length h) * deriv u (length h) ≤ D * h⁻¹ ^ 7 at h₁
-      change -(u R * deriv u R) ≤ B * (C * h⁻¹ ^ 7) at h₂
-      change -(∫ x in R..length h, u x * f x) ≤ E * h⁻¹ ^ 7 at h₃
       linarith
 
 /-- The wave difference has squared integral of order seven on the full scaled interval. -/
@@ -419,7 +416,6 @@ private theorem difference_sq_integral_bound (sine : Bool) (m : ℕ) :
           refine le_trans ?_ (hLoc x hx)
           rw [Prod.norm_def, ← Real.norm_eq_abs]
           exact le_max_left _ _
-        change u x ^ 2 ≤ _
         rw [← sq_abs, pow_two]
         exact mul_le_mul (hB' x hx') hb (abs_nonneg _) hB.le)
     rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul] at H
@@ -432,7 +428,6 @@ private theorem difference_sq_integral_bound (sine : Bool) (m : ℕ) :
     (hu.pow 2).intervalIntegrable 0 R
   have hI₁ : IntervalIntegrable (fun x => u x ^ 2) volume R (length h) :=
     (hu.pow 2).intervalIntegrable R (length h)
-  change (∫ x in (0 : ℝ)..length h, u x ^ 2) ≤ _
   rw [← intervalIntegral.integral_add_adjacent_intervals hI₀ hI₁]
   exact (add_le_add hsmall hlarge).trans_eq (by ring1)
 

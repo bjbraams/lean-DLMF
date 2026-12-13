@@ -297,7 +297,6 @@ theorem differentiableAt_eulerWeight (α β : ℂ) {t : ℂ} (h0 : 0 < t.re) (h1
 
 /-- The upper half-plane lies in the cut plane. -/
 theorem mem_cutPlane_of_im_pos {w : ℂ} (hw : 0 < w.im) : w ∈ cutPlane := by
-  change 1 - w ∈ slitPlane
   exact Or.inr (by simp; linarith)
 
 /-- A crude bound for `‖u + y i‖`. -/

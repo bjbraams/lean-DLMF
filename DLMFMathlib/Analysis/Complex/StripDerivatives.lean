@@ -121,7 +121,6 @@ theorem isBigO_deriv_exp_halfStrip {f : ℂ → ℂ} {a b c R₀ : ℝ} (hba : b
   have hd := (hfz.hasDerivAt.mul (hW z)).deriv
   have hderiv : deriv f z = deriv g z * exp (-(k : ℂ) * z) - (k : ℂ) * f z := by
     rw [show -(k : ℂ) * z = -((k : ℂ) * z) by ring, exp_neg]
-    change _ = deriv g z * (W z)⁻¹ - _
     rw [show deriv g z = _ by exact hd]
     field_simp [show W z ≠ 0 from exp_ne_zero _]
     ring

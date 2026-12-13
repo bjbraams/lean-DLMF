@@ -197,7 +197,6 @@ theorem gammaPhase_derivatives {μ : ℝ} (hμ : 0 < μ) :
     filter_upwards [eventually_ne_nhds hμ.ne'] with t ht
     exact (hd ht).deriv
   refine ⟨hd0, ?_⟩
-  change iteratedDeriv 2 F μ = -1 / μ
   rw [iteratedDeriv_succ, iteratedDeriv_one, he.deriv_eq]
   have h := (((hasDerivAt_id μ).inv hμ.ne').const_mul μ).sub_const 1
   simp only [Pi.inv_def, id_eq] at h
@@ -226,7 +225,6 @@ theorem betaPhase_derivatives {μ : ℝ} (hμ : 0 < μ) :
     filter_upwards [isOpen_Ioo.mem_nhds (show m ∈ Ioo (0 : ℝ) 1 from ⟨hm, hm1⟩)] with t ht
     exact (IncompleteBetaUniform.hasDerivAt_betaR (μ := μ) ht.1 ht.2).deriv
   refine ⟨hd0, ?_⟩
-  change iteratedDeriv 2 R m = -(1 + μ) ^ 3 / μ
   rw [iteratedDeriv_succ, iteratedDeriv_one, he.deriv_eq]
   have h := ((hasDerivAt_id m).inv hm.ne').sub
     ((((hasDerivAt_id m).const_sub 1).inv (sub_pos.mpr hm1).ne').const_mul μ)
@@ -287,7 +285,6 @@ theorem betaZeta_saddle_regularity {μ : ℝ} (hμ : 0 < μ) :
   have hpos : ∀ᶠ x in 𝓝 m, 0 < g x := by
     have hc : ContinuousAt g m := hg.continuousAt
     have hh : g m ∈ Ioi (0 : ℝ) := by
-      change 0 < g (1 / (1 + μ))
       rw [hg0]
       exact hμ
     exact hc.preimage_mem_nhds (isOpen_Ioi.mem_nhds hh)

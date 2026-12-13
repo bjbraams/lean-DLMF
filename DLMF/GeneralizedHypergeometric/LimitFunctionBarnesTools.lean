@@ -496,7 +496,6 @@ theorem tendstoLocallyUniformlyOn_kernel_truncation {c : ℂ} {σ : ℝ} (A : �
   change dist (A * ∫ t : ℝ, kernel c (-z) ((σ : ℂ) + (t : ℂ) * I))
     (A * ∫ t in -T..T, kernel c (-z) ((σ : ℂ) + (t : ℂ) * I)) < ε
   rw [dist_eq_norm, ← integral_const_mul, ← intervalIntegral.integral_const_mul]
-  change ‖(∫ t : ℝ, f t) - ∫ t in -T..T, f t‖ < ε
   rw [integral_sub_intervalIntegral hf]
   exact ((norm_add_le _ _).trans
     (add_le_add (hFg _ measurableSet_Iio) (hFg _ measurableSet_Ioi))).trans_lt hT

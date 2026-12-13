@@ -396,7 +396,6 @@ theorem tendsto_nat_mul_gammaRatio_error :
   have HB : (fun n : ℕ => Gamma ((n : ℂ) + 1 / 2) / Gamma ((n : ℂ) + 1) -
       (n : ℂ) ^ (-(1 / 2) : ℂ)) =O[atTop] fun n : ℕ => (n : ℝ) ^ (-(3 / 2) : ℝ) := by
     refine H.norm_right.congr_right fun n => ?_
-    change ‖(n : ℂ) ^ (-(3 / 2) : ℂ)‖ = (n : ℝ) ^ (-(3 / 2) : ℝ)
     convert norm_cpow_real (n : ℂ) (-(3 / 2) : ℝ) using 1 <;> simp
   obtain ⟨C, hC⟩ := HB.exists_pos
   have hlim : Tendsto (fun n : ℕ => C * (n : ℝ) ^ (-(1 / 2) : ℝ)) atTop (𝓝 0) := by

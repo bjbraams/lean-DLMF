@@ -99,6 +99,7 @@ theorem partialDeriv_partialDeriv {n : ℕ} {E : Type*} [NormedAddCommGroup E]
     have := (partialDeriv_eventuallyEq_fderiv j hev)
     rw [← Function.update_eq_self i x] at this
     exact hc.eventually this
+  -- unfold the outer `partialDeriv i` into a derivative along the coordinate line
   change deriv (fun t => partialDeriv j f (Function.update x i t)) (x i) = _
   rw [hsec.deriv_eq]
   have := (hasDerivAt_partialDeriv (f := fun y => fderiv ℝ f y (Pi.single j 1)) i hg).deriv
@@ -360,6 +361,24 @@ theorem laplacian_polar {f : ℝ × ℝ → ℝ} {r φ : ℝ} (hr : r ≠ 0)
     Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul, mul_one, mul_zero, add_zero, zero_add]
     using hp
 
+/-- Updating one coordinate of a vector in `ℝ³`, written as a vector literal. -/
+private theorem update_fin_three_zero (v : Fin 3 → ℝ) (t : ℝ) :
+    Function.update v 0 t = ![t, v 1, v 2] := by
+  funext i
+  fin_cases i <;> simp
+
+/-- Updating one coordinate of a vector in `ℝ³`, written as a vector literal. -/
+private theorem update_fin_three_one (v : Fin 3 → ℝ) (t : ℝ) :
+    Function.update v 1 t = ![v 0, t, v 2] := by
+  funext i
+  fin_cases i <;> simp
+
+/-- Updating one coordinate of a vector in `ℝ³`, written as a vector literal. -/
+private theorem update_fin_three_two (v : Fin 3 → ℝ) (t : ℝ) :
+    Function.update v 2 t = ![v 0, v 1, t] := by
+  funext i
+  fin_cases i <;> simp
+
 /-- DLMF 1.5.15: the Laplacian in cylindrical coordinates (1.5.14). For `f` of class `C²` at
 `x = (r cos φ, r sin φ, z)` with `r ≠ 0` and `F = f ∘ cylindricalCoord`:
 `∇²f = F_rr + F_r / r + F_φφ / r² + F_zz`. -/
@@ -378,19 +397,85 @@ theorem laplacian_cylindrical {f : (Fin 3 → ℝ) → ℝ} {q : Fin 3 → ℝ} 
       intro i
       fin_cases i <;> dsimp <;> fun_prop)
   have hp := laplacian_polar (f := g) hr hg
-  have hu0 (v : Fin 3 → ℝ) (t : ℝ) : Function.update v 0 t = ![t, v 1, v 2] := by
-    funext i
-    fin_cases i <;> simp
-  have hu1 (v : Fin 3 → ℝ) (t : ℝ) : Function.update v 1 t = ![v 0, t, v 2] := by
-    funext i
-    fin_cases i <;> simp
-  have hu2 (v : Fin 3 → ℝ) (t : ℝ) : Function.update v 2 t = ![v 0, v 1, t] := by
-    funext i
-    fin_cases i <;> simp
   have heq := congrArg (fun y : ℝ => y +
     partialDeriv 2 (fun z => partialDeriv 2 f z) (cylindricalCoord q)) hp
   simpa [g, laplacian, partialDeriv, cylindricalCoord, Function.comp_def,
-    Fin.sum_univ_three, hu0, hu1, hu2] using heq
+    Fin.sum_univ_three, update_fin_three_zero, update_fin_three_one,
+    update_fin_three_two] using heq
+
+/-- A curve in `ℝ³` given by three differentiable coordinates has the vector of their
+derivatives as derivative. -/
+private theorem hasDerivAt_vecCons_three {g₀ g₁ g₂ : ℝ → ℝ} {d₀ d₁ d₂ t : ℝ}
+    (h₀ : HasDerivAt g₀ d₀ t) (h₁ : HasDerivAt g₁ d₁ t) (h₂ : HasDerivAt g₂ d₂ t) :
+    HasDerivAt (fun t => ![g₀ t, g₁ t, g₂ t]) ![d₀, d₁, d₂] t := by
+  apply hasDerivAt_pi.mpr
+  intro i
+  fin_cases i
+  · exact h₀
+  · exact h₁
+  · exact h₂
+
+/-- The algebraic core of the spherical Laplacian: for a linear form `L` and a bilinear form
+`S` on `ℝ³`, the trace `∑ S eᵢ eᵢ` equals the combination of first and second derivatives
+of `L`, `S` along the radial, polar and azimuthal coordinate curves of `sphericalCoord q`
+that appears in DLMF 1.5.17. -/
+private theorem laplacian_spherical_combination {q : Fin 3 → ℝ} (hρ : q 0 ≠ 0)
+    (hθ : Real.sin (q 1) ≠ 0) (L : (Fin 3 → ℝ) →L[ℝ] ℝ)
+    (S : (Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ) →L[ℝ] ℝ) :
+    S (Pi.single 0 1) (Pi.single 0 1) + S (Pi.single 1 1) (Pi.single 1 1) +
+        S (Pi.single 2 1) (Pi.single 2 1) =
+      (2 * q 0 * L ![Real.sin (q 1) * Real.cos (q 2), Real.sin (q 1) * Real.sin (q 2),
+            Real.cos (q 1)] +
+          q 0 ^ 2 * S ![Real.sin (q 1) * Real.cos (q 2), Real.sin (q 1) * Real.sin (q 2),
+              Real.cos (q 1)]
+            ![Real.sin (q 1) * Real.cos (q 2), Real.sin (q 1) * Real.sin (q 2),
+              Real.cos (q 1)]) / q 0 ^ 2 +
+        (S ![-q 0 * Real.sin (q 1) * Real.sin (q 2), q 0 * Real.sin (q 1) * Real.cos (q 2), 0]
+            ![-q 0 * Real.sin (q 1) * Real.sin (q 2),
+              q 0 * Real.sin (q 1) * Real.cos (q 2), 0] +
+          L ![-q 0 * Real.sin (q 1) * Real.cos (q 2),
+            -q 0 * Real.sin (q 1) * Real.sin (q 2), 0]) / (q 0 ^ 2 * Real.sin (q 1) ^ 2) +
+        (Real.cos (q 1) * L ![q 0 * Real.cos (q 1) * Real.cos (q 2),
+            q 0 * Real.cos (q 1) * Real.sin (q 2), -q 0 * Real.sin (q 1)] +
+          Real.sin (q 1) * (S ![q 0 * Real.cos (q 1) * Real.cos (q 2),
+                q 0 * Real.cos (q 1) * Real.sin (q 2), -q 0 * Real.sin (q 1)]
+              ![q 0 * Real.cos (q 1) * Real.cos (q 2),
+                q 0 * Real.cos (q 1) * Real.sin (q 2), -q 0 * Real.sin (q 1)] +
+            L ![-q 0 * Real.sin (q 1) * Real.cos (q 2),
+              -q 0 * Real.sin (q 1) * Real.sin (q 2), -q 0 * Real.cos (q 1)])) /
+          (q 0 ^ 2 * Real.sin (q 1)) := by
+  have hv (v : Fin 3 → ℝ) : v =
+      v 0 • Pi.single 0 1 + v 1 • Pi.single 1 1 + v 2 • Pi.single 2 1 := by
+    ext i
+    fin_cases i <;> simp
+  rw [hv ![Real.sin (q 1) * Real.cos (q 2),
+        Real.sin (q 1) * Real.sin (q 2), Real.cos (q 1)],
+    hv ![q 0 * Real.cos (q 1) * Real.cos (q 2),
+        q 0 * Real.cos (q 1) * Real.sin (q 2), -q 0 * Real.sin (q 1)],
+    hv ![-q 0 * Real.sin (q 1) * Real.cos (q 2),
+        -q 0 * Real.sin (q 1) * Real.sin (q 2), -q 0 * Real.cos (q 1)],
+    hv ![-q 0 * Real.sin (q 1) * Real.sin (q 2),
+        q 0 * Real.sin (q 1) * Real.cos (q 2), 0],
+    hv ![-q 0 * Real.sin (q 1) * Real.cos (q 2),
+        -q 0 * Real.sin (q 1) * Real.sin (q 2), 0]]
+  simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    Matrix.head_cons, Matrix.tail_cons]
+  have hcs := Real.cos_sq_add_sin_sq (q 1)
+  have hab := Real.cos_sq_add_sin_sq (q 2)
+  field_simp [hρ, hθ]
+  linear_combination
+    (-q 0 * Real.sin (q 1) *
+      (L (Pi.single 0 1) * Real.cos (q 2) +
+        L (Pi.single 1 1) * Real.sin (q 2) + q 0 * Real.sin (q 1) *
+          (Real.cos (q 2) ^ 2 * S (Pi.single 0 1) (Pi.single 0 1) +
+            Real.cos (q 2) * Real.sin (q 2) * S (Pi.single 0 1) (Pi.single 1 1) +
+            Real.cos (q 2) * Real.sin (q 2) * S (Pi.single 1 1) (Pi.single 0 1) +
+            Real.sin (q 2) ^ 2 * S (Pi.single 1 1) (Pi.single 1 1) +
+            S (Pi.single 2 1) (Pi.single 2 1)))) * hcs +
+      (-q 0 ^ 2 * Real.sin (q 1) ^ 2 *
+        (S (Pi.single 0 1) (Pi.single 0 1) + S (Pi.single 1 1) (Pi.single 1 1))) * hab
+
 
 /-- DLMF 1.5.17: the Laplacian in spherical coordinates (1.5.16). For `f` of class `C²` at
 `x = sphericalCoord (ρ, θ, φ)` with `ρ ≠ 0`, `sin θ ≠ 0` and `F = f ∘ sphericalCoord`:
@@ -413,20 +498,10 @@ theorem laplacian_spherical {f : (Fin 3 → ℝ) → ℝ} {q : Fin 3 → ℝ} (h
   let B : ℝ → Fin 3 → ℝ := fun t =>
     ![q 0 * Real.sin (q 1) * Real.cos t,
       q 0 * Real.sin (q 1) * Real.sin t, q 0 * Real.cos (q 1)]
-  have hvec {g₀ g₁ g₂ : ℝ → ℝ} {d₀ d₁ d₂ t : ℝ}
-      (h₀ : HasDerivAt g₀ d₀ t) (h₁ : HasDerivAt g₁ d₁ t)
-      (h₂ : HasDerivAt g₂ d₂ t) :
-      HasDerivAt (fun t => ![g₀ t, g₁ t, g₂ t]) ![d₀, d₁, d₂] t := by
-    apply hasDerivAt_pi.mpr
-    intro i
-    fin_cases i
-    · exact h₀
-    · exact h₁
-    · exact h₂
   have hR (t : ℝ) : HasDerivAt R
       ![Real.sin (q 1) * Real.cos (q 2),
         Real.sin (q 1) * Real.sin (q 2), Real.cos (q 1)] t := by
-    simpa only [R, id_eq, one_mul] using hvec
+    simpa only [R, id_eq, one_mul] using hasDerivAt_vecCons_three
       (((hasDerivAt_id t).mul_const (Real.sin (q 1))).mul_const (Real.cos (q 2)))
       (((hasDerivAt_id t).mul_const (Real.sin (q 1))).mul_const (Real.sin (q 2)))
       ((hasDerivAt_id t).mul_const (Real.cos (q 1)))
@@ -437,7 +512,7 @@ theorem laplacian_spherical {f : (Fin 3 → ℝ) → ℝ} {q : Fin 3 → ℝ} (h
   have hA (t : ℝ) : HasDerivAt A
       ![q 0 * Real.cos t * Real.cos (q 2),
         q 0 * Real.cos t * Real.sin (q 2), -q 0 * Real.sin t] t := by
-    simpa only [A, mul_neg, neg_mul] using hvec
+    simpa only [A, mul_neg, neg_mul] using hasDerivAt_vecCons_three
       (((Real.hasDerivAt_sin t).const_mul (q 0)).mul_const (Real.cos (q 2)))
       (((Real.hasDerivAt_sin t).const_mul (q 0)).mul_const (Real.sin (q 2)))
       ((Real.hasDerivAt_cos t).const_mul (q 0))
@@ -446,7 +521,7 @@ theorem laplacian_spherical {f : (Fin 3 → ℝ) → ℝ} {q : Fin 3 → ℝ} (h
         q 0 * Real.cos t * Real.sin (q 2), -q 0 * Real.sin t])
       ![-q 0 * Real.sin (q 1) * Real.cos (q 2),
         -q 0 * Real.sin (q 1) * Real.sin (q 2), -q 0 * Real.cos (q 1)] (q 1) := by
-    simpa only [mul_neg, neg_mul] using hvec
+    simpa only [mul_neg, neg_mul] using hasDerivAt_vecCons_three
       (((Real.hasDerivAt_cos (q 1)).const_mul (q 0)).mul_const (Real.cos (q 2)))
       (((Real.hasDerivAt_cos (q 1)).const_mul (q 0)).mul_const (Real.sin (q 2)))
       ((Real.hasDerivAt_sin (q 1)).const_mul (-q 0))
@@ -454,7 +529,7 @@ theorem laplacian_spherical {f : (Fin 3 → ℝ) → ℝ} {q : Fin 3 → ℝ} (h
   have hB (t : ℝ) : HasDerivAt B
       ![-q 0 * Real.sin (q 1) * Real.sin t,
         q 0 * Real.sin (q 1) * Real.cos t, 0] t := by
-    simpa only [B, mul_neg, neg_mul] using hvec
+    simpa only [B, mul_neg, neg_mul] using hasDerivAt_vecCons_three
       ((Real.hasDerivAt_cos t).const_mul (q 0 * Real.sin (q 1)))
       ((Real.hasDerivAt_sin t).const_mul (q 0 * Real.sin (q 1)))
       (hasDerivAt_const t (q 0 * Real.cos (q 1)))
@@ -463,7 +538,7 @@ theorem laplacian_spherical {f : (Fin 3 → ℝ) → ℝ} {q : Fin 3 → ℝ} (h
         q 0 * Real.sin (q 1) * Real.cos t, 0])
       ![-q 0 * Real.sin (q 1) * Real.cos (q 2),
         -q 0 * Real.sin (q 1) * Real.sin (q 2), 0] (q 2) := by
-    simpa only [mul_neg, neg_mul] using hvec
+    simpa only [mul_neg, neg_mul] using hasDerivAt_vecCons_three
       ((Real.hasDerivAt_sin (q 2)).const_mul (-q 0 * Real.sin (q 1)))
       ((Real.hasDerivAt_cos (q 2)).const_mul (q 0 * Real.sin (q 1)))
       (hasDerivAt_const (q 2) (0 : ℝ))
@@ -482,72 +557,24 @@ theorem laplacian_spherical {f : (Fin 3 → ℝ) → ℝ} {q : Fin 3 → ℝ} (h
     (by norm_num)).hasDerivAt
   have hdA := ((hFA.derivWithin (m := 1) (by norm_num)).differentiableAt
     (by norm_num)).hasDerivAt
-  have hu0 (v : Fin 3 → ℝ) (t : ℝ) : Function.update v 0 t = ![t, v 1, v 2] := by
-    funext i
-    fin_cases i <;> simp
-  have hu1 (v : Fin 3 → ℝ) (t : ℝ) : Function.update v 1 t = ![v 0, t, v 2] := by
-    funext i
-    fin_cases i <;> simp
-  have hu2 (v : Fin 3 → ℝ) (t : ℝ) : Function.update v 2 t = ![v 0, v 1, t] := by
-    funext i
-    fin_cases i <;> simp
   have hW0 : partialDeriv 0 (fun y => y 0 ^ 2 *
       partialDeriv 0 (f ∘ sphericalCoord) y) q =
       2 * q 0 * deriv (fun t => f (R t)) (q 0) +
         q 0 ^ 2 * deriv (deriv fun t => f (R t)) (q 0) := by
-    simpa [partialDeriv, hu0, sphericalCoord, R, id_eq] using
+    simpa [partialDeriv, update_fin_three_zero, sphericalCoord, R, id_eq] using
       (((hasDerivAt_id (q 0)).fun_pow 2).fun_mul hdR).deriv
   have hW1 : partialDeriv 1 (fun y => Real.sin (y 1) *
       partialDeriv 1 (f ∘ sphericalCoord) y) q =
       Real.cos (q 1) * deriv (fun t => f (A t)) (q 1) +
         Real.sin (q 1) * deriv (deriv fun t => f (A t)) (q 1) := by
-    simpa [partialDeriv, hu1, sphericalCoord, A] using
+    simpa [partialDeriv, update_fin_three_one, sphericalCoord, A] using
       ((Real.hasDerivAt_sin (q 1)).fun_mul hdA).deriv
   have hW2 : partialDeriv 2 (fun y => partialDeriv 2 (f ∘ sphericalCoord) y) q =
       deriv (deriv fun t => f (B t)) (q 2) := by
-    simp [partialDeriv, hu2, sphericalCoord, B]
+    simp [partialDeriv, update_fin_three_two, sphericalCoord, B]
   rw [hW0, hW1, hW2, hRR.1, hRR.2, hAA.1, hAA.2, hBB.2]
   simp only [map_zero, add_zero]
   simp only [laplacian, Fin.sum_univ_three, partialDeriv_partialDeriv _ _ hf]
-  set L := fderiv ℝ f (sphericalCoord q)
-  set S := fderiv ℝ (fderiv ℝ f) (sphericalCoord q)
-  have hv (v : Fin 3 → ℝ) : v =
-      v 0 • Pi.single 0 1 + v 1 • Pi.single 1 1 + v 2 • Pi.single 2 1 := by
-    ext i
-    fin_cases i <;> simp
-  -- Normalize the coordinate sum before expanding the radial and angular velocities.
-  change S (Pi.single 0 1) (Pi.single 0 1) + S (Pi.single 1 1) (Pi.single 1 1) +
-    S (Pi.single 2 1) (Pi.single 2 1) = _
-  rw [hv ![Real.sin (q 1) * Real.cos (q 2),
-        Real.sin (q 1) * Real.sin (q 2), Real.cos (q 1)],
-    hv ![q 0 * Real.cos (q 1) * Real.cos (q 2),
-        q 0 * Real.cos (q 1) * Real.sin (q 2), -q 0 * Real.sin (q 1)],
-    hv ![-q 0 * Real.sin (q 1) * Real.cos (q 2),
-        -q 0 * Real.sin (q 1) * Real.sin (q 2), -q 0 * Real.cos (q 1)],
-    hv ![-q 0 * Real.sin (q 1) * Real.sin (q 2),
-        q 0 * Real.sin (q 1) * Real.cos (q 2), 0],
-    hv ![-q 0 * Real.sin (q 1) * Real.cos (q 2),
-        -q 0 * Real.sin (q 1) * Real.sin (q 2), 0]]
-  simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.head_cons, Matrix.tail_cons]
-  simp only [show R (q 0) = sphericalCoord q from rfl,
-    show A (q 1) = sphericalCoord q from rfl,
-    show B (q 2) = sphericalCoord q from rfl]
-  dsimp only [L, S]
-  have hcs := Real.cos_sq_add_sin_sq (q 1)
-  have hab := Real.cos_sq_add_sin_sq (q 2)
-  field_simp [hρ, hθ]
-  linear_combination
-    (-q 0 * Real.sin (q 1) *
-      (L (Pi.single 0 1) * Real.cos (q 2) +
-        L (Pi.single 1 1) * Real.sin (q 2) + q 0 * Real.sin (q 1) *
-          (Real.cos (q 2) ^ 2 * S (Pi.single 0 1) (Pi.single 0 1) +
-            Real.cos (q 2) * Real.sin (q 2) * S (Pi.single 0 1) (Pi.single 1 1) +
-            Real.cos (q 2) * Real.sin (q 2) * S (Pi.single 1 1) (Pi.single 0 1) +
-            Real.sin (q 2) ^ 2 * S (Pi.single 1 1) (Pi.single 1 1) +
-            S (Pi.single 2 1) (Pi.single 2 1)))) * hcs +
-      (-q 0 ^ 2 * Real.sin (q 1) ^ 2 *
-        (S (Pi.single 0 1) (Pi.single 0 1) + S (Pi.single 1 1) (Pi.single 1 1))) * hab
+  exact laplacian_spherical_combination hρ hθ _ _
 
 end DLMF.AlgebraicAnalytic

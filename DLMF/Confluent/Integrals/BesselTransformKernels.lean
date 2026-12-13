@@ -433,7 +433,6 @@ private lemma KummerHankelTransforms.integrable_baseIntegrand {a b c ν : ℂ} {
   set P : ℝ → ℂ := fun t => (t : ℂ) ^ (b - 1) * F t with hP
   set E : ℝ → ℝ → ℂ := fun t s => KummerDecayBounds.eulerKernel c b t s with hE
   set G : ℝ → ℝ → ℂ := fun t s => P t * E t s with hG
-  show Integrable (Function.uncurry G) _
   have hEm : Measurable (Function.uncurry E) := by
     simp only [hE, KummerDecayBounds.eulerKernel]
     fun_prop

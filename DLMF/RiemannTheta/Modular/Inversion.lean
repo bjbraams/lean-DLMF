@@ -148,7 +148,6 @@ private theorem riemannTheta_imaginary_poisson (A : Matrix ι ι ℝ) (hA : A.Po
   have hdet : 0 < A.det := hA.det_pos
   have hAunit : IsUnit A.det := isUnit_iff_ne_zero.mpr hdet.ne'
   have hAb : A *ᵥ a = b := by
-    change A *ᵥ (A⁻¹ *ᵥ b) = b
     rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hAunit, Matrix.one_mulVec]
   have hAt : Aᵀ = A := by simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using hA.1.eq
   have hQ (u : ι → ℝ) :
@@ -598,7 +597,6 @@ private theorem det_mem_slitPlane_fin_two (M : Matrix (Fin 2) (Fin 2) ℂ)
       rw [hId]
       exact add_nonneg (sq_nonneg _) (mul_nonneg hd.le (sq_nonneg _))
     rw [Matrix.det_fin_two, hs, Complex.sub_re, Complex.mul_re, Complex.mul_re]
-    change 0 < (a * d - x * w) - (b * b - y * y)
     nlinarith
   · exact Or.inr hi
 

@@ -716,7 +716,6 @@ private lemma weierstrassP_eventuallyEq_of_invariants (L L' : PeriodPair) (h₂ 
     simp only [sub_zero] at this; exact this
   set d : ℂ → ℂ := fun w => p w - q w with hd
   have hda : AnalyticAt ℂ d 0 := hpa.sub hqa
-  show ∀ᶠ z in 𝓝 (0 : ℂ), d z = 0
   rw [← analyticOrderAt_eq_top]
   by_contra htop
   obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.mp htop

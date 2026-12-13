@@ -297,7 +297,6 @@ theorem LaplaceIntegrals.iterate_improperAtTop_associatedQ (ν : ℂ) (k : ℕ) 
   | succ k ih =>
     have hk' : (k:ℝ) < ν.re := by push_cast at hk; linarith
     rw [Function.iterate_succ_apply']
-    show improperAtTop _ x = _
     have h := (LaplaceIntegrals.hasIntegralAtTop_primitive ν k hk' hx).const_mul ((-1:ℂ)^k)
     have h' : HasIntegralAtTop (((fun f : ℝ → ℂ => fun x => improperAtTop f x)^[k])
         (fun x : ℝ => associatedQ ν 0 x)) x ((-1)^k * -LaplaceIntegrals.primitive ν (k+1) x) := by
@@ -326,7 +325,6 @@ theorem LaplaceIntegrals.iterate_Q_segment (ν : ℂ) (k : ℕ) (hk : (k:ℝ)-1 
     have hne : ν ≠ k := fun h => by rw [h] at hk'; simp at hk'
     have ih' := fun {w : ℂ} (hw : w-1 ∈ slitPlane) => ih (by linarith) (z := w) hw
     rw [Function.iterate_succ_apply']
-    show segmentIntegral _ z 2 + improperAtTop _ 2 = _
     -- the tail
     have htail : improperAtTop (fun t : ℝ => ((fun f : ℂ → ℂ => fun z =>
         segmentIntegral f z 2+improperAtTop (fun t : ℝ => f t) 2)^[k]) (associatedQ ν 0) t) 2 =

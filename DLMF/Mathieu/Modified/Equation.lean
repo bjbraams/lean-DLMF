@@ -289,8 +289,6 @@ private theorem sector_mono (first : Bool) {δ ε : ℝ} (h : ε ≤ δ) :
   apply inf_le_inf_left
   apply Filter.principal_mono.mpr
   intro z hz
-  change _ ≤ z.im ∧ z.im ≤ _
-  change _ ≤ z.im ∧ z.im ≤ _ at hz
   constructor <;> linarith [hz.1, hz.2]
 
 /-- The real coordinate tends to infinity along the strip filter. -/
@@ -468,7 +466,6 @@ private theorem mathieuCylExp_sub_profile_isBigO {h δ : ℝ} (hh : 0 < h) (hδ 
           profile first ν (w z) := by
         cases first <;> simp [DLMF.Bessel.hankelOnLogPartialSum_def, profile, sign]
       simp only [Function.comp_apply, w]
-      change _ - DLMF.Bessel.hankelOnLogPartialSum ν first 1 (w z) = _
       rw [hpartial, mathieuCylExp_eq_logarithmic hh first]
       simp only [cylinderLog, w, add_assoc]
       cases first <;> rfl
@@ -664,8 +661,6 @@ private theorem principal_strip_le_sector (first : Bool) (δ : ℝ) :
   apply inf_le_inf_left
   apply Filter.principal_mono.mpr
   intro z hz
-  change _ ≤ z.im ∧ z.im ≤ _
-  change _ ≤ z.im ∧ z.im ≤ _ at hz
   cases first <;> simp only [sign, Bool.false_eq_true, ↓reduceIte] <;>
     constructor <;> nlinarith [hz.1, hz.2, Real.pi_pos]
 

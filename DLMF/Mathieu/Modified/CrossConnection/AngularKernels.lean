@@ -286,7 +286,6 @@ private lemma integral_besselJ_one_mul_eq_integral_sin (z : ℂ) {s : ℝ → �
     have hJ : ∀ w : ℂ, besselJ 1 w = 1 / π * ∫ t in (0 : ℝ)..π,
         Complex.cos (w * Complex.sin t - t) := by
       intro w; simpa using DLMF.Bessel.besselJ_int_eq_integral_cos 1 w
-    show besselJ 1 (2 * z * (s u : ℂ)) * ψ u = 1 / π * ∫ t in (0 : ℝ)..π, F u t
     rw [hJ, mul_assoc, ← intervalIntegral.integral_mul_const]
     congr 2; funext t
     simp only [F, Fc, Fs, Complex.cos_sub, Complex.ofReal_sin, Complex.ofReal_cos]

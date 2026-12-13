@@ -258,12 +258,10 @@ private theorem eval_reflectedPolynomial_ne_and_norm_monicPolynomial_le
       exact hlt.ne hh.symm
     have hp : (monicPolynomial a (n + 1)).eval z = (w - star (a n)) * R := by
       simp only [monicPolynomial_succ, eval_sub, eval_mul, eval_X, eval_C]
-      change z * P - star (a n) * R = _
       rw [sub_mul, div_mul_cancel₀ _ hR]
     have hr : (reflectedPolynomial (n + 1) (monicPolynomial a (n + 1))).eval z =
         (1 - a n * w) * R := by
       simp only [reflectedPolynomial_monicPolynomial_succ, eval_sub, eval_mul, eval_X, eval_C]
-      change R - a n * z * P = _
       rw [sub_mul, one_mul, mul_assoc (a n), mul_assoc, div_mul_cancel₀ _ hR]
     simp only
     rw [hp, hr, norm_mul, norm_mul]
@@ -452,7 +450,6 @@ private theorem monomialPairing_monicPolynomial_prev {a : ℕ → ℂ} (ha : ∀
           star ((z : ℂ) ^ (j + 1))) := by
     have H := congrArg (Polynomial.eval (z : ℂ)) (inverse_monicPolynomial_succ a n)
     simp only [eval_add, eval_mul, eval_C, eval_X] at H
-    change d * (z : ℂ) * (monicPolynomial a n).eval (z : ℂ) = _ at H
     rw [pow_succ, star_mul']
     have hZ := coe_circle_mul_star z
     calc
@@ -502,7 +499,6 @@ private theorem circleMoment_neg (μ : Measure Circle) (n : ℤ) :
   simp only [circleMoment, Complex.star_def, ← integral_conj]
   apply integral_congr_ae (Eventually.of_forall fun z => ?_)
   let w : ℂ := (z : ℂ)
-  change w ^ (-n) = star (w ^ n)
   calc
     _ = (w⁻¹) ^ n := by rw [inv_zpow, zpow_neg]
     _ = (star w) ^ n := congrArg (fun x : ℂ => x ^ n) (star_coe_circle z).symm
@@ -740,13 +736,11 @@ private theorem eq_of_isUnitCircleOP_monicPolynomial {a : ℕ → ℂ} {μ ν : 
   have hPu : IsProbabilityMeasure μc := by
     refine ⟨?_⟩
     have H := congrArg (fun m : Measure ℂ => m univ) hu
-    change μc.map e univ = μ univ at H
     rw [Measure.map_apply he.measurable MeasurableSet.univ, preimage_univ, hμ.1.measure_univ] at H
     exact H
   have hPv : IsProbabilityMeasure νc := by
     refine ⟨?_⟩
     have H := congrArg (fun m : Measure ℂ => m univ) hv
-    change νc.map e univ = ν univ at H
     rw [Measure.map_apply he.measurable MeasurableSet.univ, preimage_univ, hν.1.measure_univ] at H
     exact H
   have orth {μ' : Measure ℂ} {ρ : Measure Circle} (hm : ρ.map e = μ')

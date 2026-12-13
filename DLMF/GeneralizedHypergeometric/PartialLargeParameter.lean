@@ -786,7 +786,6 @@ private theorem eventually_pochhammerProduct_partial_ratio_le (A B : Multiset �
       Function.comp_apply, div_eq_mul_inv, mul_inv_rev]
     ring
   rw [he, norm_mul, norm_mul, norm_inv]
-  change V * _ * _ ≤ _
   calc
     _ ≤ (V+1) * ((2:ℝ)^C.card)^n * ((r/2)^n)⁻¹ := by
       gcongr
@@ -874,7 +873,6 @@ private theorem generalizedHypergeometric_segment_taylor {A B : Multiset ℂ}
         simpa only [id, one_mul] using (hasDerivAt_id (t:ℂ)).mul_const z
       have hD := ((hA _ ht).differentiableAt.hasDerivAt.comp (t:ℂ) hL).comp_ofReal.const_mul (z^j)
       rw [iteratedDeriv_succ, he.deriv_eq]
-      change deriv (fun v : ℝ => z^j * iteratedDeriv j F ((v:ℂ)*z)) t = _
       have hD' : deriv (fun v : ℝ => z^j * iteratedDeriv j F ((v:ℂ)*z)) t =
           z^j * (deriv (iteratedDeriv j F) ((t:ℂ)*z) * z) := by
         simpa only [Function.comp_apply] using hD.deriv
@@ -906,7 +904,6 @@ private theorem generalizedHypergeometric_segment_taylor {A B : Multiset ℂ}
       hReal _ hc', generalizedHypergeometric_iteratedDeriv hB (Or.inl hAB) _ (hDom t hc')]
   have hTaylor := taylor_integral_remainder hDiff
   rw [Set.uIcc_of_le zero_le_one, taylor_within_apply] at hTaylor
-  change f 1 - _ = _ at hTaylor
   have hz1 : f 1 = generalizedHypergeometric A B z := by simp [f,F]
   rw [hz1] at hTaylor
   -- Align the derivative factors in the integral and the Taylor coefficients at zero.

@@ -69,7 +69,6 @@ private theorem dist_integral_clip_le {Ω : Type*} [MeasurableSpace Ω] [Topolog
   have hb : ∀ᵐ x ∂μ, ‖f x - boundedClip hf hR.le x‖ ≤ f x ^ 2 / R := by
     exact .of_forall fun x => by
       rw [Real.norm_eq_abs]
-      change |f x - clip R (f x)| ≤ f x ^ 2 / R
       exact abs_sub_clip_le hR (f x)
   refine (norm_integral_le_of_norm_le hD hb).trans ?_
   rw [integral_div]

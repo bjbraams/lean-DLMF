@@ -82,7 +82,6 @@ theorem Complex.tendsto_of_eventually_succ_eq_mul_add {x a b : ℕ → ℂ} {A B
   apply tendsto_iff_norm_sub_tendsto_zero.mpr
   refine tendsto_zero_of_eventually_succ_le_mul_add (fun _ => norm_nonneg _) hq₀ hq₁ hv ?_
   filter_upwards [hrec, ha.norm.eventually_le_const hq] with n he hn'
-  change ‖x (n + 1) - L‖ ≤ q * ‖x n - L‖ + ‖a n * L + b n - L‖
   rw [he, show a n * x n + b n - L =
     a n * (x n - L) + (a n * L + b n - L) by ring]
   have hm : ‖a n * (x n - L)‖ ≤ q * ‖x n - L‖ := by

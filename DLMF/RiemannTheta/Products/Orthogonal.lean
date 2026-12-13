@@ -124,7 +124,6 @@ private def rowClasses (T : Matrix κ κ ℝ) :
     intro M N h
     funext i
     apply Quotient.sound
-    change IsIntegerMatrix (M.val - N.val) at h
     obtain ⟨A, hA⟩ := h
     exact ⟨fun j => A i j, funext fun j => congrFun (congrFun hA i) j⟩)
 
@@ -318,7 +317,6 @@ private theorem latticeCharacter_congr (M : Matrix ι κ ℤ) {U V : Matrix ι �
     latticeCharacter (integerMatrix M) U = latticeCharacter (integerMatrix M) V := by
   obtain ⟨N, hN⟩ := h
   have h₁ : latticeCharacter (integerMatrix M) (U - V) = 1 := by
-    change U - V = integerMatrix N at hN
     rw [latticeCharacter, hN, tracePair_integer]
     exact exp_real_eq_one_iff.mpr ⟨tracePair M N, rfl⟩
   conv_lhs => rw [show U = (U - V) + V by abel,
@@ -330,8 +328,6 @@ private theorem latticeCharacter_eq_one_of_mem {T : Matrix κ κ ℝ} (hT : T * 
     latticeCharacter M B = 1 := by
   obtain ⟨N, hN⟩ := hM
   obtain ⟨L, hL⟩ := hB
-  change M = integerMatrix N * T at hN
-  change B = integerMatrix L * T at hL
   rw [latticeCharacter, hN, hL, tracePair_mul_right _ _ hT, tracePair_integer]
   exact exp_real_eq_one_iff.mpr ⟨tracePair N L, rfl⟩
 
@@ -361,8 +357,6 @@ private theorem exists_latticeCharacter_ne_one {T : Matrix κ κ ℝ} (hT : T * 
     rintro ⟨N, hN⟩
     apply hM
     refine ⟨N, ?_⟩
-    change integerMatrix M * Tᵀ = integerMatrix N at hN
-    change integerMatrix M = integerMatrix N * T
     rw [← hN, Matrix.mul_assoc, hT', Matrix.mul_one]
   rw [isIntegerMatrix_iff_entries] at h
   push Not at h
@@ -626,7 +620,6 @@ private theorem thetaProduct_rotate_eq_sum_cosets {Ω : Matrix ι ι ℂ}
   have hK : HasSum (fun X : riemannKSet ι T => F X.val)
       (thetaProduct Ω (C * Tᵀ) (D * Tᵀ) (Z * (realMatrixToComplex T)ᵀ)) := by
     apply (rotationEquiv hT).hasSum_iff.mp
-    change HasSum (fun M : Matrix ι κ ℤ => F (integerMatrix M * T)) _
     exact h
   have hRsum := (latticeCosetEquiv hR).hasSum_iff.mpr hK
   have hRsum' :

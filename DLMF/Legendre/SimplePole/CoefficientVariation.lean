@@ -121,7 +121,6 @@ private lemma one_add_norm_le_wedge_scale {r d t : ℝ} (hr : 0 ≤ r) (hd : 0 �
   have hIm : |z.im| ≤ a := hz.2.le.trans (mul_le_of_le_one_left ha.le ht1)
   have hρ : r + d * t ≤ r + d := by linarith only [mul_le_mul_of_nonneg_left ht1 hd]
   have hnorm := (norm_le_abs_re_add_abs_im z).trans (add_le_add hRe hIm)
-  change 1 + ‖z‖ ≤ (2 + r + d) * (1 + a)
   nlinarith only [hnorm, hρ, mul_nonneg hr ha.le, mul_nonneg hd ha.le]
 
 /-- A larger wedge contains a disc with radius proportional to the norm scale around each inner

@@ -472,6 +472,106 @@ theorem SymmetricReduction.integral_inv_s_of_pos {a b : Fin 5 → ℝ} {x y : �
 
 /-! ### Reduction theorems (19.29.4), (19.29.6)–(19.29.8) -/
 
+/-- If `a + bt > 0` for all `t ≥ y`, then `b ≥ 0`. -/
+private lemma nonneg_of_forall_pos_add_mul {a b y : ℝ} (hpos : ∀ t ∈ Ici y, 0 < a + b * t) :
+    0 ≤ b := by
+  by_contra! h
+  let t := max y (-a / b)
+  have ht := hpos t (le_max_left _ _)
+  have hle := mul_le_mul_of_nonpos_left (le_max_right y (-a / b)) h.le
+  have heq : b * (-a / b) = -a := by field_simp [h.ne]
+  linarith
+
+/-- On the ray `[y, ∞)` where `a_i + b_i t > 0`, the complex square root `linearRoot` is the
+real square root. -/
+private lemma linearRoot_ofReal_eq {a b : Fin 5 → ℝ} {y : ℝ}
+    (hpos : ∀ j : Fin 5, j ≠ 4 → ∀ t ∈ Ici y, 0 < a j + b j * t) {i : Fin 5} (hi : i ≠ 4)
+    {t : ℝ} (ht : y ≤ t) :
+    linearRoot (fun j => (a j : ℂ)) (fun j => (b j : ℂ)) t i = (√(a i + b i * t) : ℂ) := by
+  simpa only [linearRoot, ofReal_add, ofReal_mul] using
+    Carlson.ofReal_cpow_half (hpos i hi t ht).le
+
+/-- The limit values `√b_i √b_j √(a_k + b_k y) √(a_l + b_l y) +
+√(a_i + b_i y) √(a_j + b_j y) √b_k √b_l` of the quartic reduction are positive when the
+`d_{αβ}` are nonzero and `{i, j}` is disjoint from `{k, l}`. -/
+private lemma pairBound_pos {a b : Fin 5 → ℝ} {y : ℝ}
+    (hd : ∀ i j : Fin 5, i ≠ j → i ≠ 4 → j ≠ 4 → a i * b j - a j * b i ≠ 0)
+    (hpos : ∀ j : Fin 5, j ≠ 4 → ∀ t ∈ Ici y, 0 < a j + b j * t) {i j k l : Fin 5}
+    (hi : i ≠ 4) (hj : j ≠ 4) (hk : k ≠ 4) (hl : l ≠ 4)
+    (hik : i ≠ k) (hil : i ≠ l) (hjk : j ≠ k) (hjl : j ≠ l) :
+    0 < √(b i) * √(b j) * √(a k + b k * y) * √(a l + b l * y) +
+      √(a i + b i * y) * √(a j + b j * y) * √(b k) * √(b l) := by
+  have hb (j : Fin 5) (hj : j ≠ 4) : 0 ≤ b j := nonneg_of_forall_pos_add_mul (hpos j hj)
+  set lower : Fin 5 → ℝ := fun i => √(a i + b i * y)
+  have hi' : 0 < lower i := Real.sqrt_pos.2 (hpos i hi y le_rfl)
+  have hj' : 0 < lower j := Real.sqrt_pos.2 (hpos j hj y le_rfl)
+  have hk' : 0 < lower k := Real.sqrt_pos.2 (hpos k hk y le_rfl)
+  have hl' : 0 < lower l := Real.sqrt_pos.2 (hpos l hl y le_rfl)
+  by_contra! h
+  have hleft : √(b i) * √(b j) * lower k * lower l ≤ 0 :=
+    le_of_add_le_of_nonneg_left h (by positivity)
+  have hright : lower i * lower j * √(b k) * √(b l) ≤ 0 :=
+    le_of_add_le_of_nonneg_right h (by positivity)
+  have hleft' : √(b i) * √(b j) * lower k * lower l = 0 :=
+    le_antisymm hleft (by positivity)
+  have hright' : lower i * lower j * √(b k) * √(b l) = 0 :=
+    le_antisymm hright (by positivity)
+  simp only [mul_eq_zero, hk'.ne', hl'.ne', or_false, Real.sqrt_eq_zero (hb i hi),
+    Real.sqrt_eq_zero (hb j hj)] at hleft'
+  simp only [mul_eq_zero, hi'.ne', hj'.ne', false_or, Real.sqrt_eq_zero (hb k hk),
+    Real.sqrt_eq_zero (hb l hl)] at hright'
+  rcases hleft' with he | he <;> rcases hright' with hf | hf
+  · exact hd i k hik hi hk (by rw [he, hf]; ring)
+  · exact hd i l hil hi hl (by rw [he, hf]; ring)
+  · exact hd j k hjk hj hk (by rw [he, hf]; ring)
+  · exact hd j l hjl hj hl (by rw [he, hf]; ring)
+
+/-- `√((a + bx)/(x - y)) → √b` as `x → ∞`. -/
+private lemma tendsto_sqrt_add_mul_div_sub (a b y : ℝ) :
+    Tendsto (fun x : ℝ => √((a + b * x) / (x - y))) atTop (𝓝 (√b)) := by
+  have htop : Tendsto (fun x : ℝ => x - y) atTop atTop := by
+    simpa only [sub_eq_add_neg, id_eq] using
+      tendsto_atTop_add_const_right atTop (-y) tendsto_id
+  have h := (tendsto_const_nhds (x := b)).add ((tendsto_inv_atTop_zero.comp htop).const_mul
+    (a + b * y))
+  simp only [mul_zero, add_zero] at h
+  refine (Real.continuous_sqrt.tendsto _).comp (h.congr' ?_)
+  filter_upwards [eventually_gt_atTop y] with x hx
+  dsimp only [Function.comp_apply]
+  field_simp [sub_ne_zero.2 hx.ne']; ring
+
+/-- On a ray where all four linear factors are positive, `1/s(t)` is integrable on every
+`(y, x]`. -/
+private lemma integrableOn_inv_quarticProduct_Ioc {a b : Fin 5 → ℝ} {y : ℝ}
+    (hpos : ∀ j : Fin 5, j ≠ 4 → ∀ t ∈ Ici y, 0 < a j + b j * t) (x : ℝ) :
+    IntegrableOn (fun t => (quarticProduct (fun j => a j) (fun j => b j) t)⁻¹) (Ioc y x) := by
+  have h0 : (0 : Fin 5) ≠ 4 := by decide
+  have h1 : (1 : Fin 5) ≠ 4 := by decide
+  have h2 : (2 : Fin 5) ≠ 4 := by decide
+  have h3 : (3 : Fin 5) ≠ 4 := by decide
+  let f (t : ℝ) := (quarticProduct (fun j => a j) (fun j => b j) t)⁻¹
+  let root (i : Fin 5) (t : ℝ) := √(a i + b i * t)
+  have hroot (i : Fin 5) (hi : i ≠ 4) {t : ℝ} (ht : y ≤ t) :
+      linearRoot (fun j => (a j : ℂ)) (fun j => (b j : ℂ)) t i = (root i t : ℂ) :=
+    linearRoot_ofReal_eq hpos hi ht
+  by_cases hx : y ≤ x
+  · have hs (i : Fin 5) (hi : i ≠ 4) :
+        ContinuousOn (fun t : ℝ => linearRoot (fun j => a j) (fun j => b j) t i) (Icc y x) :=
+      ((continuous_ofReal.comp (by fun_prop : Continuous (root i))).continuousOn
+        (s := Icc y x)).congr (fun t ht => hroot i hi ht.1)
+    have hnz (i : Fin 5) (hi : i ≠ 4) {t : ℝ} (ht : t ∈ Icc y x) :
+        linearRoot (fun j => a j) (fun j => b j) t i ≠ 0 := by
+      rw [hroot i hi ht.1, ofReal_ne_zero]
+      exact (Real.sqrt_pos.2 (hpos i hi t ht.1)).ne'
+    refine ((?_ : ContinuousOn f (Icc y x)).integrableOn_compact isCompact_Icc).mono_set
+      Ioc_subset_Icc_self
+    dsimp only [f, quarticProduct]
+    refine ((((hs 0 h0).mul (hs 1 h1)).mul (hs 2 h2)).mul (hs 3 h3)).inv₀ fun t ht => ?_
+    exact mul_ne_zero (mul_ne_zero (mul_ne_zero (hnz 0 h0 ht) (hnz 1 h1 ht)) (hnz 2 h2 ht))
+      (hnz 3 h3 ht)
+  · rw [Ioc_eq_empty (fun h => hx h.le)]
+    exact integrableOn_empty
+
 /-- The finite positive-real quartic reduction converges to its half-line form, with
 the two square roots at the moving endpoint of each summand divided by `√(x-y)`. -/
 private lemma integral_inv_s_Ioi_of_pos {a b : Fin 5 → ℝ} {y : ℝ}
@@ -487,17 +587,10 @@ private lemma integral_inv_s_Ioi_of_pos {a b : Fin 5 → ℝ} {y : ℝ}
     (root i x * root j x * lower k * lower l + lower i * lower j * root k x * root l x) / (x - y)
   let bound (i j k l : Fin 5) :=
     √(b i) * √(b j) * lower k * lower l + lower i * lower j * √(b k) * √(b l)
-  have hb (j : Fin 5) (hj : j ≠ 4) : 0 ≤ b j := by
-    by_contra! h
-    let t := max y (-a j / b j)
-    have ht := hpos j hj t (le_max_left _ _)
-    have hle := mul_le_mul_of_nonpos_left (le_max_right y (-a j / b j)) h.le
-    have heq : b j * (-a j / b j) = -a j := by field_simp [h.ne]
-    linarith
+  have hb (j : Fin 5) (hj : j ≠ 4) : 0 ≤ b j := nonneg_of_forall_pos_add_mul (hpos j hj)
   have hroot (i : Fin 5) (hi : i ≠ 4) {t : ℝ} (ht : y ≤ t) :
-      linearRoot (fun j => (a j : ℂ)) (fun j => (b j : ℂ)) t i = (root i t : ℂ) := by
-    simpa only [linearRoot, root, ofReal_add, ofReal_mul] using
-      Carlson.ofReal_cpow_half (hpos i hi t ht).le
+      linearRoot (fun j => (a j : ℂ)) (fun j => (b j : ℂ)) t i = (root i t : ℂ) :=
+    linearRoot_ofReal_eq hpos hi ht
   have hpair (i j k l : Fin 5) (hi : i ≠ 4) (hj : j ≠ 4) (hk : k ≠ 4) (hl : l ≠ 4)
       {x : ℝ} (hx : y ≤ x) :
       pairU (fun j => a j) (fun j => b j) x y i j k l = (pair x i j k l : ℂ) := by
@@ -520,42 +613,7 @@ private lemma integral_inv_s_Ioi_of_pos {a b : Fin 5 → ℝ} {y : ℝ}
     have := Real.sqrt_pos.2 (hpos l hl y le_rfl)
     have := sub_pos.2 hx
     positivity
-  have hboundPos (i j k l : Fin 5) (hi : i ≠ 4) (hj : j ≠ 4) (hk : k ≠ 4) (hl : l ≠ 4)
-      (hik : i ≠ k) (hil : i ≠ l) (hjk : j ≠ k) (hjl : j ≠ l) : 0 < bound i j k l := by
-    have hi' : 0 < lower i := Real.sqrt_pos.2 (hpos i hi y le_rfl)
-    have hj' : 0 < lower j := Real.sqrt_pos.2 (hpos j hj y le_rfl)
-    have hk' : 0 < lower k := Real.sqrt_pos.2 (hpos k hk y le_rfl)
-    have hl' : 0 < lower l := Real.sqrt_pos.2 (hpos l hl y le_rfl)
-    by_contra! h
-    have hleft : √(b i) * √(b j) * lower k * lower l ≤ 0 :=
-      le_of_add_le_of_nonneg_left h (by positivity)
-    have hright : lower i * lower j * √(b k) * √(b l) ≤ 0 :=
-      le_of_add_le_of_nonneg_right h (by positivity)
-    have hleft' : √(b i) * √(b j) * lower k * lower l = 0 :=
-      le_antisymm hleft (by positivity)
-    have hright' : lower i * lower j * √(b k) * √(b l) = 0 :=
-      le_antisymm hright (by positivity)
-    simp only [mul_eq_zero, hk'.ne', hl'.ne', or_false, Real.sqrt_eq_zero (hb i hi),
-      Real.sqrt_eq_zero (hb j hj)] at hleft'
-    simp only [mul_eq_zero, hi'.ne', hj'.ne', false_or, Real.sqrt_eq_zero (hb k hk),
-      Real.sqrt_eq_zero (hb l hl)] at hright'
-    rcases hleft' with he | he <;> rcases hright' with hf | hf
-    · exact hd i k hik hi hk (by rw [he, hf]; ring)
-    · exact hd i l hil hi hl (by rw [he, hf]; ring)
-    · exact hd j k hjk hj hk (by rw [he, hf]; ring)
-    · exact hd j l hjl hj hl (by rw [he, hf]; ring)
-  have hnormalized (i : Fin 5) : Tendsto (fun x : ℝ => √((a i + b i * x) / (x - y)))
-      atTop (𝓝 (√(b i))) := by
-    have htop : Tendsto (fun x : ℝ => x - y) atTop atTop := by
-      simpa only [sub_eq_add_neg, id_eq] using
-        tendsto_atTop_add_const_right atTop (-y) tendsto_id
-    have h := (tendsto_const_nhds (x := b i)).add ((tendsto_inv_atTop_zero.comp htop).const_mul
-      (a i + b i * y))
-    simp only [mul_zero, add_zero] at h
-    refine (Real.continuous_sqrt.tendsto _).comp (h.congr' ?_)
-    filter_upwards [eventually_gt_atTop y] with x hx
-    dsimp only [Function.comp_apply]
-    field_simp [sub_ne_zero.2 hx.ne']; ring
+  have hnormalized (i : Fin 5) := tendsto_sqrt_add_mul_div_sub (a i) (b i) y
   have hpairLimit (i j k l : Fin 5) :
       Tendsto (fun x : ℝ => pair x i j k l) atTop (𝓝 (bound i j k l)) := by
     have h1 := (((hnormalized i).mul (hnormalized j)).mul_const (lower k)).mul_const (lower l)
@@ -579,29 +637,13 @@ private lemma integral_inv_s_Ioi_of_pos {a b : Fin 5 → ℝ} {y : ℝ}
       filter_upwards [eventually_gt_atTop y] with x hx
       exact ⟨pow_pos (hpairPos 0 1 2 3 h0 h1 h2 h3 hx) _,
         pow_pos (hpairPos 0 2 1 3 h0 h2 h1 h3 hx) _, pow_pos (hpairPos 1 2 0 3 h1 h2 h0 h3 hx) _⟩)
-    (sq_nonneg _) (pow_pos (hboundPos 0 2 1 3 h0 h2 h1 h3 (by decide) (by decide) (by decide)
+    (sq_nonneg _) (pow_pos (pairBound_pos hd hpos h0 h2 h1 h3 (by decide) (by decide) (by decide)
       (by decide)) _)
-    (pow_pos (hboundPos 1 2 0 3 h1 h2 h0 h3 (by decide) (by decide) (by decide) (by decide)) _)
+    (pow_pos (pairBound_pos hd hpos h1 h2 h0 h3 (by decide) (by decide) (by decide)
+      (by decide)) _)
     ).const_mul 2
   let f (t : ℝ) := (quarticProduct (fun j => a j) (fun j => b j) t)⁻¹
-  have hf (x : ℝ) : IntegrableOn f (Ioc y x) := by
-    by_cases hx : y ≤ x
-    · have hs (i : Fin 5) (hi : i ≠ 4) :
-          ContinuousOn (fun t : ℝ => linearRoot (fun j => a j) (fun j => b j) t i) (Icc y x) :=
-        ((continuous_ofReal.comp (by fun_prop : Continuous (root i))).continuousOn
-          (s := Icc y x)).congr (fun t ht => hroot i hi ht.1)
-      have hnz (i : Fin 5) (hi : i ≠ 4) {t : ℝ} (ht : t ∈ Icc y x) :
-          linearRoot (fun j => a j) (fun j => b j) t i ≠ 0 := by
-        rw [hroot i hi ht.1, ofReal_ne_zero]
-        exact (Real.sqrt_pos.2 (hpos i hi t ht.1)).ne'
-      refine ((?_ : ContinuousOn f (Icc y x)).integrableOn_compact isCompact_Icc).mono_set
-        Ioc_subset_Icc_self
-      dsimp only [f, quarticProduct]
-      refine ((((hs 0 h0).mul (hs 1 h1)).mul (hs 2 h2)).mul (hs 3 h3)).inv₀ fun t ht => ?_
-      exact mul_ne_zero (mul_ne_zero (mul_ne_zero (hnz 0 h0 ht) (hnz 1 h1 ht)) (hnz 2 h2 ht))
-        (hnz 3 h3 ht)
-    · rw [Ioc_eq_empty (fun h => hx h.le)]
-      exact integrableOn_empty
+  have hf (x : ℝ) : IntegrableOn f (Ioc y x) := integrableOn_inv_quarticProduct_Ioc hpos x
   have hF : Tendsto (fun x : ℝ => ∫ t in y..x, f t) atTop
       (𝓝 (2 * symmetricEllipticRF (pairUAtTop (fun j => a j) (fun j => b j) y 0 1 2 3 ^ 2)
         (pairUAtTop (fun j => a j) (fun j => b j) y 0 2 1 3 ^ 2)

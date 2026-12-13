@@ -128,7 +128,6 @@ theorem hasAsymptoticExpansion_gaussian_cpow {H : ℝ → ℂ} {p : FormalMultil
     obtain ⟨M,hM⟩ := (isCompact_Icc (a := (0:ℝ)) (b := δ)).exists_bound_of_continuousOn hH
     have hm : IntegrableOn (fun t : ℝ => M*t^(a.re-1)) (Ioc 0 δ) :=
       ((intervalIntegral.intervalIntegrable_rpow' (by linarith : -1 < a.re-1)).1).const_mul M
-    change Integrable (indicator (Ioc (0:ℝ) δ) (fun t => (t:ℂ)^(a-1)*H t))
     rw [integrable_indicator_iff measurableSet_Ioc]
     apply hm.mono'
     · have hc : ContinuousOn (fun t : ℝ => (t:ℂ)^(a-1)*H t) (Ioc 0 δ) := by

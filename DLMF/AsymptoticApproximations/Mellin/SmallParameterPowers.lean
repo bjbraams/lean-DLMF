@@ -153,7 +153,6 @@ theorem laplace_small_parameter_of_lt_re {h : ℝ → ℂ} {b β : ℕ → ℂ} 
     have he := (hasMellin_add (hlow m) (hhigh m hm)).2
     have heg : mellin g ((m : ℂ) + 1) = ∫ t in Ioi (0 : ℝ), (t : ℂ) ^ m * g t := by
       simp only [mellin, add_sub_cancel_right, cpow_natCast, smul_eq_mul]
-    change mellin g ((m : ℂ) + 1) = _ at he
     rw [heg] at he
     have hr' : H (m + 1) + ∑ s ∈ range N, b s / ((m : ℂ) + 1 - β s) =
         mellin (mellinTruncHigh r) (m + 1) := by simpa only [r, smul_eq_mul] using hr

@@ -95,7 +95,6 @@ theorem eVariationOn_intervalIntegral_eq_lintegral_eNorm {f : ℝ → F} (hf : I
   have hI (p q : ℝ) (hpq : p ≤ q) : eVariationOn H (Icc p q) = ν (Icc p q) := by
     rw [eVariationOn_intervalIntegral_Icc hf c hpq, withDensity_apply _ measurableSet_Icc]
   rw [← withDensity_apply _ hs]
-  change eVariationOn H s = ν s
   exact eVariationOn_eq_measure_of_Icc ν hs hord fun p _ q _ hpq => hI p q hpq
 
 /-- The variation formula also holds when the integrand is integrable only on the

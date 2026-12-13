@@ -258,7 +258,6 @@ theorem log_eq_path_integral {z : ℂ} (γ : ℝ → ℂ)
   apply intervalIntegral.integral_congr_ae
   filter_upwards [ae_hasDerivAt_of_absolutelyContinuousOnInterval hγ] with x hx hx'
   have hxi := Set.uIoc_subset_uIcc hx'
-  show deriv (fun t => Complex.log (γ t)) x = _
   exact ((hx hxi).1.clog_real (hs' x hxi)).deriv
 
 /-- Indefinite integrals of interval integrable complex functions are absolutely continuous. -/
@@ -326,7 +325,6 @@ theorem path_integral_mem_generalLogValues {z : ℂ} (γ : ℝ → ℂ)
   have hH0 : H 0 = 0 := intervalIntegral.integral_same
   rw [h0, hH0, neg_zero, Complex.exp_zero, mul_one] at e0
   rw [h1, ← e0] at e1
-  show Complex.exp (H 1) = z
   have := congrArg (fun w => w * Complex.exp (H 1)) e1
   simp only [mul_assoc, ← Complex.exp_add, neg_add_cancel, Complex.exp_zero, mul_one,
     one_mul] at this
@@ -594,7 +592,6 @@ theorem exp_vertical_image (x : ℝ) :
       intro h; simpa [h] using hn.trans_gt (Real.exp_pos x)
     have hr : Real.log ‖w‖ = x := by rw [hn, Real.log_exp]
     refine ⟨w.arg, Set.mem_univ _, ?_⟩
-    change Complex.exp ((x : ℂ) + (w.arg : ℂ) * I) = w
     calc
       Complex.exp ((x : ℂ) + (w.arg : ℂ) * I) = Complex.exp (Complex.log w) := by
         congr 1

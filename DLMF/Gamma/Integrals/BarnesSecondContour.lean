@@ -309,7 +309,6 @@ private theorem integral_kernel_recurrence {a b c d e : ℂ}
       (BarnesContour.poleDomain ![a, b, c] ![d, e]) := by
     intro s hs
     obtain ⟨h₁, h₂, h₃, h₄⟩ := quotient_shift_factors hs
-    change H s = A * G s + (-B) * F s + J s
     simp only [H, G, F, J, S, h₁, h₂, h₃, h₄, A, B]
     ring
   have h := C.integral_congr_poleDomain he

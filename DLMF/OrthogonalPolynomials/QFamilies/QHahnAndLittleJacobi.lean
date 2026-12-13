@@ -334,7 +334,6 @@ theorem littleQJacobi_moment_hasSum {a b q : ℂ} (hq : ‖q‖ < 1) (hq0 : q �
   have hs := hasSum_sum (s := Finset.range (n + 1)) (fun j _ =>
     (QOrthogonality.littleQJacobi_moment (b := b) hq haq (i + j)).mul_left (c j))
   have hz := QOrthogonality.littleQJacobi_sum_zero hq hq0 ha0 haq hab ha1 hin
-  change ∑ j ∈ Finset.range (n + 1), c j * _ = 0 at hz
   rw [hz] at hs
   convert hs using 1
   funext y

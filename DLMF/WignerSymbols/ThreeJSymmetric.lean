@@ -187,6 +187,169 @@ private lemma sum_reflected_racahTerm3j_eq_cleared (A1 A2 α β γ : ℕ) :
     pochhammer (-(γ : ℂ)) k * pochhammer ((A1 : ℂ) - α + 1 + k) (α - k) *
     pochhammer ((β : ℂ) - α + 1 + k) (α - k)) * e
 
+/-- Racah's sum 34.2.4 may be cut off at `α = j₁ - m₁` instead of `A₁ = j₁ + j₂ - j₃`: the
+terms beyond either bound vanish. -/
+private lemma sum_range_racahTerm3j_triangle_eq_projection {j₁ j₂ j₃ m₁ m₂ : ℚ} {A1 α : ℕ}
+    (hA1 : j₁ + j₂ - j₃ = A1) (hα : j₁ - m₁ = α) :
+    ∑ s ∈ range (A1 + 1), racahTerm3j j₁ j₂ j₃ m₁ m₂ s =
+      ∑ s ∈ range (α + 1), racahTerm3j j₁ j₂ j₃ m₁ m₂ s := by
+  have hz1 : ∀ s : ℕ, A1 < s → racahTerm3j j₁ j₂ j₃ m₁ m₂ s = 0 := by
+    intro s hs
+    have : (A1 : ℚ) < s := by exact_mod_cast hs
+    unfold racahTerm3j
+    rw [ratInvFactorial_of_neg (x := j₁ + j₂ - j₃ - s) (by linarith)]
+    ring
+  have hz2 : ∀ s : ℕ, α < s → racahTerm3j j₁ j₂ j₃ m₁ m₂ s = 0 := by
+    intro s hs
+    have : (α : ℚ) < s := by exact_mod_cast hs
+    unfold racahTerm3j
+    rw [ratInvFactorial_of_neg (x := j₁ - m₁ - s) (by linarith)]
+    ring
+  rw [Finset.sum_subset (s₂ := range (A1 + α + 1)) (range_subset_range.2 (by omega))
+      (fun s _ hs => hz1 s (by simp only [mem_range, not_lt] at hs; omega)),
+    Finset.sum_subset (s₁ := range (α + 1)) (s₂ := range (A1 + α + 1))
+      (range_subset_range.2 (by omega))
+      (fun s _ hs => hz2 s (by simp only [mem_range, not_lt] at hs; omega))]
+
+open DLMF.Hypergeometric in
+/-- Racah's sum 34.2.4, cut off at `α = j₁ - m₁`, as a cleared terminating `₃F₂(1)`. -/
+private lemma ofReal_sum_racahTerm3j_eq_cleared {j₁ j₂ j₃ m₁ m₂ m₃ : ℚ} {A1 A2 α β γ : ℕ}
+    (hA1 : j₁ + j₂ - j₃ = A1) (hA2 : j₁ - j₂ + j₃ = A2) (hα : j₁ - m₁ = α)
+    (hβ : j₂ + m₂ = β) (hγ : j₃ + m₃ = γ) (hm : m₁ + m₂ + m₃ = 0) :
+    ((∑ s ∈ range (α + 1), racahTerm3j j₁ j₂ j₃ m₁ m₂ s : ℝ) : ℂ) =
+      (-1) ^ α / (α.factorial * A2.factorial * γ.factorial * A1.factorial * β.factorial) *
+        generalizedClearedFiniteHG α {-(α : ℂ), -(γ : ℂ), -(A2 : ℂ)}
+          {(β : ℂ) - α + 1, (A1 : ℂ) - α + 1} := by
+  rw [← sum_reflected_racahTerm3j_eq_cleared, ← Finset.sum_range_reflect, Complex.ofReal_sum]
+  refine sum_congr rfl fun k hk => ?_
+  have hk' : k ≤ α := Nat.lt_succ_iff.mp (mem_range.mp hk)
+  rw [show α + 1 - 1 - k = α - k by omega]
+  unfold racahTerm3j
+  have hs : ((α - k : ℕ) : ℚ) = α - k := by rw [Nat.cast_sub hk']
+  rw [hs, show j₁ + j₂ - j₃ - ((α : ℚ) - k) = (((A1 : ℤ) - α : ℤ) : ℚ) + k by
+      push_cast; linarith,
+    show j₁ - m₁ - ((α : ℚ) - k) = (k : ℚ) by linarith,
+    show j₂ + m₂ - ((α : ℚ) - k) = (((β : ℤ) - α : ℤ) : ℚ) + k by push_cast; linarith,
+    show j₃ - j₂ + m₁ + ((α : ℚ) - k) = (A2 : ℚ) - k by linarith,
+    show j₃ - j₁ - m₂ + ((α : ℚ) - k) = (γ : ℚ) - k by linarith]
+  push_cast
+  ring
+
+open DLMF.Hypergeometric in
+/-- Two Sheppard transformations carry the reflected Racah series to Wigner's form 34.2.6. -/
+private lemma generalizedClearedFiniteHG_racah_eq_wigner {A1 A2 A3 α β γ : ℕ}
+    (r2 : A3 + α = β + γ) :
+    generalizedClearedFiniteHG α {-(α : ℂ), -(γ : ℂ), -(A2 : ℂ)}
+      {(β : ℂ) - α + 1, (A1 : ℂ) - α + 1} =
+      generalizedClearedFiniteHG α {-(α : ℂ), -((A1 : ℂ) + A2 + A3 + 1), -(γ : ℂ)}
+        {-((A1 : ℂ) + γ), -((A3 : ℂ) + α)} := by
+  rw [generalizedClearedFiniteHG_sheppard α (-(γ : ℂ)) _ (-((A1 : ℂ) + γ)) (-((A3 : ℂ) + α))]
+  conv_rhs => rw [Multiset.pair_comm (-(γ : ℂ)), Multiset.pair_comm (-((A1 : ℂ) + γ)),
+    generalizedClearedFiniteHG_sheppard α (-(γ : ℂ)) (-((A1 : ℂ) + γ) - -((A1 : ℂ) + A2 + A3 + 1))
+      (1 + -(γ : ℂ) - -((A3 : ℂ) + α) - α) (-((A1 : ℂ) + γ))]
+  rw [← mul_assoc, ← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow, one_mul]
+  have r2' : (A3 : ℂ) + α = β + γ := by exact_mod_cast r2
+  rw [show (1 + -(γ : ℂ) - -((A3 : ℂ) + α) - α) - (-((A1 : ℂ) + γ) -
+      -((A1 : ℂ) + A2 + A3 + 1)) = -(A2 : ℂ) by ring,
+    show 1 + -(γ : ℂ) - -((A1 : ℂ) + γ) - α = (A1 : ℂ) - α + 1 by ring,
+    show 1 + -(γ : ℂ) - -((A3 : ℂ) + α) - α = (β : ℂ) - α + 1 by linear_combination r2']
+
+open DLMF.Hypergeometric in
+/-- Wigner's cleared series of 34.2.6 in terms of the truncated `₃F₂(1)`. -/
+private lemma generalizedClearedFiniteHG_wigner_eq_truncated {A1 A2 A3 α γ : ℕ}
+    (hα : α ≤ A1 + γ) :
+    generalizedClearedFiniteHG α {-(α : ℂ), -((A1 : ℂ) + A2 + A3 + 1), -(γ : ℂ)}
+        {-((A1 : ℂ) + γ), -((A3 : ℂ) + α)} =
+      pochhammer (-((A1 + γ : ℕ) : ℂ)) α * pochhammer (-((A3 + α : ℕ) : ℂ)) α *
+        generalizedHypergeometricTruncated α {-(α : ℂ), -((A1 : ℂ) + A2 + A3 + 1), -(γ : ℂ)}
+          {-((A1 : ℂ) + γ), -((A3 : ℂ) + α)} 1 := by
+  have n1 := pochhammer_neg_natCast_ne_zero (N := A1 + γ) (k := α) hα
+  have n2 := pochhammer_neg_natCast_ne_zero (N := A3 + α) (k := α) (by omega)
+  push_cast at n1 n2 ⊢
+  rw [generalizedClearedFiniteHG_eq_mul]
+  · simp only [pochhammerProduct, Multiset.insert_eq_cons, Multiset.map_cons,
+        Multiset.map_singleton,
+      Multiset.prod_cons, Multiset.prod_singleton]
+  · simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton]
+    rintro y (rfl | rfl)
+    exacts [n1, n2]
+
+open DLMF.Hypergeometric in
+/-- The truncated `₃F₂(1)` of 34.2.6 does not change when the truncation `min α γ` is replaced
+by `α`. -/
+private lemma generalizedHypergeometricTruncated_wigner_min {A1 A2 A3 α γ : ℕ} :
+    generalizedHypergeometricTruncated (min α γ)
+      {-((A1 : ℂ) + A2 + A3 + 1), -(α : ℂ), -(γ : ℂ)}
+      {-((A1 : ℂ) + γ), -((A3 : ℂ) + α)} 1 =
+      generalizedHypergeometricTruncated α {-(α : ℂ), -((A1 : ℂ) + A2 + A3 + 1), -(γ : ℂ)}
+        {-((A1 : ℂ) + γ), -((A3 : ℂ) + α)} 1 := by
+  rw [show ({-((A1 : ℂ) + A2 + A3 + 1), -(α : ℂ), -(γ : ℂ)} : Multiset ℂ) =
+    {-(α : ℂ), -((A1 : ℂ) + A2 + A3 + 1), -(γ : ℂ)} by
+      simp only [Multiset.insert_eq_cons]; exact Multiset.cons_swap _ _ _]
+  rcases le_total α γ with hle | hle
+  · rw [min_eq_left hle]
+  · rw [min_eq_right hle,
+        generalizedHypergeometricTruncated_eq_of_neg_natCast_mem _ _ (N := γ) (by simp) hle]
+
+/-- The real prefactors of Racah's formula 34.2.4 and of Wigner's form 34.2.6 agree. -/
+private lemma racah_prefactor_eq_wigner_prefactor {j₁ j₂ j₃ m₁ m₂ m₃ : ℚ}
+    {A1 A2 A3 α α' β β' γ γ' : ℕ} (hA1 : j₁ + j₂ - j₃ = A1) (hA2 : j₁ - j₂ + j₃ = A2)
+    (hA3 : -j₁ + j₂ + j₃ = A3) (hα : j₁ - m₁ = α) (hα' : j₁ + m₁ = α')
+    (hβ' : j₂ - m₂ = β') (hβ : j₂ + m₂ = β) (hγ' : j₃ - m₃ = γ') (hγ : j₃ + m₃ = γ)
+    (hm : m₁ + m₂ + m₃ = 0) (r1 : A1 + γ = α + β') :
+    signPow (j₁ - j₂ - m₃) * triangleDelta j₁ j₂ j₃ *
+      Real.sqrt (ratFactorial (j₁ + m₁) * ratFactorial (j₁ - m₁) * ratFactorial (j₂ + m₂) *
+          ratFactorial (j₂ - m₂) *
+        ratFactorial (j₃ + m₃) * ratFactorial (j₃ - m₃)) *
+      ((-1) ^ α / (α.factorial * A2.factorial * γ.factorial * A1.factorial * β.factorial) *
+        ((-1) ^ α * (A1 + γ).descFactorial α * ((-1) ^ α * (A3 + α).descFactorial α))) =
+      signPow (j₂ - m₁ + m₃) * ratFactorial (j₁ + j₂ + m₃) * ratFactorial (j₂ + j₃ - m₁) /
+          (triangleDelta j₁ j₂ j₃ * ratFactorial (j₁ + j₂ + j₃ + 1)) *
+          Real.sqrt (ratFactorial (j₁ + m₁) * ratFactorial (j₃ - m₃) /
+            (ratFactorial (j₁ - m₁) * ratFactorial (j₂ + m₂) * ratFactorial (j₂ - m₂) *
+                ratFactorial (j₃ + m₃))) := by
+  have hsign : signPow (j₁ - j₂ - m₃) = signPow (j₂ - m₁ + m₃) * (-1) ^ α := by
+    rw [signPow_of_eq (n := (α' : ℤ) - β') (by push_cast; linarith),
+      signPow_of_eq (n := (β' : ℤ) - α' + α) (by push_cast; linarith),
+      show (α' : ℤ) - β' = ((β' : ℤ) - α' + α) + α + 2 * ((α' : ℤ) - β' - α) by ring,
+      zpow_add₀ (by norm_num), zpow_add₀ (by norm_num), zpow_mul]
+    norm_num
+  have d1 : ((A1 + γ).descFactorial α : ℝ) * β'.factorial = (A1 + γ).factorial := by
+    have := Nat.factorial_mul_descFactorial (n := A1 + γ) (k := α) (by omega)
+    rw [show A1 + γ - α = β' by omega] at this
+    exact_mod_cast (by linarith : (A1 + γ).descFactorial α * β'.factorial = (A1 + γ).factorial)
+  have d2 : ((A3 + α).descFactorial α : ℝ) * A3.factorial = (A3 + α).factorial := by
+    have := Nat.factorial_mul_descFactorial (n := A3 + α) (k := α) (by omega)
+    rw [show A3 + α - α = A3 by omega] at this
+    exact_mod_cast (by linarith : (A3 + α).descFactorial α * A3.factorial = (A3 + α).factorial)
+  have hT : 0 ≤ (A1.factorial : ℝ) * A2.factorial * A3.factorial / (A1 + A2 + A3 + 1).factorial :=
+    by positivity
+  have hP6 : Real.sqrt (α'.factorial * α.factorial * β.factorial * β'.factorial * γ.factorial *
+      γ'.factorial) = α.factorial * β.factorial * β'.factorial * γ.factorial *
+        Real.sqrt ((α'.factorial : ℝ) * γ'.factorial / (α.factorial * β.factorial *
+          β'.factorial * γ.factorial)) := by
+    rw [show (α'.factorial : ℝ) * α.factorial * β.factorial * β'.factorial * γ.factorial *
+      γ'.factorial = ((α.factorial : ℝ) * β.factorial * β'.factorial * γ.factorial) ^ 2 *
+        ((α'.factorial : ℝ) * γ'.factorial / (α.factorial * β.factorial * β'.factorial *
+          γ.factorial)) by field_simp,
+      Real.sqrt_mul (by positivity), Real.sqrt_sq (by positivity)]
+  unfold triangleDelta
+  rw [ratFactorial_of_eq hα', ratFactorial_of_eq hα, ratFactorial_of_eq hβ,
+      ratFactorial_of_eq hβ', ratFactorial_of_eq hγ,
+    ratFactorial_of_eq hγ', ratFactorial_of_eq hA1, ratFactorial_of_eq hA2,
+        ratFactorial_of_eq hA3,
+    ratFactorial_of_eq (x := j₁ + j₂ + j₃ + 1) (n := A1 + A2 + A3 + 1) (by push_cast; linarith),
+    ratFactorial_of_eq (x := j₁ + j₂ + m₃) (n := A1 + γ) (by push_cast; linarith),
+    ratFactorial_of_eq (x := j₂ + j₃ - m₁) (n := A3 + α) (by push_cast; linarith), hP6, hsign,
+    ← d1, ← d2]
+  have hΔ := Real.sq_sqrt hT
+  have hΔ0 : Real.sqrt ((A1.factorial : ℝ) * A2.factorial * A3.factorial /
+      (A1 + A2 + A3 + 1).factorial) ≠ 0 := by positivity
+  have hs : ((-1 : ℝ) ^ α) ^ 2 = 1 := by rw [← pow_mul, pow_mul']; norm_num
+  field_simp
+  rw [hΔ, show ((-1 : ℝ) ^ α) ^ 4 = 1 by rw [← pow_mul, pow_mul']; norm_num]
+  field_simp
+
 /-! ## §34.2 The triangle conditions -/
 
 open DLMF.Hypergeometric in
@@ -218,75 +381,6 @@ theorem wigner3j_eq_matrixHypergeometric3F2 {j₁ j₂ j₃ m₁ m₂ m₃ : ℚ
   have r2 : A3 + α = β + γ := by
     have : ((A3 + α : ℕ) : ℚ) = ((β + γ : ℕ) : ℚ) := by push_cast; linarith
     exact_mod_cast this
-  -- Racah's sum, reflected
-  have hz1 : ∀ s : ℕ, A1 < s → racahTerm3j j₁ j₂ j₃ m₁ m₂ s = 0 := by
-    intro s hs
-    have : (A1 : ℚ) < s := by exact_mod_cast hs
-    unfold racahTerm3j
-    rw [ratInvFactorial_of_neg (x := j₁ + j₂ - j₃ - s) (by linarith)]
-    ring
-  have hz2 : ∀ s : ℕ, α < s → racahTerm3j j₁ j₂ j₃ m₁ m₂ s = 0 := by
-    intro s hs
-    have : (α : ℚ) < s := by exact_mod_cast hs
-    unfold racahTerm3j
-    rw [ratInvFactorial_of_neg (x := j₁ - m₁ - s) (by linarith)]
-    ring
-  have hsum : ∑ s ∈ range (A1 + 1), racahTerm3j j₁ j₂ j₃ m₁ m₂ s =
-      ∑ s ∈ range (α + 1), racahTerm3j j₁ j₂ j₃ m₁ m₂ s := by
-    rw [Finset.sum_subset (s₂ := range (A1 + α + 1)) (range_subset_range.2 (by omega))
-        (fun s _ hs => hz1 s (by simp only [mem_range, not_lt] at hs; omega)),
-      Finset.sum_subset (s₁ := range (α + 1)) (s₂ := range (A1 + α + 1))
-        (range_subset_range.2 (by omega))
-        (fun s _ hs => hz2 s (by simp only [mem_range, not_lt] at hs; omega))]
-  have hS : ((∑ s ∈ range (α + 1), racahTerm3j j₁ j₂ j₃ m₁ m₂ s : ℝ) : ℂ) =
-      (-1) ^ α / (α.factorial * A2.factorial * γ.factorial * A1.factorial * β.factorial) *
-        generalizedClearedFiniteHG α {-(α : ℂ), -(γ : ℂ), -(A2 : ℂ)}
-          {(β : ℂ) - α + 1, (A1 : ℂ) - α + 1} := by
-    rw [← sum_reflected_racahTerm3j_eq_cleared, ← Finset.sum_range_reflect, Complex.ofReal_sum]
-    refine sum_congr rfl fun k hk => ?_
-    have hk' : k ≤ α := Nat.lt_succ_iff.mp (mem_range.mp hk)
-    rw [show α + 1 - 1 - k = α - k by omega]
-    unfold racahTerm3j
-    have hs : ((α - k : ℕ) : ℚ) = α - k := by rw [Nat.cast_sub hk']
-    rw [hs, show j₁ + j₂ - j₃ - ((α : ℚ) - k) = (((A1 : ℤ) - α : ℤ) : ℚ) + k by
-        push_cast; linarith,
-      show j₁ - m₁ - ((α : ℚ) - k) = (k : ℚ) by linarith,
-      show j₂ + m₂ - ((α : ℚ) - k) = (((β : ℤ) - α : ℤ) : ℚ) + k by push_cast; linarith,
-      show j₃ - j₂ + m₁ + ((α : ℚ) - k) = (A2 : ℚ) - k by linarith,
-      show j₃ - j₁ - m₂ + ((α : ℚ) - k) = (γ : ℚ) - k by linarith]
-    push_cast
-    ring
-  -- two Sheppard steps
-  have hB : generalizedClearedFiniteHG α {-(α : ℂ), -(γ : ℂ), -(A2 : ℂ)}
-      {(β : ℂ) - α + 1, (A1 : ℂ) - α + 1} =
-      generalizedClearedFiniteHG α {-(α : ℂ), -((A1 : ℂ) + A2 + A3 + 1), -(γ : ℂ)}
-        {-((A1 : ℂ) + γ), -((A3 : ℂ) + α)} := by
-    rw [generalizedClearedFiniteHG_sheppard α (-(γ : ℂ)) _ (-((A1 : ℂ) + γ)) (-((A3 : ℂ) + α))]
-    conv_rhs => rw [Multiset.pair_comm (-(γ : ℂ)), Multiset.pair_comm (-((A1 : ℂ) + γ)),
-      generalizedClearedFiniteHG_sheppard α (-(γ : ℂ)) (-((A1 : ℂ) + γ) - -((A1 : ℂ) + A2 + A3 + 1))
-        (1 + -(γ : ℂ) - -((A3 : ℂ) + α) - α) (-((A1 : ℂ) + γ))]
-    rw [← mul_assoc, ← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow, one_mul]
-    have r2' : (A3 : ℂ) + α = β + γ := by exact_mod_cast r2
-    rw [show (1 + -(γ : ℂ) - -((A3 : ℂ) + α) - α) - (-((A1 : ℂ) + γ) -
-        -((A1 : ℂ) + A2 + A3 + 1)) = -(A2 : ℂ) by ring,
-      show 1 + -(γ : ℂ) - -((A1 : ℂ) + γ) - α = (A1 : ℂ) - α + 1 by ring,
-      show 1 + -(γ : ℂ) - -((A3 : ℂ) + α) - α = (β : ℂ) - α + 1 by linear_combination r2']
-  -- the Wigner series
-  have hW : generalizedClearedFiniteHG α {-(α : ℂ), -((A1 : ℂ) + A2 + A3 + 1), -(γ : ℂ)}
-        {-((A1 : ℂ) + γ), -((A3 : ℂ) + α)} =
-      pochhammer (-((A1 + γ : ℕ) : ℂ)) α * pochhammer (-((A3 + α : ℕ) : ℂ)) α *
-        generalizedHypergeometricTruncated α {-(α : ℂ), -((A1 : ℂ) + A2 + A3 + 1), -(γ : ℂ)}
-          {-((A1 : ℂ) + γ), -((A3 : ℂ) + α)} 1 := by
-    have n1 := pochhammer_neg_natCast_ne_zero (N := A1 + γ) (k := α) (by omega)
-    have n2 := pochhammer_neg_natCast_ne_zero (N := A3 + α) (k := α) (by omega)
-    push_cast at n1 n2 ⊢
-    rw [generalizedClearedFiniteHG_eq_mul]
-    · simp only [pochhammerProduct, Multiset.insert_eq_cons, Multiset.map_cons,
-          Multiset.map_singleton,
-        Multiset.prod_cons, Multiset.prod_singleton]
-    · simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton]
-      rintro y (rfl | rfl)
-      exacts [n1, n2]
   have hfloorA : ⌊j₁ + j₂ - j₃⌋.toNat = A1 := by rw [hA1, Int.floor_natCast, Int.toNat_natCast]
   have hfloor1 : ⌊j₁ - m₁⌋.toNat = α := by rw [hα, Int.floor_natCast, Int.toNat_natCast]
   have hfloor3 : ⌊j₃ + m₃⌋.toNat = γ := by rw [hγ, Int.floor_natCast, Int.toNat_natCast]
@@ -300,78 +394,15 @@ theorem wigner3j_eq_matrixHypergeometric3F2 {j₁ j₂ j₃ m₁ m₂ m₃ : ℚ
     rw [show (-j₁ - j₂ - m₃ : ℚ) = -((A1 : ℚ) + γ) by linarith]; push_cast; ring
   have c5 : ((-j₂ - j₃ + m₁ : ℚ) : ℂ) = -((A3 : ℂ) + α) := by
     rw [show (-j₂ - j₃ + m₁ : ℚ) = -((A3 : ℚ) + α) by linarith]; push_cast; ring
-  have hD : generalizedHypergeometricTruncated (min α γ)
-      {-((A1 : ℂ) + A2 + A3 + 1), -(α : ℂ), -(γ : ℂ)}
-      {-((A1 : ℂ) + γ), -((A3 : ℂ) + α)} 1 =
-      generalizedHypergeometricTruncated α {-(α : ℂ), -((A1 : ℂ) + A2 + A3 + 1), -(γ : ℂ)}
-        {-((A1 : ℂ) + γ), -((A3 : ℂ) + α)} 1 := by
-    rw [show ({-((A1 : ℂ) + A2 + A3 + 1), -(α : ℂ), -(γ : ℂ)} : Multiset ℂ) =
-      {-(α : ℂ), -((A1 : ℂ) + A2 + A3 + 1), -(γ : ℂ)} by
-        simp only [Multiset.insert_eq_cons]; exact Multiset.cons_swap _ _ _]
-    rcases le_total α γ with hle | hle
-    · rw [min_eq_left hle]
-    · rw [min_eq_right hle,
-          generalizedHypergeometricTruncated_eq_of_neg_natCast_mem _ _ (N := γ) (by simp) hle]
-  rw [hfloor1, hfloor3, c1, c2, c3, c4, c5, hD]
+  rw [hfloor1, hfloor3, c1, c2, c3, c4, c5, generalizedHypergeometricTruncated_wigner_min]
   unfold wigner3j
   simp only [h, ↓reduceIte]
-  rw [hfloorA, hsum, Complex.ofReal_mul, hS, hB, hW, pochhammer_neg_coe_nat, pochhammer_neg_coe_nat]
-  -- the real prefactors
-  have hsign : signPow (j₁ - j₂ - m₃) = signPow (j₂ - m₁ + m₃) * (-1) ^ α := by
-    rw [signPow_of_eq (n := (α' : ℤ) - β') (by push_cast; linarith),
-      signPow_of_eq (n := (β' : ℤ) - α' + α) (by push_cast; linarith),
-      show (α' : ℤ) - β' = ((β' : ℤ) - α' + α) + α + 2 * ((α' : ℤ) - β' - α) by ring,
-      zpow_add₀ (by norm_num), zpow_add₀ (by norm_num), zpow_mul]
-    norm_num
-  have d1 : ((A1 + γ).descFactorial α : ℝ) * β'.factorial = (A1 + γ).factorial := by
-    have := Nat.factorial_mul_descFactorial (n := A1 + γ) (k := α) (by omega)
-    rw [show A1 + γ - α = β' by omega] at this
-    exact_mod_cast (by linarith : (A1 + γ).descFactorial α * β'.factorial = (A1 + γ).factorial)
-  have d2 : ((A3 + α).descFactorial α : ℝ) * A3.factorial = (A3 + α).factorial := by
-    have := Nat.factorial_mul_descFactorial (n := A3 + α) (k := α) (by omega)
-    rw [show A3 + α - α = A3 by omega] at this
-    exact_mod_cast (by linarith : (A3 + α).descFactorial α * A3.factorial = (A3 + α).factorial)
-  have hT : 0 ≤ (A1.factorial : ℝ) * A2.factorial * A3.factorial / (A1 + A2 + A3 + 1).factorial :=
-    by positivity
-  have hQ : 0 ≤ (α'.factorial : ℝ) * γ'.factorial / (α.factorial * β.factorial * β'.factorial *
-      γ.factorial) := by positivity
-  have hP6 : Real.sqrt (α'.factorial * α.factorial * β.factorial * β'.factorial * γ.factorial *
-      γ'.factorial) = α.factorial * β.factorial * β'.factorial * γ.factorial *
-        Real.sqrt ((α'.factorial : ℝ) * γ'.factorial / (α.factorial * β.factorial *
-          β'.factorial * γ.factorial)) := by
-    rw [show (α'.factorial : ℝ) * α.factorial * β.factorial * β'.factorial * γ.factorial *
-      γ'.factorial = ((α.factorial : ℝ) * β.factorial * β'.factorial * γ.factorial) ^ 2 *
-        ((α'.factorial : ℝ) * γ'.factorial / (α.factorial * β.factorial * β'.factorial *
-          γ.factorial)) by field_simp,
-      Real.sqrt_mul (by positivity), Real.sqrt_sq (by positivity)]
-  have key : signPow (j₁ - j₂ - m₃) * triangleDelta j₁ j₂ j₃ *
-      Real.sqrt (ratFactorial (j₁ + m₁) * ratFactorial (j₁ - m₁) * ratFactorial (j₂ + m₂) *
-          ratFactorial (j₂ - m₂) *
-        ratFactorial (j₃ + m₃) * ratFactorial (j₃ - m₃)) *
-      ((-1) ^ α / (α.factorial * A2.factorial * γ.factorial * A1.factorial * β.factorial) *
-        ((-1) ^ α * (A1 + γ).descFactorial α * ((-1) ^ α * (A3 + α).descFactorial α))) =
-      signPow (j₂ - m₁ + m₃) * ratFactorial (j₁ + j₂ + m₃) * ratFactorial (j₂ + j₃ - m₁) /
-          (triangleDelta j₁ j₂ j₃ * ratFactorial (j₁ + j₂ + j₃ + 1)) *
-          Real.sqrt (ratFactorial (j₁ + m₁) * ratFactorial (j₃ - m₃) /
-            (ratFactorial (j₁ - m₁) * ratFactorial (j₂ + m₂) * ratFactorial (j₂ - m₂) *
-                ratFactorial (j₃ + m₃))) := by
-    unfold triangleDelta
-    rw [ratFactorial_of_eq hα', ratFactorial_of_eq hα, ratFactorial_of_eq hβ,
-        ratFactorial_of_eq hβ', ratFactorial_of_eq hγ,
-      ratFactorial_of_eq hγ', ratFactorial_of_eq hA1, ratFactorial_of_eq hA2,
-          ratFactorial_of_eq hA3,
-      ratFactorial_of_eq (x := j₁ + j₂ + j₃ + 1) (n := A1 + A2 + A3 + 1) (by push_cast; linarith),
-      ratFactorial_of_eq (x := j₁ + j₂ + m₃) (n := A1 + γ) (by push_cast; linarith),
-      ratFactorial_of_eq (x := j₂ + j₃ - m₁) (n := A3 + α) (by push_cast; linarith), hP6, hsign,
-      ← d1, ← d2]
-    have hΔ := Real.sq_sqrt hT
-    have hΔ0 : Real.sqrt ((A1.factorial : ℝ) * A2.factorial * A3.factorial /
-        (A1 + A2 + A3 + 1).factorial) ≠ 0 := by positivity
-    have hs : ((-1 : ℝ) ^ α) ^ 2 = 1 := by rw [← pow_mul, pow_mul']; norm_num
-    field_simp
-    rw [hΔ, show ((-1 : ℝ) ^ α) ^ 4 = 1 by rw [← pow_mul, pow_mul']; norm_num]
-    field_simp
-  rw [← key]
+  rw [hfloorA, sum_range_racahTerm3j_triangle_eq_projection hA1 hα, Complex.ofReal_mul,
+    ofReal_sum_racahTerm3j_eq_cleared hA1 hA2 hα hβ hγ hm,
+    generalizedClearedFiniteHG_racah_eq_wigner r2,
+    generalizedClearedFiniteHG_wigner_eq_truncated (by omega), pochhammer_neg_coe_nat,
+    pochhammer_neg_coe_nat,
+    ← racah_prefactor_eq_wigner_prefactor hA1 hA2 hA3 hα hα' hβ' hβ hγ' hγ hm r1]
   push_cast
   ring
 

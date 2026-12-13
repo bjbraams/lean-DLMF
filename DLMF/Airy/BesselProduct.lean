@@ -175,7 +175,6 @@ private theorem measurable_ellipse (R : ℝ) : MeasurableSet (ellipse R) :=
 /-- Containment of the ellipse in the centered square. -/
 private theorem ellipse_subset_square {R : ℝ} (hR : 0 < R) : ellipse R ⊆ square R := by
   rintro ⟨u, v⟩ hp
-  change ellQuad (u, v) < R ^ 2 at hp
   have h₁ : 3 * u ^ 2 ≤ ellQuad (u, v) := by rw [ellQuad_alt]; nlinarith [sq_nonneg (u - 2 * v)]
   have h₂ : 3 * v ^ 2 ≤ ellQuad (u, v) := by rw [ellQuad_alt]; nlinarith [sq_nonneg (v - 2 * u)]
   have h (t : ℝ) (ht : 3 * t ^ 2 < R ^ 2) : t ∈ Icc (-R) R := by
@@ -409,7 +408,6 @@ private theorem norm_integral_dominantTail_le {x R : ℝ} (hx : 0 ≤ x) (hR : 0
 /-- The absolute coordinates are almost everywhere distinct. -/
 private theorem ae_abs_fst_ne_abs_snd :
     ∀ᵐ p : ℝ × ℝ ∂(volume : Measure (ℝ × ℝ)), |p.1| ≠ |p.2| := by
-  change ∀ᵐ p : ℝ × ℝ ∂((volume : Measure ℝ).prod volume), |p.1| ≠ |p.2|
   have hm : MeasurableSet {p : ℝ × ℝ | |p.1| ≠ |p.2|} :=
     (isOpen_ne_fun continuous_fst.abs continuous_snd.abs).measurableSet
   apply (Measure.ae_prod_iff_ae_ae hm).mpr
@@ -445,7 +443,6 @@ private theorem integral_tailOutside_eq_two (x R : ℝ) :
     simpa only [hSwap, E] using hPush.setIntegral_preimage_emb hEmb k D
   have hES : E ⊆ square R := by
     intro p hp
-    change p.swap ∈ D at hp
     exact ⟨hp.1.1.2, hp.1.1.1⟩
   have hiD : IntegrableOn k D :=
     (integrableOn_oscProduct_square x R).mono_set (inter_subset_left.trans sdiff_subset)
@@ -469,7 +466,6 @@ private theorem integral_tailOutside_eq_two (x R : ℝ) :
     · have hd : p ∉ D := fun he => h he.1
       have he : p ∉ E := fun he => h (ht.mp he.1)
       simp only [indicator_of_notMem h, indicator_of_notMem hd, indicator_of_notMem he, add_zero]
-  change (∫ p in T, k p) = 2 * ∫ p in D, k p
   rw [← integral_indicator hT, integral_congr_ae H,
     integral_add ((integrable_indicator_iff hD).mpr hiD) ((integrable_indicator_iff hE).mpr hiE),
     integral_indicator hD, integral_indicator hE, heu, two_mul]

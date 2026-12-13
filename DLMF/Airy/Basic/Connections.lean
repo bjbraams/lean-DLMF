@@ -43,8 +43,6 @@ theorem isAirySolution_rotated {ω : ℂ} (hω : ω ^ 3 = 1) :
   intro z
   have h1 := (hasDerivAt_airyAi (ω * z)).comp z ((hasDerivAt_id z).const_mul ω)
   have h2 := ((hasDerivAt_airyAiDeriv (ω * z)).comp z ((hasDerivAt_id z).const_mul ω)).const_mul ω
-  change HasDerivAt (fun z => airyAi (ω * z)) _ z at h1
-  change HasDerivAt (fun z => ω * airyAiDeriv (ω * z)) _ z at h2
   constructor
   · exact h1.congr_deriv (by ring)
   · exact h2.congr_deriv (by linear_combination z * airyAi (ω * z) * hω)
@@ -111,7 +109,6 @@ theorem wronskian_airyAi_rotated (z : ℂ) {ε : ℝ} (hε : ε = 1 ∨ ε = -1)
       rw [exp_two_pi_I_div_three, exp_neg_pi_I_div_six]
       push_cast
       linear_combination sqrt_three_sq / 2
-  change airyAi z * ω * airyAiDeriv (z * ω) - airyAiDeriv z * airyAi (z * ω) = _
   calc
     _ = (ω - 1) * (airyAi 0 * airyAiDeriv 0) := by
       rw [mul_comm z ω]

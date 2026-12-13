@@ -217,7 +217,6 @@ private lemma tendsto_rcNeg_primitive_atTop {x y : ℝ} (hx : 0 ≤ x) (hy : y <
   have hs1 : 0 < Real.sqrt (t + x) - a := by
     have hsq := Real.sq_sqrt (show 0 ≤ t + x by linarith)
     have haq := Real.sq_sqrt (show 0 ≤ x - y by linarith)
-    change 0 < Real.sqrt (t + x) - Real.sqrt (x - y)
     exact sub_pos.mpr (Real.sqrt_lt_sqrt (by linarith) (by linarith))
   have he : t + y = (Real.sqrt (t + x) - a) * (Real.sqrt (t + x) + a) := by
     have hsq := Real.sq_sqrt (show 0 ≤ t + x by linarith)

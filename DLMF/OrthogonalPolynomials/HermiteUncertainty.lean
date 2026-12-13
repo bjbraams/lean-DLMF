@@ -255,7 +255,6 @@ theorem integral_generalizedHermitePolynomial_odd {α : ℝ} {m n : ℕ} (hm : m
     ring
   have h := integral_neg_eq_self g (volume : Measure ℝ)
   simp only [hodd, integral_neg] at h
-  change ∫ x, g x = 0
   linarith
 
 /-- The orthogonality relation of the generalized Hermite polynomials for the weight

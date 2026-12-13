@@ -395,7 +395,6 @@ theorem riemannZeta_eq_integral_exp_add_one {s : ℂ} (hs : 0 < s.re) (hs1 : s �
       := by
     have := differentiableOn_mellin_of_norm_le_exp_neg hφc (fun x _ => norm_one_div_exp_add_one_le)
     refine (this.mono (fun z (hz : z ∈ U) => hz.1)).congr fun z _ => ?_
-    show ∫ x in Ioi (0 : ℝ), _ = ∫ x in Ioi (0 : ℝ), _
     congr 1; funext x; rw [div_eq_mul_one_div]
   have hz0 : (2 + I : ℂ) ∈ U := ⟨by show (0 : ℝ) < (2 + I : ℂ).re; simp,
     by rintro ⟨h, -⟩; simp at h⟩
@@ -505,7 +504,6 @@ theorem riemannZeta_eq_integral_exp_add_one_sq {s : ℂ} (hs : 0 < s.re) (hs1 : 
     have hcomp := hM.comp (differentiableOn_id.add_const (1 : ℂ))
       (fun z (hz : z ∈ U) => show 0 < (z + 1).re by have : 0 < z.re := hz.1; simp; linarith)
     refine hcomp.congr fun z _ => ?_
-    show ∫ x in Ioi (0 : ℝ), _ = ∫ x in Ioi (0 : ℝ), _
     exact setIntegral_congr_fun measurableSet_Ioi fun x hx => hform z x hx
   have hz0 : (2 + I : ℂ) ∈ U := ⟨by show (0 : ℝ) < (2 + I : ℂ).re; simp,
     by rintro ⟨h, -⟩; simp at h⟩
@@ -803,7 +801,6 @@ theorem riemannZeta_eq_half_add_integral {s : ℂ} (hs : -1 < s.re) (hs1 : s ≠
         hM.comp (differentiableOn_id.add_const 1) (fun z hz => by
           have h := hz.1
           simp only [Set.mem_ofPred_eq] at h
-          show 0 < (z + 1).re
           simp; linarith)
       refine h1.congr fun z _ => setIntegral_congr_fun measurableSet_Ioi fun x hx => hIph z x hx
     refine DifferentiableOn.add (DifferentiableOn.add (differentiableOn_const _) ?_) ?_

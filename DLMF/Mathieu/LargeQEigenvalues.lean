@@ -159,7 +159,6 @@ private theorem exactWave_deriv_sq_antitoneOn (sine : Bool) (m : ℕ) {h R : ℝ
     (((basic_data odd (parameter sine m h)).2.2.2 y).pow 2).congr_deriv (by
       simp only [U, exactWave, parameter, odd]
       ring1)
-  show AntitoneOn (fun y => deriv U y ^ 2) (Icc R (length h))
   refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc R (length h))
     (f' := fun y => 2 * (potential (inverseRadius h) y - energy sine m h) *
       (U y * deriv U y)) (fun y _ => (hUd y).continuousAt.continuousWithinAt)

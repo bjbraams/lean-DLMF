@@ -928,7 +928,6 @@ theorem hermite_even_mehler_heine (z : ℂ) :
     rw [div_pow, mul_pow, hs]; ring
   rw [hermitePolynomialH_even_eq_laguerrePolynomialL, harg]
   have hnPow : Real.rpow (n : ℝ) (1 / 2) = Real.sqrt n := by
-    change (n : ℝ) ^ (1 / 2 : ℝ) = Real.sqrt n
     exact (Real.sqrt_eq_rpow _).symm
   rw [hnPow]
   have hsgn : (-1 : ℂ) ^ n * (-1) ^ n = 1 := by rw [← mul_pow]; norm_num

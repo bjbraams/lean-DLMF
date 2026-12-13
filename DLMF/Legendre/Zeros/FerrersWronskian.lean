@@ -378,7 +378,6 @@ theorem ferrersP_zero_count {ν μ : ℝ} (hν : -1/2 ≤ ν) (hνn : ∀ n : �
   have hE := FerrersZeros.extra_iff hνn hμn hμ
   by_cases hx : ferrersPExtraZero ν μ = true
   · simp only [hx, ↓reduceIte]
-    change n = N + 1
     have he := hE.mp hx
     rw [← hN] at he
     rw [Int.even_iff] at he
@@ -386,7 +385,6 @@ theorem ferrersP_zero_count {ν μ : ℝ} (hν : -1/2 ≤ ν) (hνn : ∀ n : �
     omega
   · simp only [Bool.not_eq_true] at hx
     simp only [hx, Bool.false_eq_true, ↓reduceIte]
-    change n = N + 0
     have he : ¬ Even ((N : ℤ) + ⌊μ⌋ + ⌊ν⌋) := by
       rw [hN]; exact fun h => by have := hE.mpr h; rw [hx] at this; exact Bool.false_ne_true this
     rw [Int.even_iff] at he

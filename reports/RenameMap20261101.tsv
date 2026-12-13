@@ -16512,3 +16512,27 @@ theorem	DLMF.Elliptic.ellipsePerimeter_eq	DLMF.EllipticIntegrals.ellipsePerimete
 theorem	DLMF.Elliptic.ellipsePerimeter_eq_ordinaryHypergeometric	DLMF.EllipticIntegrals.ellipsePerimeter_eq_ordinaryHypergeometric	Restated for the canonical ellipsePerimeter; same hypotheses
 theorem	DLMF.EllipticIntegrals.ellipsePerimeter_eq_four_mul_quarter (DLMF.EllipticIntegrals.SymmetricInequalities)	DLMF.EllipticIntegrals.ellipsePerimeter_eq_four_mul_quarter (DLMF.EllipticIntegrals.Inequalities)	Moved beside the definition; name unchanged
 deleted	DLMF.JacobiElliptic.Real.incompleteEllipticFOfParameter_sq_eq_legendreF	DLMF.EllipticIntegrals.Real.incompleteEllipticFOfParameter_sq_eq_legendreF	Duplicate of the foundational bridge in DLMF.Elliptic.Basic.LegendreBridges
+theorem	DLMF.SphericalHarmonics.ZonalDimension.kernel_hasSum	DLMF.SphericalHarmonics.ZonalDimension.hasSum_mul_ultrasphericalPolynomial_mul_pow	spelled-out conclusion-first name
+theorem	DLMF.SphericalHarmonics.ZonalDimension.kernel_eq	DLMF.SphericalHarmonics.ZonalDimension.one_sub_sq_div_rpow_eq_mul_ballPoissonKernel	spelled-out name; replaces the deleted 3-D duplicate of the same name
+theorem	DLMF.SphericalHarmonics.ZonalDimension.coeff_eq_ite	DLMF.SphericalHarmonics.ZonalDimension.eq_ite_of_forall_hasSum_pow_mul	spelled-out conclusion-first name; replaces the deleted private 3-D duplicate
+theorem	DLMF.SphericalHarmonics.ZonalDimension.reproduce	DLMF.SphericalHarmonics.ZonalDimension.mul_integral_ultrasphericalPolynomial_mul_eval	spelled-out name
+theorem	DLMF.SphericalHarmonics.ZonalDimension.gegenbauer_induction	DLMF.SphericalHarmonics.ZonalDimension.induction_on_gegenbauerPoly	Mathlib-style induction name; replaces the deleted 3-D duplicate induction_on_legendrePolynomial
+theorem	DLMF.SphericalHarmonics.ZonalDimension.exists_poly_near	DLMF.SphericalHarmonics.ZonalDimension.exists_polynomial_norm_sub_le	spelled-out name; moved to DLMF.SphericalHarmonics.ZonalBasics; merged with private 3-D duplicate
+theorem	DLMF.SphericalHarmonics.ZonalDimension.eq_zero_of_norm_le_mul	DLMF.SphericalHarmonics.ZonalDimension.eq_zero_of_forall_norm_le_mul	spelled-out name; moved to DLMF.SphericalHarmonics.ZonalBasics; merged with private 3-D duplicate
+theorem	DLMF.SphericalHarmonics.ZonalDimension.addition_inputs	DLMF.SphericalHarmonics.ZonalDimension.integral_re_ultrasphericalPolynomial_mul_eval_and_mul_self	spelled-out name
+module-move	DLMF.SphericalHarmonics.ZonalDimension.toLp_mem_sphere	DLMF.SphericalHarmonics.ZonalDimension.toLp_mem_sphere	moved from HarmonicDecomposition.Addition to ZonalBasics (name unchanged)
+module-move	DLMF.SphericalHarmonics.eq_zero_of_forall_hasSum_pow_mul_eq_zero	DLMF.SphericalHarmonics.eq_zero_of_forall_hasSum_pow_mul_eq_zero	moved from ZonalTools to ZonalBasics (name unchanged)
+module-move	DLMF.SphericalHarmonics.ballPoissonIntegral_eq_of_harmonicOnNhd	DLMF.SphericalHarmonics.ballPoissonIntegral_eq_of_harmonicOnNhd	moved from ZonalTools to ZonalBasics (name unchanged)
+module-move	DLMF.SphericalHarmonics.sum_mul_eq_inner	DLMF.SphericalHarmonics.sum_mul_eq_inner	moved from ZonalTools to ZonalBasics (name unchanged)
+module-move	DLMF.SphericalHarmonics.integrable_zonal	DLMF.SphericalHarmonics.integrable_zonal	moved from ZonalTools to ZonalBasics (name unchanged)
+module-move	DLMF.SphericalHarmonics.eq_zero_of_integral_toSphere_eq_zero	DLMF.SphericalHarmonics.eq_zero_of_integral_toSphere_eq_zero	moved from ZonalTools to ZonalBasics (name unchanged)
+deleted	DLMF.SphericalHarmonics.two_mul_add_one_mul_legendrePolynomialP	DLMF.SphericalHarmonics.ZonalDimension.ultraspherical_kernel_coeff	3-D duplicate (case lam = 1/2)
+deleted	DLMF.SphericalHarmonics.one_sub_sq_div_rpow_eq_mul_ballPoissonKernel	DLMF.SphericalHarmonics.ZonalDimension.one_sub_sq_div_rpow_eq_mul_ballPoissonKernel	3-D duplicate (case n = 3)
+deleted	DLMF.SphericalHarmonics.induction_on_legendrePolynomial	DLMF.SphericalHarmonics.ZonalDimension.induction_on_gegenbauerPoly	3-D duplicate; no longer used
+deleted	DLMF.SphericalHarmonics.toLp_mem_sphere_of_sum_sq_eq_one	DLMF.SphericalHarmonics.ZonalDimension.toLp_mem_sphere	3-D duplicate (case n = 3)
+deleted	DLMF.SphericalHarmonics.ballPoissonIntegral_reproduces	DLMF.SphericalHarmonics.ballPoissonIntegral_eq_of_harmonicOnNhd	identical duplicate in Theorems.lean
+deleted	DLMF.SphericalHarmonics.eq_ite_of_forall_hasSum_pow_mul (private, ZonalTools)	DLMF.SphericalHarmonics.ZonalDimension.eq_ite_of_forall_hasSum_pow_mul	private 3-D duplicate
+deleted	DLMF.SphericalHarmonics.exists_polynomial_norm_sub_le (private, ZonalTools)	DLMF.SphericalHarmonics.ZonalDimension.exists_polynomial_norm_sub_le	private duplicate
+deleted	DLMF.SphericalHarmonics.eq_zero_of_forall_norm_le_mul (private, ZonalTools)	DLMF.SphericalHarmonics.ZonalDimension.eq_zero_of_forall_norm_le_mul	private duplicate
+module	(new)	DLMF.SphericalHarmonics.ZonalBasics	shared analytic helpers below both zonal developments
+theorem	DLMF.WaveEquation.Real.isOpen_conductingDiscExterior	DLMF.WaveEquation.Real.isOpen_discExterior	private helper restated for the new private set discExterior

@@ -370,7 +370,6 @@ theorem laplace_regularized0F1_formula_lower_complex {c w : ℂ}
       (fun t => c * K (c + 1) b t + (-w ^ 2 / 4) * K (c + 1 + 1) (b + 2) t) := by
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht using hp t ht
   refine ⟨hi.congr hae.symm, ?_⟩
-  change (∫ t : ℝ in Ioi 0, K c b t) = _
   rw [integral_congr_ae hae, integral_add (hi1.const_mul c) (hi2.const_mul _),
     integral_const_mul, integral_const_mul, show (∫ t : ℝ in Ioi 0, K (c + 1) b t) = _ from he1,
     show (∫ t : ℝ in Ioi 0, K (c + 1 + 1) (b + 2) t) = _ from he2]

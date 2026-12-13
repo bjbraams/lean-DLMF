@@ -327,7 +327,6 @@ private theorem integral_betaGammaContour_power {p q : ℝ} (hp : 0 < p) (hq : 0
   have hΓ : Gamma ((q : ℂ) + 1) ≠ 0 := by
     rw [← ofReal_one, ← ofReal_add, Gamma_ofReal, ofReal_ne_zero]
     exact (Real.Gamma_pos_of_pos (by positivity)).ne'
-  change _ * (∫ θ in Ioo (-π) π, betaGammaContourKernel p q μ (fun s => s ^ j) θ) = _
   rw [he, ofReal_binetPathIm_moments hq j]
   field_simp [hπ, hp₀, hq₀, hΓ, I_ne_zero] at hpow ⊢
   linear_combination ((descPochhammer ℂ j).eval (q : ℂ)) * hpow
@@ -534,7 +533,6 @@ theorem norm_regularizedIncompleteBeta_sub_gamma_sum_le_contour {p q x : ℝ}
   have hπ : ‖(2 * π * I : ℂ)‖ = 2 * π := by
     simp only [norm_mul, norm_I, mul_one, norm_ofNat, norm_real, Real.norm_eq_abs,
       abs_of_pos Real.pi_pos]
-  change ‖_ - A / (2 * π * I) * (∫ θ in Ioo (-π) π, K θ) - _ + _‖ ≤ _
   rw [show _ - A / (2 * π * I) * (∫ θ in Ioo (-π) π, K θ) - _ + _ =
     -(A / (2 * π * I) * (∫ θ in Ioo (-π) π, K θ)) by ring, norm_neg, norm_mul, norm_div, hπ]
   exact mul_le_mul_of_nonneg_left (norm_integral_le_integral_norm _) (by positivity)

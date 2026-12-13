@@ -102,7 +102,6 @@ private lemma jacobiSn_mul_additionSlope {m : ℝ} (hm : m < 1) (u v : ℝ) :
   obtain ⟨hSn, hCn, hDn⟩ := jacobi_neg hm v
   rw [add_neg_cancel_right, hSn, hCn, hDn, neg_sq] at hr
   have h : s * (1 - m * q ^ 2 * t ^ 2) = q * e * f - t * E * D := by
-    change s * (1 - m * q ^ 2 * t ^ 2) = _ at hr
     linear_combination hr
   have he : e ^ 2 = 1 - t ^ 2 := by
     linear_combination Real.jacobiSnOfParameter_sq_add_jacobiCnOfParameter_sq v m
@@ -113,7 +112,6 @@ private lemma jacobiSn_mul_additionSlope {m : ℝ} (hm : m < 1) (u v : ℝ) :
   have hD : D ^ 2 = 1 - m * q ^ 2 := by
     linear_combination Real.mul_jacobiSnOfParameter_sq_add_jacobiDnOfParameter_sq hm (u + v)
   have hc := Real.one_sub_mul_jacobiSnOfParameter_sq_mul_sq_pos hm (u + v) v
-  change s * (e * f * q + t * E * D) = q ^ 2 - t ^ 2
   apply mul_right_cancel₀ hc.ne'
   calc
     _ = (q * e * f) ^ 2 - (t * E * D) ^ 2 := by
@@ -255,7 +253,6 @@ private lemma correctionEndpoint_pos_of_le {m n u v : ℝ} (hm0 : 0 ≤ m) (hm :
   have hd : 0 < d := Real.jacobiDnOfParameter_pos hm u
   have hsw : 0 < characteristicWeight m n u := characteristicWeight_pos (hn.trans_lt hm) u
   have hstq : 0 < s * t * q := mul_pos (mul_pos hs ht) hq
-  change 0 < characteristicWeight m n u / (s * t * q) - n * c * d / s
   by_cases hn0 : n ≤ 0
   · have hterm : n * c * d ≤ 0 :=
       mul_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonpos_of_nonneg hn0 hc.le) hd.le
@@ -263,8 +260,6 @@ private lemma correctionEndpoint_pos_of_le {m n u v : ℝ} (hm0 : 0 ≤ m) (hm :
   have hmd : m * c < d := by
     have h₁ := Real.jacobiSnOfParameter_sq_add_jacobiCnOfParameter_sq u m
     have h₂ := Real.mul_jacobiSnOfParameter_sq_add_jacobiDnOfParameter_sq hm u
-    change s ^ 2 + c ^ 2 = 1 at h₁
-    change m * s ^ 2 + d ^ 2 = 1 at h₂
     have hdiff : d ^ 2 - (m * c) ^ 2 = (1 - m) * (1 + m * c ^ 2) := by
       linear_combination h₂ - m * h₁
     have h : 0 < d ^ 2 - (m * c) ^ 2 := by rw [hdiff]; positivity

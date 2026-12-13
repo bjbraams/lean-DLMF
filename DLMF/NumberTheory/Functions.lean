@@ -363,7 +363,6 @@ theorem sigmaCpow_eq_prod {α : ℂ} {n : ℕ} (hn : n ≠ 0)
   have hp' : p.Prime := Nat.prime_of_mem_primeFactors hp
   have hp0 : (p : ℂ) ≠ 0 := by exact_mod_cast hp'.ne_zero
   rw [eq_div_iff (sub_ne_zero.mpr (hα p hp))]
-  change sigmaCpow α (p ^ n.factorization p) * _ = _
   rw [sigmaCpow_apply, Nat.divisors_prime_pow hp', Finset.sum_map]
   simp only [Function.Embedding.coeFn_mk]
   have hpow : ∀ i : ℕ, (((p ^ i : ℕ) : ℂ)) ^ α = ((p : ℂ) ^ α) ^ i := by

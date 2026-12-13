@@ -88,7 +88,6 @@ private theorem abs_normalizedDoubleCoeff (m n : ℕ) :
         r * |a u v| ≤ (64 * k) * coefficientBound (k - 1) :=
           mul_le_mul hr' h (abs_nonneg _) (by positivity)
         _ = 8 * (k : ℝ) ^ 2 * B := by
-          change _ = _ * coefficientBound k
           linear_combination (8 * (k : ℝ)) * coefficientBound_pred hk₁
     have hb₁ : |T₁| ≤ 8 * (k : ℝ) ^ 2 * B := by
       dsimp [T₁]

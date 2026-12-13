@@ -306,7 +306,6 @@ theorem halfPlanePoisson_decay {f : ℝ → ℝ} (hf : Integrable f)
   have hb (t : ℝ) := abs_poissonKernel_mul_le_of_tail hz hRpos hzn (half_pos hε)
     (fun t ht => hsmall t ((le_max_left _ _).trans (hR.le.trans ht))) t
   have hfa : Integrable (fun t => |f t|) := hf.norm
-  change |∫ t, P t * f t| ≤ ε
   calc |∫ t, P t * f t| ≤ ∫ t, ‖P t * f t‖ := by
         simpa only [Real.norm_eq_abs] using norm_integral_le_integral_norm (fun t => P t * f t)
     _ ≤ ∫ t, (1 / (π * R)) * |f t| + (ε / 2) * P t :=
@@ -350,7 +349,6 @@ private lemma integrable_prod_add_right_of_integrable {g : ℝ → ℝ} (hg : In
   have hpres (u : ℝ) : MeasurePreserving (fun x : ℝ => x + y * u) volume volume :=
     measurePreserving_add_right _ _
   have hsec (u : ℝ) : Integrable (fun x : ℝ => G (x,u)) volume := by
-    change Integrable (g ∘ fun x : ℝ => x + y * u) volume
     exact (hpres u).integrable_comp_of_integrable hg
   refine ⟨ae_of_all _ hsec, ?_⟩
   have hconst (u : ℝ) : (∫ x : ℝ, ‖G (x,u)‖) = ∫ t : ℝ, ‖g t‖ :=

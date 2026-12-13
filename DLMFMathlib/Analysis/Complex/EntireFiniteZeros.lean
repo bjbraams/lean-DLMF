@@ -82,7 +82,6 @@ theorem deriv_eq_zero_of_re_le_rpow {k : ℂ → ℂ} (hk : Differentiable ℂ k
       have hmaps : MapsTo k (ball 0 (2 * s)) {w | w.re ≤ M} := by
         intro w hw
         rw [mem_ball_zero_iff] at hw
-        show (k w).re ≤ M
         refine (hre w).trans ?_
         simp only [M]
         gcongr

@@ -91,7 +91,6 @@ private theorem eval_derivative_mul_nonpos {x t : ℝ} {s : Multiset ℝ}
       using (show (𝓝[≠] t).NeBot by infer_instance)
   have hle := hD.nonpos_of_antitoneOn hacc hmono
   norm_num at hle
-  change _ ≤ 0
   linarith
 
 /-- Derivative of a weighted squared polynomial. -/
@@ -153,7 +152,6 @@ private theorem weighted_square_le_of_integral_nonneg {x b : ℝ} (hxb : x ≤ b
     filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioo] with y hy
     exact mul_nonneg (hW'_nonneg y hy) (sq_nonneg _)
   simp only [Pi.mul_apply, Pi.pow_apply] at hFTC
-  change 0 ≤ ∫ y in x..b, H y at hnonneg
   linarith
 
 /-- Derivative sign estimate when all roots lie to the left. -/

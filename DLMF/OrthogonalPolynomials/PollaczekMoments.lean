@@ -247,7 +247,6 @@ theorem tilted_Gamma_integral {a b θ : ℝ} (ha : 0 < a) (hb : 0 < b) (hθ : |�
       dsimp only [w]
       rw [← Complex.exp_add, show I*θ/2+-I*θ/2 = 0 by ring, Complex.exp_zero]
     rw [he]
-    change 1+w^2 = 1+w*w
     ring
   have hsum : (1+w^2)^(-((a:ℂ)+b)) =
       (((2*Real.cos (θ/2):ℝ):ℂ)^((a:ℂ)+b))⁻¹ * w^(-((a:ℂ)+b)) := by

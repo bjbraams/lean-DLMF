@@ -160,7 +160,6 @@ private theorem exists_mathieuDiagonal_separating_radius (ν : ℂ) (C R₀ : �
     have hfac : |s ^ 2 - x ^ 2| = |s - abs x| * (s + |x|) := by
       rw [← sq_abs x, sq_sub_sq, abs_mul, abs_of_nonneg (by positivity : 0 ≤ s + |x|), mul_comm]
     rw [norm_mathieuDiagonal]
-    change C < |s ^ 2 + ν.im ^ 2 - (x ^ 2 + ν.im ^ 2)|
     rw [add_sub_add_right_eq_sub, hfac]
     exact hsC.trans_le (mul_le_mul he (le_add_of_nonneg_right (abs_nonneg _)) hs0.le
       (abs_nonneg _))

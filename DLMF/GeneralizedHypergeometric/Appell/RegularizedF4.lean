@@ -262,7 +262,6 @@ theorem regularizedAppellF4_one_sub_nat (a b c x y : ℂ) (N : ℕ) :
     exact ⟨(m, n - N), by simp [j, Nat.sub_add_cancel hn]⟩
   unfold regularizedAppellF4
   rw [← tsum_mul_left]
-  change (∑' q, f q) = _
   rw [← tsum_subtype_eq_of_support_subset hf, tsum_range f hj]
   refine tsum_congr fun ⟨m, n⟩ => ?_
   have h₁ : 1 - (N : ℂ) + ((n + N : ℕ) : ℂ) = (n : ℂ) + 1 := by push_cast; ring
@@ -421,7 +420,6 @@ private theorem hasSum_regularizedAppellF4_rows (a b c d : ℂ) {x y : ℂ}
     (hxy : (x,y) ∈ appellF4Domain) :
     HasSum (fun m : ℕ => appellF4RowWeight a b c m * x^m *
       regularizedGaussHypergeometric (a+m) (b+m) d y) (regularizedAppellF4 a b c d x y) := by
-  change HasSum _ (∑' k : ℕ × ℕ, regularizedF4Coeff a b c d k.1 k.2 * x^k.1 * y^k.2)
   refine (summable_regularizedF4Double a b c d hxy).hasSum.prod_fiberwise fun m => ?_
   refine ((hasSum_regularizedGauss_row (a+m) (b+m) d
     (norm_snd_lt_one_of_mem_appellF4Domain hxy)).mul_left

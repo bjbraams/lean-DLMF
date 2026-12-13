@@ -85,10 +85,8 @@ private theorem eventually_mathieuDiagonal_gap_gt {ν : ℂ} (hν : ∀ k : ℤ,
       (by rw [mul_comm δ]; exact mul_le_mul_of_nonneg_left hB (norm_nonneg _)) (by positivity)
   have hBp : B ≤ A * B := le_mul_of_one_le_left (norm_nonneg _) hA
   have hh := two_mul_abs_le_norm_sub_add ν n m
-  change 2 * |(n : ℝ)| ≤ A + B + ‖ν‖ at hh
   have hp : 0 < (δ⁻¹ + 1) := by positivity
   rw [norm_mathieuDiagonal_sub]
-  change M < 4 * A * B
   by_contra! H
   have hAB : A * B ≤ M / 4 := by linarith
   have hprod := mul_le_mul_of_nonneg_left hAB hp.le

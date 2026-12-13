@@ -325,6 +325,78 @@ theorem isPainleveIVOn_of_quintic {ν β r : ℂ} (hr : r ^ 2 = 2) {u : ℂ → 
       show r ^ 4 = 4 by simp [hp]; norm_num, show r ^ 3 = 2 * r by simp [hp], hr]
     ring
 
+/-- `coth² y - 1 = 1/sinh² y` for `sinh y ≠ 0`. -/
+private lemma coth_sq_sub_one {y : ℂ} (hS : Complex.sinh y ≠ 0) :
+    (Complex.cosh y / Complex.sinh y) ^ 2 - 1 = 1 / Complex.sinh y ^ 2 := by
+  field_simp
+  linear_combination Complex.cosh_sq_sub_sinh_sq y
+
+/-- `coth² y + 1 = (cosh² y + sinh² y)/sinh² y` for `sinh y ≠ 0`. -/
+private lemma coth_sq_add_one {y : ℂ} (hS : Complex.sinh y ≠ 0) :
+    (Complex.cosh y / Complex.sinh y) ^ 2 + 1 =
+      (Complex.cosh y ^ 2 + Complex.sinh y ^ 2) / Complex.sinh y ^ 2 := by
+  field_simp
+
+/-- The derivative of `z ↦ coth(u(ln z))` on the slit plane: it is
+`(1 - coth²(u(ln z))) u'(ln z)/z`. -/
+private lemma hasDerivAt_coth_comp_log {u : ℂ → ℂ} {z : ℂ}
+    (hu : DifferentiableAt ℂ u (Complex.log z)) (hsl : z ∈ Complex.slitPlane)
+    (hS0 : Complex.sinh (u (Complex.log z)) ≠ 0) :
+    HasDerivAt (fun x => Complex.cosh (u (Complex.log x)) / Complex.sinh (u (Complex.log x)))
+      ((1 - (Complex.cosh (u (Complex.log z)) / Complex.sinh (u (Complex.log z))) ^ 2) *
+        deriv u (Complex.log z) / z) z := by
+  have hz0 : z ≠ 0 := Complex.slitPlane_ne_zero hsl
+  have hu1 : HasDerivAt (fun x => u (Complex.log x)) (deriv u (Complex.log z) * z⁻¹) z :=
+    hu.hasDerivAt.comp z (Complex.hasDerivAt_log hsl)
+  have hce : ∀ y, Complex.cosh y = (Complex.exp y + Complex.exp (-y)) / 2 := fun y => by
+    rw [← Complex.two_cosh]
+    ring
+  have hse : ∀ y, Complex.sinh y = (Complex.exp y - Complex.exp (-y)) / 2 := fun y => by
+    rw [← Complex.two_sinh]
+    ring
+  have hE := hu1.cexp
+  have hE' := hu1.neg.cexp
+  have hd : (Complex.exp (u (Complex.log z)) - Complex.exp (-u (Complex.log z))) / 2 ≠ 0 := by
+    rw [← hse]
+    exact hS0
+  have hq := ((hE.add hE').div_const 2).div ((hE.sub hE').div_const 2) hd
+  convert hq using 1
+  · funext x
+    simp only [hce, hse, Pi.add_apply, Pi.sub_apply, Pi.neg_apply, Pi.div_apply]
+  · simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply]
+    rw [hce, hse]
+    generalize Complex.exp (u (Complex.log z)) = E at hd ⊢
+    generalize Complex.exp (-u (Complex.log z)) = E' at hd ⊢
+    have hd2 : E - E' ≠ 0 := fun h' => hd (by rw [h', zero_div])
+    field_simp
+    ring
+
+/-- For a solution `u` of the equation of DLMF 32.2.12, the derivative of `z ↦ u'(ln z)` is
+the right-hand side of that equation at `ζ = ln z` divided by `z`, written in terms of
+`T = coth(u(ln z))`. -/
+private lemma hasDerivAt_deriv_comp_log_of_coth {α β γ δ : ℂ} {u : ℂ → ℂ} {V : Set ℂ}
+    (h : IsODE2SolutionOn (fun ζ u _ => -α * Complex.cosh u / (2 * Complex.sinh u ^ 3) -
+      β * Complex.sinh u / (2 * Complex.cosh u ^ 3) -
+      γ * Complex.exp ζ * Complex.sinh (2 * u) / 4 -
+      δ * Complex.exp (2 * ζ) * Complex.sinh (4 * u) / 8) u V) {z : ℂ}
+    (hS0 : Complex.sinh (u (Complex.log z)) ≠ 0) (hC0 : Complex.cosh (u (Complex.log z)) ≠ 0)
+    (hz : z ∈ Complex.slitPlane ∧ Complex.log z ∈ V) {T : ℂ}
+    (hT : T = Complex.cosh (u (Complex.log z)) / Complex.sinh (u (Complex.log z))) :
+    HasDerivAt (fun x => deriv u (Complex.log x))
+      ((-α * T * (T ^ 2 - 1) / 2 - β * (T ^ 2 - 1) / (2 * T ^ 3) -
+        γ * z * T / (2 * (T ^ 2 - 1)) - δ * z ^ 2 * T * (T ^ 2 + 1) / (2 * (T ^ 2 - 1) ^ 2)) /
+          z) z := by
+  subst hT
+  have hz0 : z ≠ 0 := Complex.slitPlane_ne_zero hz.1
+  refine ((h.hasDerivAt_deriv _ hz.2).comp z (Complex.hasDerivAt_log hz.1)).congr_deriv ?_
+  rw [show Complex.exp (2 * Complex.log z) = z ^ 2 by
+    rw [two_mul, Complex.exp_add, Complex.exp_log hz0]; ring, Complex.exp_log hz0,
+    show (4 : ℂ) * u (Complex.log z) = 2 * (2 * u (Complex.log z)) by ring]
+  simp only [Complex.sinh_two_mul, Complex.cosh_two_mul]
+  rw [coth_sq_sub_one hS0, coth_sq_add_one hS0]
+  field_simp
+  ring
+
 /-- DLMF 32.2.12: if `u` solves
 `u'' = -α cosh u/(2 sinh³u) - β sinh u/(2 cosh³u) - γ e^ζ sinh(2u)/4 - δ e^{2ζ} sinh(4u)/8`
 on `V`, where `sinh u` and `cosh u` do not vanish, then `w(z) = coth²(u(ζ))` with
@@ -346,143 +418,17 @@ theorem isPainleveVOn_coth_sq {α β γ δ : ℂ} {u : ℂ → ℂ} {V : Set ℂ
       Complex.sinh (u (Complex.log z))) ^ 2)) * deriv u (Complex.log z)) / z))) (fun z hz => ?_)
       (fun z hz => ?_),
     fun z hz => Complex.slitPlane_ne_zero hz.1, fun z hz => ?_, fun z hz => ?_⟩
-  · have hsl := hz.1
-    have hz0 : z ≠ 0 := Complex.slitPlane_ne_zero hsl
+  · convert (hasDerivAt_coth_comp_log (h.differentiableAt _ hz.2) hz.1 (hs _ hz.2)).pow 2
+      using 1
+    simp only [Nat.cast_ofNat, Nat.reduceSub, pow_one]
+  · have hz0 : z ≠ 0 := Complex.slitPlane_ne_zero hz.1
     have hS0 := hs _ hz.2
-    have hC0 := hc _ hz.2
     have hT0 : (Complex.cosh (u (Complex.log z)) / Complex.sinh (u (Complex.log z))) ≠ 0 :=
-        div_ne_zero hC0 hS0
-    have hcs := Complex.cosh_sq_sub_sinh_sq (u (Complex.log z))
-    have e1 : (Complex.cosh (u (Complex.log z)) / Complex.sinh (u (Complex.log z))) ^ 2 - 1 = 1 /
-        Complex.sinh (u (Complex.log z)) ^ 2 := by
-      field_simp
-      linear_combination hcs
-    have e2 : (Complex.cosh (u (Complex.log z)) / Complex.sinh (u (Complex.log z))) ^ 2 + 1 =
-        (Complex.cosh (u (Complex.log z)) ^ 2 + Complex.sinh (u (Complex.log z)) ^ 2) /
-        Complex.sinh (u (Complex.log z)) ^ 2 := by
-      field_simp
+      div_ne_zero (hc _ hz.2) hS0
     have hT1 : (Complex.cosh (u (Complex.log z)) / Complex.sinh (u (Complex.log z))) ^ 2 - 1 ≠ 0 :=
-        by
-      rw [e1]
-      exact one_div_ne_zero (pow_ne_zero 2 hS0)
-    have hlog := Complex.hasDerivAt_log hsl
-    have hu1 : HasDerivAt (fun x => u (Complex.log x)) (deriv u (Complex.log z) * z⁻¹) z :=
-      (h.differentiableAt _ hz.2).hasDerivAt.comp z hlog
-    have hT : HasDerivAt (fun x => Complex.cosh (u (Complex.log x)) / Complex.sinh (u (Complex.log
-        x)))
-        ((1 - (Complex.cosh (u (Complex.log z)) / Complex.sinh (u (Complex.log z))) ^ 2) * deriv u
-            (Complex.log z) / z) z := by
-      have hce : ∀ y, Complex.cosh y = (Complex.exp y + Complex.exp (-y)) / 2 := fun y => by
-        rw [← Complex.two_cosh]
-        ring
-      have hse : ∀ y, Complex.sinh y = (Complex.exp y - Complex.exp (-y)) / 2 := fun y => by
-        rw [← Complex.two_sinh]
-        ring
-      have hE := hu1.cexp
-      have hE' := hu1.neg.cexp
-      have hd : (Complex.exp (u (Complex.log z)) - Complex.exp (-u (Complex.log z))) / 2 ≠ 0 := by
-        rw [← hse]
-        exact hS0
-      have hq := ((hE.add hE').div_const 2).div ((hE.sub hE').div_const 2) hd
-      convert hq using 1
-      · funext x
-        simp only [hce, hse, Pi.add_apply, Pi.sub_apply, Pi.neg_apply, Pi.div_apply]
-      · simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply]
-        rw [hce, hse]
-        generalize Complex.exp (u (Complex.log z)) = E at hd ⊢
-        generalize Complex.exp (-u (Complex.log z)) = E' at hd ⊢
-        have hd2 : E - E' ≠ 0 := fun h' => hd (by rw [h', zero_div])
-        field_simp
-        ring
-    have hp : HasDerivAt (fun x => deriv u (Complex.log x)) ((-α * (Complex.cosh (u (Complex.log
-        z)) / Complex.sinh (u (Complex.log z))) * ((Complex.cosh (u (Complex.log z)) / Complex.sinh
-        (u (Complex.log z))) ^ 2 - 1) / 2 - β * ((Complex.cosh (u (Complex.log z)) / Complex.sinh
-        (u (Complex.log z))) ^ 2 - 1) / (2 * (Complex.cosh (u (Complex.log z)) / Complex.sinh (u
-        (Complex.log z))) ^ 3) - γ * z * (Complex.cosh (u (Complex.log z)) / Complex.sinh (u
-        (Complex.log z))) / (2 * ((Complex.cosh (u (Complex.log z)) / Complex.sinh (u (Complex.log
-        z))) ^ 2 - 1)) - δ * z ^ 2 * (Complex.cosh (u (Complex.log z)) / Complex.sinh (u
-        (Complex.log z))) * ((Complex.cosh (u (Complex.log z)) / Complex.sinh (u (Complex.log z)))
-        ^ 2 + 1) / (2 * ((Complex.cosh (u (Complex.log z)) / Complex.sinh (u (Complex.log z))) ^ 2
-        - 1) ^ 2)) / z) z := by
-      refine ((h.hasDerivAt_deriv _ hz.2).comp z hlog).congr_deriv ?_
-      rw [show Complex.exp (2 * Complex.log z) = z ^ 2 by
-        rw [two_mul, Complex.exp_add, Complex.exp_log hz0]; ring, Complex.exp_log hz0,
-        show (4 : ℂ) * u (Complex.log z) = 2 * (2 * u (Complex.log z)) by ring]
-      simp only [Complex.sinh_two_mul, Complex.cosh_two_mul]
-      rw [e1, e2]
-      field_simp
-      ring
-    have hid := hasDerivAt_id z
-    have hc := (hT).pow 2
-    convert hc using 1
-    simp only [
-        Nat.cast_ofNat, Nat.reduceSub, pow_one]
-  · have hsl := hz.1
-    have hz0 : z ≠ 0 := Complex.slitPlane_ne_zero hsl
-    have hS0 := hs _ hz.2
-    have hC0 := hc _ hz.2
-    have hT0 : (Complex.cosh (u (Complex.log z)) / Complex.sinh (u (Complex.log z))) ≠ 0 :=
-        div_ne_zero hC0 hS0
-    have hcs := Complex.cosh_sq_sub_sinh_sq (u (Complex.log z))
-    have e1 : (Complex.cosh (u (Complex.log z)) / Complex.sinh (u (Complex.log z))) ^ 2 - 1 = 1 /
-        Complex.sinh (u (Complex.log z)) ^ 2 := by
-      field_simp
-      linear_combination hcs
-    have e2 : (Complex.cosh (u (Complex.log z)) / Complex.sinh (u (Complex.log z))) ^ 2 + 1 =
-        (Complex.cosh (u (Complex.log z)) ^ 2 + Complex.sinh (u (Complex.log z)) ^ 2) /
-        Complex.sinh (u (Complex.log z)) ^ 2 := by
-      field_simp
-    have hT1 : (Complex.cosh (u (Complex.log z)) / Complex.sinh (u (Complex.log z))) ^ 2 - 1 ≠ 0 :=
-        by
-      rw [e1]
-      exact one_div_ne_zero (pow_ne_zero 2 hS0)
-    have hlog := Complex.hasDerivAt_log hsl
-    have hu1 : HasDerivAt (fun x => u (Complex.log x)) (deriv u (Complex.log z) * z⁻¹) z :=
-      (h.differentiableAt _ hz.2).hasDerivAt.comp z hlog
-    have hT : HasDerivAt (fun x => Complex.cosh (u (Complex.log x)) / Complex.sinh (u (Complex.log
-        x)))
-        ((1 - (Complex.cosh (u (Complex.log z)) / Complex.sinh (u (Complex.log z))) ^ 2) * deriv u
-            (Complex.log z) / z) z := by
-      have hce : ∀ y, Complex.cosh y = (Complex.exp y + Complex.exp (-y)) / 2 := fun y => by
-        rw [← Complex.two_cosh]
-        ring
-      have hse : ∀ y, Complex.sinh y = (Complex.exp y - Complex.exp (-y)) / 2 := fun y => by
-        rw [← Complex.two_sinh]
-        ring
-      have hE := hu1.cexp
-      have hE' := hu1.neg.cexp
-      have hd : (Complex.exp (u (Complex.log z)) - Complex.exp (-u (Complex.log z))) / 2 ≠ 0 := by
-        rw [← hse]
-        exact hS0
-      have hq := ((hE.add hE').div_const 2).div ((hE.sub hE').div_const 2) hd
-      convert hq using 1
-      · funext x
-        simp only [hce, hse, Pi.add_apply, Pi.sub_apply, Pi.neg_apply, Pi.div_apply]
-      · simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply]
-        rw [hce, hse]
-        generalize Complex.exp (u (Complex.log z)) = E at hd ⊢
-        generalize Complex.exp (-u (Complex.log z)) = E' at hd ⊢
-        have hd2 : E - E' ≠ 0 := fun h' => hd (by rw [h', zero_div])
-        field_simp
-        ring
-    have hp : HasDerivAt (fun x => deriv u (Complex.log x)) ((-α * (Complex.cosh (u (Complex.log
-        z)) / Complex.sinh (u (Complex.log z))) * ((Complex.cosh (u (Complex.log z)) / Complex.sinh
-        (u (Complex.log z))) ^ 2 - 1) / 2 - β * ((Complex.cosh (u (Complex.log z)) / Complex.sinh
-        (u (Complex.log z))) ^ 2 - 1) / (2 * (Complex.cosh (u (Complex.log z)) / Complex.sinh (u
-        (Complex.log z))) ^ 3) - γ * z * (Complex.cosh (u (Complex.log z)) / Complex.sinh (u
-        (Complex.log z))) / (2 * ((Complex.cosh (u (Complex.log z)) / Complex.sinh (u (Complex.log
-        z))) ^ 2 - 1)) - δ * z ^ 2 * (Complex.cosh (u (Complex.log z)) / Complex.sinh (u
-        (Complex.log z))) * ((Complex.cosh (u (Complex.log z)) / Complex.sinh (u (Complex.log z)))
-        ^ 2 + 1) / (2 * ((Complex.cosh (u (Complex.log z)) / Complex.sinh (u (Complex.log z))) ^ 2
-        - 1) ^ 2)) / z) z := by
-      refine ((h.hasDerivAt_deriv _ hz.2).comp z hlog).congr_deriv ?_
-      rw [show Complex.exp (2 * Complex.log z) = z ^ 2 by
-        rw [two_mul, Complex.exp_add, Complex.exp_log hz0]; ring, Complex.exp_log hz0,
-        show (4 : ℂ) * u (Complex.log z) = 2 * (2 * u (Complex.log z)) by ring]
-      simp only [Complex.sinh_two_mul, Complex.cosh_two_mul]
-      rw [e1, e2]
-      field_simp
-      ring
+      by rw [coth_sq_sub_one hS0]; exact one_div_ne_zero (pow_ne_zero 2 hS0)
+    have hT := hasDerivAt_coth_comp_log (h.differentiableAt _ hz.2) hz.1 hS0
+    have hp := hasDerivAt_deriv_comp_log_of_coth h hS0 (hc _ hz.2) hz rfl
     have hid := hasDerivAt_id z
     have hc := ((hT).const_mul 2).mul ((((((hT).pow 2).const_sub 1).mul (hp)).div (hid) hz0))
     convert hc using 1

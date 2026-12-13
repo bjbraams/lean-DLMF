@@ -153,7 +153,6 @@ private lemma wilsonBasis_sum_step (a x : ℂ) (n : ℕ) {forward backward scale
   dsimp only [S, L] at hsum
   simp only [mul_add, mul_sub, sum_sub_distrib, sum_add_distrib] at hsum
   intro f
-  change _ = L f
   dsimp only [L, f]
   simp only [mul_sub]
   have hdistribute (b : ℂ) (z : ℂ) :
@@ -212,7 +211,6 @@ theorem wilson_imaginary_step_equation (a b c d : ℂ) (n : ℕ)
     dsimp only [s]
     ring
   have h := hstep hc
-  change _ * f x = _ at h
   have hf (z : ℂ) : wilson a b c d n (z ^ 2) = pref * f z := by
     rw [wilson_def]
     refine congrArg (fun w : ℂ => pref * w) ?_
@@ -263,7 +261,6 @@ theorem continuousDualHahn_imaginary_step_equation (a b c : ℂ) (n : ℕ)
     field_simp [hb, hc, hb'.2, hc'.2, hfact, hj0]
     ring
   have h := hstep hc
-  change _ * f x = _ at h
   have hf (z : ℂ) : continuousDualHahn a b c n (z ^ 2) = pref * f z := by
     rw [continuousDualHahn_def]
     refine congrArg (fun w : ℂ => pref * w) ?_
@@ -427,7 +424,6 @@ theorem continuousDualHahn_normalized_recurrence (a b c x : ℂ) (n : ℕ)
     (fun m j hj => by simp [cf, pochhammer_neg_nat_eq_zero hj])
     (fun m => by simp only [cf, den, pochhammer_zero, Nat.factorial_zero, Nat.cast_one,
       mul_one, div_one]) hc
-  change _ * R (n + 1) = _ at he
   have hR (m : ℕ) (hm : m ≤ n + 2) :
       continuousDualHahn a b c m (x ^ 2) / (pochhammer (a + b) m * pochhammer (a + c) m) = R m := by
     rw [continuousDualHahn_def]

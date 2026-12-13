@@ -214,7 +214,6 @@ private lemma hasDerivAt_thetaArgumentLift (z : ℂ) :
     HasDerivAt (thetaArgumentLift z) (-z / 4) 0 := by
   have h := (hasDerivAt_const (0 : ℂ) z).div hasDerivAt_normalizedK
     (by simp [normalizedK_zero])
-  change HasDerivAt (fun m => z / normalizedK m) _ _
   exact h.congr_deriv (by simp [normalizedK_zero, div_eq_mul_inv])
 
 /-- The theta argument of the modulus representation agrees with its analytic lift. -/
@@ -557,7 +556,6 @@ private lemma eventually_jacobi_eq_lifts (z : ℂ) :
   have h20 := right_ne_zero_of_mul (e20 ▸ hθ20)
   have h30 := e30 ▸ hθ30
   have h40 := e40 ▸ hθ40
-  change jacobiThetaArgument z k = v (k ^ 2) at hv
   dsimp only [v] at e1 e2 e3 e4 hv h4
   refine ⟨?_, ?_, ?_, ?_⟩
   · simp only [jacobiSn, jacobiPQ, jacobiGlaisher, reduceCtorEq, ↓reduceIte,

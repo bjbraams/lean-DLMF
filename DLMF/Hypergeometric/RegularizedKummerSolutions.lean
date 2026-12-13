@@ -342,7 +342,6 @@ theorem eightSolutions_pfaff_inversion_ode (a b c : ℂ) (i : Fin 8) {x : ℝ} (
   have hH : AnalyticAt ℂ H x :=
     AnalyticAt.comp (f := fun w : ℂ => 1 - w) (g := G) han (analyticAt_const.sub analyticAt_id)
   have hG : gaussOperator a b c H x = 0 := by
-    change gaussOperator a b c (fun w => G (1 - w)) x = 0
     rw [gaussOperator_comp_one_sub]
     apply gaussOperator_inv_cpow_mul hs (hF _ hu)
     rw [show a - (a + b - c + 1) + 1 = c - b by ring]

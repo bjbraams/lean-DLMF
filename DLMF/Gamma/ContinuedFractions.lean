@@ -962,7 +962,6 @@ private theorem inner_binetBaseEval_monomial_binetPolynomialComplex {n j : ℕ} 
         ring
     _ = 0 := by
       rw [integral_complex_ofReal]
-      change (binetFunctional (binetPolynomial n * X ^ j) : ℂ) = 0
       exact_mod_cast hz
 
 /-- Orthogonality to weighted polynomials of lower degree. -/

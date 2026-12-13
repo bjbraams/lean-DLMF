@@ -48,6 +48,95 @@ noncomputable section
 
 namespace DLMF.Hypergeometric
 
+/-- The sixth root of unity `e^{iπ/3} = 1/2 + (√3/2) i`. -/
+private lemma exp_I_pi_div_three :
+    exp (I * Real.pi / 3) = 1 / 2 + (Real.sqrt 3 / 2 : ℝ) * I := by
+  rw [show I * (Real.pi : ℂ) / 3 = ((Real.pi / 3 : ℝ) : ℂ) * I by push_cast; ring,
+    exp_mul_I, ← ofReal_cos, ← ofReal_sin, Real.cos_pi_div_three, Real.sin_pi_div_three]
+  push_cast; ring
+
+/-- At the sixth root of unity `ω = e^{iπ/3}`, where the series converges, the quadratic
+transformation `quadratic_double_denominator` (DLMF 15.8.13) takes `₂F₁(a, b; 2b; ω)` to a
+value at `(ω/(2 - ω))² = -1/3`, by Abel's limit along the ray `rω`, `r → 1⁻`. -/
+private lemma quadratic_sixth_root {a b : ℂ} (hb : ∀ k : ℕ, 2 * b ≠ -(k : ℂ))
+    (hb' : ∀ k : ℕ, b + 1 / 2 ≠ -(k : ℂ)) (hre : 0 < (2 * b - a - b).re) :
+    ₂F₁ a b (2 * b) (exp (I * Real.pi / 3)) = (1 - exp (I * Real.pi / 3) / 2) ^ (-a) *
+      ₂F₁ (a / 2) ((a + 1) / 2) (b + 1 / 2) (-1 / 3) := by
+  set ω : ℂ := exp (I * Real.pi / 3) with hωdef
+  have hs3 : (Real.sqrt 3 : ℝ) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have hω : ω = 1 / 2 + (Real.sqrt 3 / 2 : ℝ) * I := exp_I_pi_div_three
+  have hωn : ‖ω‖ = 1 := by
+    rw [hωdef, show I * (Real.pi : ℂ) / 3 = ((Real.pi / 3 : ℝ) : ℂ) * I by push_cast; ring,
+      norm_exp_ofReal_mul_I]
+  have h2ω : 2 - ω ≠ 0 := by
+    intro h; have := congrArg re h; rw [hω] at this; simp at this; norm_num at this
+  have hsq : (ω / (2 - ω)) ^ 2 = -1 / 3 := by
+    have hs3c : ((Real.sqrt 3 : ℝ) : ℂ) ^ 2 = 3 := by exact_mod_cast hs3
+    rw [div_pow, div_eq_iff (pow_ne_zero 2 h2ω), hω]
+    push_cast
+    linear_combination ((Real.sqrt 3 : ℂ) ^ 2 / 3) * I_sq - (1 / 3) * hs3c
+  set G : ℂ → ℂ := ₂F₁ (a / 2) ((a + 1) / 2) (b + 1 / 2) with hG
+  have hslit : 1 - ω / 2 ∈ slitPlane := by
+    refine mem_slitPlane_iff.mpr (Or.inl ?_)
+    rw [hω]; simp; norm_num
+  have hL := SpecialValues.tendsto_ray (a := a) (b := b) (c := 2 * b) hωn hre
+  have hcontR : ContinuousAt (fun r : ℝ => (1 - (r : ℂ) * ω / 2) ^ (-a) *
+      G (((r : ℂ) * ω / (2 - (r : ℂ) * ω)) ^ 2)) 1 := by
+    have h1 : ContinuousAt (fun r : ℝ => (1 - (r : ℂ) * ω / 2) ^ (-a)) 1 := by
+      apply ContinuousAt.cpow (by fun_prop) continuousAt_const
+      simpa using hslit
+    have hden : (2 : ℂ) - ((1 : ℝ) : ℂ) * ω ≠ 0 := by simpa using h2ω
+    have h2 : ContinuousAt (fun r : ℝ => ((r : ℂ) * ω / (2 - (r : ℂ) * ω)) ^ 2) 1 :=
+      ((by fun_prop : ContinuousAt (fun r : ℝ => (r : ℂ) * ω) 1).div (by fun_prop) hden).pow 2
+    have hGa : ContinuousAt G ((fun r : ℝ => ((r : ℂ) * ω / (2 - (r : ℂ) * ω)) ^ 2) 1) := by
+      simp only [ofReal_one, one_mul]
+      rw [hsq]
+      exact (analyticAt_ordinaryHypergeometric (show ‖(-1 / 3 : ℂ)‖ < 1 by norm_num)).continuousAt
+    exact h1.mul (ContinuousAt.comp (f := fun r : ℝ => ((r : ℂ) * ω / (2 - (r : ℂ) * ω)) ^ 2)
+      hGa h2)
+  have hR := hcontR.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Iio (1 : ℝ)))
+  simp only [ofReal_one, one_mul, hsq] at hR
+  have heq : ∀ᶠ r : ℝ in 𝓝[<] 1, ₂F₁ a b (2 * b) ((r : ℂ) * ω) =
+      (1 - (r : ℂ) * ω / 2) ^ (-a) * G (((r : ℂ) * ω / (2 - (r : ℂ) * ω)) ^ 2) := by
+    filter_upwards [Ioo_mem_nhdsLT (show (0 : ℝ) < 1 by norm_num)] with r hr
+    have hrn : ‖(r : ℂ) * ω‖ < 1 := by
+      rw [norm_mul, hωn, mul_one, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr.1]; exact hr.2
+    rw [quadratic_double_denominator hb hb' hrn]
+  exact tendsto_nhds_unique hL (hR.congr' (by
+    filter_upwards [heq] with r hr
+    rw [hr]))
+
+/-- The power `(1 - ω/2)^(-3a)` at `ω = e^{iπ/3}`, through the explicit logarithm
+`log(1 - ω/2) = log(√3/2) - iπ/6`. -/
+private lemma one_sub_sixth_root_half_cpow (a : ℂ) :
+    (1 - exp (I * Real.pi / 3) / 2) ^ (-(3 * a)) =
+      exp ((Real.log (Real.sqrt 3 / 2) : ℂ) * (-(3 * a))) * exp (I * Real.pi * a / 2) := by
+  have hs3c : ((Real.sqrt 3 : ℝ) : ℂ) ^ 2 = 3 := by exact_mod_cast Real.sq_sqrt (by norm_num)
+  have hexpL : exp ((Real.log (Real.sqrt 3 / 2) : ℂ) + ((-(Real.pi / 6) : ℝ) : ℂ) * I) =
+      1 - exp (I * Real.pi / 3) / 2 := by
+    rw [exp_add, ← ofReal_exp, Real.exp_log (by positivity), exp_mul_I, ← ofReal_cos,
+      ← ofReal_sin, Real.cos_neg, Real.sin_neg, Real.cos_pi_div_six, Real.sin_pi_div_six,
+      exp_I_pi_div_three]
+    push_cast
+    linear_combination (1 / 4 : ℂ) * hs3c
+  rw [cpow_eq_exp_of_exp_eq hexpL (by simp; linarith [Real.pi_pos])
+    (by simp; linarith [Real.pi_pos]), ← exp_add]
+  congr 1; push_cast; ring
+
+/-- `Γ(1/3) = 2π/(√3 Γ(2/3))`, by the reflection formula. -/
+private lemma Gamma_one_third_eq :
+    Gamma (1 / 3) = 2 * Real.pi / Real.sqrt 3 / Gamma (2 / 3) := by
+  have hG23 : Gamma (2 / 3 : ℂ) ≠ 0 := Gamma_ne_zero_of_re_pos (by norm_num)
+  have hrefl : Gamma (1 / 3) * Gamma (2 / 3) = 2 * Real.pi / Real.sqrt 3 := by
+    have := Gamma_mul_Gamma_one_sub (1 / 3)
+    rw [show (1 : ℂ) - 1 / 3 = 2 / 3 by norm_num, show (Real.pi : ℂ) * (1 / 3) =
+      ((Real.pi / 3 : ℝ) : ℂ) by push_cast; ring, ← ofReal_sin, Real.sin_pi_div_three] at this
+    rw [this]
+    have h3 : ((Real.sqrt 3 : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr (by positivity)
+    push_cast
+    field_simp
+  rw [← hrefl]; field_simp
+
 /-- DLMF 15.4.33 at the sixth root of unity `e^(πi/3)`: for `2/3 + 2a` and `5/6 + a` not
 non-positive integers and `re a < 1/6` (convergence on the unit circle),
 `₂F₁(3a, 1/3 + a; 2/3 + 2a; e^(πi/3))
@@ -62,22 +151,6 @@ theorem value_sixth_root
       (Real.sqrt Real.pi : ℂ) * exp (I * Real.pi * a / 2) *
           (16 / 27 : ℂ) ^ ((3 * a + 1) / 6) * Gamma (5 / 6
         + a) / (Gamma (2 / 3 + a) * Gamma (2 / 3)) := by
-  set ω : ℂ := exp (I * Real.pi / 3) with hωdef
-  have hs3 : (Real.sqrt 3 : ℝ) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  have hω : ω = 1 / 2 + (Real.sqrt 3 / 2 : ℝ) * I := by
-    rw [hωdef, show I * (Real.pi : ℂ) / 3 = ((Real.pi / 3 : ℝ) : ℂ) * I by push_cast; ring,
-      exp_mul_I, ← ofReal_cos, ← ofReal_sin, Real.cos_pi_div_three, Real.sin_pi_div_three]
-    push_cast; ring
-  have hωn : ‖ω‖ = 1 := by
-    rw [hωdef, show I * (Real.pi : ℂ) / 3 = ((Real.pi / 3 : ℝ) : ℂ) * I by push_cast; ring,
-      norm_exp_ofReal_mul_I]
-  have h2ω : 2 - ω ≠ 0 := by
-    intro h; have := congrArg re h; rw [hω] at this; simp at this; norm_num at this
-  have hsq : (ω / (2 - ω)) ^ 2 = -1 / 3 := by
-    have hs3c : ((Real.sqrt 3 : ℝ) : ℂ) ^ 2 = 3 := by exact_mod_cast hs3
-    rw [div_pow, div_eq_iff (pow_ne_zero 2 h2ω), hω]
-    push_cast
-    linear_combination ((Real.sqrt 3 : ℂ) ^ 2 / 3) * I_sq - (1 / 3) * hs3c
   set A : ℂ := a / 2 with hA
   have hcA : ∀ k : ℕ, 2 * A + 5 / 6 ≠ -(k : ℂ) := by
     rw [show 2 * A + 5 / 6 = 5 / 6 + a by rw [hA]; ring]; exact hg
@@ -85,46 +158,16 @@ theorem value_sixth_root
     rw [show 2 * (1 / 3 + a) = 2 / 3 + 2 * a by ring]; exact hc
   have hb' : ∀ k : ℕ, 1 / 3 + a + 1 / 2 ≠ -(k : ℂ) := by
     rw [show 1 / 3 + a + 1 / 2 = 5 / 6 + a by ring]; exact hg
-  set G : ℂ → ℂ := ₂F₁ (3 * A) (3 * A + 1 / 2) (2 * A + 5 / 6) with hG
-  have hre : 0 < (2 / 3 + 2 * a - 3 * a - (1 / 3 + a)).re := by
-    rw [show 2 / 3 + 2 * a - 3 * a - (1 / 3 + a) = 1 / 3 - 2 * a by ring]
+  have hre : 0 < (2 * (1 / 3 + a) - 3 * a - (1 / 3 + a)).re := by
+    rw [show 2 * (1 / 3 + a) - 3 * a - (1 / 3 + a) = 1 / 3 - 2 * a by ring]
     simp; linarith
-  have hslit : 1 - ω / 2 ∈ slitPlane := by
-    refine mem_slitPlane_iff.mpr (Or.inl ?_)
-    rw [hω]; simp; norm_num
-  -- radial limit and the quadratic transformation
-  have hL := SpecialValues.tendsto_ray (a := 3 * a) (b := 1 / 3 + a) (c := 2 / 3 + 2 * a) hωn hre
-  have hcontR : ContinuousAt (fun r : ℝ => (1 - (r : ℂ) * ω / 2) ^ (-(3 * a)) *
-      G (((r : ℂ) * ω / (2 - (r : ℂ) * ω)) ^ 2)) 1 := by
-    have h1 : ContinuousAt (fun r : ℝ => (1 - (r : ℂ) * ω / 2) ^ (-(3 * a))) 1 := by
-      apply ContinuousAt.cpow (by fun_prop) continuousAt_const
-      simpa using hslit
-    have hden : (2 : ℂ) - ((1 : ℝ) : ℂ) * ω ≠ 0 := by simpa using h2ω
-    have h2 : ContinuousAt (fun r : ℝ => ((r : ℂ) * ω / (2 - (r : ℂ) * ω)) ^ 2) 1 :=
-      ((by fun_prop : ContinuousAt (fun r : ℝ => (r : ℂ) * ω) 1).div (by fun_prop) hden).pow 2
-    have hGa : ContinuousAt G ((fun r : ℝ => ((r : ℂ) * ω / (2 - (r : ℂ) * ω)) ^ 2) 1) := by
-      simp only [ofReal_one, one_mul]
-      rw [hsq]
-      exact (analyticAt_ordinaryHypergeometric (show ‖(-1 / 3 : ℂ)‖ < 1 by norm_num)).continuousAt
-    exact h1.mul (ContinuousAt.comp (f := fun r : ℝ => ((r : ℂ) * ω / (2 - (r : ℂ) * ω)) ^ 2)
-      hGa h2)
-  have hR := hcontR.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Iio (1 : ℝ)))
-  simp only [ofReal_one, one_mul, hsq] at hR
-  have heq : ∀ᶠ r : ℝ in 𝓝[<] 1, ₂F₁ (3 * a) (1 / 3 + a) (2 / 3 + 2 * a) ((r : ℂ) * ω) =
-      (1 - (r : ℂ) * ω / 2) ^ (-(3 * a)) * G (((r : ℂ) * ω / (2 - (r : ℂ) * ω)) ^ 2) := by
-    filter_upwards [Ioo_mem_nhdsLT (show (0 : ℝ) < 1 by norm_num)] with r hr
-    have hrn : ‖(r : ℂ) * ω‖ < 1 := by
-      rw [norm_mul, hωn, mul_one, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr.1]; exact hr.2
-    rw [show (2 / 3 + 2 * a : ℂ) = 2 * (1 / 3 + a) by ring,
-      quadratic_double_denominator hb hb' hrn, hG,
-      show 3 * a / 2 = 3 * A by rw [hA]; ring, show (3 * a + 1) / 2 = 3 * A + 1 /
-                                  2 by rw [hA]; ring,
-      show 1 / 3 + a + 1 / 2 = 2 * A + 5 / 6 by rw [hA]; ring]
-  have hlim := tendsto_nhds_unique hL (hR.congr' (by
-    filter_upwards [heq] with r hr
-    rw [hr]))
-  rw [hlim, hG, SpecialValues.cubic_psi_neg_one_third hcA, gauss_summation hcA (by
-    rw [show 2 * A + 5 / 6 - A - (A + 1 / 2) = 1 / 3 by ring]; norm_num)]
+  have hlim := quadratic_sixth_root hb hb' hre
+  rw [show 3 * a / 2 = 3 * A by rw [hA]; ring, show (3 * a + 1) / 2 = 3 * A + 1 / 2 by
+    rw [hA]; ring, show 1 / 3 + a + 1 / 2 = 2 * A + 5 / 6 by rw [hA]; ring] at hlim
+  rw [show (2 / 3 + 2 * a : ℂ) = 2 * (1 / 3 + a) by ring, hlim,
+    SpecialValues.cubic_psi_neg_one_third hcA, gauss_summation hcA (by
+      rw [show 2 * A + 5 / 6 - A - (A + 1 / 2) = 1 / 3 by ring]; norm_num)]
+  have hs3 : (Real.sqrt 3 : ℝ) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   have hsqπ : ((Real.sqrt Real.pi : ℝ) : ℂ) ^ 2 = (Real.pi : ℂ) := by
     exact_mod_cast Real.sq_sqrt Real.pi_pos.le
   have hs3c : ((Real.sqrt 3 : ℝ) : ℂ) ^ 2 = 3 := by exact_mod_cast hs3
@@ -133,30 +176,10 @@ theorem value_sixth_root
     rw [show 2 * A + 5 / 6 - A = A + 1 / 3 + 1 / 2 by ring,
       show 2 * A + 5 / 6 - (A + 1 / 2) = A + 1 / 3 by ring, mul_comm,
       Gamma_mul_Gamma_add_half, show 2 * (A + 1 / 3) = 2 / 3 + a by rw [hA]; ring]
-  have hrefl : Gamma (1 / 3) * Gamma (2 / 3) = 2 * Real.pi / Real.sqrt 3 := by
-    have := Gamma_mul_Gamma_one_sub (1 / 3)
-    rw [show (1 : ℂ) - 1 / 3 = 2 / 3 by norm_num, show (Real.pi : ℂ) * (1 / 3) =
-                                          ((Real.pi / 3 : ℝ) : ℂ)
-      by push_cast; ring, ← ofReal_sin, Real.sin_pi_div_three] at this
-    rw [this]
-    have h3 : ((Real.sqrt 3 : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr (by positivity)
-    push_cast
-    field_simp
   have hG23 : Gamma (2 / 3 : ℂ) ≠ 0 := Gamma_ne_zero_of_re_pos (by norm_num)
-  have hΓ13 : Gamma (1 / 3) = 2 * Real.pi / Real.sqrt 3 / Gamma (2 / 3) := by
-    rw [← hrefl]; field_simp
-  -- the power `(1 - ω/2)^(-3a)` through an explicit logarithm
+  have hΓ13 := Gamma_one_third_eq
+  have hpowω := one_sub_sixth_root_half_cpow a
   set Lr : ℝ := Real.log (Real.sqrt 3 / 2) with hLr
-  have hexpL : exp ((Lr : ℂ) + ((-(Real.pi / 6) : ℝ) : ℂ) * I) = 1 - ω / 2 := by
-    rw [exp_add, ← ofReal_exp, hLr, Real.exp_log (by positivity), exp_mul_I, ← ofReal_cos,
-      ← ofReal_sin, Real.cos_neg, Real.sin_neg, Real.cos_pi_div_six, Real.sin_pi_div_six, hω]
-    push_cast
-    linear_combination (1 / 4 : ℂ) * hs3c
-  have hpowω : (1 - ω / 2) ^ (-(3 * a)) =
-      exp ((Lr : ℂ) * (-(3 * a))) * exp (I * Real.pi * a / 2) := by
-    rw [cpow_eq_exp_of_exp_eq hexpL (by simp; linarith [Real.pi_pos])
-      (by simp; linarith [Real.pi_pos]), ← exp_add]
-    congr 1; push_cast; ring
   have h2ne : (2 : ℂ) ^ (1 - 2 * (A + 1 / 3)) ≠ 0 := by rw [Ne, cpow_eq_zero_iff]; norm_num
   have h3ne : ((Real.sqrt 3 : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr (by positivity)
   have hπne : ((Real.sqrt Real.pi : ℝ) : ℂ) ≠ 0 :=
@@ -286,6 +309,68 @@ private lemma value_sixth_root_contiguous_pow₂ (A : ℂ) :
   push_cast
   ring
 
+/-- `1/Γ(1/3 + a) = (a + 1/3)/Γ(a + 4/3)`, valid for every `a`. -/
+private lemma inv_Gamma_one_third_add (a : ℂ) :
+    (Gamma (1 / 3 + a))⁻¹ = (a + 1 / 3) * (Gamma (a + 4 / 3))⁻¹ := by
+  by_cases h0 : 1 / 3 + a = 0
+  · rw [h0, Gamma_zero, inv_zero, show a + 1 / 3 = 0 by linear_combination h0, zero_mul]
+  · rw [show a + 4 / 3 = (1 / 3 + a) + 1 by ring, Gamma_add_one _ h0, mul_inv,
+      show a + 1 / 3 = 1 / 3 + a by ring, ← mul_assoc, mul_inv_cancel₀ h0, one_mul]
+
+/-- The function `K = ₂F₁(-a/2, -a/2 + 1/2; a + 3/2; ·)` and its derivative at `-1/3`, through
+Euler's transformation to the `ψ`-cubic family `₂F₁(3A, 3A + 1/2; 2A + 5/6; ·)` with
+`A = 1/3 + a/2`. -/
+private lemma sixth_root_contiguous_K {a : ℂ} (hcK : ∀ k : ℕ, a + 1 / 2 + 1 ≠ -(k : ℂ)) :
+    ₂F₁ (-a / 2) (-a / 2 + 1 / 2) (a + 1 / 2 + 1) (-1 / 3) = (4 / 3 : ℂ) ^ (2 * a + 1) *
+        ₂F₁ (3 * (1 / 3 + a / 2)) (3 * (1 / 3 + a / 2) + 1 / 2) (2 * (1 / 3 + a / 2) + 5 / 6)
+          (-1 / 3) ∧
+      deriv (₂F₁ (-a / 2) (-a / 2 + 1 / 2) (a + 1 / 2 + 1)) (-1 / 3) =
+        (2 * a + 1) * (4 / 3 : ℂ) ^ (2 * a) * (-1) * ₂F₁ (3 * (1 / 3 + a / 2))
+          (3 * (1 / 3 + a / 2) + 1 / 2) (2 * (1 / 3 + a / 2) + 5 / 6) (-1 / 3) +
+        (4 / 3 : ℂ) ^ (2 * a + 1) * deriv (₂F₁ (3 * (1 / 3 + a / 2))
+          (3 * (1 / 3 + a / 2) + 1 / 2) (2 * (1 / 3 + a / 2) + 5 / 6)) (-1 / 3) := by
+  set K : ℂ → ℂ := ₂F₁ (-a / 2) (-a / 2 + 1 / 2) (a + 1 / 2 + 1) with hK
+  set A : ℂ := 1 / 3 + a / 2 with hA
+  set FG : ℂ → ℂ := ₂F₁ (3 * A) (3 * A + 1 / 2) (2 * A + 5 / 6) with hFG
+  have hKev : K =ᶠ[𝓝 (-1 / 3)] fun z => (1 + (-1) * z) ^ (2 * a + 1) * FG z := by
+    filter_upwards [Metric.isOpen_ball.mem_nhds (show (-1 / 3 : ℂ) ∈ Metric.ball (0 : ℂ) 1 by
+      simp; norm_num)] with z hz
+    have hz1 : ‖z‖ < 1 := by simpa using hz
+    rw [hK, euler_transformation_of_ne_neg_nat hcK hz1, hFG,
+      show a + 1 / 2 + 1 - -a / 2 - (-a / 2 + 1 / 2) = 2 * a + 1 by ring,
+      show a + 1 / 2 + 1 - -a / 2 = 3 * A + 1 / 2 by rw [hA]; ring,
+      show a + 1 / 2 + 1 - (-a / 2 + 1 / 2) = 3 * A by rw [hA]; ring,
+      show a + 1 / 2 + 1 = 2 * A + 5 / 6 by rw [hA]; ring, ordinaryHypergeometric_symm,
+      show (1 : ℂ) - z = 1 + (-1) * z by ring]
+  have h43 : (1 : ℂ) + (-1) * (-1 / 3) = 4 / 3 := by norm_num
+  have hFGa : AnalyticAt ℂ FG (-1 / 3 : ℂ) := analyticAt_ordinaryHypergeometric (by norm_num)
+  refine ⟨by rw [hKev.eq_of_nhds, h43], ?_⟩
+  rw [hKev.deriv_eq]
+  have h := ((((hasDerivAt_id (-1 / 3 : ℂ)).const_mul (-1 : ℂ)).const_add (1 : ℂ)).cpow_const
+    (c := 2 * a + 1) (by
+      rw [show (1 : ℂ) + (-1) * id (-1 / 3) = 4 / 3 by norm_num]
+      exact mem_slitPlane_iff.mpr (Or.inl (by norm_num)))).mul hFGa.differentiableAt.hasDerivAt
+  refine Eq.trans h.deriv ?_
+  simp only [id, h43]
+  rw [show 2 * a + 1 - 1 = 2 * a by ring]
+  ring
+
+/-- Euler's transformation at `-1/3` followed by the contiguous relation
+`SpecialValues.mul_deriv_shift_c`, which raises `c` from `a + 1/2` to `a + 3/2`. -/
+private lemma sixth_root_contiguous_euler {a : ℂ} (hb' : ∀ k : ℕ, a + 1 / 2 ≠ -(k : ℂ)) :
+    ₂F₁ (3 * a / 2) ((3 * a + 1) / 2) (a + 1 / 2) (-1 / 3) = (4 / 3 : ℂ) ^ (-(2 * a)) *
+      (₂F₁ (-a / 2) (-a / 2 + 1 / 2) (a + 1 / 2 + 1) (-1 / 3) + (-1 / 3) *
+        deriv (₂F₁ (-a / 2) (-a / 2 + 1 / 2) (a + 1 / 2 + 1)) (-1 / 3) / (a + 1 / 2)) := by
+  have hc0 : a + 1 / 2 ≠ 0 := by simpa using hb' 0
+  rw [euler_transformation_of_ne_neg_nat hb' (by norm_num),
+    show a + 1 / 2 - 3 * a / 2 - (3 * a + 1) / 2 = -(2 * a) by ring,
+    show (1 : ℂ) - -1 / 3 = 4 / 3 by norm_num,
+    show a + 1 / 2 - 3 * a / 2 = -a / 2 + 1 / 2 by ring,
+    show a + 1 / 2 - (3 * a + 1) / 2 = -a / 2 by ring, ordinaryHypergeometric_symm,
+    SpecialValues.mul_deriv_shift_c (a := -a / 2) (b := -a / 2 + 1 / 2) hb'
+      (show ‖(-1 / 3 : ℂ)‖ < 1 by norm_num), mul_div_cancel_left₀ _ hc0]
+  ring
+
 /-- DLMF 15.4.34 at `e^(πi/3)`: for `2a` and `1/2 + a` not non-positive integers and `re a < 0`,
 `₂F₁(3a, a; 2a; e^(πi/3)) = √π e^(πia/2) 2^(2a) Γ(1/2 + a) 3^(-(3a+1)/2)
 (1/(Γ(1/3 + a) Γ(2/3)) + 1/(Γ(2/3 + a) Γ(1/3)))`. -/
@@ -301,133 +386,35 @@ theorem value_sixth_root_contiguous
         ^ ((3 * a + 1) / 2) *
             (1 / (Gamma (1 / 3 + a) * Gamma (2 / 3)) + 1 / (Gamma (2 / 3 + a) * Gamma (1 /
         3))) := by
-  set ω : ℂ := exp (I * Real.pi / 3) with hωdef
-  have hs3 : (Real.sqrt 3 : ℝ) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  have hω : ω = 1 / 2 + (Real.sqrt 3 / 2 : ℝ) * I := by
-    rw [hωdef, show I * (Real.pi : ℂ) / 3 = ((Real.pi / 3 : ℝ) : ℂ) * I by push_cast; ring,
-      exp_mul_I, ← ofReal_cos, ← ofReal_sin, Real.cos_pi_div_three, Real.sin_pi_div_three]
-    push_cast; ring
-  have hωn : ‖ω‖ = 1 := by
-    rw [hωdef, show I * (Real.pi : ℂ) / 3 = ((Real.pi / 3 : ℝ) : ℂ) * I by push_cast; ring,
-      norm_exp_ofReal_mul_I]
-  have h2ω : 2 - ω ≠ 0 := by
-    intro h; have := congrArg re h; rw [hω] at this; simp at this; norm_num at this
-  have hsq : (ω / (2 - ω)) ^ 2 = -1 / 3 := by
-    have hs3c : ((Real.sqrt 3 : ℝ) : ℂ) ^ 2 = 3 := by exact_mod_cast hs3
-    rw [div_pow, div_eq_iff (pow_ne_zero 2 h2ω), hω]
-    push_cast
-    linear_combination ((Real.sqrt 3 : ℂ) ^ 2 / 3) * I_sq - (1 / 3) * hs3c
   have hb' : ∀ k : ℕ, a + 1 / 2 ≠ -(k : ℂ) := by
     rw [show a + 1 / 2 = 1 / 2 + a by ring]; exact hg
-  set G : ℂ → ℂ := ₂F₁ (3 * a / 2) ((3 * a + 1) / 2) (a + 1 / 2) with hG
   have hre : 0 < (2 * a - 3 * a - a).re := by
     rw [show 2 * a - 3 * a - a = -(2 * a) by ring]
     simp; linarith
-  have hslit : 1 - ω / 2 ∈ slitPlane := by
-    refine mem_slitPlane_iff.mpr (Or.inl ?_)
-    rw [hω]; simp; norm_num
-  -- radial limit and the quadratic transformation
-  have hL := SpecialValues.tendsto_ray (a := 3 * a) (b := a) (c := 2 * a) hωn hre
-  have hcontR : ContinuousAt (fun r : ℝ => (1 - (r : ℂ) * ω / 2) ^ (-(3 * a)) *
-      G (((r : ℂ) * ω / (2 - (r : ℂ) * ω)) ^ 2)) 1 := by
-    have h1 : ContinuousAt (fun r : ℝ => (1 - (r : ℂ) * ω / 2) ^ (-(3 * a))) 1 := by
-      apply ContinuousAt.cpow (by fun_prop) continuousAt_const
-      simpa using hslit
-    have hden : (2 : ℂ) - ((1 : ℝ) : ℂ) * ω ≠ 0 := by simpa using h2ω
-    have h2 : ContinuousAt (fun r : ℝ => ((r : ℂ) * ω / (2 - (r : ℂ) * ω)) ^ 2) 1 :=
-      ((by fun_prop : ContinuousAt (fun r : ℝ => (r : ℂ) * ω) 1).div (by fun_prop) hden).pow 2
-    have hGa : ContinuousAt G ((fun r : ℝ => ((r : ℂ) * ω / (2 - (r : ℂ) * ω)) ^ 2) 1) := by
-      simp only [ofReal_one, one_mul]
-      rw [hsq]
-      exact (analyticAt_ordinaryHypergeometric (show ‖(-1 / 3 : ℂ)‖ < 1 by norm_num)).continuousAt
-    exact h1.mul (ContinuousAt.comp (f := fun r : ℝ => ((r : ℂ) * ω / (2 - (r : ℂ) * ω)) ^ 2)
-      hGa h2)
-  have hR := hcontR.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Iio (1 : ℝ)))
-  simp only [ofReal_one, one_mul, hsq] at hR
-  have heq : ∀ᶠ r : ℝ in 𝓝[<] 1, ₂F₁ (3 * a) a (2 * a) ((r : ℂ) * ω) =
-      (1 - (r : ℂ) * ω / 2) ^ (-(3 * a)) * G (((r : ℂ) * ω / (2 - (r : ℂ) * ω)) ^ 2) := by
-    filter_upwards [Ioo_mem_nhdsLT (show (0 : ℝ) < 1 by norm_num)] with r hr
-    have hrn : ‖(r : ℂ) * ω‖ < 1 := by
-      rw [norm_mul, hωn, mul_one, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr.1]; exact hr.2
-    rw [quadratic_double_denominator hc hb' hrn, hG]
-  have hlim := tendsto_nhds_unique hL (hR.congr' (by
-    filter_upwards [heq] with r hr
-    rw [hr]))
-  rw [hlim, hG]
-  -- Euler's transformation at `-1/3`
-  have hE : ₂F₁ (3 * a / 2) ((3 * a + 1) / 2) (a + 1 / 2) (-1 / 3) =
-      (4 / 3 : ℂ) ^ (-(2 * a)) * ₂F₁ (-a / 2) (-a / 2 + 1 / 2) (a + 1 / 2) (-1 / 3) := by
-    rw [euler_transformation_of_ne_neg_nat hb' (by norm_num),
-      show a + 1 / 2 - 3 * a / 2 - (3 * a + 1) / 2 = -(2 * a) by ring,
-      show (1 : ℂ) - -1 / 3 = 4 / 3 by norm_num,
-      show a + 1 / 2 - 3 * a / 2 = -a / 2 + 1 / 2 by ring,
-      show a + 1 / 2 - (3 * a + 1) / 2 = -a / 2 by ring, ordinaryHypergeometric_symm]
-  rw [hE]
-  -- lowering `c` by one through the derivative
+  rw [quadratic_sixth_root hc hb' hre]
+  rw [sixth_root_contiguous_euler hb']
   have hcK : ∀ k : ℕ, a + 1 / 2 + 1 ≠ -(k : ℂ) := fun k h =>
     hb' (k + 1) (by push_cast; linear_combination h)
-  set K : ℂ → ℂ := ₂F₁ (-a / 2) (-a / 2 + 1 / 2) (a + 1 / 2 + 1) with hK
+  obtain ⟨hK0, hK1⟩ := sixth_root_contiguous_K hcK
+  set K : ℂ → ℂ := ₂F₁ (-a / 2) (-a / 2 + 1 / 2) (a + 1 / 2 + 1)
   have hc0 : a + 1 / 2 ≠ 0 := by simpa using hb' 0
-  have hSK : ₂F₁ (-a / 2) (-a / 2 + 1 / 2) (a + 1 / 2) (-1 / 3) =
-      K (-1 / 3) + (-1 / 3) * deriv K (-1 / 3) / (a + 1 / 2) := by
-    have h := SpecialValues.mul_deriv_shift_c (a := -a / 2) (b := -a / 2 + 1 / 2) hb'
-      (show ‖(-1 / 3 : ℂ)‖ < 1 by norm_num)
-    rw [hK, h, mul_div_cancel_left₀ _ hc0]
-    ring
-  rw [hSK]
   -- `K` through the `ψ`-cubic family
   set A : ℂ := 1 / 3 + a / 2 with hA
   have hcA : ∀ k : ℕ, 2 * A + 5 / 6 ≠ -(k : ℂ) := by
     rw [show 2 * A + 5 / 6 = a + 1 / 2 + 1 by rw [hA]; ring]; exact hcK
   set FG : ℂ → ℂ := ₂F₁ (3 * A) (3 * A + 1 / 2) (2 * A + 5 / 6) with hFG
-  have hKev : K =ᶠ[𝓝 (-1 / 3)] fun z => (1 + (-1) * z) ^ (2 * a + 1) * FG z := by
-    filter_upwards [Metric.isOpen_ball.mem_nhds (show (-1 / 3 : ℂ) ∈ Metric.ball (0 : ℂ) 1 by
-      simp; norm_num)] with z hz
-    have hz1 : ‖z‖ < 1 := by simpa using hz
-    rw [hK, euler_transformation_of_ne_neg_nat hcK hz1, hFG,
-      show a + 1 / 2 + 1 - -a / 2 - (-a / 2 + 1 / 2) = 2 * a + 1 by ring,
-      show a + 1 / 2 + 1 - -a / 2 = 3 * A + 1 / 2 by rw [hA]; ring,
-      show a + 1 / 2 + 1 - (-a / 2 + 1 / 2) = 3 * A by rw [hA]; ring,
-      show a + 1 / 2 + 1 = 2 * A + 5 / 6 by rw [hA]; ring, ordinaryHypergeometric_symm,
-      show (1 : ℂ) - z = 1 + (-1) * z by ring]
-  have h43 : (1 : ℂ) + (-1) * (-1 / 3) = 4 / 3 := by norm_num
-  have hK0 : K (-1 / 3) = (4 / 3 : ℂ) ^ (2 * a + 1) * FG (-1 / 3) := by
-    rw [hKev.eq_of_nhds, h43]
-  have hFGa : AnalyticAt ℂ FG (-1 / 3 : ℂ) := analyticAt_ordinaryHypergeometric (by norm_num)
-  have hK1 : deriv K (-1 / 3) = (2 * a + 1) * (4 / 3 : ℂ) ^ (2 * a) * (-1) * FG (-1 / 3) +
-      (4 / 3 : ℂ) ^ (2 * a + 1) * deriv FG (-1 / 3) := by
-    rw [hKev.deriv_eq]
-    have h := ((((hasDerivAt_id (-1 / 3 : ℂ)).const_mul (-1 : ℂ)).const_add (1 : ℂ)).cpow_const
-      (c := 2 * a + 1) (by
-        rw [show (1 : ℂ) + (-1) * id (-1 / 3) = 4 / 3 by norm_num]
-        exact mem_slitPlane_iff.mpr (Or.inl (by norm_num)))).mul hFGa.differentiableAt.hasDerivAt
-    refine Eq.trans h.deriv ?_
-    simp only [id, h43]
-    rw [show 2 * a + 1 - 1 = 2 * a by ring]
-    ring
   rw [hK0, hK1, hFG, SpecialValues.cubic_psi_neg_one_third hcA,
       SpecialValues.cubic_psi_deriv_neg_one_third hcA,
     gauss_summation hcA (by rw [show 2 * A + 5 / 6 - A - (A + 1 / 2) = 1 / 3 by ring]; norm_num)]
   have hsqπ : ((Real.sqrt Real.pi : ℝ) : ℂ) ^ 2 = (Real.pi : ℂ) := by
     exact_mod_cast Real.sq_sqrt Real.pi_pos.le
-  have hs3c : ((Real.sqrt 3 : ℝ) : ℂ) ^ 2 = 3 := by exact_mod_cast hs3
+  have hs3c : ((Real.sqrt 3 : ℝ) : ℂ) ^ 2 = 3 := by
+    exact_mod_cast Real.sq_sqrt (by norm_num)
+  have hpowω := one_sub_sixth_root_half_cpow a
   set Lr : ℝ := Real.log (Real.sqrt 3 / 2) with hLr
-  have hexpL : exp ((Lr : ℂ) + ((-(Real.pi / 6) : ℝ) : ℂ) * I) = 1 - ω / 2 := by
-    rw [exp_add, ← ofReal_exp, hLr, Real.exp_log (by positivity), exp_mul_I, ← ofReal_cos,
-      ← ofReal_sin, Real.cos_neg, Real.sin_neg, Real.cos_pi_div_six, Real.sin_pi_div_six, hω]
-    push_cast
-    linear_combination (1 / 4 : ℂ) * hs3c
-  have hpowω : (1 - ω / 2) ^ (-(3 * a)) =
-      exp ((Lr : ℂ) * (-(3 * a))) * exp (I * Real.pi * a / 2) := by
-    rw [cpow_eq_exp_of_exp_eq hexpL (by simp; linarith [Real.pi_pos])
-      (by simp; linarith [Real.pi_pos]), ← exp_add]
-    congr 1; push_cast; ring
   have hsin : sin ((Real.pi : ℂ) * (1 / 3)) = ((Real.sqrt 3 : ℝ) : ℂ) / 2 := by
     rw [show (Real.pi : ℂ) * (1 / 3) = ((Real.pi / 3 : ℝ) : ℂ) by push_cast; ring, ← ofReal_sin,
       Real.sin_pi_div_three]; push_cast; ring
-  have hrefl : Gamma (1 / 3) * Gamma (2 / 3) = Real.pi / sin (Real.pi * (1 / 3)) := by
-    have := Gamma_mul_Gamma_one_sub (1 / 3)
-    rwa [show (1 : ℂ) - 1 / 3 = 2 / 3 by norm_num] at this
   have hG13 : Gamma (1 / 3 : ℂ) ≠ 0 := Gamma_ne_zero_of_re_pos (by norm_num)
   have hG23 : Gamma (2 / 3 : ℂ) ≠ 0 := Gamma_ne_zero_of_re_pos (by norm_num)
   have hΓ43 : Gamma (4 / 3 : ℂ) = Gamma (1 / 3) / 3 := by
@@ -446,18 +433,9 @@ theorem value_sixth_root_contiguous
   have hdup2 : Gamma A * Gamma (A + 1 / 2) =
       Gamma (2 / 3 + a) * (2 : ℂ) ^ (1 - 2 * A) * (Real.sqrt Real.pi : ℂ) := by
     rw [Gamma_mul_Gamma_add_half, show 2 * A = 2 / 3 + a by rw [hA]; ring]
-  have hinv : (Gamma (1 / 3 + a))⁻¹ = (a + 1 / 3) * (Gamma (a + 4 / 3))⁻¹ := by
-    by_cases h0 : 1 / 3 + a = 0
-    · rw [h0, Gamma_zero, inv_zero, show a + 1 / 3 = 0 by linear_combination h0, zero_mul]
-    · rw [show a + 4 / 3 = (1 / 3 + a) + 1 by ring, Gamma_add_one _ h0, mul_inv,
-        show a + 1 / 3 = 1 / 3 + a by ring, ← mul_assoc, mul_inv_cancel₀ h0, one_mul]
-  have hN1 : (2 : ℂ) ^ (2 * a) * ((Real.sqrt 3 : ℝ) : ℂ) * (2 : ℂ) ^ (1 - 2 * (A + 1 / 3)) =
-      exp ((Lr : ℂ) * (-(3 * a))) * (4 : ℂ) ^ (-2 * A) * exp ((Real.log 2 : ℝ) : ℂ) *
-        (3 : ℂ) ^ ((3 * a + 1) / 2) :=
-    value_sixth_root_contiguous_pow₁ a A hA Lr hLr
-  have hN2 : 4 * (4 : ℂ) ^ (-(2 / 3) : ℂ) * (2 : ℂ) ^ (1 - 2 * (A + 1 / 3)) =
-      (2 : ℂ) ^ (1 - 2 * A) :=
-    value_sixth_root_contiguous_pow₂ A
+  have hinv := inv_Gamma_one_third_add a
+  have hN1 := value_sixth_root_contiguous_pow₁ a A hA Lr hLr
+  have hN2 := value_sixth_root_contiguous_pow₂ A
   have hPne : (4 / 3 : ℂ) ^ (2 * a) ≠ 0 := by rw [Ne, cpow_eq_zero_iff]; norm_num
   have hT1ne : (2 : ℂ) ^ (1 - 2 * (A + 1 / 3)) ≠ 0 := by rw [Ne, cpow_eq_zero_iff]; norm_num
   have hR3ne : (3 : ℂ) ^ ((3 * a + 1) / 2) ≠ 0 := by rw [Ne, cpow_eq_zero_iff]; norm_num
@@ -469,7 +447,7 @@ theorem value_sixth_root_contiguous
       (((Real.sqrt 3 : ℝ) : ℂ) * (2 : ℂ) ^ (1 - 2 * (A + 1 / 3))) := by
     rw [eq_div_iff (mul_ne_zero h3ne hT1ne), ← hN1]; ring
   have hΓ13' : Gamma (1 / 3) = Real.pi / (((Real.sqrt 3 : ℝ) : ℂ) / 2) / Gamma (2 / 3) := by
-    rw [← hsin, ← hrefl]; field_simp
+    rw [Gamma_one_third_eq]; ring
   rw [show (1 : ℂ) / (Gamma (1 / 3 + a) * Gamma (2 / 3)) = (Gamma (1 / 3 + a))⁻¹ *
       (Gamma (2 / 3))⁻¹ by
       rw [one_div, mul_inv],

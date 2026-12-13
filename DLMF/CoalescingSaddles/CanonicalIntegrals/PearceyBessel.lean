@@ -66,7 +66,6 @@ lemma pearcey_eq_quartic (y : ℝ) :
     rw [hθ, hphase]
     simp only [ofReal_div, ofReal_ofNat]
     -- Express the phase and contour direction in the quartic normal form.
-    change d * exp (I * ((((r:ℂ) * d) ^ 4) + y * ((r:ℂ) * d) ^ 2 + 0 * ((r:ℂ) * d))) = f r
     dsimp only [f]
     congr 2
     rw [mul_pow, hd4]

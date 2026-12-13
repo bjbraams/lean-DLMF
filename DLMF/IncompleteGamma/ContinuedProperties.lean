@@ -69,7 +69,6 @@ theorem tricomiIncompleteGamma_hasSum_exponential (a z : ℂ) :
     HasSum (fun k : ℕ => exp (-z)*z^k/Gamma (a+k+1)) (tricomiIncompleteGamma a z) := by
   have hs := ((hasFPowerSeriesOnBall_regularizedConfluent 1 (a+1)).hasSum_mul_pow
     (by simp : z ∈ Metric.eball (0:ℂ) ⊤)).mul_left (exp (-z))
-  change HasSum _ (exp (-z)*regularizedHGFun {1} {a+1} z)
   refine hs.congr_fun fun k => ?_
   rw [regularizedHGFunCoeff_singleton, pochhammer_nat_one, div_mul_eq_div_div,
     div_self (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k))]
@@ -590,7 +589,6 @@ theorem hasDerivAt_upperIncompleteGamma_complex (a : ℂ) {z : ℂ} (hz : z ∈ 
     kummerU_kummer_transform_all (1-a) (2-a) hz0,
     show 1-(2-a)=a-1 by ring, show (1:ℂ)-a-(2-a)+1=0 by ring,
     kummerU_zero, mul_one] at hr
-  change HasDerivAt (fun w => exp (-w)*kummerU (1-a) (1-a) w) _ z
   refine (((hasDerivAt_neg z).cexp).mul (hasDerivAt_kummerU (1-a) (1-a) hz)).congr_deriv ?_
   simp only [show (1:ℂ)-a+1=2-a by ring]
   linear_combination exp (-z)*hr

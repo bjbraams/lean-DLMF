@@ -152,7 +152,6 @@ theorem generalizedHypergeometric_finite_ratio_sum_limit (n : ℕ) (a : ℂ)
         (fun k _ => hap k) (fun k _ => by fun_prop))
     rw [← hprod] at hlog
     have hvalue := congrFun hprod a
-    change pochhammer a (n + 1) = ∏ k ∈ range (n + 1), (a + k) at hvalue
     rw [← hvalue] at hlog
     rw [hsum, mul_div_assoc, hlog]
 

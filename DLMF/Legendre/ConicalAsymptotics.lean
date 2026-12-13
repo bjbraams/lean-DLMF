@@ -200,7 +200,6 @@ private theorem conical_integral_scaled {μ τ θ : ℝ} (hθ : 0 < θ) (hθπ :
   let F (t : ℝ) : ℂ :=
     Complex.cos (((-1 / 2 + Complex.I * τ : ℂ) + 1 / 2) * t) /
       (Real.cos t - Real.cos θ : ℂ) ^ (-(μ : ℂ) + 1 / 2)
-  change (∫ t : ℝ in (0 : ℝ)..θ, F t) = _
   have hs := intervalIntegral.smul_integral_comp_mul_left F (a := (0 : ℝ)) (b := 1) θ
   rw [mul_zero, mul_one, Complex.real_smul] at hs
   rw [← hs, mul_assoc]
@@ -211,7 +210,6 @@ private theorem conical_integral_scaled {μ τ θ : ℝ} (hθ : 0 < θ) (hθπ :
   have hbase : 0 < Real.cos (θ * u) - Real.cos θ := by
     exact sub_pos.mpr (Real.cos_lt_cos_of_nonneg_of_le_pi (mul_nonneg hθ.le hu.1.le) hθπ.le htu)
   let t := θ * u
-  change F t = _
   have he : (((-1 / 2 + Complex.I * τ : ℂ) + 1 / 2) * t) = ((τ * t : ℝ) : ℂ) * Complex.I := by
     push_cast
     ring

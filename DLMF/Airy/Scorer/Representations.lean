@@ -137,8 +137,6 @@ theorem IsInhomogeneousAirySolution.rotate {c ν : ℂ} (hν : ν ^ 3 = 1) {f f'
     (by simp)
   have e1 := (hf (z * ν)).1.comp z hl
   have e2 := ((hf (z * ν)).2.comp z hl).const_mul ν
-  change HasDerivAt (fun z => f (z * ν)) _ z at e1
-  change HasDerivAt (fun z => ν * f' (z * ν)) _ z at e2
   refine ⟨e1.congr_deriv (by ring), e2.congr_deriv ?_⟩
   linear_combination (z * f (z * ν)) * hν
 

@@ -56,7 +56,6 @@ theorem exists_bound_mellin_truncHigh_continuation {h : ℝ → ℂ} {b β : ℕ
   refine ⟨M + ∑ s ∈ range N, ‖b s‖, Y, by positivity, hY, fun z hz hzY => ?_⟩
   have hreg := mellin_truncHigh_continuation_regularPart_eq hhc hβ hh hH hHd N
     (lt_of_le_of_lt hz hN)
-  change H z + ∑ s ∈ range N, b s / (z - β s) = mellin g z at hreg
   have hm : ‖mellin g z‖ ≤ M := norm_mellin_le_of_support_gt_one
     (fun t ht => by simp [g, mellinTruncHigh_eq_indicator, not_lt.mpr ht]) hi hz
   have hden (s : ℕ) (hs : s ∈ range N) : 1 ≤ ‖z - β s‖ := by

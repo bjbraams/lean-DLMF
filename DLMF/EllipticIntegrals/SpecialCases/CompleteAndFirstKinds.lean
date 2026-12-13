@@ -485,7 +485,6 @@ theorem tendsto_completeEllipticPi {k α2 : ℝ} (hk : k ^ 2 < 1) (hα : α2 < 1
           (continuous_const.sub continuous_id).tendsto 1
         simpa using h.mono_left nhdsWithin_le_nhds
       · filter_upwards [self_mem_nhdsWithin] with a ha
-        change a < 1 at ha
         exact sub_pos.mpr ha
     have hpow := (tendsto_rpow_neg_nhdsGT_zero (by norm_num : (-1 / 2 : ℝ) < 0)).comp hs
     have hlim := hpow.const_mul_atTop (by positivity : (0 : ℝ) < π / 2)

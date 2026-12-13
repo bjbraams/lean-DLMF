@@ -368,6 +368,89 @@ private theorem ellipticSecondLogSeries_hasSum {w : ℂ} (hw : ‖w‖ < 1) :
   exact (((hs.hasSum.mul_left (-(1 / 2 : ℂ) * log w)).add ht.hasSum).mul_left
     (w / 2)).congr_fun fun n => by rw [pow_succ]; ring
 
+/-- `1/2` is not a pole `-j` of the Gamma function. -/
+private lemma one_half_ne_neg_natCast : ∀ j : ℕ, (1 / 2 : ℂ) ≠ -(j : ℂ) := by
+  intro j hj
+  have H := congrArg Complex.re hj
+  norm_num at H
+  linarith [(Nat.cast_nonneg j : (0 : ℝ) ≤ j)]
+
+/-- `-1/2` is not a pole `-j` of the Gamma function. -/
+private lemma neg_one_half_ne_neg_natCast : ∀ j : ℕ, (-(1 / 2) : ℂ) ≠ -(j : ℂ) := by
+  intro j hj
+  have H := congrArg Complex.re hj
+  norm_num at H
+  rcases Nat.eq_zero_or_pos j with h | h
+  · subst j; norm_num at H
+  · have H1 : (1 : ℝ) ≤ j := by exact_mod_cast h
+    linarith
+
+/-- `Γ(1/2) Γ(3/2) = π/2`. -/
+private lemma Gamma_one_half_mul_Gamma_three_halves :
+    Gamma (1 / 2 : ℂ) * Gamma (3 / 2) = π / 2 := by
+  have hg3 : Gamma (3 / 2 : ℂ) = (1 / 2) * Gamma (1 / 2) := by
+    convert Gamma_add_one (1 / 2 : ℂ) (by norm_num) using 1 ; norm_num
+  rw [hg3, mul_left_comm, Gamma_one_half_mul_self]
+  ring
+
+/-- `Γ(-1/2) Γ(1/2) = -2π`. -/
+private lemma Gamma_neg_one_half_mul_Gamma_one_half :
+    Gamma (-(1 / 2) : ℂ) * Gamma (1 / 2) = -2 * π := by
+  have hgn : Gamma (-(1 / 2) : ℂ) = -2 * Gamma (1 / 2) := by
+    have H := Gamma_add_one (-(1 / 2) : ℂ) (by norm_num)
+    norm_num only [show (-(1 / 2) : ℂ) + 1 = 1 / 2 by norm_num] at H
+    linear_combination 2 * H
+  rw [hgn, mul_assoc, Gamma_one_half_mul_self]
+
+/-- For `0 < x < 1`, `E(√(1 - x)) = R_F(0, x, 1) - (1 - x)/3 · R_D(0, x, 1)`. -/
+private lemma completeEllipticE_sqrt_one_sub_eq {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) :
+    completeEllipticE (Real.sqrt (1 - x) : ℂ) =
+      symmetricEllipticRF 0 x 1 - (1 - x) / 3 * symmetricEllipticRD 0 x 1 := by
+  have hsqrt : (Real.sqrt (1 - x) : ℂ) ^ 2 = 1 - x := by
+    rw [← ofReal_pow, Real.sq_sqrt (by linarith)]; push_cast; ring
+  have hslit : 1 - (Real.sqrt (1 - x) : ℂ) ^ 2 ∈ slitPlane := by
+    rw [hsqrt, sub_sub_cancel]; exact ofReal_mem_slitPlane.mpr hx0
+  have HEfull := completeEllipticE_eq_symmetricElliptic hslit
+  have HKRF := completeEllipticK_eq_symmetricEllipticRF hslit
+  rw [hsqrt, sub_sub_cancel] at HEfull HKRF
+  linear_combination -HEfull.2.2.1 - HEfull.2.2.2.1 + HKRF
+
+/-- The digamma combination in the logarithmic connection formula equals `-2` times the
+coefficient `-(1/2) ln x + d(n) - 1/((2n+1)(2n+2))` of DLMF 19.12.2. -/
+private lemma digamma_combination_eq_log_coefficients (n : ℕ) (x : ℂ) :
+    log x - digamma ((n : ℂ) + 1) - digamma ((n : ℂ) + 1 + 1) +
+        digamma (-(1 / 2 : ℂ) + n + 1) + digamma ((1 / 2 : ℂ) + n + 1) =
+      -2 * (-(1 / 2 : ℂ) * log x + completeEllipticLogCoefficient n -
+        ellipticSecondLogCorrection n) := by
+  have h1 : ∀ j : ℕ, (n : ℂ) + 1 ≠ -(j : ℂ) := by
+    intro j hj; have H := congrArg Complex.re hj; norm_num at H
+    linarith [(Nat.cast_nonneg j : (0 : ℝ) ≤ j), (Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
+  have h2 : ∀ j : ℕ, (n : ℂ) + 1 / 2 ≠ -(j : ℂ) := by
+    intro j hj; have H := congrArg Complex.re hj; norm_num at H
+    linarith [(Nat.cast_nonneg j : (0 : ℝ) ≤ j), (Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
+  have hd1 := digamma_apply_add_one ((n : ℂ) + 1) h1
+  have hd2 := digamma_apply_add_one ((n : ℂ) + 1 / 2) h2
+  have hn1 : (1 + (n : ℂ)) ≠ 0 := by
+    intro h; have H := congrArg Complex.re h; norm_num at H
+    linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
+  have hnh : (1 / 2 + (n : ℂ)) ≠ 0 := by
+    intro h; have H := congrArg Complex.re h; norm_num at H
+    linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
+  have hna : (2 * (n : ℂ) + 1) ≠ 0 := by
+    intro h; have H := congrArg Complex.re h; norm_num at H
+    linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
+  have hnb : (2 * (n : ℂ) + 2) ≠ 0 := by
+    intro h; have H := congrArg Complex.re h; norm_num at H
+    linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
+  rw [hd1, show (-(1 / 2) : ℂ) + n + 1 = (n : ℂ) + 1 / 2 by ring,
+    show (1 / 2 : ℂ) + n + 1 = (n : ℂ) + 1 / 2 + 1 by ring, hd2]
+  dsimp only [completeEllipticLogCoefficient, ellipticSecondLogCorrection]
+  rw [show (n : ℂ) + 1 = 1 + n by ring, show (n : ℂ) + 1 / 2 = 1 / 2 + n by ring]
+  have hInv : (1 + (n : ℂ) * 2) * (1 + (n : ℂ) * 2)⁻¹ = 1 :=
+    mul_inv_cancel₀ (by simpa only [add_comm, mul_comm] using hna)
+  field_simp [hn1, hnh, hna, hnb]
+  linear_combination ((n : ℂ) + 1) * hInv
+
 /-- The normalized difference of `R_F` and `R_D` has the stated logarithmic series. -/
 private theorem symmetricEllipticRF_sub_RD_hasSum_log {w : ℂ}
     (hw : w ∈ slitPlane) (hwn : ‖w‖ < 1) :
@@ -413,32 +496,11 @@ private theorem symmetricEllipticRF_sub_RD_hasSum_log {w : ℂ}
       rw [← ofReal_one, ← ofReal_sub, norm_real, Real.norm_of_nonneg (by linarith)]
       linarith
     have hxnorm : ‖(x : ℂ)‖ < 1 := by rw [norm_real, Real.norm_of_nonneg hx.1.le]; exact hx.2
-    have hpole : ∀ j : ℕ, (1 / 2 : ℂ) ≠ -(j : ℂ) := by
-      intro j hj
-      have H := congrArg Complex.re hj
-      norm_num at H
-      linarith [(Nat.cast_nonneg j : (0 : ℝ) ≤ j)]
-    have hnpole : ∀ j : ℕ, (-(1 / 2) : ℂ) ≠ -(j : ℂ) := by
-      intro j hj
-      have H := congrArg Complex.re hj
-      norm_num at H
-      rcases Nat.eq_zero_or_pos j with h | h
-      · subst j; norm_num at H
-      · have H1 : (1 : ℝ) ≤ j := by exact_mod_cast h
-        linarith
     have H := DLMF.Hypergeometric.logarithmic_connection_one_sub (a := (-(1 / 2) : ℂ))
-      (b := 1 / 2) (z := 1 - (x : ℂ)) 1 hnpole hpole hz (by simpa using hxnorm)
-    have hg3 : Gamma (3 / 2 : ℂ) = (1 / 2) * Gamma (1 / 2) := by
-      convert Gamma_add_one (1 / 2 : ℂ) (by norm_num) using 1 ; norm_num
-    have hgn : Gamma (-(1 / 2) : ℂ) = -2 * Gamma (1 / 2) := by
-      have H := Gamma_add_one (-(1 / 2) : ℂ) (by norm_num)
-      norm_num only [show (-(1 / 2) : ℂ) + 1 = 1 / 2 by norm_num] at H
-      linear_combination 2 * H
-    have hgP : Gamma (1 / 2 : ℂ) * Gamma (3 / 2) = π / 2 := by
-      rw [hg3, mul_left_comm, Gamma_one_half_mul_self]
-      ring
-    have hgN : Gamma (-(1 / 2) : ℂ) * Gamma (1 / 2) = -2 * π := by
-      rw [hgn, mul_assoc, Gamma_one_half_mul_self]
+      (b := 1 / 2) (z := 1 - (x : ℂ)) 1 neg_one_half_ne_neg_natCast one_half_ne_neg_natCast hz
+      (by simpa using hxnorm)
+    have hgP := Gamma_one_half_mul_Gamma_three_halves
+    have hgN := Gamma_neg_one_half_mul_Gamma_one_half
     have hc : (-(1 / 2) : ℂ) + 1 / 2 + (1 : ℕ) = 1 := by norm_num
     rw [hc, ← ordinaryHypergeometric_div_Gamma_eq (by
       intro j hj
@@ -452,16 +514,9 @@ private theorem symmetricEllipticRF_sub_RD_hasSum_log {w : ℂ}
       show (1 / 2 : ℂ) + 1 = 3 / 2 by norm_num, hgP, hgN] at H
     have HE := Real.completeEllipticEOfParameter_eq_ordinaryHypergeometric
       (m := 1 - x) (by rw [abs_of_pos (by linarith : (0 : ℝ) < 1 - x)]; linarith)
+    have HEeq := completeEllipticE_sqrt_one_sub_eq hx.1 hx.2
     have hsqrt : (Real.sqrt (1 - x) : ℂ) ^ 2 = 1 - x := by
       rw [← ofReal_pow, Real.sq_sqrt (by linarith)]; push_cast; ring
-    have hslit : 1 - (Real.sqrt (1 - x) : ℂ) ^ 2 ∈ slitPlane := by
-      rw [hsqrt, sub_sub_cancel]; exact ofReal_mem_slitPlane.mpr hx.1
-    have HEfull := completeEllipticE_eq_symmetricElliptic hslit
-    have HKRF := completeEllipticK_eq_symmetricEllipticRF hslit
-    have HEeq : completeEllipticE (Real.sqrt (1 - x) : ℂ) =
-        symmetricEllipticRF 0 x 1 - (1 - x) / 3 * symmetricEllipticRD 0 x 1 := by
-      rw [hsqrt, sub_sub_cancel] at HEfull HKRF
-      linear_combination -HEfull.2.2.1 - HEfull.2.2.2.1 + HKRF
     have HEr := completeEllipticE_eq_ofReal (k := (Real.sqrt (1 - x) : ℂ))
       (m := 1 - x) (by simpa only [ofReal_sub, ofReal_one] using hsqrt) (by linarith)
     rw [HEr, HE] at HEeq
@@ -477,39 +532,7 @@ private theorem symmetricEllipticRF_sub_RD_hasSum_log {w : ℂ}
     congr 1
     funext n
     rw [ellipticSecondLogSeriesCoeff_eq]
-    have h1 : ∀ j : ℕ, (n : ℂ) + 1 ≠ -(j : ℂ) := by
-      intro j hj; have H := congrArg Complex.re hj; norm_num at H
-      linarith [(Nat.cast_nonneg j : (0 : ℝ) ≤ j), (Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
-    have h2 : ∀ j : ℕ, (n : ℂ) + 1 / 2 ≠ -(j : ℂ) := by
-      intro j hj; have H := congrArg Complex.re hj; norm_num at H
-      linarith [(Nat.cast_nonneg j : (0 : ℝ) ≤ j), (Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
-    have hd1 := digamma_apply_add_one ((n : ℂ) + 1) h1
-    have hd2 := digamma_apply_add_one ((n : ℂ) + 1 / 2) h2
-    have hn1 : (1 + (n : ℂ)) ≠ 0 := by
-      intro h; have H := congrArg Complex.re h; norm_num at H
-      linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
-    have hnh : (1 / 2 + (n : ℂ)) ≠ 0 := by
-      intro h; have H := congrArg Complex.re h; norm_num at H
-      linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
-    have hna : (2 * (n : ℂ) + 1) ≠ 0 := by
-      intro h; have H := congrArg Complex.re h; norm_num at H
-      linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
-    have hnb : (2 * (n : ℂ) + 2) ≠ 0 := by
-      intro h; have H := congrArg Complex.re h; norm_num at H
-      linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
-    have hpsi : log (x : ℂ) - digamma ((n : ℂ) + 1) - digamma ((n : ℂ) + 1 + 1) +
-        digamma (-(1 / 2 : ℂ) + n + 1) + digamma ((1 / 2 : ℂ) + n + 1) =
-        -2 * (-(1 / 2 : ℂ) * log x + completeEllipticLogCoefficient n -
-          ellipticSecondLogCorrection n) := by
-      rw [hd1, show (-(1 / 2) : ℂ) + n + 1 = (n : ℂ) + 1 / 2 by ring,
-        show (1 / 2 : ℂ) + n + 1 = (n : ℂ) + 1 / 2 + 1 by ring, hd2]
-      dsimp only [completeEllipticLogCoefficient, ellipticSecondLogCorrection]
-      rw [show (n : ℂ) + 1 = 1 + n by ring, show (n : ℂ) + 1 / 2 = 1 / 2 + n by ring]
-      have hInv : (1 + (n : ℂ) * 2) * (1 + (n : ℂ) * 2)⁻¹ = 1 :=
-        mul_inv_cancel₀ (by simpa only [add_comm, mul_comm] using hna)
-      field_simp [hn1, hnh, hna, hnb]
-      linear_combination ((n : ℂ) + 1) * hInv
-    rw [hpsi]
+    rw [digamma_combination_eq_log_coefficients n (x : ℂ)]
     have h2fac := congrArg (Polynomial.eval (1 : ℂ)) (ascPochhammer_succ_left (S := ℂ) n)
     simp only [Polynomial.eval_mul, Polynomial.eval_X, Polynomial.eval_comp,
       Polynomial.eval_add, Polynomial.eval_one, one_mul, ascPochhammer_eval_one] at h2fac

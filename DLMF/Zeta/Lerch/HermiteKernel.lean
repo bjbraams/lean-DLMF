@@ -199,7 +199,6 @@ theorem integral_doubleKernel_first {a s : ℂ} (ha : 0 < a.re) (hs : 0 < s.re)
     ring
   rw [heq, integral_div, integral_sub (hS.1.mul_const _) (hC.1.mul_const _),
     integral_mul_const, integral_mul_const]
-  change ((_ * _) - (_ * _)) / _ = _
   rw [show (∫ t in Ioi (0 : ℝ), C t * sin ((y : ℂ) * t)) =
       Gamma s * sin (s * arctan (y / a)) / (a ^ 2 + (y : ℂ) ^ 2) ^ (s / 2) from hS.2,
     show (∫ t in Ioi (0 : ℝ), C t * cos ((y : ℂ) * t)) =

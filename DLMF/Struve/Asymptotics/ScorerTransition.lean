@@ -528,7 +528,6 @@ private theorem exists_sinh_cosh_factors :
       hf₀, hf₁, hf₂, smul_eq_mul, mul_zero, add_zero, Nat.factorial_succ,
       Nat.factorial_zero, Nat.cast_mul, Nat.cast_one] at hu
     dsimp only [H]
-    change f u = _
     norm_num at hu
     linear_combination hu
   · filter_upwards [hEg] with u hu
@@ -712,6 +711,7 @@ private theorem continuousAt_coefficient_of_pos {a₀ : ℝ} (ha₀ : 0 < a₀) 
   have hga : AnalyticAt ℝ (fun w : ℝ => G (a, w - r)) r :=
     hg.comp_of_eq hshift (by simp)
   rw [coefficient_eq_of_eventuallyEq_analytic hga he]
+  -- unfold `r` and expose the composition with `w ↦ w - r` for the rewrite below
   change H a = iteratedDeriv (n + 1) (fun w => (fun v => G (a, v)) (w - r)) r / _
   have hh := congrFun (iteratedDeriv_comp_sub_const (f := fun v => G (a, v))
     (n := n + 1) (s := r)) r
@@ -812,22 +812,24 @@ private theorem exists_normalized_complex_inverse :
   rw [mul_pow, hη, one_mul] at he
   simpa [T, mul_comm, mul_left_comm, mul_assoc] using he
 
-/-- Identification of the cubic normal form at the real saddle for small nonnegative parameters. -/
-private theorem complex_normal_form_at_real_saddle {T : ℂ → ℂ → ℂ} {Z C : ℂ → ℂ}
+/-- Inverting the normalized coordinate `T` by the implicit function theorem: a local analytic
+inverse `W` with `T(a, W(a, t)) = t`, in which the complex phase takes the cubic normal form, and
+whose derivative `∂_t W(0, 0)` has positive real part. -/
+private theorem exists_inverse_complex_normal_form {T : ℂ → ℂ → ℂ} {Z C : ℂ → ℂ}
     (hT : AnalyticAt ℂ (fun p : ℂ × ℂ => T p.1 p.2) (0, 0))
     (hT₀ : T 0 0 = 0) (hTd : 0 < (deriv (T 0) 0).re)
     (hEq : ∀ᶠ p : ℂ × ℂ in 𝓝 (0, 0), complexPhase p.1 (T p.1 p.2) =
       p.2 ^ 3 / 3 - Z p.1 * p.2 + C p.1) :
-    ∀ᶠ a : ℝ in 𝓝[Ici 0] 0, T a (Real.sqrt (zeta a) : ℝ) = (a : ℂ) ∧
-      Z a = (zeta a : ℂ) ∧ C a = 0 := by
+    ∃ W : ℂ × ℂ → ℂ, AnalyticAt ℂ W (0, 0) ∧ W (0, 0) = 0 ∧
+      (∀ᶠ p : ℂ × ℂ in 𝓝 (0, 0), T p.1 (W p) = p.2) ∧
+      (∀ᶠ p : ℂ × ℂ in 𝓝 (0, 0), complexPhase p.1 p.2 = W p ^ 3 / 3 - Z p.1 * W p + C p.1) ∧
+      0 < (deriv (fun z => W (0, z)) 0).re := by
   let T₂ : ℂ × ℂ → ℂ := fun p => T p.1 p.2
   have hT₂ : T₂ (0, 0) = 0 := hT₀
   let D := hT.hasStrictFDerivAt
-  have hTne : deriv (T 0) 0 ≠ 0 := by
-    intro h
-    have := hTd
-    rw [h, Complex.zero_re] at this
-    exact (lt_irrefl _ this)
+  have hTne : deriv (T 0) 0 ≠ 0 := fun h => by
+    rw [h, Complex.zero_re] at hTd
+    exact lt_irrefl _ hTd
   have hInv := AnalyticAt.isInvertible_fderiv_inr_of_deriv_ne_zero (f := T₂) hT hTne
   let W := D.jointImplicitFunctionOfProdDomain hInv
   have hW : AnalyticAt ℂ W (0, 0) := by
@@ -839,14 +841,10 @@ private theorem complex_normal_form_at_real_saddle {T : ℂ → ℂ → ℂ} {Z 
         T₂ (p.1, W p) = p.2 from D.eventually_apply_jointImplicitFunctionOfProdDomain hInv)
   have hMap : Tendsto (fun p : ℂ × ℂ => (p.1, W p)) (𝓝 (0, 0)) (𝓝 (0, 0)) := by
     simpa only [hW₀] using (continuousAt_fst.prodMk hW.continuousAt).tendsto
-  have hForward : ∀ᶠ p : ℂ × ℂ in 𝓝 (0, 0), complexPhase p.1 p.2 =
-      (W p) ^ 3 / 3 - Z p.1 * W p + C p.1 := by
-    filter_upwards [hMap.eventually hEq, hTW] with p he ht
+  refine ⟨W, hW, hW₀, hTW, ?_, ?_⟩
+  · filter_upwards [hMap.eventually hEq, hTW] with p he ht
     exact ht ▸ he
-  have hSlice (a w : ℂ) : HasDerivAt (fun z : ℂ => (a, z)) ((0, 1) : ℂ × ℂ) w :=
-    (hasDerivAt_const _ _).prodMk (hasDerivAt_id _)
-  let d : ℂ := deriv (fun z => W (0, z)) 0
-  have hD₀ : deriv (T 0) 0 * d = 1 := by
+  have hD₀ : deriv (T 0) 0 * deriv (fun z => W (0, z)) 0 = 1 := by
     have hWa : AnalyticAt ℂ (fun w => W (0, w)) 0 :=
       hW.comp_of_eq (analyticAt_const.prod analyticAt_id) rfl
     have hTa : AnalyticAt ℂ (T 0) 0 :=
@@ -857,17 +855,22 @@ private theorem complex_normal_form_at_real_saddle {T : ℂ → ℂ → ℂ} {Z 
       ((continuous_const.prodMk continuous_id).tendsto (0 : ℂ)).eventually hTW
     have hc := hT'.comp 0 (h := fun w => W (0, w)) hWa.differentiableAt.hasDerivAt
     exact (hc.congr_of_eventuallyEq he.symm).unique (hasDerivAt_id _)
-  have hdpos : 0 < d.re := by
-    have hd : d = (deriv (T 0) 0)⁻¹ := by
-      apply (mul_right_injective₀ hTne)
-      change deriv (T 0) 0 * d = deriv (T 0) 0 * (deriv (T 0) 0)⁻¹
-      rw [hD₀, mul_inv_cancel₀ hTne]
-    rw [hd, Complex.inv_re]
-    exact div_pos hTd (Complex.normSq_pos.mpr hTne)
-  have hdne : d ≠ 0 := by
-    intro he
-    rw [he, Complex.zero_re] at hdpos
-    exact lt_irrefl _ hdpos
+  rw [eq_inv_of_mul_eq_one_right hD₀, Complex.inv_re]
+  exact div_pos hTd (Complex.normSq_pos.mpr hTne)
+
+/-- At the two critical points `t = ±a` of the complex phase, the inverse `W` of the normalized
+coordinate takes values `w_±` with `T(a, w_±) = ±a` and `w_±² = Z(a)`, and the phase values at
+`±a` are given by the cubic normal form. -/
+private theorem eventually_critical_normal_form {T : ℂ → ℂ → ℂ} {Z C : ℂ → ℂ}
+    {W : ℂ × ℂ → ℂ} (hW : AnalyticAt ℂ W (0, 0)) (hdne : deriv (fun z => W (0, z)) 0 ≠ 0)
+    (hTW : ∀ᶠ p : ℂ × ℂ in 𝓝 (0, 0), T p.1 (W p) = p.2)
+    (hForward : ∀ᶠ p : ℂ × ℂ in 𝓝 (0, 0),
+      complexPhase p.1 p.2 = W p ^ 3 / 3 - Z p.1 * W p + C p.1) :
+    ∀ᶠ a : ℂ in 𝓝 0,
+      T a (W (a, a)) = a ∧ T a (W (a, -a)) = -a ∧
+      W (a, a) ^ 2 = Z a ∧ W (a, -a) ^ 2 = Z a ∧
+      complexPhase a a = W (a, a) ^ 3 / 3 - Z a * W (a, a) + C a ∧
+      complexPhase a (-a) = W (a, -a) ^ 3 / 3 - Z a * W (a, -a) + C a := by
   have hWne : ∀ᶠ p : ℂ × ℂ in 𝓝 (0, 0), deriv (fun z => W (p.1, z)) p.2 ≠ 0 :=
     (AnalyticAt.deriv_second (T := fun a w => W (a, w)) hW).continuousAt.eventually_ne hdne
   have hderiv : ∀ᶠ p : ℂ × ℂ in 𝓝 (0, 0),
@@ -891,24 +894,29 @@ private theorem complex_normal_form_at_real_saddle {T : ℂ → ℂ → ℂ} {Z 
     simpa only [id_eq, neg_zero] using (continuous_id.prodMk continuous_neg).tendsto (0 : ℂ)
   have hcosh : ∀ᶠ a : ℂ in 𝓝 0, Complex.cosh a ≠ 0 :=
     Complex.continuous_cosh.continuousAt.eventually_ne (by simp)
-  have hCritical : ∀ᶠ a : ℂ in 𝓝 0,
-      T a (W (a, a)) = a ∧ T a (W (a, -a)) = -a ∧
-      W (a, a) ^ 2 = Z a ∧ W (a, -a) ^ 2 = Z a ∧
-      complexPhase a a = W (a, a) ^ 3 / 3 - Z a * W (a, a) + C a ∧
-      complexPhase a (-a) = W (a, -a) ^ 3 / 3 - Z a * W (a, -a) + C a := by
-    filter_upwards [hplus.eventually hTW, hminus.eventually hTW,
-      hplus.eventually hForward, hminus.eventually hForward,
-      hplus.eventually hderiv, hminus.eventually hderiv,
-      hplus.eventually hWne, hminus.eventually hWne, hcosh] with a ht ht' hf hf' hd hd' hw hw' ha
-    simp only [Complex.cosh_neg, inv_mul_cancel₀ ha, sub_self] at hd hd'
-    exact ⟨ht, ht', sub_eq_zero.mp ((mul_eq_zero.mp hd.symm).resolve_right hw),
-      sub_eq_zero.mp ((mul_eq_zero.mp hd'.symm).resolve_right hw'), hf, hf'⟩
+  filter_upwards [hplus.eventually hTW, hminus.eventually hTW,
+    hplus.eventually hForward, hminus.eventually hForward,
+    hplus.eventually hderiv, hminus.eventually hderiv,
+    hplus.eventually hWne, hminus.eventually hWne, hcosh] with a ht ht' hf hf' hd hd' hw hw' ha
+  simp only [Complex.cosh_neg, inv_mul_cancel₀ ha, sub_self] at hd hd'
+  exact ⟨ht, ht', sub_eq_zero.mp ((mul_eq_zero.mp hd.symm).resolve_right hw),
+    sub_eq_zero.mp ((mul_eq_zero.mp hd'.symm).resolve_right hw'), hf, hf'⟩
+
+/-- If `W` is analytic at the origin and `Re ∂_t W(0, 0) > 0`, then for real `a` near `0` the
+real part of `W(a, a) - W(a, -a)` has the sign of `a` (its derivative at `0` is `2 ∂_t W(0, 0)`).
+-/
+private theorem eventually_sign_re_sub_eq {W : ℂ × ℂ → ℂ} (hW : AnalyticAt ℂ W (0, 0))
+    (hdpos : 0 < (deriv (fun z => W (0, z)) 0).re) :
+    ∀ᶠ a : ℝ in 𝓝 0, SignType.sign (W ((a : ℂ), (a : ℂ)) - W ((a : ℂ), -(a : ℂ))).re =
+      SignType.sign (a - 0) := by
+  let d : ℂ := deriv (fun z => W (0, z)) 0
   let f (z : ℂ) := W (z, z) - W (z, -z)
-  have hf₀ : f 0 = 0 := by simp [f]
   have hfD : HasDerivAt f (2 * d) 0 := by
     let L := fderiv ℂ W (0, 0)
+    have hSlice : HasDerivAt (fun z : ℂ => ((0 : ℂ), z)) ((0, 1) : ℂ × ℂ) 0 :=
+      (hasDerivAt_const _ _).prodMk (hasDerivAt_id _)
     have hL : L (0, 1) = d :=
-      (hW.differentiableAt.hasFDerivAt.comp_hasDerivAt 0 (hSlice 0 0)).deriv.symm
+      (hW.differentiableAt.hasFDerivAt.comp_hasDerivAt 0 hSlice).deriv.symm
     have hp : HasDerivAt (fun z : ℂ => (z, z)) ((1, 1) : ℂ × ℂ) 0 :=
       (hasDerivAt_id _).prodMk (hasDerivAt_id _)
     have hm : HasDerivAt (fun z : ℂ => (z, -z)) ((1, -1) : ℂ × ℂ) 0 :=
@@ -925,45 +933,69 @@ private theorem complex_normal_form_at_real_saddle {T : ℂ → ℂ → ℂ} {Z 
     have hfC : HasDerivAt f (2 * d) ((0 : ℝ) : ℂ) := by simpa using hfD
     convert hfC.re_ofReal using 1
     simp [Complex.mul_re]
-  have hsg : ∀ᶠ a : ℝ in 𝓝 0, SignType.sign (f a).re = SignType.sign (a - 0) := by
-    apply eventually_nhdsWithin_sign_eq_of_deriv_pos
-    · rw [hfDreal.deriv]; positivity
-    · simp [hf₀]
+  apply eventually_nhdsWithin_sign_eq_of_deriv_pos
+  · rw [hfDreal.deriv]; positivity
+  · simp
+
+/-- **Identification at a positive parameter.** Let `w₊, w₋` be the values of the inverse
+coordinate at the critical points `±a`, `a > 0`, with `T(a, w_±) = ±a`, `w_±² = Z(a)`, the phase
+values at `±a` given by the cubic normal form, and `Re(w₊ - w₋) > 0`. Then `w₊ = √ζ(a)`, so
+`T(a, √ζ(a)) = a`, `Z(a) = ζ(a)` and `C(a) = 0`. -/
+private theorem normal_form_eq_of_pos {T : ℂ → ℂ → ℂ} {Z C : ℂ → ℂ} {a : ℝ} (hapos : 0 < a)
+    {w w' : ℂ} (ht : T a w = a) (ht' : T a w' = -a) (hq : w ^ 2 = Z a) (hq' : w' ^ 2 = Z a)
+    (hp : complexPhase a a = w ^ 3 / 3 - Z a * w + C a)
+    (hp' : complexPhase a (-a) = w' ^ 3 / 3 - Z a * w' + C a)
+    (hsign : SignType.sign (w - w').re = SignType.sign (a - 0)) :
+    T a (Real.sqrt (zeta a) : ℝ) = (a : ℂ) ∧ Z a = (zeta a : ℂ) ∧ C a = 0 := by
+  have hnot : w ≠ w' := by
+    intro he
+    rw [he, ht'] at ht
+    have heq := congrArg Complex.re ht
+    simp only [Complex.neg_re, Complex.ofReal_re] at heq
+    linarith
+  have hwneg : w' = -w := (sq_eq_sq_iff_eq_or_eq_neg.mp (hq'.trans hq.symm)).resolve_left hnot.symm
+  have hsign' : 0 < w.re := by
+    have he := sign_eq_one_iff.mp (hsign.trans (sign_pos (by linarith : 0 < a - 0)))
+    simp only [hwneg, sub_neg_eq_add, add_re] at he
+    linarith
+  have hc : C (a : ℂ) = 0 := by
+    rw [complexPhase_neg, hwneg] at hp'
+    linear_combination -(hp + hp') / 2
+  have hwcube : w ^ 3 = ((Real.sqrt (zeta a) : ℝ) : ℂ) ^ 3 := by
+    rw [← Complex.ofReal_pow, saddleRadius_cube hapos.le]
+    have hp₀ : complexPhase (a : ℂ) (a : ℂ) = ((Real.tanh a - a : ℝ) : ℂ) := by
+      rw [complexPhase_ofReal, phase_def, Real.tanh_eq_sinh_div_cosh, inv_mul_eq_div]
+    rw [hp₀, ← hq, hc] at hp
+    push_cast at hp ⊢
+    linear_combination (3 / 2 : ℂ) * hp
+  have hwroot := eq_of_cube_eq_ofReal_and_re_pos (Real.sqrt_nonneg _) hwcube hsign'
+  have hζ := Real.sq_sqrt (inverse_spec hapos.le).1
+  exact ⟨hwroot ▸ ht, hq.symm.trans (by rw [hwroot, ← Complex.ofReal_pow, hζ]), hc⟩
+
+/-- Identification of the cubic normal form at the real saddle for small nonnegative parameters. -/
+private theorem complex_normal_form_at_real_saddle {T : ℂ → ℂ → ℂ} {Z C : ℂ → ℂ}
+    (hT : AnalyticAt ℂ (fun p : ℂ × ℂ => T p.1 p.2) (0, 0))
+    (hT₀ : T 0 0 = 0) (hTd : 0 < (deriv (T 0) 0).re)
+    (hEq : ∀ᶠ p : ℂ × ℂ in 𝓝 (0, 0), complexPhase p.1 (T p.1 p.2) =
+      p.2 ^ 3 / 3 - Z p.1 * p.2 + C p.1) :
+    ∀ᶠ a : ℝ in 𝓝[Ici 0] 0, T a (Real.sqrt (zeta a) : ℝ) = (a : ℂ) ∧
+      Z a = (zeta a : ℂ) ∧ C a = 0 := by
+  obtain ⟨W, hW, hW₀, hTW, hForward, hdpos⟩ := exists_inverse_complex_normal_form hT hT₀ hTd hEq
+  have hdne : deriv (fun z => W (0, z)) 0 ≠ 0 := fun he => by
+    rw [he, Complex.zero_re] at hdpos
+    exact lt_irrefl _ hdpos
   have hR : Tendsto (fun a : ℝ => (a : ℂ)) (𝓝 0) (𝓝 0) := by
     have ht := Complex.continuous_ofReal.tendsto (0 : ℝ)
     rwa [Complex.ofReal_zero] at ht
-  filter_upwards [(hR.eventually hCritical).filter_mono nhdsWithin_le_nhds,
-    hsg.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin] with a hC hsign ha
+  filter_upwards [(hR.eventually (eventually_critical_normal_form hW hdne hTW hForward)).filter_mono
+      nhdsWithin_le_nhds, (eventually_sign_re_sub_eq hW hdpos).filter_mono nhdsWithin_le_nhds,
+    self_mem_nhdsWithin] with a hC hsign ha
   obtain ⟨ht, ht', hq, hq', hp, hp'⟩ := hC
   rcases eq_or_lt_of_le (show 0 ≤ a from ha) with rfl | hapos
   · simp only [Complex.ofReal_zero, hW₀] at hq hp
     have hh : zeta 0 = 0 := by simp [zeta_def, Real.tanh_eq_sinh_div_cosh]
     exact ⟨by simp [hh, hT₀], by simpa [hh] using hq.symm, by simpa [complexPhase] using hp.symm⟩
-  · have hnot : W ((a : ℂ), (a : ℂ)) ≠ W ((a : ℂ), -(a : ℂ)) := by
-      intro he
-      rw [he, ht'] at ht
-      have heq := congrArg Complex.re ht
-      simp only [Complex.neg_re, Complex.ofReal_re] at heq
-      linarith
-    have hwneg : W ((a : ℂ), -(a : ℂ)) = -W ((a : ℂ), (a : ℂ)) :=
-      (sq_eq_sq_iff_eq_or_eq_neg.mp (hq'.trans hq.symm)).resolve_left hnot.symm
-    have hsign' : 0 < (W ((a : ℂ), (a : ℂ))).re := by
-      have he := sign_eq_one_iff.mp (hsign.trans (sign_pos (by linarith : 0 < a - 0)))
-      simp only [f, hwneg, sub_neg_eq_add, add_re] at he
-      linarith
-    have hc : C (a : ℂ) = 0 := by
-      rw [complexPhase_neg, hwneg] at hp'
-      linear_combination -(hp + hp') / 2
-    have hwcube : W ((a : ℂ), (a : ℂ)) ^ 3 = ((Real.sqrt (zeta a) : ℝ) : ℂ) ^ 3 := by
-      rw [← Complex.ofReal_pow, saddleRadius_cube hapos.le]
-      have hp₀ : complexPhase (a : ℂ) (a : ℂ) = ((Real.tanh a - a : ℝ) : ℂ) := by
-        rw [complexPhase_ofReal, phase_def, Real.tanh_eq_sinh_div_cosh, inv_mul_eq_div]
-      rw [hp₀, ← hq, hc] at hp
-      push_cast at hp ⊢
-      linear_combination (3 / 2 : ℂ) * hp
-    have hwroot := eq_of_cube_eq_ofReal_and_re_pos (Real.sqrt_nonneg _) hwcube hsign'
-    have hζ := Real.sq_sqrt (inverse_spec hapos.le).1
-    exact ⟨hwroot ▸ ht, hq.symm.trans (by rw [hwroot, ← Complex.ofReal_pow, hζ]), hc⟩
+  · exact normal_form_eq_of_pos hapos ht ht' hq hq' hp hp' hsign
 
 
 /-- Factorization of the complex phase difference by its order of vanishing at the saddle. -/
@@ -1019,7 +1051,6 @@ private theorem exists_complex_phase_factor (a : ℝ) :
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, iteratedDeriv_zero,
       hgs, hf₁, hf₂₀, hf₃, smul_eq_mul, mul_zero, add_zero, mul_one,
       Nat.factorial_succ, Nat.factorial_zero, Nat.cast_mul, Nat.cast_one, pow_zero] at ht
-    change f t - f (a : ℂ) = _
     simp only [H, ite_eq_left ha]
     simp only [g, sub_add_cancel] at ht
     norm_num at ht
@@ -1034,7 +1065,6 @@ private theorem exists_complex_phase_factor (a : ℝ) :
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, iteratedDeriv_zero,
       hgs, hf₁, hf₂, smul_eq_mul, mul_zero, add_zero, mul_one,
       Nat.factorial_succ, Nat.factorial_zero, Nat.cast_one, pow_zero] at ht
-    change f t - f (a : ℂ) = _
     simp only [H, ite_eq_right ha]
     simp only [g, sub_add_cancel] at ht
     norm_num at ht

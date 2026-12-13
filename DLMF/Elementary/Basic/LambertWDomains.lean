@@ -236,8 +236,6 @@ private lemma re_eq_and_lambertUnitRootImagFun_eq_zero {w : ℂ} (hw : w * Compl
   have him := congrArg Complex.im hw
   simp only [Complex.mul_re, Complex.mul_im, Complex.exp_re, Complex.exp_im, one_re,
     one_im] at hre him
-  change x * (Real.exp x * Real.cos y) - y * (Real.exp x * Real.sin y) = 1 at hre
-  change x * (Real.exp x * Real.sin y) + y * (Real.exp x * Real.cos y) = 0 at him
   have hex := Real.exp_pos x
   have h1 : x * Real.sin y + y * Real.cos y = 0 := by
     have : Real.exp x * (x * Real.sin y + y * Real.cos y) = 0 := by linear_combination him

@@ -96,7 +96,6 @@ private lemma q_binomial_series_functional_eq {a q w : ℂ} (hq : ‖q‖ < 1) (
   have hqw : ‖q * w‖ < 1 := by
     rw [norm_mul]
     exact (mul_le_of_le_one_right (norm_nonneg q) hw.le).trans_lt hq
-  change (1 - w) * G w = (1 - a * w) * G (q * w)
   have hS : HasSum (fun n : ℕ => c n * w ^ n) (G w) := (hsum hw).hasSum
   have hS' : HasSum (fun n : ℕ => c n * (q * w) ^ n) (G (q * w)) := (hsum hqw).hasSum
   let g : ℕ → ℂ := fun n =>
@@ -157,7 +156,6 @@ private lemma tendsto_q_binomial_series_pow_mul {a q z : ℂ} (hq : ‖q‖ < 1)
   have hc0 : c 0 = 1 := by simp [c]
   have hsum {w : ℂ} (hw : ‖w‖ < 1) : Summable fun n : ℕ => c n * w ^ n := by
     simpa [c] using summable_q_binomial_series (a := a) hq hw
-  change Tendsto (fun n : ℕ => G (q ^ n * z)) atTop (𝓝 1)
   have hbound : Summable fun k : ℕ => ‖c k * z ^ k‖ := (hsum hz).norm
   have hpt (k : ℕ) :
       Tendsto (fun n : ℕ => c k * (q ^ n * z) ^ k) atTop
@@ -237,7 +235,6 @@ theorem q_binomial_theorem {a q z : ℂ} (hq : ‖q‖ < 1) (hz : ‖z‖ < 1) :
     simpa using (tendsto_qPochhammer (w := a * z) hq).mul hG
   have hval : G z * qPochhammerInf z q = qPochhammerInf (a * z) q :=
     tendsto_nhds_unique hL hR
-  change qPochhammerInf (a * z) q / qPochhammerInf z q = G z
   rw [div_eq_iff hzinf]
   exact hval.symm
 

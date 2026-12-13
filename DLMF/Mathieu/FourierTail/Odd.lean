@@ -110,7 +110,6 @@ private lemma norm_normalizedSineMoment_integrand_le (n : ℕ) (q : ℝ) (h : �
   have hwt : 0 ≤ w := pow_nonneg hs.1 _
   rw [← ofReal_pow, show sineKernelIntegral n q h (sin (t : ℂ)) =
     sineKernelIntegral n q h (Real.sin t) by rw [ofReal_sin] ]
-  change ‖(w : ℂ) * (J * g - G₁)‖ ≤ _
   rw [he, norm_mul, norm_real, Real.norm_of_nonneg hwt]
   have hprod : ‖(J - 1) * g‖ ≤ (B / ((k : ℝ) + 1)) * M := by
     rw [norm_mul]
@@ -195,7 +194,6 @@ private lemma norm_normalizedSineMoment_sub_limit_le (n : ℕ) (q : ℝ) (h : �
     unfold T sinePowerIntegral normalizedSineMoment w J g G
     simp_rw [mul_assoc, ofReal_pow, ofReal_sin]
   have hT : T k ≠ 0 := mul_ne_zero (ofReal_ne_zero.mpr (integral_sin_pow_pos (n := k)).ne') hG₀
-  change ‖normalizedSineMoment n q h k / T k - 1‖ ≤ _
   rw [div_sub_one hT, norm_div]
   refine (div_le_div_of_nonneg_right (he ▸ H) (norm_nonneg _)).trans ?_
   have hPi := integral_sinePower_error_weight_le k B M L hL₀
@@ -399,7 +397,6 @@ private lemma oddCosineCoefficient_eq_scaled (n m : ℕ) {q : ℝ} {h : ℂ}
       (sinePowerIntegral k : ℂ) * h) * N)
     field_simp [hp]
     ring
-  change W' * mathieuFourierA (2 * n + 1) k q = A * oddCoefficientScale q m * N
   apply mul_left_cancel₀ (mul_ne_zero two_ne_zero hw)
   rw [← hc, ← mul_assoc, hE]
 

@@ -128,7 +128,6 @@ private theorem tendsto_radialNegativeEnergy_of_affine_re (j : ℕ → ℝ)
       (continuous_re.comp hUs).const_mul a |>.const_add c
     have hInt : Integrable (fun r => negativePenalty (w r t)) radialVolume :=
       (memLp_radialVolume_of_continuous (hη.comp hw) 1).integrable le_rfl
-    change radialNegativeEnergy w t ≤ _
     rw [radialNegativeEnergy, ← integral_radialVolume_eq_interval_real,
       ← integral_const_mul]
     refine integral_mono_ae hInt (hI.const_mul _) ?_

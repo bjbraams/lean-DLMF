@@ -41,7 +41,6 @@ private theorem hasDerivAt_negativeCutoff {f f' : ℝ → ℝ}
     have hL : HasDerivWithinAt (negativeCutoff f) 0 (Iic 0) 0 := by
       have h : HasDerivWithinAt (negativeCutoff f) (f' 0) (Iic 0) 0 :=
         (hf 0).hasDerivWithinAt.congr_of_mem (fun y hy => by
-          change (if y ≤ 0 then f y else 0) = f y
           exact ite_eq_left hy) (mem_Iic.mpr le_rfl)
       simpa only [h₀'] using h
     have hR : HasDerivWithinAt (negativeCutoff f) 0 (Ici 0) 0 := by
@@ -106,7 +105,6 @@ private theorem hasDerivAt_negativePenalty (x : ℝ) :
   have hZ : HasDerivAt (fun x : ℝ => 1 + x ^ 2) (2 * y) y := by
     simpa using hd.const_add (1 : ℝ)
   have hy : 1 + y ^ 2 ≠ 0 := by positivity
-  change HasDerivAt (fun x : ℝ => x ^ 2 - 1 + (1 + x ^ 2)⁻¹) _ y
   refine ((hd.sub_const 1).add (HasDerivAt.inv hZ hy)).congr_deriv ?_
   simp only [negativePenaltyRawDeriv, Nat.cast_ofNat]
   ring

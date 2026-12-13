@@ -789,7 +789,6 @@ private theorem threeJProjectionPairing_neg {j₁ j₂ : ℚ}
   let F (a b : ℚ) : ℝ := (2 * (j₃ : ℝ) + 1) * wigner3j j₁ j₂ j₃ a b (-m) *
     wigner3j j₁ j₂ j₃' a b (-m)
   let c := signPow (j₁ + j₂ + j₃) * signPow (j₁ + j₂ + j₃')
-  change _ = c * ∑ a ∈ projections j₁, ∑ b ∈ projections j₂, F a b
   calc
     _ = c * ∑ a ∈ projections j₁, ∑ b ∈ projections j₂, F (-a) (-b) := by
       simp only [Finset.mul_sum]
@@ -969,7 +968,6 @@ theorem wigner3j_sum_sq {j₁ j₂ j₃ : ℚ} (h : IsTriad j₁ j₂ j₃) :
     _ = 1 := by
       rw [sum_const, nsmul_eq_mul, hcard]
       push_cast
-      change ((J : ℝ) + 1) * d⁻¹ = 1
       rw [← hJR]
       exact mul_inv_cancel₀ hd
 

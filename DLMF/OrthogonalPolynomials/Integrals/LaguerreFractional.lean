@@ -192,7 +192,6 @@ theorem laguerrePolynomialL_fractional_tail_integral {α μ x : ℝ} (hα : -1 <
     have h := integral_laguerrePolynomialL_mul_monomial hβ k 0
     simp only [pow_zero, mul_one, ofReal_sub, ofReal_one, Nat.cast_zero, neg_zero,
       add_zero, sub_add_cancel] at h
-    change (∫ y : ℝ in Set.Ioi 0, f k y) = _ at h
     rw [h]
     cases k with
     | zero => simp [pochhammer_zero]
@@ -205,7 +204,6 @@ theorem laguerrePolynomialL_fractional_tail_integral {α μ x : ℝ} (hα : -1 <
     ext y
     simp
   rw [hpre] at hshift
-  change exp (-x) * laguerrePolynomialL α n x = ∫ y : ℝ in Set.Ioi x, F y
   rw [← hshift]
   have heq (y : ℝ) : F (x + y) = exp (-x) / Gamma (μ : ℂ) *
       ∑ k ∈ Finset.range (n + 1), laguerrePolynomialL α k x * f (n - k) y := by

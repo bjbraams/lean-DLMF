@@ -127,7 +127,6 @@ private theorem angle_length {h : ℝ} (hh : 0 < h) : angle h (length h) = 0 := 
 
 /-- The angle map has constant slope given by the negative inverse double square root. -/
 private theorem hasDerivAt_angle (h x : ℝ) : HasDerivAt (angle h) (-(2 * Real.sqrt h)⁻¹) x := by
-  change HasDerivAt (fun y : ℝ => π / 2 - y / (2 * Real.sqrt h)) _ x
   simpa only [id_eq, ← one_div] using!
     ((hasDerivAt_id x).div_const (2 * Real.sqrt h)).const_sub (π / 2)
 
@@ -144,7 +143,6 @@ private theorem isSturmLiouvilleSolution_comp_angle {a h : ℝ} {w : ℝ → ℝ
     funext fun x => (hd x).deriv
   rw [hD]
   have H := (((hw.2 (angle h x)).comp x (hasDerivAt_angle h x)).mul_const (-(2 * Real.sqrt h)⁻¹))
-  change HasDerivAt (fun y => deriv w (angle h y) * -(2 * Real.sqrt h)⁻¹) _ x at H
   refine H.congr_deriv ?_
   change (2 * h ^ 2 * Real.cos (2 * angle h x) - a) * w (angle h x) * -(2 * Real.sqrt h)⁻¹ *
     -(2 * Real.sqrt h)⁻¹ =
@@ -501,7 +499,6 @@ private theorem energy_bounded (sine : Bool) (m : ℕ) :
   have hm := le_ncard_of_strictMono hmono
     (P := fun x => x ∈ Ioo 0 (length h) ∧ U x = 0)
     (fun j => ⟨⟨(hzI j).1, (hzI j).2.trans hL⟩, hz0 j⟩) hfin
-  change {x | x ∈ Ioo 0 (length h) ∧ U x = 0}.ncard = m / 2 at hz
   rw [hz] at hm
   omega
 
@@ -579,7 +576,6 @@ private theorem tail_product {sine : Bool} {m : ℕ} {R B : ℝ} (hR : 0 < R)
   refine ⟨hL, mul_deriv_nonpos_of_nonneg_coefficient
     (fun x _ => hU.hasDerivAt x) (fun x _ => hU.2 x) (fun x hx => ?_) hb⟩
   have hm := (potential_monoOn hh) ⟨hR.le, hL.le⟩ ⟨hR.le.trans hx.1.le, hx.2.le⟩ hx.1.le
-  change 0 ≤ potential (inverseRadius h) x - energy sine m h
   exact sub_nonneg.mpr (hEh.trans (hPh.le.trans hm))
 
 /-- Reflection preserves the zero set of the basic solution. -/

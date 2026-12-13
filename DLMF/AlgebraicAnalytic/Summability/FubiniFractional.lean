@@ -379,7 +379,6 @@ private lemma ae_integrable_power_weight {a b c : ℝ} (hc : -1 < c)
     apply (integrable_prod_iff' hH).mpr
     constructor
     · filter_upwards [ae_restrict_mem measurableSet_Ioo] with u hu
-      change Integrable (fun x => H (x, u)) μ
       by_cases hfu : f u = 0
       · simp [H, hfu]
       · apply Integrable.of_integral_ne_zero

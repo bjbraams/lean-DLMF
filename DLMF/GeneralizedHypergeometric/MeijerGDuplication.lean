@@ -175,7 +175,6 @@ private theorem winding_halfContour (L : MeijerGContour) (q : ℂ) (R : ℝ) :
     simp only [hout, intervalIntegral.integral_const_mul]
     have H := intervalIntegral.smul_integral_comp_mul_left (f := F) (a := -R) (b := R) (2 : ℝ)
     simpa only [real_smul, ofReal_ofNat, mul_neg] using H
-  change L'.winding (q / 2) R = _
   by_cases hk : L.kind = .vertical
   · have hk' : L'.kind = .vertical := hk
     rw [winding_eq_vertical_integral hk', winding_eq_vertical_integral hk, hI, hpath, hpath,

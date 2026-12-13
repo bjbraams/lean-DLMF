@@ -507,7 +507,6 @@ theorem imaginary_excess_limit
       div_eq_mul_inv (Gamma c * Gamma s)]
     rw [div_eq_mul_inv _ (Gamma (c - a) * Gamma (c - b)),
         div_eq_mul_inv _ (Gamma a * Gamma b)] at hcon
-    change _ = _ * u - _ * v * _ at hcon
     rw [hGs1'] at hcon
     rw [hGms] at hrefl hcon
     have hsGs : Gamma (-s) ≠ 0 := by

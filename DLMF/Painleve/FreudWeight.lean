@@ -355,7 +355,6 @@ private theorem functional_X_mul_mul_self (k : ℕ) : functional z (X * p k * p 
     exact integral_map measurable_neg.aemeasurable
       (X * p k * p k).continuous.aestronglyMeasurable
   simp_rw [hodd, integral_neg] at hmap
-  change ∫ x, f x ∂measure z = 0
   linarith
 
 omit hmon in
@@ -752,19 +751,14 @@ theorem painleveIV {n : ℕ} (hn : 1 ≤ n) :
       have hn' : n - 1 + 1 = n := by omega
       rw [hn', Nat.cast_sub hn, Nat.cast_one] at h'
       rw [hn']
-      change (u + v + freudRecurrenceSq z (n - 1 - 1)) * v = (n : ℝ) - 1 - 2 * z * v at h'
-      change v * (freudRecurrenceSq z (n - 1 - 1) - u) = _
       linear_combination h'
   have hw : w * (freudRecurrenceSq z (n + 1 - 1) - freudRecurrenceSq z (n + 1 + 1)) =
       2 * (z + u) * w + w ^ 2 - ((n : ℝ) + 1) := by
     have h' := discretePainleveI z (n := n + 1) (by omega)
     simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one] at h' ⊢
-    change (freudRecurrenceSq z (n + 1 + 1) + w + u) * w = (n : ℝ) + 1 - 2 * z * w at h'
-    change w * (u - freudRecurrenceSq z (n + 1 + 1)) = _
     linear_combination -h'
   have hN : (n : ℝ) = (w + u + v) * u + 2 * z * u := by
     have h := discretePainleveI z hn
-    change (w + u + v) * u = (n : ℝ) - 2 * z * u at h
     linarith
   change u * (v - w) * (v - w) + u * (_ - _) =
     realPainleveIVRhs (-(n : ℝ) / 2) (-(n : ℝ) ^ 2 / 2) z u (u * (v - w))

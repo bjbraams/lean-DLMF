@@ -216,6 +216,120 @@ theorem nat_mul_le_exp_mul {N : ℕ} {κ p x : ℝ} (hκ : 0 < κ) (hp : 0 < p) 
     gcongr; nlinarith [mul_nonneg hp.le hx]
   nlinarith
 
+
+/-- On the closed strip `α ≤ Im w ≤ β`, the rotated cosine `cos (p (Im w - (α + β) / 2))` is at
+least `cos (p (β - α) / 2)`, for `p > 0`. -/
+theorem cos_half_width_le_cos {α β p : ℝ} (hp : 0 < p) (hpangle : p * (β - α) < Real.pi)
+    {w : ℂ} (hw : w.im ∈ Icc α β) :
+    Real.cos (p * (β - α) / 2) ≤ Real.cos (p * (w.im - (α + β) / 2)) := by
+  rw [← Real.cos_abs (p * (w.im - (α + β) / 2))]
+  refine Real.cos_le_cos_of_nonneg_of_le_pi (abs_nonneg _) (by linarith [Real.pi_pos]) ?_
+  rw [abs_le]; constructor <;> nlinarith [hw.1, hw.2]
+
+/-- The cutoff terms are summable locally uniformly on any open set `U` in the half-plane
+`Re w > log R` on which the rotated cosine `cos (p (Im w - (α + β) / 2))` is nonnegative,
+provided `0 < b < R`: on a compact subset they are bounded by a geometric sequence. -/
+theorem summableLocallyUniformlyOn_logSectorTerm (a : ℕ → ℂ) {α β R b p : ℝ} (hR : 0 < R)
+    (hb : 0 < b) (hbR : b < R) (hp : 0 ≤ p) {U : Set ℂ} (hUopen : IsOpen U)
+    (hUre : ∀ w ∈ U, Real.log R < w.re)
+    (hcosU : ∀ w ∈ U, 0 ≤ Real.cos (p * (w.im - (α + β) / 2))) :
+    SummableLocallyUniformlyOn (logSectorTerm a α β b p) U := by
+  refine SummableLocallyUniformlyOn_of_locally_bounded hUopen fun K hKU hK => ?_
+  rcases K.eq_empty_or_nonempty with rfl | hne
+  · exact ⟨fun _ => 0, summable_zero, fun n k hk => hk.elim⟩
+  obtain ⟨w₀, hw₀, hmin⟩ := hK.exists_isMinOn hne Complex.continuous_re.continuousOn
+  obtain ⟨w₁, -, hmax⟩ := hK.exists_isMaxOn hne Complex.continuous_re.continuousOn
+  have hr1 : b * Real.exp (-w₀.re) < 1 := by
+    refine lt_of_lt_of_le ?_ ((div_lt_one hR).2 hbR).le
+    rw [div_eq_mul_inv, ← Real.exp_log hR, ← Real.exp_neg]
+    exact mul_lt_mul_of_pos_left (Real.exp_lt_exp.2 (by linarith [hUre w₀ (hKU hw₀)])) hb
+  refine ⟨fun n => 2 * Real.exp (p * w₁.re) * (b * Real.exp (-w₀.re)) ^ n,
+    (summable_geometric_of_lt_one (by positivity) hr1).mul_left _, fun n k hk => ?_⟩
+  refine (norm_logSectorTerm_le a hb.le n (hcosU k (hKU hk))).1.trans ?_
+  have hkm : w₀.re ≤ k.re := hmin hk
+  have hkM : k.re ≤ w₁.re := hmax hk
+  dsimp only
+  gcongr
+
+/-- Along a filter on which `Re w → ∞` inside the closed strip `α ≤ Im w ≤ β`, the cutoff
+term differs from the plain term `a n e^{-n w}` by `O(e^{-N w})` for every `N`: the
+difference is super-exponentially small. -/
+theorem isBigO_logSectorTerm_sub (a : ℕ → ℂ) {α β b p : ℝ} (hαβ : α < β) (hb : 0 < b)
+    (hp : 0 < p) (hpangle : p * (β - α) < Real.pi) {l : Filter ℂ}
+    (hge : ∀ X : ℝ, ∀ᶠ w in l, X ≤ w.re) (him : ∀ᶠ w in l, w.im ∈ Icc α β) (n N : ℕ) :
+    (fun w => logSectorTerm a α β b p n w - a n * Complex.exp (-(n : ℂ) * w)) =O[l]
+      (fun w => Complex.exp (-(N : ℂ) * w)) := by
+  by_cases ha : a n = 0
+  · simp only [logSectorTerm, ha, ↓reduceIte, zero_mul, sub_zero]
+    exact isBigO_zero _ _
+  set c := Real.cos (p * (β - α) / 2)
+  have hc : 0 < c := Real.cos_pos_of_mem_Ioo ⟨by nlinarith [Real.pi_pos], by linarith⟩
+  have hκ : 0 < c * b ^ n / ‖a n‖ := by
+    have := norm_pos_iff.mpr ha; positivity
+  refine IsBigO.of_bound ‖a n‖ ?_
+  filter_upwards [hge 0, him, hge (2 * N / (c * b ^ n / ‖a n‖ * p ^ 2))] with w hx0 hw hwX
+  refine (norm_logSectorTerm_sub_le a hb.le n hx0
+    (cos_half_width_le_cos hp hpangle hw)).trans ?_
+  rw [norm_exp_neg_nat_mul]
+  have := nat_mul_le_exp_mul hκ hp hx0 hwX
+  gcongr
+  have h2 : Real.exp (p * w.re) * c * b ^ n / ‖a n‖ =
+      Real.exp (p * w.re) * (c * b ^ n / ‖a n‖) := by ring
+  rw [h2]
+  linarith
+
+/-- Along a filter on which `Re w ≥ 0` eventually inside the closed strip `α ≤ Im w ≤ β`, the
+cutoff term of index `N + k` is `O(e^{-N w})`. -/
+theorem isBigO_logSectorTerm_add (a : ℕ → ℂ) {α β b p : ℝ} (hαβ : α < β) (hb : 0 < b)
+    (hp : 0 < p) (hpangle : p * (β - α) < Real.pi) {l : Filter ℂ}
+    (hge : ∀ᶠ w in l, 0 ≤ w.re) (him : ∀ᶠ w in l, w.im ∈ Icc α β) (N k : ℕ) :
+    logSectorTerm a α β b p (N + k) =O[l] (fun w => Complex.exp (-(N : ℂ) * w)) := by
+  have hc : 0 < Real.cos (p * (β - α) / 2) :=
+    Real.cos_pos_of_mem_Ioo ⟨by nlinarith [Real.pi_pos], by linarith⟩
+  refine IsBigO.of_bound (2 * ‖a (N + k)‖) ?_
+  filter_upwards [hge, him] with w hx0 hw
+  refine (norm_logSectorTerm_le a hb.le (N + k)
+    (hc.le.trans (cos_half_width_le_cos hp hpangle hw))).2.trans ?_
+  rw [norm_exp_neg_nat_mul]
+  gcongr
+  nlinarith
+
+/-- Along a filter on which `Re w → ∞` inside the closed strip `α ≤ Im w ≤ β`, the tail
+`∑_{j} T_{j + N + ⌈p⌉}(w)` of the cutoff series is `O(e^{-N w})`, when `0 < b < R`. -/
+theorem isBigO_tsum_logSectorTerm_tail (a : ℕ → ℂ) {α β R b p : ℝ} (hαβ : α < β) (hR : 0 < R)
+    (hb : 0 < b) (hbR : b < R) (hp : 0 < p) (hpangle : p * (β - α) < Real.pi) {l : Filter ℂ}
+    (hge : ∀ᶠ w in l, max 0 (Real.log R) ≤ w.re) (him : ∀ᶠ w in l, w.im ∈ Icc α β) (N : ℕ) :
+    (fun w => ∑' j, logSectorTerm a α β b p (j + (N + ⌈p⌉₊)) w) =O[l]
+      (fun w => Complex.exp (-(N : ℂ) * w)) := by
+  set mm := ⌈p⌉₊
+  have hρ : b / R < 1 := (div_lt_one hR).2 hbR
+  have hc : 0 < Real.cos (p * (β - α) / 2) :=
+    Real.cos_pos_of_mem_Ioo ⟨by nlinarith [Real.pi_pos], by linarith⟩
+  refine IsBigO.of_bound (2 * b ^ (N + mm) * (1 - b / R)⁻¹) ?_
+  filter_upwards [hge, him] with w hx hw
+  have hx0 : 0 ≤ w.re := (le_max_left _ _).trans hx
+  have hbx : b * Real.exp (-w.re) ≤ b / R := by
+    rw [div_eq_mul_inv, ← Real.exp_log hR, ← Real.exp_neg]
+    gcongr
+    exact (le_max_right _ _).trans hx
+  have he : Real.exp (p * w.re) * Real.exp (-w.re) ^ (N + mm) ≤ Real.exp (-N * w.re) := by
+    rw [← Real.exp_nat_mul, ← Real.exp_add]
+    gcongr
+    push_cast
+    nlinarith [Nat.le_ceil p]
+  refine (tsum_of_norm_bounded ((hasSum_geometric_of_lt_one (div_nonneg hb.le hR.le)
+    hρ).mul_left (2 * b ^ (N + mm) * Real.exp (-N * w.re))) fun j => ?_).trans_eq ?_
+  · calc ‖logSectorTerm a α β b p (j + (N + mm)) w‖
+        ≤ 2 * Real.exp (p * w.re) * (b * Real.exp (-w.re)) ^ (j + (N + mm)) :=
+          (norm_logSectorTerm_le a hb.le _
+            (hc.le.trans (cos_half_width_le_cos hp hpangle hw))).1
+      _ = 2 * b ^ (N + mm) * (Real.exp (p * w.re) * Real.exp (-w.re) ^ (N + mm)) *
+            (b * Real.exp (-w.re)) ^ j := by
+          rw [pow_add, mul_pow b _ (N + mm)]; ring
+      _ ≤ 2 * b ^ (N + mm) * Real.exp (-N * w.re) * (b / R) ^ j := by
+          gcongr
+  · rw [norm_exp_neg_nat_mul]; ring
+
 end PrescribedSeries
 
 open PrescribedSeries
@@ -239,142 +353,67 @@ theorem exists_analytic_cutoff_sum_log_sector (a : ℕ → ℂ) {α β R b p : �
   intro term
   have hterm : term = logSectorTerm a α β b p := rfl
   rw [hterm]
+  -- Widen the closed strip to an open strip on which the rotated cosine stays nonnegative.
   set θ := (α + β) / 2 with hθ
   set δ := (Real.pi / p - (β - α)) / 4 with hδ
   have hpδ : p * δ = (Real.pi - p * (β - α)) / 4 := by rw [hδ]; field_simp
-  have hδpos : 0 < δ := by
-    have : 0 < p * δ := by rw [hpδ]; linarith
-    exact pos_of_mul_pos_right this hp.le
   set U : Set ℂ := {w | Real.log R < w.re ∧ w.im ∈ Ioo (α - δ) (β + δ)}
   have hUopen : IsOpen U :=
     (isOpen_lt continuous_const Complex.continuous_re).inter
       (isOpen_Ioo.preimage Complex.continuous_im)
   have hsU : {w : ℂ | Real.log R < w.re ∧ w.im ∈ Icc α β} ⊆ U := fun w hw =>
-    ⟨hw.1, by linarith [hw.2.1], by linarith [hw.2.2]⟩
-  have hcosU : ∀ w ∈ U, 0 ≤ Real.cos (p * (w.im - θ)) := fun w hw => by
+    ⟨hw.1, by nlinarith [hw.2.1], by nlinarith [hw.2.2]⟩
+  have hsumU : SummableLocallyUniformlyOn (logSectorTerm a α β b p) U := by
+    refine summableLocallyUniformlyOn_logSectorTerm a hR hb hbR hp.le hUopen (fun w hw => hw.1)
+      fun w hw => ?_
     obtain ⟨-, h1, h2⟩ := hw
     apply Real.cos_nonneg_of_mem_Icc
     constructor <;> nlinarith
-  have hρ : b / R < 1 := (div_lt_one hR).2 hbR
-  have hexp_le : ∀ x : ℝ, Real.log R ≤ x → b * Real.exp (-x) ≤ b / R := fun x hx => by
-    rw [div_eq_mul_inv, ← Real.exp_log hR, ← Real.exp_neg]
-    gcongr
-  have hdiffT : ∀ n, Differentiable ℂ (logSectorTerm a α β b p n) := fun n => by
-    unfold logSectorTerm
-    split_ifs
-    · exact differentiable_const 0
-    · fun_prop
-  have hsumU : SummableLocallyUniformlyOn (logSectorTerm a α β b p) U := by
-    refine SummableLocallyUniformlyOn_of_locally_bounded hUopen fun K hKU hK => ?_
-    rcases K.eq_empty_or_nonempty with rfl | hne
-    · exact ⟨fun _ => 0, summable_zero, fun n k hk => hk.elim⟩
-    obtain ⟨w₀, hw₀, hmin⟩ := hK.exists_isMinOn hne Complex.continuous_re.continuousOn
-    obtain ⟨w₁, -, hmax⟩ := hK.exists_isMaxOn hne Complex.continuous_re.continuousOn
-    have hm : Real.log R < w₀.re := (hKU hw₀).1
-    have hr1 : b * Real.exp (-w₀.re) < 1 := by
-      refine lt_of_lt_of_le ?_ hρ.le
-      rw [div_eq_mul_inv, ← Real.exp_log hR, ← Real.exp_neg]
-      exact mul_lt_mul_of_pos_left (Real.exp_lt_exp.2 (by linarith)) hb
-    refine ⟨fun n => 2 * Real.exp (p * w₁.re) * (b * Real.exp (-w₀.re)) ^ n,
-      (summable_geometric_of_lt_one (by positivity) hr1).mul_left _, fun n k hk => ?_⟩
-    refine (norm_logSectorTerm_le a hb.le n (hcosU k (hKU hk))).1.trans ?_
-    have hkm : w₀.re ≤ k.re := hmin hk
-    have hkM : k.re ≤ w₁.re := hmax hk
-    show _ ≤ 2 * Real.exp (p * w₁.re) * (b * Real.exp (-w₀.re)) ^ n
-    gcongr
   refine ⟨hsumU.mono hsU, fun w => ∑' n, logSectorTerm a α β b p n w, ?_, ?_, ?_⟩
-  · have hdiff : DifferentiableOn ℂ (fun w => ∑' n, logSectorTerm a α β b p n w) U :=
+  · have hdiffT : ∀ n, Differentiable ℂ (logSectorTerm a α β b p n) := fun n => by
+      unfold logSectorTerm
+      split_ifs
+      · exact differentiable_const 0
+      · fun_prop
+    have hdiff : DifferentiableOn ℂ (fun w => ∑' n, logSectorTerm a α β b p n w) U :=
       (hasSumLocallyUniformlyOn_iff_tendstoLocallyUniformlyOn.1
         hsumU.hasSumLocallyUniformlyOn).differentiableOn
         (Eventually.of_forall fun s => DifferentiableOn.fun_sum fun n _ =>
           (hdiffT n).differentiableOn) hUopen
     exact (hdiff.analyticOnNhd hUopen).mono hsU
   · exact fun w h1 h2 => hsumU.hasSumLocallyUniformlyOn.hasSum (hsU ⟨h1, h2⟩)
-  · intro N
-    set l := comap Complex.re atTop ⊓ 𝓟 {w : ℂ | w.im ∈ Icc α β}
-    set mm := ⌈p⌉₊
-    set T := logSectorTerm a α β b p
-    set c := Real.cos (p * (β - α) / 2)
-    have hc : 0 < c := Real.cos_pos_of_mem_Ioo ⟨by nlinarith [Real.pi_pos], by linarith⟩
-    have hcos : ∀ w : ℂ, w.im ∈ Icc α β → c ≤ Real.cos (p * (w.im - θ)) := fun w hw => by
-      rw [← Real.cos_abs (p * (w.im - θ))]
-      refine Real.cos_le_cos_of_nonneg_of_le_pi (abs_nonneg _) (by linarith [Real.pi_pos]) ?_
-      rw [abs_le]; constructor <;> nlinarith [hw.1, hw.2]
-    have hge : ∀ X : ℝ, ∀ᶠ w in l, X ≤ w.re := fun X =>
-      mem_inf_of_left (tendsto_comap.eventually (eventually_ge_atTop X))
-    have hev : ∀ᶠ w in l, max 0 (Real.log R + 1) ≤ w.re ∧ w.im ∈ Icc α β :=
-      (hge _).and (mem_inf_of_right (mem_principal_self _))
-    have hsplit : ∀ᶠ w in l, (∑' n, T n w) - ∑ n ∈ range N, Complex.exp (-(n : ℂ) * w) • a n =
-        ∑ n ∈ range N, (T n w - a n * Complex.exp (-(n : ℂ) * w)) +
-          ∑ k ∈ range mm, T (N + k) w + ∑' j, T (j + (N + mm)) w := by
-      filter_upwards [hev] with w hw
-      have hs : Summable fun n => T n w := (hsumU.hasSumLocallyUniformlyOn.hasSum
-        (hsU ⟨by linarith [le_max_right 0 (Real.log R + 1), hw.1], hw.2⟩)).summable
-      rw [← hs.sum_add_tsum_nat_add (N + mm), Finset.sum_range_add, Finset.sum_sub_distrib]
-      simp only [smul_eq_mul, mul_comm (Complex.exp _)]
-      ring
-    have hA : (fun w => ∑ n ∈ range N, (T n w - a n * Complex.exp (-(n : ℂ) * w))) =O[l]
-        (fun w => Complex.exp (-(N : ℂ) * w)) := by
-      have := IsBigO.sum (s := range N) (l := l) (g := fun w => Complex.exp (-(N : ℂ) * w))
-        (A := fun n w => T n w - a n * Complex.exp (-(n : ℂ) * w)) fun n _ => by
-          by_cases ha : a n = 0
-          · simp only [T, logSectorTerm, ha, ↓reduceIte, zero_mul, sub_zero]
-            exact isBigO_zero _ _
-          have hκ : 0 < c * b ^ n / ‖a n‖ := by
-            have := norm_pos_iff.mpr ha; positivity
-          refine IsBigO.of_bound ‖a n‖ ?_
-          filter_upwards [hev, hge (2 * N / (c * b ^ n / ‖a n‖ * p ^ 2))] with w hw hwX
-          have hx0 : 0 ≤ w.re := (le_max_left _ _).trans hw.1
-          refine (norm_logSectorTerm_sub_le a hb.le n hx0 (hcos w hw.2)).trans ?_
-          rw [norm_exp_neg_nat_mul]
-          have := nat_mul_le_exp_mul hκ hp hx0 hwX
-          gcongr
-          have h2 : Real.exp (p * w.re) * c * b ^ n / ‖a n‖ =
-              Real.exp (p * w.re) * (c * b ^ n / ‖a n‖) := by ring
-          rw [h2]
-          linarith
-      convert this using 1
-      ext w
-      simp only [Finset.sum_apply]
-    have hB : (fun w => ∑ k ∈ range mm, T (N + k) w) =O[l]
-        (fun w => Complex.exp (-(N : ℂ) * w)) := by
-      have := IsBigO.sum (s := range mm) (l := l) (g := fun w => Complex.exp (-(N : ℂ) * w))
-        (A := fun k w => T (N + k) w) fun k _ => by
-          refine IsBigO.of_bound (2 * ‖a (N + k)‖) ?_
-          filter_upwards [hev] with w hw
-          have hx0 : 0 ≤ w.re := (le_max_left _ _).trans hw.1
-          refine (norm_logSectorTerm_le a hb.le (N + k) (hcosU w (hsU
-            ⟨by linarith [le_max_right 0 (Real.log R + 1), hw.1], hw.2⟩))).2.trans ?_
-          rw [norm_exp_neg_nat_mul]
-          gcongr
-          nlinarith
-      convert this using 1
-      ext w
-      simp only [Finset.sum_apply]
-    have hC : (fun w => ∑' j, T (j + (N + mm)) w) =O[l]
-        (fun w => Complex.exp (-(N : ℂ) * w)) := by
-      refine IsBigO.of_bound (2 * b ^ (N + mm) * (1 - b / R)⁻¹) ?_
-      filter_upwards [hev] with w hw
-      have hx0 : 0 ≤ w.re := (le_max_left _ _).trans hw.1
-      have hxR : Real.log R ≤ w.re := by linarith [le_max_right 0 (Real.log R + 1), hw.1]
-      have hbx := hexp_le w.re hxR
-      have hU' : w ∈ U := hsU ⟨by linarith [le_max_right 0 (Real.log R + 1), hw.1], hw.2⟩
-      have he : Real.exp (p * w.re) * Real.exp (-w.re) ^ (N + mm) ≤ Real.exp (-N * w.re) := by
-        rw [← Real.exp_nat_mul, ← Real.exp_add]
-        gcongr
-        push_cast
-        nlinarith [Nat.le_ceil p]
-      refine (tsum_of_norm_bounded ((hasSum_geometric_of_lt_one (div_nonneg hb.le hR.le)
-        hρ).mul_left (2 * b ^ (N + mm) * Real.exp (-N * w.re))) fun j => ?_).trans_eq ?_
-      · calc ‖T (j + (N + mm)) w‖
-            ≤ 2 * Real.exp (p * w.re) * (b * Real.exp (-w.re)) ^ (j + (N + mm)) :=
-              (norm_logSectorTerm_le a hb.le _ (hcosU w hU')).1
-          _ = 2 * b ^ (N + mm) * (Real.exp (p * w.re) * Real.exp (-w.re) ^ (N + mm)) *
-                (b * Real.exp (-w.re)) ^ j := by
-              rw [pow_add, mul_pow b _ (N + mm)]; ring
-          _ ≤ 2 * b ^ (N + mm) * Real.exp (-N * w.re) * (b / R) ^ j := by
-              gcongr
-      · rw [norm_exp_neg_nat_mul]; ring
-    exact ((hA.add hB).add hC).congr' (hsplit.mono fun w hw => hw.symm) EventuallyEq.rfl
+  -- Split the series at `N + ⌈p⌉` and bound the three pieces.
+  intro N
+  set l := comap Complex.re atTop ⊓ 𝓟 {w : ℂ | w.im ∈ Icc α β}
+  set mm := ⌈p⌉₊
+  set T := logSectorTerm a α β b p
+  have hge : ∀ X : ℝ, ∀ᶠ w in l, X ≤ w.re := fun X =>
+    mem_inf_of_left (tendsto_comap.eventually (eventually_ge_atTop X))
+  have him : ∀ᶠ w in l, w.im ∈ Icc α β := mem_inf_of_right (mem_principal_self _)
+  have hsplit : ∀ᶠ w in l, (∑' n, T n w) - ∑ n ∈ range N, Complex.exp (-(n : ℂ) * w) • a n =
+      ∑ n ∈ range N, (T n w - a n * Complex.exp (-(n : ℂ) * w)) +
+        ∑ k ∈ range mm, T (N + k) w + ∑' j, T (j + (N + mm)) w := by
+    filter_upwards [hge (Real.log R + 1), him] with w hw hwi
+    have hs : Summable fun n => T n w :=
+      (hsumU.hasSumLocallyUniformlyOn.hasSum (hsU ⟨by linarith, hwi⟩)).summable
+    rw [← hs.sum_add_tsum_nat_add (N + mm), Finset.sum_range_add, Finset.sum_sub_distrib]
+    simp only [smul_eq_mul, mul_comm (Complex.exp _)]
+    ring
+  have hA : (fun w => ∑ n ∈ range N, (T n w - a n * Complex.exp (-(n : ℂ) * w))) =O[l]
+      (fun w => Complex.exp (-(N : ℂ) * w)) := by
+    convert IsBigO.sum (s := range N) (l := l) (g := fun w => Complex.exp (-(N : ℂ) * w))
+      (A := fun n w => T n w - a n * Complex.exp (-(n : ℂ) * w)) fun n _ =>
+        isBigO_logSectorTerm_sub a hαβ hb hp hpangle hge him n N using 1
+    ext w
+    simp only [Finset.sum_apply]
+  have hB : (fun w => ∑ k ∈ range mm, T (N + k) w) =O[l]
+      (fun w => Complex.exp (-(N : ℂ) * w)) := by
+    convert IsBigO.sum (s := range mm) (l := l) (g := fun w => Complex.exp (-(N : ℂ) * w))
+      (A := fun k w => T (N + k) w) fun k _ =>
+        isBigO_logSectorTerm_add a hαβ hb hp hpangle (hge 0) him N k using 1
+    ext w
+    simp only [Finset.sum_apply]
+  have hC := isBigO_tsum_logSectorTerm_tail a hαβ hR hb hbR hp hpangle (hge _) him N
+  exact ((hA.add hB).add hC).congr' (hsplit.mono fun w hw => hw.symm) EventuallyEq.rfl
 
 end Asymptotics

@@ -155,7 +155,6 @@ private theorem fderiv_metric_scale_product_apply {n : ℕ} {h : Fin n → 𝔼[
     fderiv ℝ (fun p => ∏ i, h i p) ξ v =
       ∑ i, ((∏ j, h j ξ) / h i ξ) * fderiv ℝ (h i) ξ v := by
   have hprodDeriv := fderiv_finsetProd (u := Finset.univ) (g := h) (fun i _ => hd i)
-  change fderiv ℝ (fun p => ∏ i, h i p) ξ = _ at hprodDeriv
   rw [hprodDeriv, sum_apply]
   simp_rw [smul_apply, smul_eq_mul]
   apply Finset.sum_congr rfl
@@ -444,7 +443,6 @@ private theorem fderiv_prod_apply_single {n : ℕ} (s : Finset (Fin n))
   have h := fderiv_finsetProd (u := s)
     (g := fun k (x : EuclideanSpace ℝ (Fin n)) => f k (x k))
     (fun k _ => (hF k).differentiableAt)
-  change fderiv ℝ (fun x : EuclideanSpace ℝ (Fin n) => ∏ k ∈ s, f k (x k)) p = _ at h
   rw [h, sum_apply]
   simp_rw [smul_apply, smul_eq_mul, H, mul_ite, mul_zero]
   by_cases hj : j ∈ s

@@ -491,7 +491,6 @@ theorem antiderivative_arcsech {x : ℝ} (hx : 0<x ∧ x<1) : HasDerivAt
   obtain ⟨h0,h1⟩ := hx
   have hx0 : x ≠ 0 := h0.ne'
   have hi : x⁻¹ ∈ Ioi (1:ℝ) := by
-    show 1 < x⁻¹
     exact one_lt_inv₀ h0 |>.mpr h1
   have hd := ((hasDerivAt_id x).mul
       ((Real.hasDerivAt_arcosh hi).comp x (hasDerivAt_inv h0.ne'))).add

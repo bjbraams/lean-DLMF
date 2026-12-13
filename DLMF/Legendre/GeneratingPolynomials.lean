@@ -140,7 +140,6 @@ theorem GeneratingSeries.infinite : {z : ℂ | 1 + z ∈ slitPlane}.Infinite := 
   have hinj : Function.Injective (fun n : ℕ => ((n:ℝ):ℂ)) := fun a b h => by
     simpa using h
   refine Set.infinite_of_injective_forall_mem hinj fun n => ?_
-  show 1 + ((n:ℝ):ℂ) ∈ slitPlane
   exact Or.inl (by simp; positivity)
 
 /-- Two polynomial functions agreeing on `{1 + z ∈ slitPlane}` agree everywhere. -/

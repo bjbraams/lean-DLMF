@@ -265,7 +265,6 @@ theorem incompleteEllipticF_div_sin_bounds {φ k : ℝ} (hk0 : 0 < k) (hk1 : k <
     have h := congrArg Complex.re (Carlson.Real.incEllIntFk_eq hφ0 hφ1 hk)
     have he := incompleteEllipticF_eq_ofReal (m:=k ^ 2) (k:=(k : ℂ)) (by push_cast; rfl) hk.le φ
     rw [he, ofReal_re]
-    change Real.incompleteEllipticFOfParameter φ (k ^ 2) / Real.sin φ = _
     simp only [ofReal_re] at h
     have hreal : Carlson.Real.incEllIntFk φ k =
         Real.incompleteEllipticFOfParameter φ (k ^ 2) := by
@@ -544,7 +543,6 @@ theorem incompleteEllipticF_arctanh_bounds {φ k : ℝ} (hk0 : 0 < k) (hk1 : k <
       refine intervalIntegral.integral_congr fun θ _ => ?_
       simp only [hA]; ring
     rw [this, h1, h2]
-    show Real.artanh (Real.sin φ) / 2 + k⁻¹ * Real.artanh (k * Real.sin φ) / 2 = _
     ring
   have hL : L = ∫ θ in (0 : ℝ)..φ, G θ :=
     (integral_cos_div_one_sub_sq_mul_sin_sq hσ0 hφ0 hφ1 (by nlinarith)).symm

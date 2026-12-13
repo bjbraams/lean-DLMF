@@ -384,10 +384,8 @@ moved or deleted public declaration and module is recorded there.
 ### Not done
 
 - **Too large:**
-  - the non-`Fin 3` generalization of the rest of `ZonalTools`;
   - the `linear_combination` spacing in `SymmetricReductionIdentities` (the file would exceed
-    1,500 lines);
-  - the general `show`/`change` cleanup and splitting long proofs, which remain opportunistic.
+    1,500 lines).
 - **Blocked by import layering.** These would need a foundational file to import a
   theorem-layer module:
   - Pincherle's criterion into `Core` (it depends on Legendre continued fractions);
@@ -421,3 +419,20 @@ moved or deleted public declaration and module is recorded there.
 - The duplicate bridge `DLMF.JacobiElliptic.Real.incompleteEllipticFOfParameter_sq_eq_legendreF`
   was deleted in favor of the foundational one.
 - Four name clashes with TauCeti in `DLMFMathlib` were resolved by using TauCeti's lemmas.
+
+### Second follow-up (2026-12-13)
+
+- `ZonalTools`: the three-dimensional zonal theorems are now corollaries at `n = 3` of the
+  general-dimension development in `ZonalDimension`; shared helpers moved to the new module
+  `SphericalHarmonics/ZonalBasics.lean`. `ZonalTools.lean` went from 879 to 206 lines, and the
+  duplicated three-dimensional helpers were deleted. Renames are in the rename map.
+- Long proofs: proofs of more than 100 lines went from 607 to 508, proofs of more than 150 lines
+  from 99 to 4. The new module `AsymptoticApproximations/Distributional/StieltjesRemainderMellin`
+  keeps `Regularization.lean` under 1,500 lines. Still long: `heun_integral_typeII'` (206 lines;
+  needs a structure for the weighted kernel integral first), `norm7` in `PartitionDissections`
+  (177; a machine-generated `linear_combination` certificate), `funk_hecke_dimension` (159) and
+  `mellin_eq_stieltjesRemainder_of_between` (154).
+- `show`/`change`: every standalone `show`/`change` line outside the files edited in this round
+  was test-removed and the file recompiled; the 1,045 lines (of 3,309 candidates) whose removal
+  changed no error, warning or info message were deleted. The remaining lines are needed for
+  elaboration or were not tested because the file changed during the round.

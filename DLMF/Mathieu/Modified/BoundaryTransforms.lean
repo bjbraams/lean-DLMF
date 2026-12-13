@@ -77,7 +77,6 @@ private theorem tendsto_boundaryLaplaceIntegral (n : ℕ) {h : ℝ} (hh : 0 < h)
     (Eventually.of_forall fun x => (hfc x).aestronglyMeasurable) ?_ hwi.norm ?_
   · filter_upwards [self_mem_nhdsWithin] with x hx
     exact ae_of_all _ fun t => by
-      change ‖Complex.exp _ * w t‖ ≤ ‖w t‖
       rw [norm_mul]
       exact mul_le_of_le_one_left (norm_nonneg _)
         (norm_exp_cosh_le_one hh.le (by rw [hzRe]; exact hx.le)
@@ -219,7 +218,6 @@ private theorem integrable_exp_mul_modMathieuCe_even (n : ℕ) {h : ℝ} (hh : 0
     IntegrableOn (fun t : ℝ => Complex.exp ((r t : ℂ) * I) *
       modMathieuCe (2 * n : ℕ) t ((h ^ 2 : ℝ) : ℂ)) (Ioi 0) := by
   let w (t : ℝ) := modMathieuCe (2 * n : ℕ) t ((h ^ 2 : ℝ) : ℂ)
-  change IntegrableOn (fun t => Complex.exp ((r t : ℂ) * I) * w t) (Ioi 0)
   apply Integrable.mono (integrable_modMathieuCe_even n hh)
   · apply (Continuous.aestronglyMeasurable _)
     exact (Complex.continuous_exp.comp ((continuous_ofReal.comp hr).mul_const I)).mul
@@ -362,7 +360,6 @@ private theorem cosineTransform (n : ℕ) {h : ℝ} (hh : 0 < h) (y : ℝ) :
   have hm := toIcoMod_mem_Ico' Real.pi_pos y
   have hhMod : toIcoMod Real.pi_pos 0 y = toIcoMod Real.pi_pos 0 y := rfl
   obtain ⟨k, hk⟩ := ((toIcoMod_eq_iff Real.pi_pos).mp hhMod).2
-  change trigTransform Real.cos n h y = rhs y
   calc
     trigTransform Real.cos n h y = trigTransform Real.cos n h (toIcoMod Real.pi_pos 0 y) :=
       (congrArg (trigTransform Real.cos n h) hk).trans ((hl.zsmul k) _)

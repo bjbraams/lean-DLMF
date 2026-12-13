@@ -438,7 +438,6 @@ private theorem log_of_factor_bound {F : ℂ → ℂ} {g : ℂ} {C R : ℝ} (hC 
     _ = M / ‖x‖ := by dsimp [M]; rw [add_div]
   have hdh : ‖d‖ ≤ 1 / 2 := hd.trans ((div_le_iff₀ hx₀).mpr (by
     have := (le_max_right 1 (2 * M)).trans (le_max_right R _)
-    change 2 * M ≤ S at this
     linarith [this.trans (hx.trans hr)]))
   have hlog := Complex.norm_log_one_add_half_le_self hdh
   have hlogerr := log_one_add_quadratic_bound hdh
@@ -930,7 +929,6 @@ private theorem sqrt_one_add_cubic_bound {d : ℂ} (hd : ‖d‖ ≤ 1 / 2) :
     rw [← hu]
     dsimp [u]
     ring
-  change ‖q - 1 - d / 2 + d ^ 2 / 8‖ ≤ _
   rw [he', norm_div, norm_mul, norm_pow]
   have hm : ‖(4 : ℂ) + u‖ ≤ 8 := by
     have hh := norm_add_le (4 : ℂ) u

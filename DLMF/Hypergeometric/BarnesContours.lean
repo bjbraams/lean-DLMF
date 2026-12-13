@@ -318,7 +318,6 @@ theorem tendstoLocallyUniformlyOn_barnesContour {a b c : ℂ}
         dsimp only [g]
         have hR : ‖z‖ ^ C.baseline ≤ ‖r‖ ^ C.baseline := hNmax hz
         gcongr
-  change dist (C.integral H) (C.partialIntegral H T) < ε
   rw [dist_eq_norm, barnesContour_integral_sub_partialIntegral C hTC hi]
   refine ((norm_add_le _ _).trans (add_le_add
     (hF (Iio (-T)) measurableSet_Iio ?_) (hF (Ioi T) measurableSet_Ioi ?_))).trans_lt hTε
@@ -676,7 +675,6 @@ private theorem exists_norm_barnesIntegrand_horizontal_le {a b c z : ℂ}
     rw [← Real.exp_add, ← Real.exp_add, ← Real.exp_add, ← Real.exp_add]
     congr 1
     ring
-  change ‖barnesIntegrand a b c z s‖ ≤ _
   have hw' : ‖(-z) ^ s‖ ≤ ‖z‖ ^ p * W :=
     hw.trans (mul_le_mul_of_nonneg_right (hpow hx) (Real.exp_pos _).le)
   calc
@@ -797,7 +795,6 @@ theorem hasSum_barnesContour_right_residues {a b c z : ℂ}
   rw [sub_zero] at hN
   have hs := hasSum_rightBarnesCoefficient (c := c) C hz₁
   have hE := tendsto_nhds_unique (hs.tendsto_sum_nat.comp (tendsto_add_atTop_nat 1)) hN
-  change HasSum (rightBarnesCoefficient a b c z) (C.integral H / κ)
   exact hE ▸ hs
 
 /-- Differentiate the parameter integral on the plane where the negative argument avoids the cut.

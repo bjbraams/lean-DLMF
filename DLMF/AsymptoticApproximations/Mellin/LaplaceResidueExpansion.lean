@@ -39,6 +39,68 @@ namespace DLMF.AsymptoticApproximations
 
 open DLMF.AlgebraicAnalytic (laplaceTransform)
 
+/-- `Γ(1 - z) F(z)` is integrable on the line `ℜz = σ` when it is holomorphic on a set
+containing the line, `1 - σ` is not a nonpositive integer and `F` is bounded on the line for
+large `|ℑz|`. -/
+private lemma verticalIntegrable_Gamma_one_sub_mul_of_differentiableOn {F : ℂ → ℂ}
+    {σ B Y : ℝ} {S : Set ℂ} (hG : DifferentiableOn ℂ (fun z => Gamma (1 - z) * F z) S)
+    (hline : ∀ y : ℝ, (σ : ℂ) + y * I ∈ S) (hpole : ∀ n : ℕ, 1 - σ ≠ -(n : ℝ))
+    (hbound : ∀ y : ℝ, Y ≤ |y| → ‖F (σ + y * I)‖ ≤ B) :
+    VerticalIntegrable (fun z => Gamma (1 - z) * F z) σ :=
+  DLMF.Gamma.verticalIntegrable_Gamma_one_sub_mul hpole
+    (DLMF.Gamma.continuous_vertical_of_Gamma_one_sub_mul hpole
+      (hG.continuousOn.comp_continuous (by fun_prop) hline)) hbound
+
+/-- `1 - σ` is not a nonpositive integer when `σ < 1` or `1 < σ < 2`. -/
+private lemma one_sub_ne_neg_natCast {σ : ℝ} (hσ : σ < 1 ∨ 1 < σ ∧ σ < 2) (n : ℕ) :
+    1 - σ ≠ -(n : ℝ) := by
+  rcases n with _ | n
+  · simp only [Nat.cast_zero, neg_zero]
+    rcases hσ with h | h <;> linarith
+  · have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+    push_cast
+    rcases hσ with h | h <;> linarith
+
+/-- Rescaling of Tau Ceti residues: for `ζ > 0`,
+`ζ⁻¹ ∑_{q ∈ S} Res_q[-(1/ζ)^{-z} F(z)] = ∑_{q ∈ S} Res_q[-ζ^{z-1} F(z)]`. -/
+private lemma inv_mul_sum_residue_inv_cpow_neg {ζ : ℝ} (hζ : 0 < ζ) (F : ℂ → ℂ)
+    (S : Finset ℂ) : (ζ : ℂ)⁻¹ *
+      (∑ q ∈ S, TauCeti.Contour.residue (fun z => -(((ζ⁻¹ : ℝ) : ℂ) ^ (-z) * F z)) q) =
+      ∑ q ∈ S, TauCeti.Contour.residue (fun z => -((ζ : ℂ) ^ (z - 1) * F z)) q := by
+  have hζc : (ζ : ℂ) ≠ 0 := ofReal_ne_zero.mpr hζ.ne'
+  have hpower (z : ℂ) : (ζ : ℂ)⁻¹ * ((ζ⁻¹ : ℝ) : ℂ) ^ (-z) = (ζ : ℂ) ^ (z - 1) := by
+    rw [ofReal_inv, inv_cpow_ofReal_nonneg hζ.le, cpow_neg, inv_inv,
+      cpow_sub _ _ hζc, cpow_one]
+    ring
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun q _ => ?_
+  rw [← TauCeti.Contour.residue_const_mul]
+  congr 1
+  funext z
+  rw [← hpower]
+  ring
+
+/-- The two-shift identity behind DLMF 2.5.43, divided by `ζ`: from
+`ζ 𝓛h(ζ) = 𝓜h₁(1) ζ + ∑_{P₂} Res[-(1/ζ)^{-z} G₂(z)] + ∑_{P} Res[-(1/ζ)^{-z} G(z)] + I_L`
+one gets the residue form with `ζ^{z-1}`. -/
+private lemma laplace_eq_of_mul_laplace_eq {h : ℝ → ℂ} {ζ : ℝ} {a I : ℂ} {G₂ G : ℂ → ℂ}
+    (P₂ P : Finset ℂ) (hζ : 0 < ζ)
+    (he : (ζ : ℂ) * laplaceTransform h ζ =
+      a * ((ζ⁻¹ : ℝ) : ℂ)⁻¹ +
+        ∑ q ∈ P₂, TauCeti.Contour.residue (fun z => -(((ζ⁻¹ : ℝ) : ℂ) ^ (-z) * G₂ z)) q +
+        ∑ q ∈ P, TauCeti.Contour.residue (fun z => -(((ζ⁻¹ : ℝ) : ℂ) ^ (-z) * G z)) q + I) :
+    laplaceTransform h ζ = a +
+      ∑ q ∈ P₂, TauCeti.Contour.residue (fun z => -((ζ : ℂ) ^ (z - 1) * G₂ z)) q +
+      ∑ q ∈ P, TauCeti.Contour.residue (fun z => -((ζ : ℂ) ^ (z - 1) * G z)) q +
+      (ζ : ℂ)⁻¹ * I := by
+  have hζc : (ζ : ℂ) ≠ 0 := ofReal_ne_zero.mpr hζ.ne'
+  have he' := congrArg (fun w : ℂ => (ζ : ℂ)⁻¹ * w) he
+  simp only [mul_add, inv_mul_sum_residue_inv_cpow_neg hζ] at he'
+  rw [ofReal_inv, inv_inv] at he'
+  have h1 : (ζ : ℂ)⁻¹ * (ζ * laplaceTransform h ζ) = laplaceTransform h ζ := by field_simp
+  have h2 : (ζ : ℂ)⁻¹ * (a * ζ) = a := by field_simp
+  rwa [h1, h2] at he'
+
 /-- Exact form of DLMF 2.5.43 with an intermediate line `1 < ρ < 2` and a final pole-free
 line `L > ρ`. Finite-subtraction holomorphy and the asymptotic expansion imply the required
 vertical decay and absolute convergence. Residues have the Tau Ceti normalization. -/
@@ -76,24 +138,16 @@ theorem laplace_expansion_residues_of_asymptoticExpansion
   let G : ℂ → ℂ := fun z => Gamma (1 - z) * (A z + H z)
   have hpρ : p < ρ := hp.trans hρ
   have hx : 0 < ζ⁻¹ := inv_pos.mpr hζ
-  have hpolep (n : ℕ) : 1 - p ≠ -(n : ℝ) := by
-    have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-    linarith
-  have hpolerho (n : ℕ) : 1 - ρ ≠ -(n : ℝ) := by
-    cases n with
-    | zero => simp only [Nat.cast_zero, neg_zero]; linarith
-    | succ n => have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-                push_cast
-                linarith
+  have hpolep := one_sub_ne_neg_natCast (Or.inl hp)
+  have hpolerho := one_sub_ne_neg_natCast (Or.inr ⟨hρ, hρ2⟩)
   have hmh : Meromorphic H := meromorphic_mellin_truncHigh_continuation hβinf hHd
   have hmΓ (z : ℂ) : MeromorphicAt (fun w : ℂ => Gamma (1 - w)) z :=
     (Meromorphic.Gamma (1 - z)).comp_analyticAt (analyticAt_const.sub analyticAt_id)
-  have hmG₂ (z : ℂ) : MeromorphicAt G₂ z := (hmΓ z).mul (hmh z)
   have hAc (z : ℂ) (hz : -c < z.re) : DifferentiableAt ℂ A z :=
     mellin_truncLow_differentiableAt hhc h0 hz
   have hAa : AnalyticOnNhd ℂ A {z : ℂ | -c < z.re} :=
-    (show DifferentiableOn ℂ A {z : ℂ | -c < z.re} from fun z hz =>
-      (hAc z hz).differentiableWithinAt).analyticOnNhd (isOpen_lt continuous_const continuous_re)
+    DifferentiableOn.analyticOnNhd (fun z hz => (hAc z hz).differentiableWithinAt)
+      (isOpen_lt continuous_const continuous_re)
   have hmG (q : ℂ) (hq : q ∈ P) : MeromorphicAt G q :=
     (hmΓ q).mul ((hAa q (show -c < q.re by linarith [(hP q hq).1])).meromorphicAt.add (hmh q))
   obtain ⟨B, Y, hB, hY, hbound⟩ := exists_bound_mellin_truncHigh_continuation
@@ -101,32 +155,19 @@ theorem laplace_expansion_residues_of_asymptoticExpansion
   have hconvlow : MellinConvergent (mellinTruncLow h) 1 :=
     mellinConvergent_truncLow hhc h0 (by simp; linarith)
   let M : ℝ := ∫ t in Ioi 0, ‖mellinTruncLow h t‖
-  have hM : 0 ≤ M := integral_nonneg fun t => norm_nonneg _
   have hAbound {z : ℂ} (hz : 1 ≤ z.re) : ‖A z‖ ≤ M := by
     simpa only [A, sub_self, Real.rpow_zero, one_mul] using norm_mellin_truncLow_le hconvlow hz
-  have hboundG : ∀ z : ℂ, z.re ∈ Icc ρ L → Y ≤ |z.im| → ‖A z + H z‖ ≤ M + B := by
-    intro z hz hy
-    exact (norm_add_le _ _).trans (add_le_add (hAbound (hρ.le.trans hz.1))
-      (hbound z hz.2 hy))
-  have hcont₂ (σ : ℝ) (hσ : σ ∈ Icc p ρ) (hoff : ∀ q ∈ P₂, σ ≠ q.re) :
-      Continuous fun y : ℝ => G₂ (σ + y * I) :=
-    hG₂.continuousOn.comp_continuous (by fun_prop) fun y => by
-      refine ⟨by simpa using hσ, fun hq => hoff _ hq ?_⟩
-      simp
-  have hcont₂p := hcont₂ p ⟨le_rfl, hpρ.le⟩ (fun q hq => (hP₂ q hq).1.ne)
-  have hcont₂rho := hcont₂ ρ ⟨hpρ.le, le_rfl⟩ (fun q hq => by linarith [(hP₂ q hq).2])
-  have hcontL : Continuous fun y : ℝ => G (L + y * I) :=
-    hG.continuousOn.comp_continuous (by fun_prop) fun y => by
-      refine ⟨by simpa using hρL.le, fun hq => ?_⟩
-      have hqL := (hP _ hq).2
-      simp at hqL
+  have hboundG : ∀ z : ℂ, z.re ∈ Icc ρ L → Y ≤ |z.im| → ‖A z + H z‖ ≤ M + B := fun z hz hy =>
+    (norm_add_le _ _).trans (add_le_add (hAbound (hρ.le.trans hz.1)) (hbound z hz.2 hy))
+  -- vertical integrability on the three lines
   have hi₂p : VerticalIntegrable G₂ p :=
-    DLMF.Gamma.verticalIntegrable_Gamma_one_sub_mul (F := H) (B := B) (Y := Y) hpolep
-    (DLMF.Gamma.continuous_vertical_of_Gamma_one_sub_mul hpolep hcont₂p)
-    (fun y hy => hbound _ (by simp; linarith) (by simpa using hy))
+    verticalIntegrable_Gamma_one_sub_mul_of_differentiableOn hG₂
+      (fun y => ⟨by simpa using hpρ.le, fun hq => (hP₂ _ hq).1.ne (by simp)⟩) hpolep
+      (fun y hy => hbound _ (by simp; linarith) (by simpa using hy))
   have hi₂rho : VerticalIntegrable G₂ ρ :=
-    DLMF.Gamma.verticalIntegrable_Gamma_one_sub_mul (F := H) (B := B) (Y := Y) hpolerho
-      (DLMF.Gamma.continuous_vertical_of_Gamma_one_sub_mul hpolerho hcont₂rho)
+    verticalIntegrable_Gamma_one_sub_mul_of_differentiableOn hG₂
+      (fun y => ⟨by simpa using hpρ.le, fun hq => by
+        have := (hP₂ _ hq).2; simp at this; linarith⟩) hpolerho
       (fun y hy => hbound _ (by simp; linarith) (by simpa using hy))
   have hi₁rho : VerticalIntegrable G₁ ρ :=
     DLMF.Gamma.verticalIntegrable_Gamma_one_sub_mul (F := A) (B := M) (Y := 0) hpolerho
@@ -134,122 +175,34 @@ theorem laplace_expansion_residues_of_asymptoticExpansion
         (f := fun y : ℝ => (ρ : ℂ) + y * I) (hAc _ (by simp; linarith)).continuousAt
         (by fun_prop)) (fun y _ => hAbound (by simp; linarith))
   have hiL : VerticalIntegrable G L :=
-    DLMF.Gamma.verticalIntegrable_Gamma_one_sub_mul
-      (F := fun z => A z + H z) (B := M + B) (Y := Y) hL
-      (DLMF.Gamma.continuous_vertical_of_Gamma_one_sub_mul
-        (F := fun z => A z + H z) hL hcontL)
+    verticalIntegrable_Gamma_one_sub_mul_of_differentiableOn (F := fun z => A z + H z) hG
+      (fun y => ⟨by simpa using hρL.le, fun hq => by have := (hP _ hq).2; simp at this⟩) hL
       (fun y hy => hboundG _ (by simp; exact hρL.le) (by simpa using hy))
   have hirho : VerticalIntegrable G ρ := by
     unfold VerticalIntegrable at hi₁rho hi₂rho ⊢
     refine (hi₁rho.add hi₂rho).congr (Eventually.of_forall fun y => ?_)
-    simp only [G, G₁, G₂, Pi.add_apply]
-    ring
-  have hdec₂ : Tendsto (fun y : ℝ => ⨆ σ : Icc p ρ, ‖G₂ (σ + y * I)‖)
-      (cocompact ℝ) (𝓝 0) := DLMF.Gamma.tendsto_iSup_norm_Gamma_one_sub_mul hpρ.le
-        (fun z hz hy => hbound z (hz.2.trans hρL.le) hy)
-  have hdec : Tendsto (fun y : ℝ => ⨆ σ : Icc ρ L, ‖G (σ + y * I)‖)
-      (cocompact ℝ) (𝓝 0) :=
-    DLMF.Gamma.tendsto_iSup_norm_Gamma_one_sub_mul hρL.le hboundG
+    simp only [G, G₁, G₂, Pi.add_apply, mul_add]
+  -- the two contour shifts
+  have hshift₂ := Complex.mellinInv_eq_sum_residue_add_of_iSup_norm hpρ hx P₂
+    (fun q hq => ⟨(hP₂ q hq).1, by linarith [(hP₂ q hq).2]⟩)
+    hG₂ (fun q _ => (hmΓ q).mul (hmh q)) hi₂p hi₂rho
+    (DLMF.Gamma.tendsto_iSup_norm_Gamma_one_sub_mul hpρ.le
+      (fun z hz hy => hbound z (hz.2.trans hρL.le) hy))
+  have hshift := Complex.mellinInv_eq_sum_residue_add_of_iSup_norm hρL hx P hP
+    hG hmG hirho hiL (DLMF.Gamma.tendsto_iSup_norm_Gamma_one_sub_mul hρL.le hboundG)
+  have hsum : mellinInv ρ G₁ ζ⁻¹ + mellinInv ρ G₂ ζ⁻¹ = mellinInv ρ G ζ⁻¹ := by
+    rw [← mellinInv_add hi₁rho hi₂rho hx]
+    simp only [G, G₁, G₂, mul_add]
   have hconvp : MellinConvergent (mellinTruncHigh h) p := by
     simpa only [Finset.range_zero, sum_empty, sub_zero] using
       mellinConvergent_truncHigh_sub_sum hhc hh 0 (by simpa using hpβ)
-  have hgm : AEStronglyMeasurable (mellinTruncHigh h) (volume.restrict (Ioi 0)) := by
-    rw [mellinTruncHigh_eq_indicator]
-    exact hhc.aestronglyMeasurable.indicator measurableSet_Ioi
-  have hsupport (t : ℝ) (ht : t ≤ 1) : mellinTruncHigh h t = 0 := by
-    simp [mellinTruncHigh_eq_indicator, not_lt.mpr ht]
-  have hcont := continuousAt_integral_exp_neg_mul_dilate_of_mellinConvergent
-    hx hsupport hgm hconvp
-  have hHp (z : ℂ) (hz : z.re = p) : H z = mellin (mellinTruncHigh h) z :=
-    hH z (hz.trans_lt hpβ)
-  have hHp' (y : ℝ) : H (p + y * I) = mellin (mellinTruncHigh h) (p + y * I) :=
-    hHp _ (by simp)
-  have htail : (∫ t in Ioi 0, (Real.exp (-t) : ℂ) * mellinTruncHigh h (ζ⁻¹ * t)) =
-      mellinInv p G₂ ζ⁻¹ := by
-    have hconv : ∀ z : ℂ, z.re = p → MellinConvergent (mellinTruncHigh h) z :=
-      fun z hz => hconvp.of_re_eq (by simpa using hz)
-    have hi : VerticalIntegrable (fun z => Gamma (1 - z) * mellin (mellinTruncHigh h) z) p := by
-      unfold VerticalIntegrable at hi₂p ⊢
-      simpa only [G₂, hHp'] using hi₂p
-    rw [laplace_trunc_eq_mellinInv hp hx hconv hi hcont]
-    unfold mellinInv
-    simp only [G₂, hHp']
-  have hshift₂ := Complex.mellinInv_eq_sum_residue_add_of_iSup_norm hpρ hx P₂
-    (fun q hq => ⟨(hP₂ q hq).1, by linarith [(hP₂ q hq).2]⟩)
-    hG₂ (fun q _ => hmG₂ q) hi₂p hi₂rho hdec₂
-  have hshift := Complex.mellinInv_eq_sum_residue_add_of_iSup_norm hρL hx P hP
-    hG hmG hirho hiL hdec
-  have hlow := laplace_truncLow_shift hc hρ hρ2 hx hhc h0
-  have hsum : mellinInv ρ G₁ ζ⁻¹ + mellinInv ρ G₂ ζ⁻¹ = mellinInv ρ G ζ⁻¹ := by
-    rw [← mellinInv_add hi₁rho hi₂rho hx]
-    congr 1
-    funext z
-    dsimp [G, G₁, G₂]
-    ring
-  have hilow : IntegrableOn (mellinTruncLow h) (Ioi 0) := by
-    simpa only [MellinConvergent, sub_self, cpow_zero, one_smul] using hconvlow
-  have hilowscale : IntegrableOn (fun t => mellinTruncLow h (ζ⁻¹ * t)) (Ioi 0) :=
-    (integrableOn_Ioi_comp_mul_left_iff _ 0 hx).mpr (by simpa using hilow)
-  have hi₁ : IntegrableOn (fun t => (Real.exp (-t) : ℂ) * mellinTruncLow h (ζ⁻¹ * t))
-      (Ioi 0) := by
-    refine hilowscale.norm.mono'
-      ((by fun_prop : Continuous fun t : ℝ => (Real.exp (-t) : ℂ)).aestronglyMeasurable.mul
-        hilowscale.aestronglyMeasurable) ?_
-    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-    rw [norm_mul, norm_real, Real.norm_eq_abs, Real.abs_exp]
-    exact mul_le_of_le_one_left (norm_nonneg _)
-      (Real.exp_le_one_iff.mpr (neg_nonpos.mpr (le_of_lt (show 0 < t from ht))))
-  have hi₂ : IntegrableOn (fun t => (Real.exp (-t) : ℂ) * mellinTruncHigh h (ζ⁻¹ * t))
-      (Ioi 0) := by
-    have hi := integrableOn_exp_neg_mul_of_mellinConvergent hsupport hgm hconvp hζ
-    have hs := (integrableOn_Ioi_comp_mul_left_iff
-      (fun t : ℝ => (Real.exp (-ζ * t) : ℂ) * mellinTruncHigh h t) 0 hx).mpr
-        (by simpa using hi)
-    convert hs using 1
-    funext t
-    congr 2
-    field_simp
-  have he := laplace_eq_trunc_add hζ hi₁ hi₂
-  rw [hlow, htail, hshift₂] at he
-  have hefull : (ζ : ℂ) * laplaceTransform h ζ =
-      A 1 * ((ζ⁻¹ : ℝ) : ℂ)⁻¹ +
-        ∑ q ∈ P₂, TauCeti.Contour.residue
-          (fun z => -(((ζ⁻¹ : ℝ) : ℂ) ^ (-z) * G₂ z)) q +
-        ∑ q ∈ P, TauCeti.Contour.residue
-          (fun z => -(((ζ⁻¹ : ℝ) : ℂ) ^ (-z) * G z)) q + mellinInv L G ζ⁻¹ := by
-    calc (ζ : ℂ) * laplaceTransform h ζ =
-        (A 1 * ((ζ⁻¹ : ℝ) : ℂ)⁻¹ +
-          ∑ q ∈ P₂, TauCeti.Contour.residue
-            (fun z => -(((ζ⁻¹ : ℝ) : ℂ) ^ (-z) * G₂ z)) q) +
-          (mellinInv ρ G₁ ζ⁻¹ + mellinInv ρ G₂ ζ⁻¹) := by linear_combination he
-      _ = _ := by rw [hsum, hshift]; ring
-  have hζc : (ζ : ℂ) ≠ 0 := ofReal_ne_zero.mpr hζ.ne'
-  have hpower (z : ℂ) : (ζ : ℂ)⁻¹ * ((ζ⁻¹ : ℝ) : ℂ) ^ (-z) = (ζ : ℂ) ^ (z - 1) := by
-    rw [ofReal_inv, inv_cpow_ofReal_nonneg hζ.le, cpow_neg, inv_inv,
-      cpow_sub _ _ hζc, cpow_one]
-    ring
-  have hres (F : ℂ → ℂ) (q : ℂ) : (ζ : ℂ)⁻¹ *
-      TauCeti.Contour.residue (fun z => -(((ζ⁻¹ : ℝ) : ℂ) ^ (-z) * F z)) q =
-      TauCeti.Contour.residue (fun z => -((ζ : ℂ) ^ (z - 1) * F z)) q := by
-    rw [← TauCeti.Contour.residue_const_mul]
-    congr 1
-    funext z
-    rw [← hpower]
-    ring
-  have hresSum (F : ℂ → ℂ) (S : Finset ℂ) : (ζ : ℂ)⁻¹ *
-      (∑ q ∈ S, TauCeti.Contour.residue
-        (fun z => -(((ζ⁻¹ : ℝ) : ℂ) ^ (-z) * F z)) q) =
-      ∑ q ∈ S, TauCeti.Contour.residue
-        (fun z => -((ζ : ℂ) ^ (z - 1) * F z)) q := by
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun q _ => hres F q
-  have he' := congrArg (fun w : ℂ => (ζ : ℂ)⁻¹ * w) hefull
-  rw [mul_add, mul_add, mul_add, hresSum G₂ P₂, hresSum G P] at he'
-  have hterm : (ζ : ℂ)⁻¹ * (A 1 * ((ζ⁻¹ : ℝ) : ℂ)⁻¹) = A 1 := by
-    rw [ofReal_inv, inv_inv]
-    field_simp
-  rw [hterm, ← mul_assoc, inv_mul_cancel₀ hζc, one_mul] at he'
-  simpa only [G₂, G, A, mul_assoc] using he'
+  have he := laplace_eq_trunc_add_of_mellinConvergent hζ hhc hconvlow hconvp
+  rw [laplace_truncLow_shift hc hρ hρ2 hx hhc h0,
+    laplace_truncHigh_eq_mellinInv_of_eq hp hζ hhc hconvp
+      (fun y => hH _ (by simpa using hpβ)) hi₂p, hshift₂] at he
+  simpa only [G₂, G, A, mul_assoc] using laplace_eq_of_mul_laplace_eq (a := A 1)
+    (I := mellinInv L G ζ⁻¹) (G₂ := G₂) (G := G) P₂ P hζ
+    (by linear_combination he + hsum + hshift)
 
 /-- DLMF 2.5.43 at a pole-free line `L > 1`, with all poles at or below one in `P₂` and
 all poles between one and `L` in `P`. The intermediate line is chosen from the finite

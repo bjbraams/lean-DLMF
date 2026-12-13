@@ -354,6 +354,110 @@ theorem IsPainleveVOn.inv {α β γ δ : ℂ} {w : ℂ → ℂ} {U : Set ℂ}
   · intro h2
     exact h.w_ne_one z hz (by rw [← inv_inv (w z), h2, inv_one])
 
+/-- The derivative `W₁'` of the Bäcklund transform `W₁ = (Φ - 2εzW₀)/Φ` of `PV` with
+`Φ = zW₀' - AW₀² + B + (A - B + εz)W₀`, written as a rational function of `z`, `W₀` and `W₀'`. -/
+private def backlundVDerivative (γ A B ε : ℂ) (w : ℂ → ℂ) (z : ℂ) : ℂ :=
+  (-(z * deriv w z - A * w z ^ 2 + B + (A - B + ε * z) * w z - 2 * ε * z * w z) *
+      (2 * γ * w z ^ 2 * z * (w z - 1) + deriv w z ^ 2 * z ^ 2 * (3 * w z - 1) +
+        2 * deriv w z * w z * z * (w z - 1) * (-2 * A * w z + A - B + ε * z) -
+        w z ^ 2 * z ^ 2 * (w z + 1) + 2 * ε * w z ^ 2 * z * (w z - 1) +
+        (w z - 1) ^ 3 * (A ^ 2 * w z ^ 2 - B ^ 2)) +
+    (z * deriv w z - A * w z ^ 2 + B + (A - B + ε * z) * w z) *
+      (2 * γ * w z ^ 2 * z * (w z - 1) + deriv w z ^ 2 * z ^ 2 * (3 * w z - 1) -
+        4 * ε * deriv w z * w z * z ^ 2 * (w z - 1) +
+        2 * deriv w z * w z * z * (w z - 1) * (-2 * A * w z + A - B + ε * z) -
+        w z ^ 2 * z ^ 2 * (w z + 1) - 2 * ε * w z ^ 2 * z * (w z - 1) +
+        (w z - 1) ^ 3 * (A ^ 2 * w z ^ 2 - B ^ 2))) /
+    (2 * (z * deriv w z - A * w z ^ 2 + B + (A - B + ε * z) * w z) ^ 2 * w z * z * (w z - 1))
+
+/-- The Bäcklund transform `W₁ = (Φ - 2εzW₀)/Φ` of a solution `W₀` of `PV` with `δ = -1/2`
+has derivative `backlundVDerivative`, for `ε = ±1` and `Φ ≠ 0`. -/
+private lemma hasDerivAt_backlundV_transform {γ A B ε : ℂ} {w : ℂ → ℂ} {U : Set ℂ}
+    (h : IsPainleveVOn (A ^ 2 / 2) (-B ^ 2 / 2) γ (-1 / 2) w U) (hε : ε = 1 ∨ ε = -1)
+    (hΦ : ∀ z ∈ U, z * deriv w z - A * w z ^ 2 + B + (A - B + ε * z) * w z ≠ 0)
+    {z : ℂ} (hz : z ∈ U) :
+    HasDerivAt (fun z => (z * deriv w z - A * w z ^ 2 + B + (A - B + ε * z) * w z -
+        2 * ε * z * w z) / (z * deriv w z - A * w z ^ 2 + B + (A - B + ε * z) * w z))
+      (backlundVDerivative γ A B ε w z) z := by
+  have hw := h.ode.hasDerivAt hz
+  have hv := h.ode.hasDerivAt_deriv z hz
+  have hid := hasDerivAt_id z
+  have h0 := h.w_ne_zero z hz
+  have h1 : w z - 1 ≠ 0 := sub_ne_zero.mpr (h.w_ne_one z hz)
+  have hz0 := h.ne_zero z hz
+  have hp := hΦ z hz
+  have hX0 := ((((hid).mul (hv)).sub (((hw).pow 2).const_mul A)).add_const B).add
+      ((((hid).const_mul ε).const_add (A - B)).mul (hw))
+  have hX1 := (hX0).sub (((hid).const_mul (2 * ε)).mul (hw))
+  convert hX1.div hX0 hp using 1
+  · funext x
+    simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.div_apply, id]
+  · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
+      id, Nat.cast_ofNat, Nat.reduceSub, pow_one, painleveVRhs, backlundVDerivative]
+    generalize deriv w z = b at hp ⊢
+    generalize w z = a at h0 h1 hp ⊢
+    generalize eP : z * b - A * a ^ 2 + B + (A - B + ε * z) * a = PP at hp ⊢
+    generalize eN : PP - 2 * ε * z * a = NN
+    field_simp
+    subst eN eP
+    rcases hε with rfl | rfl <;> ring
+
+/-- The derivative of `backlundVDerivative` is the right-hand side of `PV` for the
+transformed parameters: the Bäcklund transform of DLMF 32.7.27–32.7.29 satisfies `PV`. -/
+private lemma hasDerivAt_backlundVDerivative {γ A B ε : ℂ} {w : ℂ → ℂ} {U : Set ℂ}
+    (h : IsPainleveVOn (A ^ 2 / 2) (-B ^ 2 / 2) γ (-1 / 2) w U) (hε : ε = 1 ∨ ε = -1)
+    (hΦ : ∀ z ∈ U, z * deriv w z - A * w z ^ 2 + B + (A - B + ε * z) * w z ≠ 0)
+    (hN : ∀ z ∈ U, z * deriv w z - A * w z ^ 2 + B + (A - B + ε * z) * w z -
+      2 * ε * z * w z ≠ 0) {z : ℂ} (hz : z ∈ U) :
+    HasDerivAt (backlundVDerivative γ A B ε w)
+      (painleveVRhs ((γ + ε * (1 - B - A)) ^ 2 / 8) (-(γ - ε * (1 - B - A)) ^ 2 / 8)
+        (ε * (B - A)) (-1 / 2) z
+        ((z * deriv w z - A * w z ^ 2 + B + (A - B + ε * z) * w z - 2 * ε * z * w z) /
+          (z * deriv w z - A * w z ^ 2 + B + (A - B + ε * z) * w z))
+        (backlundVDerivative γ A B ε w z)) z := by
+  have hw := h.ode.hasDerivAt hz
+  have hv := h.ode.hasDerivAt_deriv z hz
+  have hid := hasDerivAt_id z
+  have h0 := h.w_ne_zero z hz
+  have h1 : w z - 1 ≠ 0 := sub_ne_zero.mpr (h.w_ne_one z hz)
+  have hz0 := h.ne_zero z hz
+  have hp := hΦ z hz
+  have hn := hN z hz
+  have hX0 := ((((hid).mul (hv)).sub (((hw).pow 2).const_mul A)).add_const B).add
+      ((((hid).const_mul ε).const_add (A - B)).mul (hw))
+  have hX1 := (hX0).sub (((hid).const_mul (2 * ε)).mul (hw))
+  have hc := ((((hX1.neg).mul ((((((((((hw).pow 2).const_mul (2 * γ)).mul (hid)).mul ((hw).sub_const
+      1)).add ((((hv).pow 2).mul ((hid).pow 2)).mul (((hw).const_mul 3).sub_const 1))).add
+      ((((((hv).const_mul 2).mul (hw)).mul (hid)).mul ((hw).sub_const 1)).mul (((((hw).const_mul
+      ((-2) * A)).add_const A).sub_const B).add ((hid).const_mul ε)))).sub ((((hw).pow 2).mul
+      ((hid).pow 2)).mul ((hw).add_const 1))).add (((((hw).pow 2).const_mul (2 * ε)).mul (hid)).mul
+      ((hw).sub_const 1))).add ((((hw).sub_const 1).pow 3).mul ((((hw).pow 2).const_mul (A ^
+      2)).sub_const (B ^ 2))))).add ((hX0).mul (((((((((((hw).pow 2).const_mul (2 * γ)).mul
+      (hid)).mul ((hw).sub_const 1)).add ((((hv).pow 2).mul ((hid).pow 2)).mul (((hw).const_mul
+      3).sub_const 1))).sub (((((hv).const_mul (4 * ε)).mul (hw)).mul ((hid).pow 2)).mul
+      ((hw).sub_const 1))).add ((((((hv).const_mul 2).mul (hw)).mul (hid)).mul ((hw).sub_const
+      1)).mul (((((hw).const_mul ((-2) * A)).add_const A).sub_const B).add ((hid).const_mul
+      ε)))).sub ((((hw).pow 2).mul ((hid).pow 2)).mul ((hw).add_const 1))).sub (((((hw).pow
+      2).const_mul (2 * ε)).mul (hid)).mul ((hw).sub_const 1))).add ((((hw).sub_const 1).pow 3).mul
+      ((((hw).pow 2).const_mul (A ^ 2)).sub_const (B ^ 2)))))).div ((((((hX0).pow 2).const_mul
+      2).mul (hw)).mul (hid)).mul ((hw).sub_const 1)) (mul_ne_zero (mul_ne_zero (mul_ne_zero
+      (mul_ne_zero (by norm_num) (pow_ne_zero 2 hp)) h0) hz0) h1))
+  convert hc using 1
+  · funext x
+    simp only [backlundVDerivative, Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
+      Pi.neg_apply, Pi.div_apply, id]
+  · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
+      id, Nat.cast_ofNat, Nat.reduceSub, pow_one, painleveVRhs, backlundVDerivative]
+    generalize deriv w z = b at hn hp ⊢
+    generalize w z = a at h0 h1 hn hp ⊢
+    generalize eP : z * b - A * a ^ 2 + B + (A - B + ε * z) * a = PP at hn hp ⊢
+    rw [show (PP - 2 * ε * z * a) / PP - 1 = -(2 * ε * z * a) / PP by field_simp; ring]
+    generalize eN : PP - 2 * ε * z * a = NN at hn ⊢
+    rcases hε with rfl | rfl <;>
+    · field_simp
+      subst eN eP
+      set_option maxRecDepth 100000 in ring
+
 /-- DLMF 32.7.27–32.7.29, the transformations `T_{ε₁,ε₂,ε₃}` of `PV` with `δ = -1/2`.
 Branch-free: `A` and `B` are any numbers with `A² = 2α₀`, `B² = -2β₀` (in place of `√(2α₀)`,
 `√(-2β₀)`), and `ε_j² = 1`. With
@@ -380,178 +484,116 @@ theorem IsPainleveVOn.backlund {α β γ A B ε₁ ε₂ ε₃ : ℂ} (hA : A ^ 
   have hα : α = A' ^ 2 / 2 := by linear_combination -hA' / 2
   have hβ : β = -B' ^ 2 / 2 := by linear_combination hB' / 2
   subst hα hβ
-  rcases mul_self_eq_one_iff.mp (show ε₁ * ε₁ = 1 by rw [← sq]; exact h₁) with rfl | rfl
-  · refine ⟨?_, h.ne_zero, fun z hz => div_ne_zero (hN z hz) (hΦ z hz), fun z hz h1 => ?_⟩
-    swap
-    · have := (div_eq_one_iff_eq (hΦ z hz)).mp h1
-      exact mul_ne_zero (h.ne_zero z hz) (h.w_ne_zero z hz) (by linear_combination - this / 2)
-    refine isODE2SolutionOn_of_hasDerivAt hU (v := fun z => ((((-(((((((z * deriv w z) - (A' * (w z
-        ^ 2))) + B') + (((A' - B') + (1 * z)) * w z))) - (((2 * 1) * z) * w z)))) * (((((((((2 * γ)
-        * (w z ^ 2)) * z) * (w z - 1)) + (((deriv w z ^ 2) * (z ^ 2)) * ((3 * w z) - 1))) + (((((2
-        * deriv w z) * w z) * z) * (w z - 1)) * ((((((-2) * A') * w z) + A') - B') + z))) - (((w z
-        ^ 2) * (z ^ 2)) * (w z + 1))) + (((2 * (w z ^ 2)) * z) * (w z - 1))) + (((w z - 1) ^ 3) *
-        (((A' ^ 2) * (w z ^ 2)) - (B' ^ 2))))) + ((((((z * deriv w z) - (A' * (w z ^ 2))) + B') +
-        (((A' - B') + (1 * z)) * w z))) * ((((((((((2 * γ) * (w z ^ 2)) * z) * (w z - 1)) +
-        (((deriv w z ^ 2) * (z ^ 2)) * ((3 * w z) - 1))) - ((((4 * deriv w z) * w z) * (z ^ 2)) *
-        (w z - 1))) + (((((2 * deriv w z) * w z) * z) * (w z - 1)) * ((((((-2) * A') * w z) + A') -
-        B') + z))) - (((w z ^ 2) * (z ^ 2)) * (w z + 1))) - (((2 * (w z ^ 2)) * z) * (w z - 1))) +
-        (((w z - 1) ^ 3) * (((A' ^ 2) * (w z ^ 2)) - (B' ^ 2)))))) / ((((2 * ((((((z * deriv w z) -
-        (A' * (w z ^ 2))) + B') + (((A' - B') + (1 * z)) * w z))) ^ 2)) * w z) * z) * (w z - 1))))
-        (fun z hz => ?_) (fun z hz => ?_)
-    · have hw := h.ode.hasDerivAt hz
-      have hv := h.ode.hasDerivAt_deriv z hz
-      have hid := hasDerivAt_id z
-      have h0 := h.w_ne_zero z hz
-      have h1 : w z - 1 ≠ 0 := sub_ne_zero.mpr (h.w_ne_one z hz)
-      have hz0 := h.ne_zero z hz
-      have hn := hN z hz
-      have hp := hΦ z hz
-      have hX0 := ((((hid).mul (hv)).sub (((hw).pow 2).const_mul A')).add_const B').add
-          ((((hid).const_mul 1).const_add (A' - B')).mul (hw))
-      have hX1 := (hX0).sub (((hid).const_mul (2 * 1)).mul (hw))
-      have hc := ((hX1).div (hX0) hp)
-      convert hc using 1
-      · funext x
-        simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
-            Pi.div_apply, id]
-      · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
-          id, Nat.cast_ofNat, Nat.reduceSub, pow_one, painleveVRhs]
-        generalize deriv w z = b at hn hp ⊢
-        generalize w z = a at h0 h1 hn hp ⊢
-        generalize eP : z * b - A' * a ^ 2 + B' + (A' - B' + 1 * z) * a = PP at hn hp ⊢
-        generalize eN : PP - 2 * 1 * z * a = NN at hn ⊢
-        field_simp
-        subst eN eP
-        set_option maxRecDepth 100000 in ring
-    · have hw := h.ode.hasDerivAt hz
-      have hv := h.ode.hasDerivAt_deriv z hz
-      have hid := hasDerivAt_id z
-      have h0 := h.w_ne_zero z hz
-      have h1 : w z - 1 ≠ 0 := sub_ne_zero.mpr (h.w_ne_one z hz)
-      have hz0 := h.ne_zero z hz
-      have hn := hN z hz
-      have hp := hΦ z hz
-      have hX0 := ((((hid).mul (hv)).sub (((hw).pow 2).const_mul A')).add_const B').add
-          ((((hid).const_mul 1).const_add (A' - B')).mul (hw))
-      have hX1 := (hX0).sub (((hid).const_mul (2 * 1)).mul (hw))
-      have hc := (((((hX1).neg).mul ((((((((((hw).pow 2).const_mul (2 * γ)).mul (hid)).mul
-          ((hw).sub_const 1)).add ((((hv).pow 2).mul ((hid).pow 2)).mul (((hw).const_mul
-          3).sub_const 1))).add ((((((hv).const_mul 2).mul (hw)).mul (hid)).mul ((hw).sub_const
-          1)).mul (((((hw).const_mul ((-2) * A')).add_const A').sub_const B').add (hid)))).sub
-          ((((hw).pow 2).mul ((hid).pow 2)).mul ((hw).add_const 1))).add (((((hw).pow 2).const_mul
-          2).mul (hid)).mul ((hw).sub_const 1))).add ((((hw).sub_const 1).pow 3).mul ((((hw).pow
-          2).const_mul (A' ^ 2)).sub_const (B' ^ 2))))).add ((hX0).mul (((((((((((hw).pow
-          2).const_mul (2 * γ)).mul (hid)).mul ((hw).sub_const 1)).add ((((hv).pow 2).mul
-          ((hid).pow 2)).mul (((hw).const_mul 3).sub_const 1))).sub (((((hv).const_mul 4).mul
-          (hw)).mul ((hid).pow 2)).mul ((hw).sub_const 1))).add ((((((hv).const_mul 2).mul
-          (hw)).mul (hid)).mul ((hw).sub_const 1)).mul (((((hw).const_mul ((-2) * A')).add_const
-          A').sub_const B').add (hid)))).sub ((((hw).pow 2).mul ((hid).pow 2)).mul ((hw).add_const
-          1))).sub (((((hw).pow 2).const_mul 2).mul (hid)).mul ((hw).sub_const 1))).add
-          ((((hw).sub_const 1).pow 3).mul ((((hw).pow 2).const_mul (A' ^ 2)).sub_const (B' ^
-          2)))))).div ((((((hX0).pow 2).const_mul 2).mul (hw)).mul (hid)).mul ((hw).sub_const 1))
-          (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) (pow_ne_zero 2 hp)) h0)
-          hz0) (by assumption)))
-      convert hc using 1
-      · funext x
-        simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-            Pi.div_apply, id]
-      · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-          id, Nat.cast_ofNat, Nat.reduceSub, pow_one, painleveVRhs]
-        generalize deriv w z = b at hn hp ⊢
-        generalize w z = a at h0 h1 hn hp ⊢
-        generalize eP : z * b - A' * a ^ 2 + B' + (A' - B' + 1 * z) * a = PP at hn hp ⊢
-        rw [show (PP - 2 * 1 * z * a) / PP - 1 = -(2 * 1 * z * a) / PP by field_simp; ring]
-        generalize eN : PP - 2 * 1 * z * a = NN at hn ⊢
-        field_simp
-        subst eN eP
-        set_option maxRecDepth 100000 in ring
-
-  · refine ⟨?_, h.ne_zero, fun z hz => div_ne_zero (hN z hz) (hΦ z hz), fun z hz h1 => ?_⟩
-    swap
-    · have := (div_eq_one_iff_eq (hΦ z hz)).mp h1
-      exact mul_ne_zero (h.ne_zero z hz) (h.w_ne_zero z hz) (by linear_combination  this / 2)
-    refine isODE2SolutionOn_of_hasDerivAt hU (v := fun z => ((((-(((((((z * deriv w z) - (A' * (w z
-        ^ 2))) + B') + (((A' - B') + ((-1) * z)) * w z))) - (((2 * (-1)) * z) * w z)))) *
-        (((((((((2 * γ) * (w z ^ 2)) * z) * (w z - 1)) + (((deriv w z ^ 2) * (z ^ 2)) * ((3 * w z)
-        - 1))) + (((((2 * deriv w z) * w z) * z) * (w z - 1)) * ((((((-2) * A') * w z) + A') - B')
-        - z))) - (((w z ^ 2) * (z ^ 2)) * (w z + 1))) - (((2 * (w z ^ 2)) * z) * (w z - 1))) + (((w
-        z - 1) ^ 3) * (((A' ^ 2) * (w z ^ 2)) - (B' ^ 2))))) + ((((((z * deriv w z) - (A' * (w z ^
-        2))) + B') + (((A' - B') + ((-1) * z)) * w z))) * ((((((((((2 * γ) * (w z ^ 2)) * z) * (w z
-        - 1)) + (((deriv w z ^ 2) * (z ^ 2)) * ((3 * w z) - 1))) + ((((4 * deriv w z) * w z) * (z ^
-        2)) * (w z - 1))) + (((((2 * deriv w z) * w z) * z) * (w z - 1)) * ((((((-2) * A') * w z) +
-        A') - B') - z))) - (((w z ^ 2) * (z ^ 2)) * (w z + 1))) + (((2 * (w z ^ 2)) * z) * (w z -
-        1))) + (((w z - 1) ^ 3) * (((A' ^ 2) * (w z ^ 2)) - (B' ^ 2)))))) / ((((2 * ((((((z * deriv
-        w z) - (A' * (w z ^ 2))) + B') + (((A' - B') + ((-1) * z)) * w z))) ^ 2)) * w z) * z) * (w
-        z - 1)))) (fun z hz => ?_) (fun z hz => ?_)
-    · have hw := h.ode.hasDerivAt hz
-      have hv := h.ode.hasDerivAt_deriv z hz
-      have hid := hasDerivAt_id z
-      have h0 := h.w_ne_zero z hz
-      have h1 : w z - 1 ≠ 0 := sub_ne_zero.mpr (h.w_ne_one z hz)
-      have hz0 := h.ne_zero z hz
-      have hn := hN z hz
-      have hp := hΦ z hz
-      have hX0 := ((((hid).mul (hv)).sub (((hw).pow 2).const_mul A')).add_const B').add
-          ((((hid).const_mul (-1)).const_add (A' - B')).mul (hw))
-      have hX1 := (hX0).sub (((hid).const_mul (2 * (-1))).mul (hw))
-      have hc := ((hX1).div (hX0) hp)
-      convert hc using 1
-      · funext x
-        simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
-            Pi.div_apply, id]
-      · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
-          id, Nat.cast_ofNat, Nat.reduceSub, pow_one, painleveVRhs]
-        generalize deriv w z = b at hn hp ⊢
-        generalize w z = a at h0 h1 hn hp ⊢
-        generalize eP : z * b - A' * a ^ 2 + B' + (A' - B' + -1 * z) * a = PP at hn hp ⊢
-        generalize eN : PP - 2 * -1 * z * a = NN at hn ⊢
-        field_simp
-        subst eN eP
-        set_option maxRecDepth 100000 in ring
-    · have hw := h.ode.hasDerivAt hz
-      have hv := h.ode.hasDerivAt_deriv z hz
-      have hid := hasDerivAt_id z
-      have h0 := h.w_ne_zero z hz
-      have h1 : w z - 1 ≠ 0 := sub_ne_zero.mpr (h.w_ne_one z hz)
-      have hz0 := h.ne_zero z hz
-      have hn := hN z hz
-      have hp := hΦ z hz
-      have hX0 := ((((hid).mul (hv)).sub (((hw).pow 2).const_mul A')).add_const B').add
-          ((((hid).const_mul (-1)).const_add (A' - B')).mul (hw))
-      have hX1 := (hX0).sub (((hid).const_mul (2 * (-1))).mul (hw))
-      have hc := (((((hX1).neg).mul ((((((((((hw).pow 2).const_mul (2 * γ)).mul (hid)).mul
-          ((hw).sub_const 1)).add ((((hv).pow 2).mul ((hid).pow 2)).mul (((hw).const_mul
-          3).sub_const 1))).add ((((((hv).const_mul 2).mul (hw)).mul (hid)).mul ((hw).sub_const
-          1)).mul (((((hw).const_mul ((-2) * A')).add_const A').sub_const B').sub (hid)))).sub
-          ((((hw).pow 2).mul ((hid).pow 2)).mul ((hw).add_const 1))).sub (((((hw).pow 2).const_mul
-          2).mul (hid)).mul ((hw).sub_const 1))).add ((((hw).sub_const 1).pow 3).mul ((((hw).pow
-          2).const_mul (A' ^ 2)).sub_const (B' ^ 2))))).add ((hX0).mul (((((((((((hw).pow
-          2).const_mul (2 * γ)).mul (hid)).mul ((hw).sub_const 1)).add ((((hv).pow 2).mul
-          ((hid).pow 2)).mul (((hw).const_mul 3).sub_const 1))).add (((((hv).const_mul 4).mul
-          (hw)).mul ((hid).pow 2)).mul ((hw).sub_const 1))).add ((((((hv).const_mul 2).mul
-          (hw)).mul (hid)).mul ((hw).sub_const 1)).mul (((((hw).const_mul ((-2) * A')).add_const
-          A').sub_const B').sub (hid)))).sub ((((hw).pow 2).mul ((hid).pow 2)).mul ((hw).add_const
-          1))).add (((((hw).pow 2).const_mul 2).mul (hid)).mul ((hw).sub_const 1))).add
-          ((((hw).sub_const 1).pow 3).mul ((((hw).pow 2).const_mul (A' ^ 2)).sub_const (B' ^
-          2)))))).div ((((((hX0).pow 2).const_mul 2).mul (hw)).mul (hid)).mul ((hw).sub_const 1))
-          (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) (pow_ne_zero 2 hp)) h0)
-          hz0) (by assumption)))
-      convert hc using 1
-      · funext x
-        simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-            Pi.div_apply, id]
-      · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-          id, Nat.cast_ofNat, Nat.reduceSub, pow_one, painleveVRhs]
-        generalize deriv w z = b at hn hp ⊢
-        generalize w z = a at h0 h1 hn hp ⊢
-        generalize eP : z * b - A' * a ^ 2 + B' + (A' - B' + -1 * z) * a = PP at hn hp ⊢
-        rw [show (PP - 2 * -1 * z * a) / PP - 1 = -(2 * -1 * z * a) / PP by field_simp; ring]
-        generalize eN : PP - 2 * -1 * z * a = NN at hn ⊢
-        field_simp
-        subst eN eP
-        set_option maxRecDepth 100000 in ring
+  have hε : ε₁ = 1 ∨ ε₁ = -1 := mul_self_eq_one_iff.mp (by rw [← sq]; exact h₁)
+  refine ⟨isODE2SolutionOn_of_hasDerivAt hU (v := backlundVDerivative γ A' B' ε₁ w)
+      (fun z hz => hasDerivAt_backlundV_transform h hε hΦ hz)
+      (fun z hz => hasDerivAt_backlundVDerivative h hε hΦ hN hz), h.ne_zero,
+    fun z hz => div_ne_zero (hN z hz) (hΦ z hz), fun z hz h1 => ?_⟩
+  have := (div_eq_one_iff_eq (hΦ z hz)).mp h1
+  exact mul_ne_zero (h.ne_zero z hz) (h.w_ne_zero z hz)
+    (by linear_combination -ε₁ * this / 2 - z * w z * h₁)
 
 /-! ## `PIII` and `PV` (§32.7(vi)) -/
+
+/-- The derivative `W'` of `W = (v - 1)/(v + 1)`, `v = w' - εw² + (1 - εα)w/z`, in the map
+from `PIII` to `PV` of DLMF 32.7.30–32.7.32, as a function of `ζ` with `z = s(ζ)`, `s² = 2ζ`. -/
+private def toPainleveVDerivative (α β ε : ℂ) (w s : ℂ → ℂ) (z : ℂ) : ℂ :=
+  2 * (s z * w (s z) * deriv w (s z) * (-2 * ε * s z * w (s z) - ε * α + 1) +
+      s z * (s z * w (s z) ^ 4 + s z * deriv w (s z) ^ 2 - s z - w (s z) * deriv w (s z) +
+        w (s z) * (w (s z) ^ 2 * α + β)) - w (s z) ^ 2 * (1 - ε * α)) /
+    (s z ^ 3 * w (s z) *
+      (deriv w (s z) - ε * w (s z) ^ 2 + (1 - ε * α) * w (s z) / s z + 1) ^ 2)
+
+/-- In the map from `PIII` to `PV`, `W = (v - 1)/(v + 1)` has derivative
+`toPainleveVDerivative`. -/
+private lemma hasDerivAt_toPainleveV_transform {α β ε : ℂ} (hε : ε = 1 ∨ ε = -1)
+    {w s : ℂ → ℂ} {U V : Set ℂ}
+    (h : IsPainleveIIIOn α β 1 (-1) w U)
+    (hs : ∀ ζ ∈ V, s ζ ^ 2 = 2 * ζ) (hs' : ∀ ζ ∈ V, HasDerivAt s (1 / s ζ) ζ)
+    (hsU : ∀ ζ ∈ V, s ζ ∈ U)
+    (hv2 : ∀ ζ ∈ V, deriv w (s ζ) - ε * w (s ζ) ^ 2 + (1 - ε * α) * w (s ζ) / s ζ ≠ -1)
+    {z : ℂ} (hz : z ∈ V) :
+    HasDerivAt (fun z => (deriv w (s z) - ε * w (s z) ^ 2 + (1 - ε * α) * w (s z) / s z - 1) /
+      (deriv w (s z) - ε * w (s z) ^ 2 + (1 - ε * α) * w (s z) / s z + 1))
+      (toPainleveVDerivative α β ε w s z) z := by
+  have hm := hsU z hz
+  have hS := hs' z hz
+  have hX := (h.ode.hasDerivAt hm).comp z hS
+  have hY := (h.ode.hasDerivAt_deriv _ hm).comp z hS
+  have hS0 := h.ne_zero _ hm
+  have hX0 := h.w_ne_zero _ hm
+  have hv2 : deriv w (s z) - ε * w (s z) ^ 2 + (1 - ε * α) * w (s z) / s z + 1 ≠ 0 := fun h' =>
+    hv2 z hz (by linear_combination h')
+  have hs2 : z = s z ^ 2 / 2 := by linear_combination -(hs z hz) / 2
+  have hE0 := ((hY).sub (((hX).pow 2).const_mul ε)).add ((((hX).const_mul (1 - ε * α)).div
+    (hS) hS0))
+  convert ((hE0).sub_const 1).div ((hE0).add_const 1) hv2 using 1
+  · funext x
+    simp only [Pi.add_apply, Pi.sub_apply, Pi.pow_apply, Pi.div_apply, Function.comp]
+  · simp only [Pi.add_apply, Pi.sub_apply, Pi.pow_apply, Pi.div_apply, Nat.cast_ofNat,
+      Nat.reduceSub, pow_one, painleveIIIRhs, Function.comp, toPainleveVDerivative]
+    generalize deriv w (s z) = Y at hv2 ⊢
+    generalize w (s z) = X at hX0 hv2 ⊢
+    generalize s z = S at hS0 hs2 hv2 ⊢
+    subst hs2
+    generalize eV : Y - ε * X ^ 2 + (1 - ε * α) * X / S = VV at hv2 ⊢
+    field_simp
+    subst eV
+    field_simp
+    rcases hε with rfl | rfl <;> set_option maxRecDepth 100000 in ring
+
+/-- In the map from `PIII` to `PV`, the derivative of `toPainleveVDerivative` is the
+right-hand side of `PV` with parameters `((β - εα + 2)²/32, -(β + εα - 2)²/32, -ε, 0)`. -/
+private lemma hasDerivAt_toPainleveVDerivative {α β ε : ℂ} (hε : ε = 1 ∨ ε = -1)
+    {w s : ℂ → ℂ} {U V : Set ℂ}
+    (h : IsPainleveIIIOn α β 1 (-1) w U)
+    (hs : ∀ ζ ∈ V, s ζ ^ 2 = 2 * ζ) (hs' : ∀ ζ ∈ V, HasDerivAt s (1 / s ζ) ζ)
+    (hsU : ∀ ζ ∈ V, s ζ ∈ U)
+    (hv1 : ∀ ζ ∈ V, deriv w (s ζ) - ε * w (s ζ) ^ 2 + (1 - ε * α) * w (s ζ) / s ζ ≠ 1)
+    (hv2 : ∀ ζ ∈ V, deriv w (s ζ) - ε * w (s ζ) ^ 2 + (1 - ε * α) * w (s ζ) / s ζ ≠ -1)
+    {z : ℂ} (hz : z ∈ V) :
+    HasDerivAt (toPainleveVDerivative α β ε w s)
+      (painleveVRhs ((β - ε * α + 2) ^ 2 / 32) (-(β + ε * α - 2) ^ 2 / 32) (-ε) 0 z
+        ((deriv w (s z) - ε * w (s z) ^ 2 + (1 - ε * α) * w (s z) / s z - 1) /
+          (deriv w (s z) - ε * w (s z) ^ 2 + (1 - ε * α) * w (s z) / s z + 1))
+        (toPainleveVDerivative α β ε w s z)) z := by
+  have hm := hsU z hz
+  have hS := hs' z hz
+  have hX := (h.ode.hasDerivAt hm).comp z hS
+  have hY := (h.ode.hasDerivAt_deriv _ hm).comp z hS
+  have hS0 := h.ne_zero _ hm
+  have hX0 := h.w_ne_zero _ hm
+  have hv2 : deriv w (s z) - ε * w (s z) ^ 2 + (1 - ε * α) * w (s z) / s z + 1 ≠ 0 := fun h' =>
+    hv2 z hz (by linear_combination h')
+  have hv1 : deriv w (s z) - ε * w (s z) ^ 2 + (1 - ε * α) * w (s z) / s z - 1 ≠ 0 :=
+    sub_ne_zero.mpr (hv1 z hz)
+  have hs2 : z = s z ^ 2 / 2 := by linear_combination -(hs z hz) / 2
+  have hE0 := ((hY).sub (((hX).pow 2).const_mul ε)).add ((((hX).const_mul (1 - ε * α)).div
+    (hS) hS0))
+  have hc := ((((((((hS).mul (hX)).mul (hY)).mul (((((hS).const_mul (-2 * ε)).mul (hX)).sub_const (ε
+      * α)).add_const 1)).add ((hS).mul ((((((hS).mul ((hX).pow 4)).add ((hS).mul ((hY).pow 2))).sub
+      (hS)).sub ((hX).mul (hY))).add ((hX).mul ((((hX).pow 2).mul_const α).add_const β))))).sub
+      (((hX).pow 2).mul_const (1 - ε * α))).const_mul 2).div ((((hS).pow 3).mul (hX)).mul
+      (((hE0).add_const 1).pow 2)) (mul_ne_zero (mul_ne_zero (pow_ne_zero 3 hS0) hX0) (pow_ne_zero 2
+      hv2)))
+  convert hc using 1
+  · funext x
+    simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.div_apply,
+      Function.comp, toPainleveVDerivative]
+  · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.div_apply,
+      Nat.cast_ofNat, Nat.reduceSub, pow_one, painleveVRhs, painleveIIIRhs, Function.comp,
+      toPainleveVDerivative]
+    generalize deriv w (s z) = Y at hv1 hv2 ⊢
+    generalize w (s z) = X at hX0 hv1 hv2 ⊢
+    generalize s z = S at hS0 hs2 hv1 hv2 ⊢
+    subst hs2
+    generalize eV : Y - ε * X ^ 2 + (1 - ε * α) * X / S = VV at hv1 hv2 ⊢
+    rw [show (VV - 1) / (VV + 1) - 1 = -2 / (VV + 1) by field_simp; ring]
+    rcases hε with rfl | rfl <;>
+    · field_simp
+      subst eV
+      field_simp
+      set_option maxRecDepth 100000 in ring
 
 /-- DLMF 32.7.30–32.7.32: for a solution `w` of `PIII(α, β, 1, -1)` and `ε = ±1`, put
 `v = w' - εw² + (1 - εα)w/z`. Then `W(ζ) = (v - 1)/(v + 1)` with `z = √(2ζ)` solves `PV` with
@@ -572,164 +614,14 @@ theorem IsPainleveIIIOn.toPainleveV {α β ε : ℂ} (hε : ε ^ 2 = 1) {w s : �
     intro h0
     have : s z ^ 2 = 0 := by rw [hs z hz, h0, mul_zero]
     exact h.ne_zero _ (hsU z hz) (pow_eq_zero_iff two_ne_zero |>.mp this)
-  refine ⟨?_, hz0', fun z hz => div_ne_zero (sub_ne_zero.mpr (hv1 z hz))
-    (fun h' => hv2 z hz (by linear_combination h')), fun z hz h' => ?_⟩
-  swap
-  · rw [div_eq_one_iff_eq (fun h' => hv2 z hz (by linear_combination h'))] at h'
-    exact two_ne_zero (by linear_combination -h' : (2 : ℂ) = 0)
-  rcases mul_self_eq_one_iff.mp (show ε * ε = 1 by rw [← sq]; exact hε) with rfl | rfl
-  · refine isODE2SolutionOn_of_hasDerivAt hV (v := fun z => ((2 * (((((s z * w (s z)) * deriv w (s
-      z)) * (((((-2) * s z) * w (s z)) - α) + 1)) + (s z * (((((s z * (w (s z) ^ 4)) + (s z *
-      (deriv w (s z) ^ 2))) - s z) - (w (s z) * deriv w (s z))) + (w (s z) * (((w (s z) ^ 2) * α) +
-      β))))) - ((w (s z) ^ 2) * (1 - α)))) / (((s z ^ 3) * w (s z)) * (((((deriv w (s z) - (1 * (w
-      (s z) ^ 2))) + (((1 - (1 * α)) * w (s z)) / s z))) + 1) ^ 2)))) (fun z hz => ?_) (fun z hz =>
-      ?_)
-    · have hm := hsU z hz
-      have hS := hs' z hz
-      have hX := (h.ode.hasDerivAt hm).comp z hS
-      have hY := (h.ode.hasDerivAt_deriv _ hm).comp z hS
-      have hid := hasDerivAt_id z
-      have hS0 := h.ne_zero _ hm
-      have hX0 := h.w_ne_zero _ hm
-      have hz0 := hz0' z hz
-      have hv1 : deriv w (s z) - 1 * w (s z) ^ 2 + (1 - 1 * α) * w (s z) / s z - 1 ≠ 0 :=
-          sub_ne_zero.mpr (hv1 z hz)
-      have hv2 : deriv w (s z) - 1 * w (s z) ^ 2 + (1 - 1 * α) * w (s z) / s z + 1 ≠ 0 := fun h' =>
-          hv2 z hz (by linear_combination h')
-      have hs2 : z = s z ^ 2 / 2 := by linear_combination -(hs z hz) / 2
-      have hE0 := ((hY).sub (((hX).pow 2).const_mul 1)).add ((((hX).const_mul (1 - (1 * α))).div
-          (hS) hS0))
-      have hc := (((hE0).sub_const 1).div ((hE0).add_const 1) hv2)
-      convert hc using 1
-      · funext x
-        simp only [Pi.add_apply, Pi.sub_apply, Pi.pow_apply,
-            Pi.div_apply, Function.comp]
-      · simp only [Pi.add_apply, Pi.sub_apply, Pi.pow_apply,
-          Pi.div_apply, Nat.cast_ofNat, Nat.reduceSub, pow_one, painleveIIIRhs,
-          Function.comp]
-        generalize deriv w (s z) = Y at hv1 hv2 ⊢
-        generalize w (s z) = X at hX0 hv1 hv2 ⊢
-        generalize s z = S at hS0 hs2 hv1 hv2 ⊢
-        subst hs2
-        generalize eV : Y - 1 * X ^ 2 + (1 - 1 * α) * X / S = VV at hv1 hv2 ⊢
-        field_simp
-        subst eV
-        field_simp
-        set_option maxRecDepth 100000 in ring
-    · have hm := hsU z hz
-      have hS := hs' z hz
-      have hX := (h.ode.hasDerivAt hm).comp z hS
-      have hY := (h.ode.hasDerivAt_deriv _ hm).comp z hS
-      have hid := hasDerivAt_id z
-      have hS0 := h.ne_zero _ hm
-      have hX0 := h.w_ne_zero _ hm
-      have hz0 := hz0' z hz
-      have hv1 : deriv w (s z) - 1 * w (s z) ^ 2 + (1 - 1 * α) * w (s z) / s z - 1 ≠ 0 :=
-          sub_ne_zero.mpr (hv1 z hz)
-      have hv2 : deriv w (s z) - 1 * w (s z) ^ 2 + (1 - 1 * α) * w (s z) / s z + 1 ≠ 0 := fun h' =>
-          hv2 z hz (by linear_combination h')
-      have hs2 : z = s z ^ 2 / 2 := by linear_combination -(hs z hz) / 2
-      have hE0 := ((hY).sub (((hX).pow 2).const_mul 1)).add ((((hX).const_mul (1 - (1 * α))).div
-          (hS) hS0))
-      have hc := ((((((((hS).mul (hX)).mul (hY)).mul (((((hS).const_mul (-2)).mul (hX)).sub_const
-          α).add_const 1)).add ((hS).mul ((((((hS).mul ((hX).pow 4)).add ((hS).mul ((hY).pow
-          2))).sub (hS)).sub ((hX).mul (hY))).add ((hX).mul ((((hX).pow 2).mul_const α).add_const
-          β))))).sub (((hX).pow 2).mul_const (1 - α))).const_mul 2).div ((((hS).pow 3).mul
-          (hX)).mul (((hE0).add_const 1).pow 2)) (mul_ne_zero (mul_ne_zero (pow_ne_zero 3 hS0) hX0)
-          (pow_ne_zero 2 hv2)))
-      convert hc using 1
-      · funext x
-        simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
-            Pi.div_apply, Function.comp]
-      · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
-          Pi.div_apply, Nat.cast_ofNat, Nat.reduceSub, pow_one, painleveVRhs, painleveIIIRhs,
-          Function.comp]
-        generalize deriv w (s z) = Y at hv1 hv2 ⊢
-        generalize w (s z) = X at hX0 hv1 hv2 ⊢
-        generalize s z = S at hS0 hs2 hv1 hv2 ⊢
-        subst hs2
-        generalize eV : Y - 1 * X ^ 2 + (1 - 1 * α) * X / S = VV at hv1 hv2 ⊢
-        rw [show (VV - 1) / (VV + 1) - 1 = -2 / (VV + 1) by field_simp; ring]
-        field_simp
-        subst eV
-        field_simp
-        set_option maxRecDepth 100000 in ring
-
-  · refine isODE2SolutionOn_of_hasDerivAt hV (v := fun z => ((2 * (((((s z * w (s z)) * deriv w (s
-      z)) * ((((2 * s z) * w (s z)) + α) + 1)) + (s z * (((((s z * (w (s z) ^ 4)) + (s z * (deriv w
-      (s z) ^ 2))) - s z) - (w (s z) * deriv w (s z))) + (w (s z) * (((w (s z) ^ 2) * α) + β))))) -
-      ((w (s z) ^ 2) * (α + 1)))) / (((s z ^ 3) * w (s z)) * (((((deriv w (s z) - ((-1) * (w (s z)
-      ^ 2))) + (((1 - ((-1) * α)) * w (s z)) / s z))) + 1) ^ 2)))) (fun z hz => ?_) (fun z hz => ?_)
-    · have hm := hsU z hz
-      have hS := hs' z hz
-      have hX := (h.ode.hasDerivAt hm).comp z hS
-      have hY := (h.ode.hasDerivAt_deriv _ hm).comp z hS
-      have hid := hasDerivAt_id z
-      have hS0 := h.ne_zero _ hm
-      have hX0 := h.w_ne_zero _ hm
-      have hz0 := hz0' z hz
-      have hv1 : deriv w (s z) - -1 * w (s z) ^ 2 + (1 - -1 * α) * w (s z) / s z - 1 ≠ 0 :=
-          sub_ne_zero.mpr (hv1 z hz)
-      have hv2 : deriv w (s z) - -1 * w (s z) ^ 2 + (1 - -1 * α) * w (s z) / s z + 1 ≠ 0 := fun h'
-          => hv2 z hz (by linear_combination h')
-      have hs2 : z = s z ^ 2 / 2 := by linear_combination -(hs z hz) / 2
-      have hE0 := ((hY).sub (((hX).pow 2).const_mul (-1))).add ((((hX).const_mul (1 - ((-1) *
-          α))).div (hS) hS0))
-      have hc := (((hE0).sub_const 1).div ((hE0).add_const 1) hv2)
-      convert hc using 1
-      · funext x
-        simp only [Pi.add_apply, Pi.sub_apply, Pi.pow_apply,
-            Pi.div_apply, Function.comp]
-      · simp only [Pi.add_apply, Pi.sub_apply, Pi.pow_apply,
-          Pi.div_apply, Nat.cast_ofNat, Nat.reduceSub, pow_one, painleveIIIRhs,
-          Function.comp]
-        generalize deriv w (s z) = Y at hv1 hv2 ⊢
-        generalize w (s z) = X at hX0 hv1 hv2 ⊢
-        generalize s z = S at hS0 hs2 hv1 hv2 ⊢
-        subst hs2
-        generalize eV : Y - -1 * X ^ 2 + (1 - -1 * α) * X / S = VV at hv1 hv2 ⊢
-        field_simp
-        subst eV
-        field_simp
-        set_option maxRecDepth 100000 in ring
-    · have hm := hsU z hz
-      have hS := hs' z hz
-      have hX := (h.ode.hasDerivAt hm).comp z hS
-      have hY := (h.ode.hasDerivAt_deriv _ hm).comp z hS
-      have hid := hasDerivAt_id z
-      have hS0 := h.ne_zero _ hm
-      have hX0 := h.w_ne_zero _ hm
-      have hz0 := hz0' z hz
-      have hv1 : deriv w (s z) - -1 * w (s z) ^ 2 + (1 - -1 * α) * w (s z) / s z - 1 ≠ 0 :=
-          sub_ne_zero.mpr (hv1 z hz)
-      have hv2 : deriv w (s z) - -1 * w (s z) ^ 2 + (1 - -1 * α) * w (s z) / s z + 1 ≠ 0 := fun h'
-          => hv2 z hz (by linear_combination h')
-      have hs2 : z = s z ^ 2 / 2 := by linear_combination -(hs z hz) / 2
-      have hE0 := ((hY).sub (((hX).pow 2).const_mul (-1))).add ((((hX).const_mul (1 - ((-1) *
-          α))).div (hS) hS0))
-      have hc := ((((((((hS).mul (hX)).mul (hY)).mul (((((hS).const_mul 2).mul (hX)).add_const
-          α).add_const 1)).add ((hS).mul ((((((hS).mul ((hX).pow 4)).add ((hS).mul ((hY).pow
-          2))).sub (hS)).sub ((hX).mul (hY))).add ((hX).mul ((((hX).pow 2).mul_const α).add_const
-          β))))).sub (((hX).pow 2).mul_const (α + 1))).const_mul 2).div ((((hS).pow 3).mul
-          (hX)).mul (((hE0).add_const 1).pow 2)) (mul_ne_zero (mul_ne_zero (pow_ne_zero 3 hS0) hX0)
-          (pow_ne_zero 2 hv2)))
-      convert hc using 1
-      · funext x
-        simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
-            Pi.div_apply, Function.comp]
-      · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
-          Pi.div_apply, Nat.cast_ofNat, Nat.reduceSub, pow_one, painleveVRhs, painleveIIIRhs,
-          Function.comp]
-        generalize deriv w (s z) = Y at hv1 hv2 ⊢
-        generalize w (s z) = X at hX0 hv1 hv2 ⊢
-        generalize s z = S at hS0 hs2 hv1 hv2 ⊢
-        subst hs2
-        generalize eV : Y - -1 * X ^ 2 + (1 - -1 * α) * X / S = VV at hv1 hv2 ⊢
-        rw [show (VV - 1) / (VV + 1) - 1 = -2 / (VV + 1) by field_simp; ring]
-        field_simp
-        subst eV
-        field_simp
-        set_option maxRecDepth 100000 in ring
+  have hε' : ε = 1 ∨ ε = -1 := mul_self_eq_one_iff.mp (by rw [← sq]; exact hε)
+  refine ⟨isODE2SolutionOn_of_hasDerivAt hV (v := toPainleveVDerivative α β ε w s)
+      (fun z hz => hasDerivAt_toPainleveV_transform hε' h hs hs' hsU hv2 hz)
+      (fun z hz => hasDerivAt_toPainleveVDerivative hε' h hs hs' hsU hv1 hv2 hz), hz0',
+    fun z hz => div_ne_zero (sub_ne_zero.mpr (hv1 z hz))
+      (fun h' => hv2 z hz (by linear_combination h')), fun z hz h' => ?_⟩
+  rw [div_eq_one_iff_eq (fun h' => hv2 z hz (by linear_combination h'))] at h'
+  exact two_ne_zero (by linear_combination -h' : (2 : ℂ) = 0)
 
 end DLMF.Painleve
 end

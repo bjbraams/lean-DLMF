@@ -96,6 +96,366 @@ theorem iteratedDeriv_sum_mul_eq {D : Set ℝ} (hD : IsOpen D) {f : ℕ → ℝ 
     rw [iteratedDeriv_eq_iterate]
     exact (((hf k).contDiffAt (hD.mem_nhds hx)).analyticAt.iterated_deriv s).differentiableAt
 
+section Construction
+
+variable {D : Set ℝ} {ψ : ℝ → ℂ}
+
+/-- The derivative of a real-analytic function on an open set is real analytic there. -/
+private theorem contDiffOn_omega_deriv (hD : IsOpen D) {a : ℝ → ℂ}
+    (ha : ContDiffOn ℝ ω a D) : ContDiffOn ℝ ω (deriv a) D :=
+  ha.deriv_of_isOpen hD (by simp)
+
+/-- A real-analytic function on an open set is differentiable at each of its points. -/
+private theorem differentiableAt_of_contDiffOn_omega (hD : IsOpen D) {a : ℝ → ℂ}
+    (ha : ContDiffOn ℝ ω a D) {z : ℝ} (hz : z ∈ D) : DifferentiableAt ℝ a z :=
+  ((ha z hz).contDiffAt (hD.mem_nhds hz)).differentiableAt (by simp)
+
+/-- The weighted ray primitive of exponent `α > -1` of real-analytic data on an open
+star-shaped set is real analytic there. -/
+private theorem contDiffOn_omega_weightedRayPrimitive (hD : IsOpen D)
+    (hstar : StarConvex ℝ 0 D) {H : ℝ → ℂ} {α : ℝ} (hα : -1 < α)
+    (hH : ContDiffOn ℝ ω H D) :
+    ContDiffOn ℝ ω (MeasureTheory.weightedRayPrimitive α H) D := by
+  have ha : AnalyticOnNhd ℝ H D := fun z hz =>
+    (hH.contDiffAt (hD.mem_nhds hz)).analyticAt
+  exact fun z hz => (MeasureTheory.analyticOnNhd_weightedRayPrimitive_real
+    hα hD hstar ha z hz).contDiffAt.contDiffWithinAt
+
+/-- A finite linear combination of real-analytic functions is real analytic. -/
+private theorem contDiffOn_sum_mul {f : ℕ → ℝ → ℂ} (hf : ∀ k, ContDiffOn ℝ ω (f k) D)
+    (c : ℕ → ℂ) (M : ℕ) :
+    ContDiffOn ℝ ω (fun z => ∑ k ∈ Finset.range M, c k * f k z) D :=
+  ContDiffOn.sum fun k _ => contDiffOn_const.mul (hf k)
+
+/-- The derivative of a finite linear combination of real-analytic functions. -/
+private theorem deriv_sum_mul_eq (hD : IsOpen D) {f : ℕ → ℝ → ℂ}
+    (hf : ∀ k, ContDiffOn ℝ ω (f k) D) (c : ℕ → ℂ) (M : ℕ) {x : ℝ} (hx : x ∈ D) :
+    deriv (fun z => ∑ k ∈ Finset.range M, c k * f k z) x =
+      ∑ k ∈ Finset.range M, c k * deriv (f k) x := by
+  simpa only [iteratedDeriv_one] using iteratedDeriv_sum_mul_eq hD hf c M 1 x hx
+
+/-- The second derivative of a finite linear combination of real-analytic functions. -/
+private theorem deriv_deriv_sum_mul_eq (hD : IsOpen D) {f : ℕ → ℝ → ℂ}
+    (hf : ∀ k, ContDiffOn ℝ ω (f k) D) (c : ℕ → ℂ) (M : ℕ) {x : ℝ} (hx : x ∈ D) :
+    deriv (deriv (fun z => ∑ k ∈ Finset.range M, c k * f k z)) x =
+      ∑ k ∈ Finset.range M, c k * deriv (deriv (f k)) x := by
+  simpa only [iteratedDeriv_succ, iteratedDeriv_zero] using
+    iteratedDeriv_sum_mul_eq hD hf c M 2 x hx
+
+/-- Every derivative in `z` of a polynomial `∑ ν^k f_k(z)` with real-analytic coefficients
+is jointly continuous in `(ν, z)`. -/
+private theorem continuousOn_iteratedDeriv_sum_pow_mul (hD : IsOpen D) {f : ℕ → ℝ → ℂ}
+    (hf : ∀ k, ContDiffOn ℝ ω (f k) D) (M s : ℕ) :
+    ContinuousOn (fun p : ℝ × ℝ =>
+      iteratedDeriv s (fun z => ∑ k ∈ Finset.range M, (p.1 : ℂ) ^ k * f k z) p.2)
+      (univ ×ˢ D) := by
+  have hc : ContinuousOn (fun p : ℝ × ℝ =>
+      ∑ k ∈ Finset.range M, (p.1 : ℂ) ^ k * iteratedDeriv s (f k) p.2) (univ ×ˢ D) := by
+    refine continuousOn_finsetSum _ fun k _ => ?_
+    refine ((Complex.continuous_ofReal.comp continuous_fst).pow k).continuousOn.mul ?_
+    intro p hp
+    have hx : p.2 ∈ D := hp.2
+    have ha := ((hf k).contDiffAt (hD.mem_nhds hx)).analyticAt.iterated_deriv s
+    rw [← iteratedDeriv_eq_iterate] at ha
+    exact (ha.continuousAt.comp continuous_snd.continuousAt).continuousWithinAt
+  refine hc.congr fun p hp => ?_
+  exact iteratedDeriv_sum_mul_eq hD hf (fun k => (p.1 : ℂ) ^ k) M s p.2 hp.2
+
+namespace SimplePoleConstruction
+
+/-- The index shift of a coefficient family: `0` at index `0` and `a (k - 1)` at `k ≥ 1`
+(multiplication of the generating polynomial by the order). -/
+private def shift (a : ℕ → ℝ → ℂ) (k : ℕ) : ℝ → ℂ := if k = 0 then 0 else a (k - 1)
+
+/-- The `ν^k` coefficient of `B_n`, obtained from the coefficients `a` of `A_n` by solving
+the first recurrence with the weighted primitive of exponent `-1/2`. -/
+private def coefficientB (ψ : ℝ → ℂ) (a : ℕ → ℝ → ℂ) (k : ℕ) (z : ℝ) : ℂ :=
+  -deriv (a k) z + MeasureTheory.weightedRayPrimitive (-1 / 2)
+    (fun w => ψ w * a k w - (1 / 2) * deriv (a k) w - deriv (shift a k) w) z
+
+/-- The `ν^k` coefficient of `A_(n+1)`, obtained from the coefficients `a` of `A_n` by
+solving the second recurrence with the weighted primitive of exponent `0`. -/
+private def nextCoefficientA (ψ : ℝ → ℂ) (a : ℕ → ℝ → ℂ) (k : ℕ) (z : ℝ) : ℂ :=
+  (z : ℂ) * MeasureTheory.weightedRayPrimitive 0 (fun w => ψ w * coefficientB ψ a k w -
+    (w : ℂ) * deriv (deriv (coefficientB ψ a k)) w - deriv (coefficientB ψ a k) w +
+      deriv (shift (coefficientB ψ a) k) w) z
+
+/-- The `ν^k` coefficient of `A_n`, starting from `A_0 = 1`. -/
+private def coefficientA (ψ : ℝ → ℂ) : ℕ → ℕ → ℝ → ℂ := fun n =>
+  Nat.rec (fun k (_ : ℝ) => if k = 0 then (1 : ℂ) else 0)
+    (fun _ a => nextCoefficientA ψ a) n
+
+/-- The polynomial `A_n(ν, z) = ∑ ν^k a_k(z)`. -/
+private def seriesA (ψ : ℝ → ℂ) (ν : ℝ) (n : ℕ) : ℝ → ℂ := fun z =>
+  ∑ k ∈ Finset.range (2 * n + 3), (ν : ℂ) ^ k * coefficientA ψ n k z
+
+/-- The polynomial `B_n(ν, z) = ∑ ν^k b_k(z)`. -/
+private def seriesB (ψ : ℝ → ℂ) (ν : ℝ) (n : ℕ) : ℝ → ℂ := fun z =>
+  ∑ k ∈ Finset.range (2 * n + 3), (ν : ℂ) ^ k * coefficientB ψ (coefficientA ψ n) k z
+
+/-- The recursion step of the `A` coefficients. -/
+private theorem coefficientA_succ (n : ℕ) :
+    coefficientA ψ (n + 1) = nextCoefficientA ψ (coefficientA ψ n) := rfl
+
+/-- The shifted family of real-analytic functions is real analytic. -/
+private theorem contDiffOn_shift {a : ℕ → ℝ → ℂ} (ha : ∀ k, ContDiffOn ℝ ω (a k) D)
+    (k : ℕ) : ContDiffOn ℝ ω (shift a k) D := by
+  simp only [shift]
+  split_ifs
+  · exact contDiffOn_const
+  · exact ha _
+
+/-- The derivative of the shifted family is the shifted derivative. -/
+private theorem deriv_shift (a : ℕ → ℝ → ℂ) (k : ℕ) (z : ℝ) :
+    deriv (shift a k) z = if k = 0 then 0 else deriv (a (k - 1)) z := by
+  simp only [shift]
+  split_ifs
+  · exact deriv_const z 0
+  · rfl
+
+/-- The shifted family vanishes at `k` if the family vanishes at `k - 1` for `k ≥ 1`. -/
+private theorem shift_eq_zero (a : ℕ → ℝ → ℂ) (k : ℕ) (h : 1 ≤ k → a (k - 1) = 0) :
+    shift a k = 0 := by
+  simp only [shift]
+  split_ifs with hk
+  · rfl
+  · exact h (by omega)
+
+/-- The weighted ray primitive of the zero function vanishes. -/
+private theorem weightedRayPrimitive_zero_fun (α : ℝ) :
+    MeasureTheory.weightedRayPrimitive α (fun _ : ℝ => (0 : ℂ)) = 0 := by
+  funext z
+  simp [MeasureTheory.weightedRayPrimitive]
+
+/-- The `B` coefficient vanishes when the `A` coefficient and its shift vanish. -/
+private theorem coefficientB_eq_zero (a : ℕ → ℝ → ℂ) (k : ℕ) (h1 : a k = 0)
+    (h2 : shift a k = 0) : coefficientB ψ a k = 0 := by
+  funext z
+  simp only [coefficientB, h1, h2, deriv_zero, Pi.zero_apply, mul_zero, sub_zero,
+    weightedRayPrimitive_zero_fun, neg_zero, add_zero]
+
+/-- The next `A` coefficient vanishes when the `B` coefficient and its shift vanish. -/
+private theorem nextCoefficientA_eq_zero (a : ℕ → ℝ → ℂ) (k : ℕ)
+    (h1 : coefficientB ψ a k = 0) (h2 : shift (coefficientB ψ a) k = 0) :
+    nextCoefficientA ψ a k = 0 := by
+  funext z
+  simp only [nextCoefficientA, h1, h2, deriv_zero, Pi.zero_apply, mul_zero, sub_zero,
+    weightedRayPrimitive_zero_fun, add_zero]
+
+variable (hD : IsOpen D) (hstar : StarConvex ℝ 0 D) (hψ : ContDiffOn ℝ ω ψ D)
+include hD hstar hψ
+
+/-- The `B` coefficients of real-analytic `A` coefficients are real analytic. -/
+private theorem contDiffOn_coefficientB {a : ℕ → ℝ → ℂ}
+    (ha : ∀ k, ContDiffOn ℝ ω (a k) D) (k : ℕ) : ContDiffOn ℝ ω (coefficientB ψ a k) D := by
+  have hH : ContDiffOn ℝ ω (fun w => ψ w * a k w - (1 / 2) * deriv (a k) w -
+      deriv (shift a k) w) D :=
+    ((hψ.mul (ha k)).sub (contDiffOn_const.mul (contDiffOn_omega_deriv hD (ha k)))).sub
+      (contDiffOn_omega_deriv hD (contDiffOn_shift ha k))
+  exact (contDiffOn_omega_deriv hD (ha k)).neg.add
+    (contDiffOn_omega_weightedRayPrimitive hD hstar (by norm_num) hH)
+
+/-- The data integrated to form the next `A` coefficient are real analytic. -/
+private theorem contDiffOn_nextCoefficientA_integrand {a : ℕ → ℝ → ℂ}
+    (ha : ∀ k, ContDiffOn ℝ ω (a k) D) (k : ℕ) :
+    ContDiffOn ℝ ω (fun w => ψ w * coefficientB ψ a k w -
+      (w : ℂ) * deriv (deriv (coefficientB ψ a k)) w - deriv (coefficientB ψ a k) w +
+        deriv (shift (coefficientB ψ a) k) w) D := by
+  have hb := contDiffOn_coefficientB hD hstar hψ ha
+  exact (((hψ.mul (hb k)).sub (Complex.ofRealCLM.contDiff.contDiffOn.mul
+    (contDiffOn_omega_deriv hD (contDiffOn_omega_deriv hD (hb k))))).sub
+      (contDiffOn_omega_deriv hD (hb k))).add
+        (contDiffOn_omega_deriv hD (contDiffOn_shift hb k))
+
+/-- The next `A` coefficients of real-analytic `A` coefficients are real analytic. -/
+private theorem contDiffOn_nextCoefficientA {a : ℕ → ℝ → ℂ}
+    (ha : ∀ k, ContDiffOn ℝ ω (a k) D) (k : ℕ) :
+    ContDiffOn ℝ ω (nextCoefficientA ψ a k) D :=
+  Complex.ofRealCLM.contDiff.contDiffOn.mul (contDiffOn_omega_weightedRayPrimitive hD hstar
+    (by norm_num) (contDiffOn_nextCoefficientA_integrand hD hstar hψ ha k))
+
+/-- The `ν^k` coefficient of the first recurrence: `B` solves it for given `A`. -/
+private theorem coefficientB_equation {a : ℕ → ℝ → ℂ}
+    (ha : ∀ k, ContDiffOn ℝ ω (a k) D) (k : ℕ) {z : ℝ} (hz : z ∈ D) :
+    (z : ℂ) * deriv (deriv (a k)) z + deriv (a k) z + deriv (shift a k) z - ψ z * a k z +
+      (z : ℂ) * deriv (coefficientB ψ a k) z + coefficientB ψ a k z / 2 = 0 := by
+  let H := fun w => ψ w * a k w - (1 / 2) * deriv (a k) w - deriv (shift a k) w
+  let I := MeasureTheory.weightedRayPrimitive (-1 / 2) H
+  have hH : ContDiffOn ℝ ω H D :=
+    ((hψ.mul (ha k)).sub (contDiffOn_const.mul (contDiffOn_omega_deriv hD (ha k)))).sub
+      (contDiffOn_omega_deriv hD (contDiffOn_shift ha k))
+  have hI := contDiffOn_omega_weightedRayPrimitive hD hstar
+    (by norm_num : -1 < (-1 / 2 : ℝ)) hH
+  have hBd : deriv (coefficientB ψ a k) z = -deriv (deriv (a k)) z + deriv I z :=
+    ((differentiableAt_of_contDiffOn_omega hD (contDiffOn_omega_deriv hD (ha k))
+      hz).hasDerivAt.neg.add (differentiableAt_of_contDiffOn_omega hD hI hz).hasDerivAt).deriv
+  have he : (z : ℂ) * deriv I z + (1 / 2 : ℂ) * I z = H z := by
+    by_cases hz0 : z = 0
+    · subst z
+      dsimp only [I]
+      rw [MeasureTheory.weightedRayPrimitive_zero (by norm_num : -1 < (-1 / 2 : ℝ))]
+      simp only [Complex.ofReal_zero, zero_mul, zero_add, Complex.real_smul]
+      norm_num
+      ring
+    · have he := MeasureTheory.weightedRayPrimitive_differential_equation
+        (by norm_num : -1 < (-1 / 2 : ℝ)) hD hstar hH.continuousOn hz hz0
+      rw [show (-1 / 2 : ℝ) + 1 = 1 / 2 by norm_num] at he
+      simp only [Complex.real_smul] at he
+      push_cast at he
+      exact he
+  rw [hBd]
+  dsimp only [coefficientB, I, H] at he ⊢
+  linear_combination he
+
+/-- The `ν^k` coefficient of the second recurrence: the next `A` solves it for given `B`. -/
+private theorem nextCoefficientA_equation {a : ℕ → ℝ → ℂ}
+    (ha : ∀ k, ContDiffOn ℝ ω (a k) D) (k : ℕ) {z : ℝ} (hz : z ∈ D) :
+    deriv (nextCoefficientA ψ a k) z + (z : ℂ) * deriv (deriv (coefficientB ψ a k)) z +
+      deriv (coefficientB ψ a k) z - deriv (shift (coefficientB ψ a) k) z -
+        ψ z * coefficientB ψ a k z = 0 := by
+  let H := fun w => ψ w * coefficientB ψ a k w -
+    (w : ℂ) * deriv (deriv (coefficientB ψ a k)) w - deriv (coefficientB ψ a k) w +
+      deriv (shift (coefficientB ψ a) k) w
+  let I := MeasureTheory.weightedRayPrimitive 0 H
+  have hH : ContDiffOn ℝ ω H D := contDiffOn_nextCoefficientA_integrand hD hstar hψ ha k
+  have hI := contDiffOn_omega_weightedRayPrimitive hD hstar (by norm_num : -1 < (0 : ℝ)) hH
+  have hTd : deriv (nextCoefficientA ψ a k) z = I z + (z : ℂ) * deriv I z := by
+    rw [show nextCoefficientA ψ a k = fun w : ℝ => (w : ℂ) * I w from rfl]
+    simpa only [Pi.mul_def, id_eq, Complex.ofReal_one, one_mul] using
+      (((hasDerivAt_id z).ofReal_comp).mul
+        (differentiableAt_of_contDiffOn_omega hD hI hz).hasDerivAt).deriv
+  have he : (z : ℂ) * deriv I z + I z = H z := by
+    by_cases hz0 : z = 0
+    · subst z
+      dsimp only [I]
+      rw [MeasureTheory.weightedRayPrimitive_zero (by norm_num : -1 < (0 : ℝ))]
+      norm_num
+    · have he := MeasureTheory.weightedRayPrimitive_differential_equation
+        (by norm_num : -1 < (0 : ℝ)) hD hstar hH.continuousOn hz hz0
+      simpa only [zero_add, one_smul, Complex.real_smul] using he
+  rw [hTd]
+  dsimp only [H] at he
+  linear_combination he
+
+/-- All `A` coefficients are real analytic. -/
+private theorem contDiffOn_coefficientA : ∀ n k, ContDiffOn ℝ ω (coefficientA ψ n k) D := by
+  intro n
+  induction n with
+  | zero => intro k; exact contDiffOn_const
+  | succ n ih => exact contDiffOn_nextCoefficientA hD hstar hψ ih
+
+omit hD hstar hψ in
+/-- The polynomial `A_n` has degree at most `2n` in `ν` and `B_n` degree at most `2n + 1`:
+the coefficients `a_k` of `A_n` vanish for `k ≥ 2n + 1`, and `b_(k+1)` vanishes there. -/
+private theorem coefficientA_eq_zero_and_coefficientB_eq_zero :
+    ∀ n k, 2 * n + 1 ≤ k →
+      coefficientA ψ n k = 0 ∧ coefficientB ψ (coefficientA ψ n) (k + 1) = 0 := by
+  intro n
+  induction n with
+  | zero =>
+    have h0 : ∀ k, 1 ≤ k → coefficientA ψ 0 k = 0 := fun k hk => by
+      funext z
+      simp [coefficientA, show k ≠ 0 by omega]
+    intro k hk
+    exact ⟨h0 k (by omega), coefficientB_eq_zero _ _ (h0 (k + 1) (by omega))
+      (shift_eq_zero _ _ fun _ => h0 _ (by omega))⟩
+  | succ n ih =>
+    have hA : ∀ k, 2 * n + 3 ≤ k → coefficientA ψ (n + 1) k = 0 := fun k hk => by
+      rw [coefficientA_succ]
+      obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+      exact nextCoefficientA_eq_zero _ _ (ih k' (by omega)).2
+        (shift_eq_zero _ _ fun _ => by
+          obtain ⟨k'', rfl⟩ : ∃ k'', k' = k'' + 1 := ⟨k' - 1, by omega⟩
+          simpa using (ih k'' (by omega)).2)
+    intro k hk
+    exact ⟨hA k (by omega), coefficientB_eq_zero _ _ (hA (k + 1) (by omega))
+      (shift_eq_zero _ _ fun _ => hA _ (by omega))⟩
+
+/-- All `B` coefficients are real analytic. -/
+private theorem contDiffOn_coefficientB_coefficientA (n : ℕ) :
+    ∀ k, ContDiffOn ℝ ω (coefficientB ψ (coefficientA ψ n) k) D :=
+  contDiffOn_coefficientB hD hstar hψ (contDiffOn_coefficientA hD hstar hψ n)
+
+/-- The polynomials `A_n, B_n` satisfy the first simple-pole recurrence. -/
+private theorem seriesA_first_recurrence (ν : ℝ) (n : ℕ) {z : ℝ} (hz : z ∈ D) :
+    (algebraMap ℝ ℂ z) * deriv (deriv (seriesA ψ ν n)) z +
+      ((ν : ℂ) + 1) * deriv (seriesA ψ ν n) z - ψ z * seriesA ψ ν n z +
+        (algebraMap ℝ ℂ z) * deriv (seriesB ψ ν n) z + seriesB ψ ν n z / 2 = 0 := by
+  have ha := contDiffOn_coefficientA hD hstar hψ n
+  have hb := contDiffOn_coefficientB_coefficientA hD hstar hψ n
+  delta seriesA seriesB
+  simp only [Complex.coe_algebraMap]
+  rw [deriv_deriv_sum_mul_eq hD ha (fun k => (ν : ℂ) ^ k) _ hz,
+    deriv_sum_mul_eq hD ha (fun k => (ν : ℂ) ^ k) _ hz,
+    deriv_sum_mul_eq hD hb (fun k => (ν : ℂ) ^ k) _ hz]
+  set a := coefficientA ψ n
+  have hE : ∑ k ∈ Finset.range (2 * n + 3), (ν : ℂ) ^ k *
+      ((z : ℂ) * deriv (deriv (a k)) z + deriv (a k) z + deriv (shift a k) z - ψ z * a k z +
+        (z : ℂ) * deriv (coefficientB ψ a k) z + coefficientB ψ a k z / 2) = 0 :=
+    Finset.sum_eq_zero fun k _ => by rw [coefficientB_equation hD hstar hψ ha k hz, mul_zero]
+  have hS : ∑ k ∈ Finset.range (2 * n + 3), ((ν : ℂ) * ((ν : ℂ) ^ k * deriv (a k) z) -
+      (ν : ℂ) ^ k * deriv (shift a k) z) = 0 := by
+    rw [Finset.sum_sub_distrib, ← Finset.mul_sum, sub_eq_zero]
+    simp only [deriv_shift]
+    exact mul_sum_range_eq_sum_shift _ (fun k => deriv (a k) z) (2 * n + 2)
+      (by simp only [a, (coefficientA_eq_zero_and_coefficientB_eq_zero n (2 * n + 2)
+        (by omega)).1, deriv_zero, Pi.zero_apply])
+  calc _ = ∑ k ∈ Finset.range (2 * n + 3), ((ν : ℂ) ^ k *
+      ((z : ℂ) * deriv (deriv (a k)) z + deriv (a k) z + deriv (shift a k) z - ψ z * a k z +
+        (z : ℂ) * deriv (coefficientB ψ a k) z + coefficientB ψ a k z / 2) +
+      ((ν : ℂ) * ((ν : ℂ) ^ k * deriv (a k) z) - (ν : ℂ) ^ k * deriv (shift a k) z)) := by
+        simp only [Finset.mul_sum, Finset.sum_div, ← Finset.sum_sub_distrib,
+          ← Finset.sum_add_distrib]
+        exact Finset.sum_congr rfl fun k _ => by ring
+    _ = 0 := by rw [Finset.sum_add_distrib, hE, hS, add_zero]
+
+/-- The polynomials `A_(n+1), B_n` satisfy the second simple-pole recurrence. -/
+private theorem seriesA_second_recurrence (ν : ℝ) (n : ℕ) {z : ℝ} (hz : z ∈ D) :
+    deriv (seriesA ψ ν (n + 1)) z + (algebraMap ℝ ℂ z) * deriv (deriv (seriesB ψ ν n)) z +
+      (1 - (ν : ℂ)) * deriv (seriesB ψ ν n) z - ψ z * seriesB ψ ν n z = 0 := by
+  have ha := contDiffOn_coefficientA hD hstar hψ n
+  have hb := contDiffOn_coefficientB_coefficientA hD hstar hψ n
+  set b := coefficientB ψ (coefficientA ψ n)
+  have hbz : ∀ k, 2 * n + 2 ≤ k → b k = 0 := fun k hk => by
+    obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+    exact (coefficientA_eq_zero_and_coefficientB_eq_zero n k' (by omega)).2
+  have hle : 2 * n + 3 ≤ 2 * (n + 1) + 3 := by omega
+  delta seriesA seriesB
+  simp only [Complex.coe_algebraMap]
+  rw [deriv_sum_mul_eq hD (contDiffOn_coefficientA hD hstar hψ (n + 1))
+      (fun k => (ν : ℂ) ^ k) _ hz, deriv_deriv_sum_mul_eq hD hb (fun k => (ν : ℂ) ^ k) _ hz,
+    deriv_sum_mul_eq hD hb (fun k => (ν : ℂ) ^ k) _ hz]
+  have e1 := sum_range_eq_of_forall_le hle (f := fun k => (ν : ℂ) ^ k *
+    deriv (deriv (b k)) z) fun k hk => by simp [hbz k (by omega)]
+  have e2 := sum_range_eq_of_forall_le hle (f := fun k => (ν : ℂ) ^ k *
+    deriv (b k) z) fun k hk => by simp [hbz k (by omega)]
+  have e3 := sum_range_eq_of_forall_le hle (f := fun k => (ν : ℂ) ^ k *
+    b k z) fun k hk => by simp [hbz k (by omega)]
+  rw [← e1, ← e2, ← e3]
+  have hE : ∑ k ∈ Finset.range (2 * (n + 1) + 3), (ν : ℂ) ^ k *
+      (deriv (nextCoefficientA ψ (coefficientA ψ n) k) z + (z : ℂ) * deriv (deriv (b k)) z +
+        deriv (b k) z - deriv (shift b k) z - ψ z * b k z) = 0 :=
+    Finset.sum_eq_zero fun k _ => by
+      rw [nextCoefficientA_equation hD hstar hψ ha k hz, mul_zero]
+  have hS : ∑ k ∈ Finset.range (2 * (n + 1) + 3), ((ν : ℂ) ^ k * deriv (shift b k) z -
+      (ν : ℂ) * ((ν : ℂ) ^ k * deriv (b k) z)) = 0 := by
+    rw [Finset.sum_sub_distrib, ← Finset.mul_sum, sub_eq_zero]
+    simp only [deriv_shift]
+    exact (mul_sum_range_eq_sum_shift _ (fun k => deriv (b k) z) (2 * n + 4)
+      (by simp only [hbz (2 * n + 4) (by omega), deriv_zero, Pi.zero_apply])).symm
+  calc _ = ∑ k ∈ Finset.range (2 * (n + 1) + 3), ((ν : ℂ) ^ k *
+      (deriv (nextCoefficientA ψ (coefficientA ψ n) k) z + (z : ℂ) * deriv (deriv (b k)) z +
+        deriv (b k) z - deriv (shift b k) z - ψ z * b k z) +
+      ((ν : ℂ) ^ k * deriv (shift b k) z - (ν : ℂ) * ((ν : ℂ) ^ k * deriv (b k) z))) := by
+        simp only [Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+        exact Finset.sum_congr rfl fun k _ => by rw [coefficientA_succ]; ring
+    _ = 0 := by rw [Finset.sum_add_distrib, hE, hS, add_zero]
+
+end SimplePoleConstruction
+
+end Construction
+
+open SimplePoleConstruction in
 /-- For a real-analytic `ψ` (`ContDiffOn ℝ ω`), the coefficient construction is
 continuous in the real order, jointly with the variable and with each variable
 derivative. Its constants are fixed by
@@ -109,251 +469,18 @@ theorem exists_jointly_continuous_simplePole_coefficients {D : Set ℝ}
       ∀ n s : ℕ,
         ContinuousOn (fun p : ℝ × ℝ => iteratedDeriv s (A p.1 n) p.2) (univ ×ˢ D) ∧
         ContinuousOn (fun p : ℝ × ℝ => iteratedDeriv s (B p.1 n) p.2) (univ ×ˢ D) := by
-  have hweighted {H : ℝ → ℂ} {α : ℝ} (hα : -1 < α)
-      (hH : ContDiffOn ℝ ω H D) :
-      ContDiffOn ℝ ω (MeasureTheory.weightedRayPrimitive α H) D := by
-    have ha : AnalyticOnNhd ℝ H D := fun z hz =>
-      (hH.contDiffAt (hD.mem_nhds hz)).analyticAt
-    exact fun z hz => (MeasureTheory.analyticOnNhd_weightedRayPrimitive_real
-      hα hD hstar ha z hz).contDiffAt.contDiffWithinAt
-  have hderiv {a : ℝ → ℂ} (ha : ContDiffOn ℝ ω a D) :
-      ContDiffOn ℝ ω (deriv a) D := ha.deriv_of_isOpen hD (by simp)
-  have hdiff {a : ℝ → ℂ} (ha : ContDiffOn ℝ ω a D) {z : ℝ} (hz : z ∈ D) :
-      DifferentiableAt ℝ a z :=
-    ((ha z hz).contDiffAt (hD.mem_nhds hz)).differentiableAt (by simp)
-  let sh : (ℕ → ℝ → ℂ) → ℕ → ℝ → ℂ := fun a k => if k = 0 then 0 else a (k - 1)
-  have hsh {a : ℕ → ℝ → ℂ} (ha : ∀ k, ContDiffOn ℝ ω (a k) D) (k : ℕ) :
-      ContDiffOn ℝ ω (sh a k) D := by
-    simp only [sh]
-    split_ifs
-    · exact contDiffOn_const
-    · exact ha _
-  have hshd (a : ℕ → ℝ → ℂ) (k : ℕ) (z : ℝ) :
-      deriv (sh a k) z = if k = 0 then 0 else deriv (a (k - 1)) z := by
-    simp only [sh]
-    split_ifs
-    · exact deriv_const z 0
-    · rfl
-  let Bc : (ℕ → ℝ → ℂ) → ℕ → ℝ → ℂ := fun a k z => -deriv (a k) z +
-    MeasureTheory.weightedRayPrimitive (-1 / 2)
-      (fun w => ψ w * a k w - (1 / 2) * deriv (a k) w - deriv (sh a k) w) z
-  let Tc : (ℕ → ℝ → ℂ) → ℕ → ℝ → ℂ := fun a k z => (z : ℂ) *
-    MeasureTheory.weightedRayPrimitive 0 (fun w => ψ w * Bc a k w -
-      (w : ℂ) * deriv (deriv (Bc a k)) w - deriv (Bc a k) w + deriv (sh (Bc a) k) w) z
-  have hB {a : ℕ → ℝ → ℂ} (ha : ∀ k, ContDiffOn ℝ ω (a k) D) (k : ℕ) :
-      ContDiffOn ℝ ω (Bc a k) D := by
-    have hH : ContDiffOn ℝ ω (fun w => ψ w * a k w - (1 / 2) * deriv (a k) w -
-        deriv (sh a k) w) D :=
-      ((hψ.mul (ha k)).sub (contDiffOn_const.mul (hderiv (ha k)))).sub (hderiv (hsh ha k))
-    exact (hderiv (ha k)).neg.add (hweighted (by norm_num : -1 < (-1 / 2 : ℝ)) hH)
-  have hT {a : ℕ → ℝ → ℂ} (ha : ∀ k, ContDiffOn ℝ ω (a k) D) (k : ℕ) :
-      ContDiffOn ℝ ω (Tc a k) D := by
-    have hb := hB ha
-    have hH : ContDiffOn ℝ ω (fun w => ψ w * Bc a k w -
-        (w : ℂ) * deriv (deriv (Bc a k)) w - deriv (Bc a k) w + deriv (sh (Bc a) k) w) D :=
-      (((hψ.mul (hb k)).sub (Complex.ofRealCLM.contDiff.contDiffOn.mul
-        (hderiv (hderiv (hb k))))).sub (hderiv (hb k))).add (hderiv (hsh hb k))
-    exact Complex.ofRealCLM.contDiff.contDiffOn.mul
-      (hweighted (by norm_num : -1 < (0 : ℝ)) hH)
-  have hBE {a : ℕ → ℝ → ℂ} (ha : ∀ k, ContDiffOn ℝ ω (a k) D) (k : ℕ) (z : ℝ) (hz : z ∈ D) :
-      (z : ℂ) * deriv (deriv (a k)) z + deriv (a k) z + deriv (sh a k) z - ψ z * a k z +
-        (z : ℂ) * deriv (Bc a k) z + Bc a k z / 2 = 0 := by
-    let H := fun w => ψ w * a k w - (1 / 2) * deriv (a k) w - deriv (sh a k) w
-    let I := MeasureTheory.weightedRayPrimitive (-1 / 2) H
-    have hH : ContDiffOn ℝ ω H D :=
-      ((hψ.mul (ha k)).sub (contDiffOn_const.mul (hderiv (ha k)))).sub (hderiv (hsh ha k))
-    have hI := hweighted (by norm_num : -1 < (-1 / 2 : ℝ)) hH
-    have hBd : deriv (Bc a k) z = -deriv (deriv (a k)) z + deriv I z :=
-      ((hdiff (hderiv (ha k)) hz).hasDerivAt.neg.add (hdiff hI hz).hasDerivAt).deriv
-    have he : (z : ℂ) * deriv I z + (1 / 2 : ℂ) * I z = H z := by
-      by_cases hz0 : z = 0
-      · subst z
-        dsimp only [I]
-        rw [MeasureTheory.weightedRayPrimitive_zero (by norm_num : -1 < (-1 / 2 : ℝ))]
-        simp only [Complex.ofReal_zero, zero_mul, zero_add, Complex.real_smul]
-        norm_num
-        ring
-      · have he := MeasureTheory.weightedRayPrimitive_differential_equation
-          (by norm_num : -1 < (-1 / 2 : ℝ)) hD hstar hH.continuousOn hz hz0
-        rw [show (-1 / 2 : ℝ) + 1 = 1 / 2 by norm_num] at he
-        simp only [Complex.real_smul] at he
-        push_cast at he
-        exact he
-    rw [hBd]
-    dsimp only [Bc, I, H] at he ⊢
-    linear_combination he
-  have hTE {a : ℕ → ℝ → ℂ} (ha : ∀ k, ContDiffOn ℝ ω (a k) D) (k : ℕ) (z : ℝ) (hz : z ∈ D) :
-      deriv (Tc a k) z + (z : ℂ) * deriv (deriv (Bc a k)) z + deriv (Bc a k) z -
-        deriv (sh (Bc a) k) z - ψ z * Bc a k z = 0 := by
-    let H := fun w => ψ w * Bc a k w - (w : ℂ) * deriv (deriv (Bc a k)) w -
-      deriv (Bc a k) w + deriv (sh (Bc a) k) w
-    let I := MeasureTheory.weightedRayPrimitive 0 H
-    have hb := hB ha
-    have hH : ContDiffOn ℝ ω H D :=
-      (((hψ.mul (hb k)).sub (Complex.ofRealCLM.contDiff.contDiffOn.mul
-        (hderiv (hderiv (hb k))))).sub (hderiv (hb k))).add (hderiv (hsh hb k))
-    have hI := hweighted (by norm_num : -1 < (0 : ℝ)) hH
-    have hTd : deriv (Tc a k) z = I z + (z : ℂ) * deriv I z := by
-      simpa only [Pi.mul_def, id_eq, Complex.ofReal_one, one_mul] using
-        (((hasDerivAt_id z).ofReal_comp).mul (hdiff hI hz).hasDerivAt).deriv
-    have he : (z : ℂ) * deriv I z + I z = H z := by
-      by_cases hz0 : z = 0
-      · subst z
-        dsimp only [I]
-        rw [MeasureTheory.weightedRayPrimitive_zero (by norm_num : -1 < (0 : ℝ))]
-        norm_num
-      · have he := MeasureTheory.weightedRayPrimitive_differential_equation
-          (by norm_num : -1 < (0 : ℝ)) hD hstar hH.continuousOn hz hz0
-        simpa only [zero_add, one_smul, Complex.real_smul] using he
-    rw [hTd]
-    dsimp only [H] at he
-    linear_combination he
-  have hW0 (α : ℝ) : MeasureTheory.weightedRayPrimitive α (fun _ : ℝ => (0 : ℂ)) = 0 := by
-    funext z
-    simp [MeasureTheory.weightedRayPrimitive]
-  have hd0 : deriv (0 : ℝ → ℂ) = 0 := funext fun z => deriv_const z (0 : ℂ)
-  have hBc0 (a : ℕ → ℝ → ℂ) (k : ℕ) (h1 : a k = 0) (h2 : sh a k = 0) : Bc a k = 0 := by
-    funext z
-    simp only [Bc, h1, h2, hd0, Pi.zero_apply, mul_zero, sub_zero, hW0, neg_zero, add_zero]
-  have hTc0 (a : ℕ → ℝ → ℂ) (k : ℕ) (h1 : Bc a k = 0) (h2 : sh (Bc a) k = 0) : Tc a k = 0 := by
-    funext z
-    simp only [Tc, h1, h2, hd0, Pi.zero_apply, mul_zero, sub_zero, hW0, add_zero]
-  have hsh0 (a : ℕ → ℝ → ℂ) (k : ℕ) (h : 1 ≤ k → a (k - 1) = 0) : sh a k = 0 := by
-    simp only [sh]
-    split_ifs with hk
-    · rfl
-    · exact h (by omega)
-  let Ac : ℕ → ℕ → ℝ → ℂ := fun n => Nat.rec (fun k (_ : ℝ) => if k = 0 then (1 : ℂ) else 0)
-    (fun _ a => Tc a) n
-  have hAcsucc (n : ℕ) : Ac (n + 1) = Tc (Ac n) := rfl
-  have hAca : ∀ n k, ContDiffOn ℝ ω (Ac n k) D := by
-    intro n
-    induction n with
-    | zero =>
-      intro k
-      show ContDiffOn ℝ ω (fun _ => if k = 0 then (1 : ℂ) else 0) D
-      exact contDiffOn_const
-    | succ n ih => exact hT ih
-  have hV : ∀ n k, 2 * n + 1 ≤ k → Ac n k = 0 ∧ Bc (Ac n) (k + 1) = 0 := by
-    intro n
-    induction n with
-    | zero =>
-      have h0 : ∀ k, 1 ≤ k → Ac 0 k = 0 := fun k hk => by
-        funext z
-        show (if k = 0 then (1 : ℂ) else 0) = 0
-        simp [show k ≠ 0 by omega]
-      intro k hk
-      exact ⟨h0 k (by omega), hBc0 _ _ (h0 (k + 1) (by omega))
-        (hsh0 _ _ fun _ => h0 _ (by omega))⟩
-    | succ n ih =>
-      have hA : ∀ k, 2 * n + 3 ≤ k → Ac (n + 1) k = 0 := fun k hk => by
-        rw [hAcsucc]
-        obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
-        exact hTc0 _ _ (ih k' (by omega)).2
-          (hsh0 _ _ fun _ => by
-            obtain ⟨k'', rfl⟩ : ∃ k'', k' = k'' + 1 := ⟨k' - 1, by omega⟩
-            simpa using (ih k'' (by omega)).2)
-      intro k hk
-      exact ⟨hA k (by omega), hBc0 _ _ (hA (k + 1) (by omega))
-        (hsh0 _ _ fun _ => hA _ (by omega))⟩
-  have hBca (n : ℕ) : ∀ k, ContDiffOn ℝ ω (Bc (Ac n) k) D := hB (hAca n)
-  have hsum {f : ℕ → ℝ → ℂ} (hf : ∀ k, ContDiffOn ℝ ω (f k) D) (c : ℕ → ℂ) (M : ℕ) :
-      ContDiffOn ℝ ω (fun z => ∑ k ∈ Finset.range M, c k * f k z) D :=
-    ContDiffOn.sum fun k _ => contDiffOn_const.mul (hf k)
-  have hd1 {f : ℕ → ℝ → ℂ} (hf : ∀ k, ContDiffOn ℝ ω (f k) D) (c : ℕ → ℂ) (M : ℕ)
-      {x : ℝ} (hx : x ∈ D) : deriv (fun z => ∑ k ∈ Finset.range M, c k * f k z) x =
-        ∑ k ∈ Finset.range M, c k * deriv (f k) x := by
-    simpa only [iteratedDeriv_one] using iteratedDeriv_sum_mul_eq hD hf c M 1 x hx
-  have hd2 {f : ℕ → ℝ → ℂ} (hf : ∀ k, ContDiffOn ℝ ω (f k) D) (c : ℕ → ℂ) (M : ℕ)
-      {x : ℝ} (hx : x ∈ D) :
-      deriv (deriv (fun z => ∑ k ∈ Finset.range M, c k * f k z)) x =
-        ∑ k ∈ Finset.range M, c k * deriv (deriv (f k)) x := by
-    simpa only [iteratedDeriv_succ, iteratedDeriv_zero] using
-      iteratedDeriv_sum_mul_eq hD hf c M 2 x hx
-  have hcont {f : ℕ → ℝ → ℂ} (hf : ∀ k, ContDiffOn ℝ ω (f k) D) (M s : ℕ) :
-      ContinuousOn (fun p : ℝ × ℝ =>
-        iteratedDeriv s (fun z => ∑ k ∈ Finset.range M, (p.1 : ℂ) ^ k * f k z) p.2)
-        (univ ×ˢ D) := by
-    have hc : ContinuousOn (fun p : ℝ × ℝ =>
-        ∑ k ∈ Finset.range M, (p.1 : ℂ) ^ k * iteratedDeriv s (f k) p.2) (univ ×ˢ D) := by
-      refine continuousOn_finsetSum _ fun k _ => ?_
-      refine ((Complex.continuous_ofReal.comp continuous_fst).pow k).continuousOn.mul ?_
-      intro p hp
-      have hx : p.2 ∈ D := hp.2
-      have ha := ((hf k).contDiffAt (hD.mem_nhds hx)).analyticAt.iterated_deriv s
-      rw [← iteratedDeriv_eq_iterate] at ha
-      exact (ha.continuousAt.comp continuous_snd.continuousAt).continuousWithinAt
-    refine hc.congr fun p hp => ?_
-    exact iteratedDeriv_sum_mul_eq hD hf (fun k => (p.1 : ℂ) ^ k) M s p.2 hp.2
-  let A : ℝ → ℕ → ℝ → ℂ := fun ν n z =>
-    ∑ k ∈ Finset.range (2 * n + 3), (ν : ℂ) ^ k * Ac n k z
-  let B : ℝ → ℕ → ℝ → ℂ := fun ν n z =>
-    ∑ k ∈ Finset.range (2 * n + 3), (ν : ℂ) ^ k * Bc (Ac n) k z
-  refine ⟨A, B, fun ν => ⟨⟨hψ, fun n => hsum (hAca n) _ _, fun n => hsum (hBca n) _ _,
-    fun z _ => ?_, fun n z hz => ?_, fun n z hz => ?_⟩, fun n => ?_⟩,
-    fun n s => ⟨hcont (hAca n) _ s, hcont (hBca n) _ s⟩⟩
-  · simp [A, Ac, Finset.sum_range_succ]
-  · have ha := hAca n
-    have hb := hBca n
-    simp only [A, B, Complex.coe_algebraMap]
-    rw [hd2 ha (fun k => (ν : ℂ) ^ k) _ hz, hd1 ha (fun k => (ν : ℂ) ^ k) _ hz,
-      hd1 hb (fun k => (ν : ℂ) ^ k) _ hz]
-    have hE : ∑ k ∈ Finset.range (2 * n + 3), (ν : ℂ) ^ k * ((z : ℂ) * deriv (deriv (Ac n k)) z +
-        deriv (Ac n k) z + deriv (sh (Ac n) k) z - ψ z * Ac n k z +
-        (z : ℂ) * deriv (Bc (Ac n) k) z + Bc (Ac n) k z / 2) = 0 :=
-      Finset.sum_eq_zero fun k _ => by rw [hBE ha k z hz, mul_zero]
-    have hS : ∑ k ∈ Finset.range (2 * n + 3), ((ν : ℂ) * ((ν : ℂ) ^ k * deriv (Ac n k) z) -
-        (ν : ℂ) ^ k * deriv (sh (Ac n) k) z) = 0 := by
-      rw [Finset.sum_sub_distrib, ← Finset.mul_sum, sub_eq_zero]
-      simp only [hshd]
-      exact mul_sum_range_eq_sum_shift _ (fun k => deriv (Ac n k) z) (2 * n + 2)
-        (by simp only [(hV n (2 * n + 2) (by omega)).1, hd0, Pi.zero_apply])
-    calc _ = ∑ k ∈ Finset.range (2 * n + 3), ((ν : ℂ) ^ k * ((z : ℂ) * deriv (deriv (Ac n k)) z +
-        deriv (Ac n k) z + deriv (sh (Ac n) k) z - ψ z * Ac n k z +
-        (z : ℂ) * deriv (Bc (Ac n) k) z + Bc (Ac n) k z / 2) +
-        ((ν : ℂ) * ((ν : ℂ) ^ k * deriv (Ac n k) z) -
-          (ν : ℂ) ^ k * deriv (sh (Ac n) k) z)) := by
-          simp only [Finset.mul_sum, Finset.sum_div, ← Finset.sum_sub_distrib,
-            ← Finset.sum_add_distrib]
-          exact Finset.sum_congr rfl fun k _ => by ring
-      _ = 0 := by rw [Finset.sum_add_distrib, hE, hS, add_zero]
-  · have ha := hAca n
-    have hb := hBca n
-    have hbz : ∀ k, 2 * n + 2 ≤ k → Bc (Ac n) k = 0 := fun k hk => by
-      obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
-      exact (hV n k' (by omega)).2
-    have hle : 2 * n + 3 ≤ 2 * (n + 1) + 3 := by omega
-    simp only [A, B, Complex.coe_algebraMap]
-    rw [hd1 (hAca (n + 1)) (fun k => (ν : ℂ) ^ k) _ hz, hd2 hb (fun k => (ν : ℂ) ^ k) _ hz,
-      hd1 hb (fun k => (ν : ℂ) ^ k) _ hz]
-    have e1 := sum_range_eq_of_forall_le hle (f := fun k => (ν : ℂ) ^ k *
-      deriv (deriv (Bc (Ac n) k)) z) fun k hk => by simp [hbz k (by omega), hd0]
-    have e2 := sum_range_eq_of_forall_le hle (f := fun k => (ν : ℂ) ^ k *
-      deriv (Bc (Ac n) k) z) fun k hk => by simp [hbz k (by omega), hd0]
-    have e3 := sum_range_eq_of_forall_le hle (f := fun k => (ν : ℂ) ^ k *
-      Bc (Ac n) k z) fun k hk => by simp [hbz k (by omega)]
-    rw [← e1, ← e2, ← e3]
-    have hE : ∑ k ∈ Finset.range (2 * (n + 1) + 3), (ν : ℂ) ^ k * (deriv (Tc (Ac n) k) z +
-        (z : ℂ) * deriv (deriv (Bc (Ac n) k)) z + deriv (Bc (Ac n) k) z -
-        deriv (sh (Bc (Ac n)) k) z - ψ z * Bc (Ac n) k z) = 0 :=
-      Finset.sum_eq_zero fun k _ => by rw [hTE ha k z hz, mul_zero]
-    have hS : ∑ k ∈ Finset.range (2 * (n + 1) + 3), ((ν : ℂ) ^ k * deriv (sh (Bc (Ac n)) k) z -
-        (ν : ℂ) * ((ν : ℂ) ^ k * deriv (Bc (Ac n) k) z)) = 0 := by
-      rw [Finset.sum_sub_distrib, ← Finset.mul_sum, sub_eq_zero]
-      simp only [hshd]
-      exact (mul_sum_range_eq_sum_shift _ (fun k => deriv (Bc (Ac n) k) z) (2 * n + 4)
-        (by simp only [hbz (2 * n + 4) (by omega), hd0, Pi.zero_apply])).symm
-    calc _ = ∑ k ∈ Finset.range (2 * (n + 1) + 3), ((ν : ℂ) ^ k * (deriv (Tc (Ac n) k) z +
-        (z : ℂ) * deriv (deriv (Bc (Ac n) k)) z + deriv (Bc (Ac n) k) z -
-        deriv (sh (Bc (Ac n)) k) z - ψ z * Bc (Ac n) k z) +
-        ((ν : ℂ) ^ k * deriv (sh (Bc (Ac n)) k) z -
-          (ν : ℂ) * ((ν : ℂ) ^ k * deriv (Bc (Ac n) k) z))) := by
-          simp only [Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
-          exact Finset.sum_congr rfl fun k _ => by rw [hAcsucc]; ring
-      _ = 0 := by rw [Finset.sum_add_distrib, hE, hS, add_zero]
+  have hA := contDiffOn_coefficientA hD hstar hψ
+  have hB := contDiffOn_coefficientB_coefficientA hD hstar hψ
+  refine ⟨seriesA ψ, seriesB ψ, fun ν => ⟨⟨hψ, fun n => contDiffOn_sum_mul (hA n) _ _,
+    fun n => contDiffOn_sum_mul (hB n) _ _, fun z _ => ?_,
+    fun n z hz => seriesA_first_recurrence hD hstar hψ ν n hz,
+    fun n z hz => seriesA_second_recurrence hD hstar hψ ν n hz⟩, fun n => ?_⟩,
+    fun n s => ⟨continuousOn_iteratedDeriv_sum_pow_mul hD (hA n) _ s,
+      continuousOn_iteratedDeriv_sum_pow_mul hD (hB n) _ s⟩⟩
+  · simp [seriesA, coefficientA]
   · cases n with
-    | zero => simp [A, Ac, Finset.sum_range_succ]
-    | succ n => simp [A, hAcsucc, Tc]
+    | zero => simp [seriesA, coefficientA]
+    | succ n => simp [seriesA, coefficientA_succ, nextCoefficientA]
 
 /-- The differentiated tail condition yields limits of both function and
 actual derivative-series coefficients, as well as finite weighted B variation.

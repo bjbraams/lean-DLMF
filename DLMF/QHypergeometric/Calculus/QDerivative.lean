@@ -672,7 +672,6 @@ theorem qDeriv_iterate_limit {f : ℂ → ℂ} {z : ℂ} (hf : AnalyticAt ℂ f 
   have hq0 : ∀ᶠ q : ℂ in 𝓝[≠] 1, q≠0 :=
     (eventually_ne_nhds (by norm_num : (1:ℂ)≠0)).filter_mono nhdsWithin_le_nhds
   filter_upwards [hq0,self_mem_nhdsWithin] with q hq0 hq1
-  change qDerivIterate n q P z+qDerivIterate n q (fun w => f w-P w) z = _
   rw [qLimit_qiter_sub hq0 hq1 hz n]
   ring
 

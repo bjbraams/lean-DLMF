@@ -160,7 +160,6 @@ private lemma hasDerivAt_series (ν : ℝ) (j : ℕ) {t : ℝ} (ht : 0 < t) :
   have h := (hasDerivAt_regularized0F1 ((ν : ℂ) + 1 + j) (argument ν t)).real_of_complex.comp t
     (hasDerivAt_argument ν ht)
   rw [hp] at h
-  change HasDerivAt (series ν j) (series ν (j + 1) t * argumentDerivative ν t) t at h
   exact h.congr_deriv (mul_comm _ _)
 
 /-- Regularized hypergeometric equation for the shifted series. -/

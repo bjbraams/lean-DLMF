@@ -275,7 +275,6 @@ private theorem poleHalfPlane_subset_compl (d q : ℂ) : poleHalfPlane d q ⊆ {
 /-- On the selected half-plane the logarithm of `d(z-q)` is a primitive of the Cauchy kernel. -/
 private theorem cauchyKernel_primitive {d q z : ℂ} (hz : z ∈ poleHalfPlane d q) :
     HasDerivAt (fun s => log (d * (s - q))) (z - q)⁻¹ z := by
-  change 0 < (d * (z - q)).re at hz
   have hs : d * (z - q) ∈ slitPlane := mem_slitPlane_iff.mpr (Or.inl hz)
   have hd : d ≠ 0 := left_ne_zero_of_mul (slitPlane_ne_zero hs)
   have hzq : z - q ≠ 0 := right_ne_zero_of_mul (slitPlane_ne_zero hs)
@@ -571,7 +570,6 @@ theorem returnIntegral_eq_of_to_right {q u v : ℂ} {r R : ℝ}
       segmentIntegral_cauchyKernel_eq_sub_log (hV' R) (hV' r),
       segmentIntegral_cauchyKernel_eq_sub_log (hV' r) hV]
     ring
-  change returnIntegral f u v R = returnIntegral f u v r
   rw [returnIntegral, returnIntegral, h₁, h₃]
   dsimp only [f]
   rw [segmentIntegral_cauchyKernel_eq_sub_log (hr' u.im) (hR' u.im),
@@ -680,10 +678,8 @@ theorem left_returnIntegral_sub_right {q u v : ℂ} {r R : ℝ}
     ((hcont u.im hu.ne').intervalIntegrable u.re r) ((hcont u.im hu.ne').intervalIntegrable r R)
   have hBot := intervalIntegral.integral_add_adjacent_intervals (μ := volume)
     ((hcont v.im hv.ne).intervalIntegrable r R) ((hcont v.im hv.ne).intervalIntegrable R v.re)
-  change Cycle.windingNumber q Q = _ * Cycle.integral f Q at hN
   rw [hW, hI] at hN
   rw [returnIntegral_eq_coordinates, returnIntegral_eq_coordinates]
-  change (2 * (Real.pi : ℂ) * I)⁻¹ * (_ - _) = 1
   rw [intervalIntegral.integral_symm v.im u.im (f := fun y => I * f (point r y)),
     intervalIntegral.integral_symm v.im u.im (f := fun y => I * f (point R y))]
   dsimp only [f] at hTop hBot hN ⊢

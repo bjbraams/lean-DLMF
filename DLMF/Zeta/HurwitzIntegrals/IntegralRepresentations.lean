@@ -465,7 +465,6 @@ theorem hurwitzZetaComplex_eq_integral_bernoulli {s a : ℂ} (hs : s ≠ 1) (hs0
     hurwitzZetaComplex s a = a ^ (-s) / 2 + a ^ (1 - s) / (s - 1) + 1 / Gamma s *
       ∫ x in Ioi (0 : ℝ), ((1 / (Real.exp x - 1) - 1 / x + 1 / 2 : ℝ) : ℂ) * (x : ℂ) ^ (s - 1) *
         cexp (-(a * x)) := by
-  change _ = _ + _ + 1 / Gamma s * ∫ x in Ioi (0 : ℝ), binetIntegrand a s x
   have ha0 : a ≠ 0 := fun h => by simp [h] at ha
   have han : ∀ n : ℕ, a + n ≠ 0 := fun n h => by
     have := congrArg Complex.re h; simp at this; linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)]

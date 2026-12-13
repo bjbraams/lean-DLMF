@@ -425,8 +425,6 @@ private theorem spheroidal_midpoint_wronskian_zero (m j k : ℕ) (hj : j % 2 = k
   obtain ⟨hleft, hDleft⟩ := hq j 0
   obtain ⟨hright, hDright⟩ := hq k t
   rw [spheroidalEigenvalue_add_zero] at hleft hDleft
-  change (D 0 E 0 = 0 ↔ Even j) at hDleft
-  change (D t l 0 = 0 ↔ Even k) at hDright
   have hpar : Even j ↔ Even k := by rw [Nat.even_iff, Nat.even_iff, hj]
   by_cases hEven : Even j
   · rw [hDleft.2 hEven, hDright.2 (hpar.1 hEven), mul_zero, mul_zero, sub_zero]
@@ -667,7 +665,6 @@ private theorem dslope_spheroidalEigenvalue_eq_near (m k : ℕ) :
     have h := spheroidalCrossRatio_recurrence m k k rfl t
     rw [ht, mul_one, spheroidalCrossGap] at h
     rw [dslope_of_ne _ hne', slope_def_field, sub_zero]
-    change (l t - l 0) / t = F t
     rw [show l 0 = unperturbedEigenvalue m k from spheroidalEigenvalue_add_zero m k]
     apply (div_eq_iff hne').2
     dsimp only [F]
@@ -1158,7 +1155,6 @@ private theorem hasDerivAt_dslope_crossForcing_lower (m k : ℕ) (hk : 2 ≤ k) 
   by_cases hk' : 4 ≤ k
   · have h₂ := hasDerivAt_spheroidalCrossRatio_offdiag m k j (by dsimp only [j]; omega)
       (by dsimp only [j]; omega)
-    change HasDerivAt (spheroidalCrossRatio m k (k - 1 - 1)) _ 0 at h₂
     rw [spheroidalCrossForcing_lower_zero m k hk, spheroidalCrossGap_zero] at h₂
     have hij : i + 2 = j := by dsimp only [i, j]; omega
     have hii : j - 1 - 1 = i := by dsimp only [i, j]; omega

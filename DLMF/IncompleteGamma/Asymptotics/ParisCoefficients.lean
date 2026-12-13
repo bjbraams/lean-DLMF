@@ -682,7 +682,6 @@ theorem gaussianMoment_zero (w : ℂ) :
     dsimp only [c]
     rw [← ofReal_div, Real.sqrt_div Real.pi_pos.le]
   have h0 := (iteratedErfc_initial (w / c)).2
-  change _ = (Real.sqrt (π / 2) : ℂ) * exp (w ^ 2 / 2) * erfc (w / c)
   norm_num only [pow_zero, Nat.factorial_zero, Nat.cast_one, mul_one, pow_one, Nat.zero_add,
     Int.natCast_zero]
   rw [h0, hdiv, ← hπ]

@@ -487,7 +487,6 @@ theorem differentiableOn_kSchlafli_integral (ν : ℂ) :
       exact this
     · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht z hz
       have ht' : (0 : ℝ) < t := ht
-      change δ < (z ^ 2).re at hz
       rw [norm_mul, norm_mul, Complex.norm_exp, Complex.norm_exp,
         norm_cpow_eq_rpow_re_of_pos ht', norm_cpow_eq_rpow_re_of_pos ht']
       have hr : ∀ w : ℂ, (-(t : ℂ) - w / (4 * t)).re = -t - w.re / (4 * t) := by

@@ -340,7 +340,6 @@ theorem iteratedErfc_recurrence {n : ℕ} (hn : 1 ≤ n) (z : ℂ) :
   rw [iteratedErfc_eq_parabolicCylinderU_int n (by omega),
       iteratedErfc_eq_parabolicCylinderU_int ((n:ℤ)-1) (by omega),
     iteratedErfc_eq_parabolicCylinderU_int ((n:ℤ)-2) (by omega)]
-  change 2/((Real.sqrt π:ℂ)*s^((n:ℤ)+1))*exp (-z^2/2)*parabolicCylinderU ((n:ℂ)+1/2) (s*z) = _
   have hp : s^((n:ℤ)+1)=s^((n:ℤ)-1)*2 := by
     rw [show (n:ℤ)+1=(n-1)+2 by ring, zpow_add₀ hs0, zpow_ofNat, hs]
   have hq : s^(n:ℤ)=s^((n:ℤ)-1)*s := by

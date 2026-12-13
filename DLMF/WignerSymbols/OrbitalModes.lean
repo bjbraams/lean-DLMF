@@ -309,7 +309,6 @@ theorem angularMomentum_two_value (l : ℕ) (m : ℤ) {x : Fin 3 → ℝ}
       rotationField_two, Matrix.cons_val_zero, Matrix.cons_val_one, ofReal_neg]
     linear_combination -(ofReal (radius x)⁻¹ * (x 1 : ℂ)) * ((ε : ℂ) ^ 2 * I_mul_I - hε)
   have da : rotationDeriv 2 a x = 0 := by
-    change rotationDeriv 2 (normalizedLinear axial) x = 0
     rw [rotationDeriv_normalizedLinear _ _ hx]
     simp [normalizedLinear, axial_apply, rotationField_two]
   change -I * rotationDeriv 2 (fun y => w y ^ k * jet l k (a y)) x =
@@ -440,7 +439,6 @@ private theorem normalizedLinear_rotationField_sq_sum (L : E →L[ℝ] ℂ) (x :
   simp only [normalizedLinear, ContinuousLinearMap.comp_apply, ← Finset.mul_sum, ← map_sum,
     rotationField_sq_sum, map_smul]
   have h (z : ℂ) : (-2 : ℝ) • z = (-2 : ℂ) * z := by
-    change ((-2 : ℝ) : ℂ) * z = _
     norm_num
   rw [h]
   ring
@@ -725,7 +723,6 @@ private theorem radial_derivatives_of_homogeneous {f : E → ℂ} (l : ℕ)
   have hline (t : ℝ) : HasDerivAt (fun s : ℝ => s • x) x t := by
     simpa only [id_eq, one_smul] using (hasDerivAt_id t).smul_const x
   have hreal (t : ℝ) : HasDerivAt (fun s : ℝ => (s : ℂ)) 1 t := by
-    change HasDerivAt ofRealCLM (ofRealCLM 1) t
     exact ofRealCLM.hasFDerivAt.hasDerivAt
   have hpow (d : ℕ) (t : ℝ) : HasDerivAt (fun s : ℝ => (s : ℂ) ^ d)
       ((d : ℂ) * (t : ℂ) ^ (d - 1)) t := by

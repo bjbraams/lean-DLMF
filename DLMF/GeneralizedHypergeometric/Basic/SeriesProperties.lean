@@ -87,7 +87,6 @@ theorem principalContinuation_unique (a b : Multiset ℂ)
       have hev : F.value =ᶠ[𝓝[{w : ℂ | 0 < w.im}] (z.re : ℂ)] G.value := by
         filter_upwards [self_mem_nhdsWithin] with w hw
         apply heq
-        change 0 < (1 - w).re ∨ (1 - w).im ≠ 0
         right
         simpa using neg_ne_zero.mpr hw.ne'
       exact tendsto_nhds_unique (F.upper_boundary z.re hx')

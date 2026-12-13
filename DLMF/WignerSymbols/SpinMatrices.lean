@@ -515,7 +515,6 @@ private theorem exists_highest_spin_weight {d : ℕ} (hd : 0 < d) {Z R : SpinMat
     exact h
   obtain ⟨j, hj⟩ := eigenvalues_of_mulVec hZ hne he
   have hj' := hi j (Finset.mem_univ j)
-  change hZ.eigenvalues j ≤ μ at hj'
   linarith
 
 

@@ -484,7 +484,6 @@ theorem ScaledAnger.turningUniform_estimate {M : ℝ} (hM : 0 ≤ M) {τ : ℝ} 
     have : IntegrableOn (fun s => (F s - G s) + G s) (Ioi 0) := hdi.add hGi
     refine this.congr_fun (fun s _ => ?_) measurableSet_Ioi
     simp
-  change ‖(∫ s in Ioi (0 : ℝ), F s) - ∫ s in Ioi (0 : ℝ), G s‖ ≤ _
   rw [← integral_sub hFi hGi]
   refine (norm_integral_le_of_norm_le hHi ((ae_restrict_iff' measurableSet_Ioi).mpr
     (Eventually.of_forall fun s hs => hbound s hs))).trans ?_

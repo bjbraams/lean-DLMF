@@ -320,6 +320,127 @@ private theorem deriv_const_mul_cos_sq (A x : ℂ) :
   refine h2.deriv.trans ?_
   ring
 
+/-- Analyticity of `Z` and `T` along the coordinate lines through a point of `Ω`, and the
+coordinate lines stay in `Ω` nearby. -/
+private theorem analyticAt_coordinate_lines {Ω : Set (ℂ × ℂ)} (hΩ : IsOpen Ω) {Z T : ℂ → ℂ → ℂ}
+    (hZT : AnalyticOnNhd ℂ (fun x : ℂ × ℂ => (Z x.1 x.2, T x.1 x.2)) Ω) {θ φ : ℂ}
+    (hx : (θ, φ) ∈ Ω) :
+    AnalyticAt ℂ (fun σ => Z σ φ) θ ∧ AnalyticAt ℂ (fun σ => T σ φ) θ ∧
+      AnalyticAt ℂ (fun σ => Z θ σ) φ ∧ AnalyticAt ℂ (fun σ => T θ σ) φ ∧
+      (∀ᶠ σ in 𝓝 θ, (σ, φ) ∈ Ω) ∧ ∀ᶠ σ in 𝓝 φ, (θ, σ) ∈ Ω := by
+  have hA := hZT _ hx
+  have hZa : AnalyticAt ℂ (fun x : ℂ × ℂ => Z x.1 x.2) (θ, φ) := analyticAt_fst.comp hA
+  have hTa : AnalyticAt ℂ (fun x : ℂ × ℂ => T x.1 x.2) (θ, φ) := analyticAt_snd.comp hA
+  have hθc : AnalyticAt ℂ (fun σ : ℂ => (σ, φ)) θ := analyticAt_id.prod analyticAt_const
+  have hφc : AnalyticAt ℂ (fun σ : ℂ => (θ, σ)) φ := analyticAt_const.prod analyticAt_id
+  exact ⟨AnalyticAt.comp (f := fun σ => (σ, φ)) hZa hθc,
+    AnalyticAt.comp (f := fun σ => (σ, φ)) hTa hθc,
+    AnalyticAt.comp (f := fun σ => (θ, σ)) hZa hφc,
+    AnalyticAt.comp (f := fun σ => (θ, σ)) hTa hφc,
+    hθc.continuousAt.preimage_mem_nhds (hΩ.mem_nhds hx),
+    hφc.continuousAt.preimage_mem_nhds (hΩ.mem_nhds hx)⟩
+
+/-- Implicit differentiation of the relations 31.10.7 along the coordinate lines. The first
+partial derivatives are `∂_θ Z = cos θ sin θ · zt`, `∂_θ T = cos θ sin θ · tt`,
+`∂_φ Z = cos φ sin φ · zp`, `∂_φ T = cos φ sin φ · tp`, and the reduced derivatives satisfy
+the linear relations obtained from `ZT = a cos²θ` and
+`(Z - 1)(T - 1) = (1 - a) sin²θ sin²φ` to first and second order. -/
+private theorem exists_coordinate_derivative_relations {a : ℂ} {Ω : Set (ℂ × ℂ)}
+    (hΩ : IsOpen Ω) {Z T : ℂ → ℂ → ℂ}
+    (hZT : AnalyticOnNhd ℂ (fun x : ℂ × ℂ => (Z x.1 x.2, T x.1 x.2)) Ω)
+    (hrel : ∀ x ∈ Ω, Z x.1 x.2 * T x.1 x.2 = a * Complex.cos x.1 ^ 2 ∧
+      (Z x.1 x.2 - 1) * (T x.1 x.2 - 1) = (1 - a) * Complex.sin x.1 ^ 2 * Complex.sin x.2 ^ 2)
+    {θ φ : ℂ} (hx : (θ, φ) ∈ Ω) (hs : Complex.sin θ ≠ 0) (hc : Complex.cos θ ≠ 0)
+    (hsp : Complex.sin φ ≠ 0) (hcp : Complex.cos φ ≠ 0) :
+    ∃ zt tt zp tp : ℂ,
+      deriv (fun σ => Z σ φ) θ = Complex.cos θ * Complex.sin θ * zt ∧
+      deriv (fun σ => T σ φ) θ = Complex.cos θ * Complex.sin θ * tt ∧
+      deriv (fun σ => Z θ σ) φ = Complex.cos φ * Complex.sin φ * zp ∧
+      deriv (fun σ => T θ σ) φ = Complex.cos φ * Complex.sin φ * tp ∧
+      zt * T θ φ + Z θ φ * tt = -2 * a ∧
+      zt * (T θ φ - 1) + (Z θ φ - 1) * tt = 2 * (1 - a) * Complex.sin φ ^ 2 ∧
+      deriv (deriv fun σ => Z σ φ) θ * T θ φ +
+          2 * (Complex.cos θ ^ 2 * Complex.sin θ ^ 2 * zt * tt) +
+          Z θ φ * deriv (deriv fun σ => T σ φ) θ =
+        -2 * a * (Complex.cos θ ^ 2 - Complex.sin θ ^ 2) ∧
+      deriv (deriv fun σ => Z σ φ) θ * (T θ φ - 1) +
+          2 * (Complex.cos θ ^ 2 * Complex.sin θ ^ 2 * zt * tt) +
+          (Z θ φ - 1) * deriv (deriv fun σ => T σ φ) θ =
+        2 * (1 - a) * (Complex.cos θ ^ 2 - Complex.sin θ ^ 2) * Complex.sin φ ^ 2 ∧
+      zp * T θ φ + Z θ φ * tp = 0 ∧
+      zp * (T θ φ - 1) + (Z θ φ - 1) * tp = 2 * (1 - a) * Complex.sin θ ^ 2 ∧
+      deriv (deriv fun σ => Z θ σ) φ * T θ φ +
+          2 * (Complex.cos φ ^ 2 * Complex.sin φ ^ 2 * zp * tp) +
+          Z θ φ * deriv (deriv fun σ => T θ σ) φ = 0 ∧
+      deriv (deriv fun σ => Z θ σ) φ * (T θ φ - 1) +
+          2 * (Complex.cos φ ^ 2 * Complex.sin φ ^ 2 * zp * tp) +
+          (Z θ φ - 1) * deriv (deriv fun σ => T θ σ) φ =
+        2 * (1 - a) * Complex.sin θ ^ 2 * (Complex.cos φ ^ 2 - Complex.sin φ ^ 2) := by
+  obtain ⟨hZθ, hTθ, hZφ, hTφ, hΩθ, hΩφ⟩ := analyticAt_coordinate_lines hΩ hZT hx
+  -- implicit differentiation of the relations 31.10.7
+  obtain ⟨A1, A2⟩ := deriv_mul_relation hZθ hTθ (p := fun σ => a * Complex.cos σ ^ 2)
+    (hΩθ.mono fun σ h => (hrel _ h).1)
+  obtain ⟨B1, B2⟩ := deriv_mul_relation (f := fun σ => Z σ φ - 1) (g := fun σ => T σ φ - 1)
+    (hZθ.sub analyticAt_const) (hTθ.sub analyticAt_const)
+    (p := fun σ => ((1 - a) * Complex.sin φ ^ 2) * Complex.sin σ ^ 2)
+    (hΩθ.mono fun σ h => (hrel _ h).2.trans (by ring))
+  obtain ⟨C1, C2⟩ := deriv_mul_relation hZφ hTφ (p := fun _ => a * Complex.cos θ ^ 2)
+    (hΩφ.mono fun σ h => (hrel _ h).1)
+  obtain ⟨D1, D2⟩ := deriv_mul_relation (f := fun σ => Z θ σ - 1) (g := fun σ => T θ σ - 1)
+    (hZφ.sub analyticAt_const) (hTφ.sub analyticAt_const)
+    (p := fun σ => ((1 - a) * Complex.sin θ ^ 2) * Complex.sin σ ^ 2)
+    (hΩφ.mono fun σ h => (hrel _ h).2.trans (by ring))
+  have hc0 : deriv (fun _ : ℂ => a * Complex.cos θ ^ 2) = fun _ => 0 :=
+    funext fun _ => deriv_const _ _
+  rw [hc0, deriv_const] at C2
+  rw [hc0] at C1
+  rw [(deriv_const_mul_cos_sq a θ).1] at A1
+  rw [(deriv_const_mul_cos_sq a θ).2] at A2
+  rw [(deriv_const_mul_sin_sq _ θ).1] at B1
+  rw [(deriv_const_mul_sin_sq _ θ).2] at B2
+  rw [(deriv_const_mul_sin_sq _ φ).1] at D1
+  rw [(deriv_const_mul_sin_sq _ φ).2] at D2
+  simp only [deriv_sub_const_fun, deriv_sub_const] at B1 B2 D1 D2
+  set Zt := deriv (fun σ => Z σ φ) θ
+  set Tt := deriv (fun σ => T σ φ) θ
+  set Zp := deriv (fun σ => Z θ σ) φ
+  set Tp := deriv (fun σ => T θ σ) φ
+  set s := Complex.sin θ
+  set c := Complex.cos θ
+  set s' := Complex.sin φ
+  set c' := Complex.cos φ
+  set Z0 := Z θ φ
+  set T0 := T θ φ
+  obtain ⟨zt, hzt⟩ : ∃ w, Zt = c * s * w := ⟨Zt / (c * s), by field_simp⟩
+  obtain ⟨tt, htt⟩ : ∃ w, Tt = c * s * w := ⟨Tt / (c * s), by field_simp⟩
+  obtain ⟨zp, hzp⟩ : ∃ w, Zp = c' * s' * w := ⟨Zp / (c' * s'), by field_simp⟩
+  obtain ⟨tp, htp⟩ : ∃ w, Tp = c' * s' * w := ⟨Tp / (c' * s'), by field_simp⟩
+  rw [hzt, htt] at A1 B1 A2 B2
+  rw [hzp, htp] at C1 D1 C2 D2
+  have hcs := mul_ne_zero hc hs
+  have hcs' := mul_ne_zero hcp hsp
+  have a1 : zt * T0 + Z0 * tt = -2 * a :=
+    mul_left_cancel₀ hcs (by linear_combination A1)
+  have b1 : zt * (T0 - 1) + (Z0 - 1) * tt = 2 * (1 - a) * s' ^ 2 :=
+    mul_left_cancel₀ hcs (by linear_combination B1)
+  have a2 : deriv (deriv fun σ => Z σ φ) θ * T0 + 2 * (c ^ 2 * s ^ 2 * zt * tt) +
+      Z0 * deriv (deriv fun σ => T σ φ) θ = -2 * a * (c ^ 2 - s ^ 2) := by
+    linear_combination A2
+  have b2 : deriv (deriv fun σ => Z σ φ) θ * (T0 - 1) + 2 * (c ^ 2 * s ^ 2 * zt * tt) +
+      (Z0 - 1) * deriv (deriv fun σ => T σ φ) θ =
+        2 * (1 - a) * (c ^ 2 - s ^ 2) * s' ^ 2 := by
+    linear_combination B2
+  have c1 : zp * T0 + Z0 * tp = 0 := mul_left_cancel₀ hcs' (by linear_combination C1)
+  have d1 : zp * (T0 - 1) + (Z0 - 1) * tp = 2 * (1 - a) * s ^ 2 :=
+    mul_left_cancel₀ hcs' (by linear_combination D1)
+  have c2 : deriv (deriv fun σ => Z θ σ) φ * T0 + 2 * (c' ^ 2 * s' ^ 2 * zp * tp) +
+      Z0 * deriv (deriv fun σ => T θ σ) φ = 0 := by
+    linear_combination C2
+  have d2 : deriv (deriv fun σ => Z θ σ) φ * (T0 - 1) + 2 * (c' ^ 2 * s' ^ 2 * zp * tp) +
+      (Z0 - 1) * deriv (deriv fun σ => T θ σ) φ = 2 * (1 - a) * s ^ 2 * (c' ^ 2 - s' ^ 2) := by
+    linear_combination D2
+  exact ⟨zt, tt, zp, tp, hzt, htt, hzp, htp, a1, b1, a2, b2, c1, d1, c2, d2⟩
+
 end KernelAngles
 
 open KernelAngles in
@@ -354,46 +475,7 @@ theorem heun_kernel_typeI_angles' {a α β γ δ ε : ℂ}
   obtain ⟨r1, r2⟩ := hrel _ hx
   have hP := hKpde _ hx
   dsimp only at hZT0 hs hc hsp hcp r1 r2 hP ⊢
-  -- analyticity along the coordinate lines
-  have hA := hZT _ hx
-  have hZa : AnalyticAt ℂ (fun x : ℂ × ℂ => Z x.1 x.2) (θ, φ) := analyticAt_fst.comp hA
-  have hTa : AnalyticAt ℂ (fun x : ℂ × ℂ => T x.1 x.2) (θ, φ) := analyticAt_snd.comp hA
-  have hθc : AnalyticAt ℂ (fun σ : ℂ => (σ, φ)) θ := analyticAt_id.prod analyticAt_const
-  have hφc : AnalyticAt ℂ (fun σ : ℂ => (θ, σ)) φ := analyticAt_const.prod analyticAt_id
-  have hZθ : AnalyticAt ℂ (fun σ => Z σ φ) θ :=
-    AnalyticAt.comp (f := fun σ => (σ, φ)) hZa hθc
-  have hTθ : AnalyticAt ℂ (fun σ => T σ φ) θ :=
-    AnalyticAt.comp (f := fun σ => (σ, φ)) hTa hθc
-  have hZφ : AnalyticAt ℂ (fun σ => Z θ σ) φ :=
-    AnalyticAt.comp (f := fun σ => (θ, σ)) hZa hφc
-  have hTφ : AnalyticAt ℂ (fun σ => T θ σ) φ :=
-    AnalyticAt.comp (f := fun σ => (θ, σ)) hTa hφc
-  have hΩθ : ∀ᶠ σ in 𝓝 θ, (σ, φ) ∈ Ω := hθc.continuousAt.preimage_mem_nhds (hΩ.mem_nhds hx)
-  have hΩφ : ∀ᶠ σ in 𝓝 φ, (θ, σ) ∈ Ω := hφc.continuousAt.preimage_mem_nhds (hΩ.mem_nhds hx)
-  -- implicit differentiation of the relations 31.10.7
-  obtain ⟨A1, A2⟩ := deriv_mul_relation hZθ hTθ (p := fun σ => a * Complex.cos σ ^ 2)
-    (hΩθ.mono fun σ h => (hrel _ h).1)
-  obtain ⟨B1, B2⟩ := deriv_mul_relation (f := fun σ => Z σ φ - 1) (g := fun σ => T σ φ - 1)
-    (hZθ.sub analyticAt_const) (hTθ.sub analyticAt_const)
-    (p := fun σ => ((1 - a) * Complex.sin φ ^ 2) * Complex.sin σ ^ 2)
-    (hΩθ.mono fun σ h => (hrel _ h).2.trans (by ring))
-  obtain ⟨C1, C2⟩ := deriv_mul_relation hZφ hTφ (p := fun _ => a * Complex.cos θ ^ 2)
-    (hΩφ.mono fun σ h => (hrel _ h).1)
-  obtain ⟨D1, D2⟩ := deriv_mul_relation (f := fun σ => Z θ σ - 1) (g := fun σ => T θ σ - 1)
-    (hZφ.sub analyticAt_const) (hTφ.sub analyticAt_const)
-    (p := fun σ => ((1 - a) * Complex.sin θ ^ 2) * Complex.sin σ ^ 2)
-    (hΩφ.mono fun σ h => (hrel _ h).2.trans (by ring))
-  have hc0 : deriv (fun _ : ℂ => a * Complex.cos θ ^ 2) = fun _ => 0 :=
-    funext fun _ => deriv_const _ _
-  rw [hc0, deriv_const] at C2
-  rw [hc0] at C1
-  rw [(deriv_const_mul_cos_sq a θ).1] at A1
-  rw [(deriv_const_mul_cos_sq a θ).2] at A2
-  rw [(deriv_const_mul_sin_sq _ θ).1] at B1
-  rw [(deriv_const_mul_sin_sq _ θ).2] at B2
-  rw [(deriv_const_mul_sin_sq _ φ).1] at D1
-  rw [(deriv_const_mul_sin_sq _ φ).2] at D2
-  simp only [deriv_sub_const_fun, deriv_sub_const] at B1 B2 D1 D2
+  obtain ⟨hZθ, hTθ, hZφ, hTφ, -, -⟩ := analyticAt_coordinate_lines hΩ hZT hx
   -- the second-order chain rule
   have hKa : AnalyticAt ℂ (fun y : ℂ × ℂ => K y.1 y.2) (Z θ φ, T θ φ) := hK _ ⟨(θ, φ), hx, rfl⟩
   have hF : ContDiffAt ℂ 2 (fun x : ℂ × ℂ × ℂ => K x.1 x.2.1) (Z θ φ, T θ φ, 0) := by
@@ -424,6 +506,8 @@ theorem heun_kernel_typeI_angles' {a α β γ δ ε : ℂ}
   rw [e1, e2, e3, e4] at hP
   rw [Dθ.1, Dθ.2, Dφ.1, Dφ.2]
   simp only [Complex.tan_eq_sin_div_cos, Complex.cot_eq_cos_div_sin]
+  obtain ⟨zt, tt, zp, tp, hzt, htt, hzp, htp, a1, b1, a2, b2, c1, d1, c2, d2⟩ :=
+    exists_coordinate_derivative_relations hΩ hZT hrel hx hs hc hsp hcp
   set F3 := fun x : ℂ × ℂ × ℂ => K x.1 x.2.1
   set p3 : ℂ × ℂ × ℂ := (Z θ φ, T θ φ, 0)
   set Zt := deriv (fun σ => Z σ φ) θ
@@ -436,35 +520,7 @@ theorem heun_kernel_typeI_angles' {a α β γ δ ε : ℂ}
   set c' := Complex.cos φ
   set Z0 := Z θ φ
   set T0 := T θ φ
-  obtain ⟨zt, hzt⟩ : ∃ w, Zt = c * s * w := ⟨Zt / (c * s), by field_simp⟩
-  obtain ⟨tt, htt⟩ : ∃ w, Tt = c * s * w := ⟨Tt / (c * s), by field_simp⟩
-  obtain ⟨zp, hzp⟩ : ∃ w, Zp = c' * s' * w := ⟨Zp / (c' * s'), by field_simp⟩
-  obtain ⟨tp, htp⟩ : ∃ w, Tp = c' * s' * w := ⟨Tp / (c' * s'), by field_simp⟩
-  rw [hzt, htt] at A1 B1 A2 B2
-  rw [hzp, htp] at C1 D1 C2 D2
   rw [hzt, htt, hzp, htp]
-  have hcs := mul_ne_zero hc hs
-  have hcs' := mul_ne_zero hcp hsp
-  have a1 : zt * T0 + Z0 * tt = -2 * a :=
-    mul_left_cancel₀ hcs (by linear_combination A1)
-  have b1 : zt * (T0 - 1) + (Z0 - 1) * tt = 2 * (1 - a) * s' ^ 2 :=
-    mul_left_cancel₀ hcs (by linear_combination B1)
-  have a2 : deriv (deriv fun σ => Z σ φ) θ * T0 + 2 * (c ^ 2 * s ^ 2 * zt * tt) +
-      Z0 * deriv (deriv fun σ => T σ φ) θ = -2 * a * (c ^ 2 - s ^ 2) := by
-    linear_combination A2
-  have b2 : deriv (deriv fun σ => Z σ φ) θ * (T0 - 1) + 2 * (c ^ 2 * s ^ 2 * zt * tt) +
-      (Z0 - 1) * deriv (deriv fun σ => T σ φ) θ =
-        2 * (1 - a) * (c ^ 2 - s ^ 2) * s' ^ 2 := by
-    linear_combination B2
-  have c1 : zp * T0 + Z0 * tp = 0 := mul_left_cancel₀ hcs' (by linear_combination C1)
-  have d1 : zp * (T0 - 1) + (Z0 - 1) * tp = 2 * (1 - a) * s ^ 2 :=
-    mul_left_cancel₀ hcs' (by linear_combination D1)
-  have c2 : deriv (deriv fun σ => Z θ σ) φ * T0 + 2 * (c' ^ 2 * s' ^ 2 * zp * tp) +
-      Z0 * deriv (deriv fun σ => T θ σ) φ = 0 := by
-    linear_combination C2
-  have d2 : deriv (deriv fun σ => Z θ σ) φ * (T0 - 1) + 2 * (c' ^ 2 * s' ^ 2 * zp * tp) +
-      (Z0 - 1) * deriv (deriv fun σ => T θ σ) φ = 2 * (1 - a) * s ^ 2 * (c' ^ 2 - s' ^ 2) := by
-    linear_combination D2
   have hC : c ^ 2 = 1 - s ^ 2 := by linear_combination Complex.sin_sq_add_cos_sq θ
   have hCP : c' ^ 2 = 1 - s' ^ 2 := by linear_combination Complex.sin_sq_add_cos_sq φ
   have hTZ : T0 - Z0 ≠ 0 := sub_ne_zero.2 (Ne.symm hZT0)

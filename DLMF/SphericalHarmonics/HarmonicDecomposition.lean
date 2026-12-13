@@ -15,6 +15,8 @@ public import DLMF.SphericalHarmonics.HarmonicDecomposition.ZonalGenerator
 
 The algebraic Fischer decomposition and dimension formulas are supplied by TauCeti.
 This module states the zonal, unisolvence, addition and Funk–Hecke results of Andrews,
-Askey and Roy, *Special Functions*, §§9.3–9.7 beyond the three-dimensional API.
+Askey and Roy, *Special Functions*, §§9.3–9.7 on the sphere of `ℝⁿ`, `n ≥ 3`; the
+three-dimensional Legendre forms in `DLMF.SphericalHarmonics.ZonalTools` are derived from them
+at `n = 3`. Shared analytic helpers are in `DLMF.SphericalHarmonics.ZonalBasics`.
 Surface integrals use the existing unnormalized `Measure.toSphere` convention.
 -/

@@ -64,7 +64,6 @@ private theorem jacobiBasis_ode {c d : ℂ} (hc : 0 < c.re) (n : ℕ) (z : ℂ) 
     simp only [iteratedDeriv_succ, iteratedDeriv_zero] at H
     change w * (1 - w) * deriv (deriv F) w + (c - (-(n : ℂ) + (n + c + d - 1) + 1) * w) *
       deriv F w - -(n : ℂ) * (n + c + d - 1) * F w = 0 at H
-    change G w = 0
     dsimp only [G, jacobiLambda]
     linear_combination H
   exact hG.eqOn_of_preconnected_of_eventuallyEq (analyticOnNhd_const (v := (0 : ℂ)))
@@ -711,10 +710,8 @@ private theorem jacobiDiagonalLimits (c d : ℂ) :
   let w (n : ℕ) := 2 + (c + d) * (n : ℂ)⁻¹
   let r := jacobiLambdaRatio c d
   have hv : Tendsto v atTop (𝓝 2) := by
-    change Tendsto (fun n : ℕ => 2 + (c + d - 2) * (n : ℂ)⁻¹) atTop (𝓝 2)
     simpa using tendsto_const_nhds.add (tendsto_natCast_inv_complex.const_mul (c + d - 2))
   have hw : Tendsto w atTop (𝓝 2) := by
-    change Tendsto (fun n : ℕ => 2 + (c + d) * (n : ℂ)⁻¹) atTop (𝓝 2)
     simpa using tendsto_const_nhds.add (tendsto_natCast_inv_complex.const_mul (c + d))
   have hnv : ∀ᶠ n in atTop, v n ≠ 0 := hv.eventually (isOpen_ne.mem_nhds (by norm_num))
   have hnw : ∀ᶠ n in atTop, w n ≠ 0 := hw.eventually (isOpen_ne.mem_nhds (by norm_num))
@@ -975,7 +972,6 @@ private theorem heunJacobi_recurrence {A h a b c d e : ℂ} {k : ℕ → ℂ}
       k 1 = recurrenceFirstCoefficient A h a b c d e 0 * k 0 ∧
         ∀ n, 1 ≤ n → k (n + 1) = recurrenceFirstCoefficient A h a b c d e n * k n +
           recurrenceSecondCoefficient a b c d e n * k (n - 1) := by
-  change TendstoLocallyUniformlyOn (heunJacobiSums c d k) u atTop U at hconv
   have hdif : ∀ᶠ n in atTop, DifferentiableOn ℂ (heunJacobiSums c d k n) U :=
     .of_forall fun n z _ =>
       (analyticAt_heunJacobiSums c d k n z).differentiableAt.differentiableWithinAt

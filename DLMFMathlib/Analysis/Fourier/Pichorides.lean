@@ -103,7 +103,6 @@ private lemma integral_norm_rpow_le_of_rotations {f g : ℝ → ℂ} {p A : ℝ}
     have hm : AEStronglyMeasurable (J u) (ν.prod (volume : Measure ℝ)) :=
       hc.aestronglyMeasurable
     refine (hui.comp_snd ν).mono' hm (ae_of_all _ fun z => ?_)
-    change ‖J u z‖ ≤ ‖u z.2‖ ^ p
     rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _)]
     exact Real.rpow_le_rpow (abs_nonneg _) (abs_rotatedRealPart_le _ _) hp
   have hswap (u : ℝ → ℂ) (hu : Integrable (J u) (ν.prod volume)) :
@@ -132,7 +131,6 @@ private lemma conjugatePoissonKernelLine_abs_le (x t : ℝ) {y : ℝ} (hy : 0 < 
   have hpi : 0 < π := Real.pi_pos
   rw [Real.conjugatePoissonKernelLine, abs_mul, abs_inv, abs_of_pos hpi, abs_div, hs,
     abs_of_pos hd, Real.norm_eq_abs]
-  change π⁻¹ * (a / (a^2 + y^2)) ≤ (1 + y⁻¹) / π / (1 + a)
   have he : a ≤ y⁻¹ * (a^2 + y^2) := by
     rw [← div_eq_inv_mul, le_div_iff₀ hy]
     nlinarith [sq_nonneg (a - y)]
@@ -414,7 +412,6 @@ private lemma cauchy_im_eq_neg_conjugatePoisson {f : ℝ → ℝ} (hf : Integrab
   have hre : z.re = x := by simp [z, Complex.mul_re]
   have him : z.im = y := by simp [z, Complex.mul_im]
   have h := halfPlaneCauchy_im hf (him.symm ▸ hy)
-  change (halfPlaneCauchy f z).im = _
   rw [h, hre, him, ← integral_neg]
   refine integral_congr_ae (ae_of_all _ fun t => ?_)
   simp only [Real.conjugatePoissonKernelLine, div_eq_mul_inv, mul_inv_rev]

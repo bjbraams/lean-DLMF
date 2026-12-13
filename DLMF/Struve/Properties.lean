@@ -73,8 +73,8 @@ theorem hasSum_besselJ_half_struveH (ν : ℂ) (hν : ∀ n : ℕ, ν + 1 / 2 �
   obtain ⟨B, hB0, hB⟩ := exists_norm_recip_nat_add_le (ν + 1 / 2 : ℂ)
   have ha : ∀ k, ‖a k‖ ≤ B * 1 ^ k := fun k => by
     have hf : (1 : ℝ) ≤ k ! := by
-                                 exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero k)
-    show ‖1 / ((k ! : ℂ) * (k + ν + 1 / 2))‖ ≤ B * 1 ^ k
+      exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero k)
+    simp only [ha_def]
     rw [one_pow, mul_one, one_div, mul_inv, norm_mul, norm_inv, Complex.norm_natCast,
       show (k : ℂ) + ν + 1 / 2 = k + (ν + 1 / 2) by ring]
     calc (k ! : ℝ)⁻¹ * ‖((k : ℂ) + (ν + 1 / 2))⁻¹‖ ≤ 1 * B := by
@@ -358,165 +358,195 @@ theorem sum_range_even_choose_eq_four_pow (j : ℕ) : ∑ a ∈ Finset.range (j 
   rw [Finset.mem_range] at hb
   rw [show j + 1 - 1 - b = j - b by omega, show j - (j - b) = b by omega]
 
-/-- The series with terms `(fun k : ℕ => 4*besselJ (2*k+1/2) (z/2)*besselJ (2*k+3/2) (z/2))`
-converges to `(struveH 1 z)`. -/
-@[dlmf 11.4.E22]
-theorem struveH_one_products {z : ℂ} (hz : z ∈ slitPlane) :
-    HasSum (fun k : ℕ => 4*besselJ (2*k+1/2) (z/2)*besselJ (2*k+3/2) (z/2)) (struveH 1 z) := by
-  have hx := div_two_mem_slitPlane hz
-  set u : ℂ := z / 4 with hu
-  set f : ℕ × ℕ → ℂ := fun p => 4 * u ^ (4 * p.1 + 2) *
+/-- The term `4 u^{4k+2} (4k+m+3)_m (-u²)^m / m! / (Γ(2k+m+3/2) Γ(2k+m+5/2))` of the double
+series behind the expansion of `H_1(z)` in products of Bessel functions (DLMF 11.4.22), where
+`u = z/4`; the sum over `m` is the `k`-th product term. -/
+private noncomputable def struveHOneProductTerm (u : ℂ) (p : ℕ × ℕ) : ℂ :=
+  4 * u ^ (4 * p.1 + 2) *
     (pochhammer (4 * p.1 + p.2 + 3 : ℂ) p.2 * (-(u ^ 2)) ^ p.2 / p.2 ! *
-      ((Gamma (2 * p.1 + p.2 + 3 / 2))⁻¹ * (Gamma (2 * p.1 + p.2 + 5 / 2))⁻¹)) with hf
-  have hpoch : ∀ k m : ℕ, pochhammer (4 * k + m + 3 : ℂ) m / m ! =
-      ((4 * k + 2 * m + 2).choose m : ℕ) := by
-    intro k m
-    rw [show (4 * k + m + 3 : ℂ) = ((4 * k + m + 2 : ℕ) : ℂ) + 1 by push_cast; ring,
-      pochhammer_natCast_add_one_div_factorial, show 4 * k + m + 2 + m = 4 * k + 2 * m + 2 by ring]
+      ((Gamma (2 * p.1 + p.2 + 3 / 2))⁻¹ * (Gamma (2 * p.1 + p.2 + 5 / 2))⁻¹))
+
+/-- `(4k+m+3)_m / m! = C(4k+2m+2, m)`. -/
+private lemma pochhammer_four_mul_add_three_div_factorial (k m : ℕ) :
+    pochhammer (4 * k + m + 3 : ℂ) m / m ! = ((4 * k + 2 * m + 2).choose m : ℕ) := by
+  rw [show (4 * k + m + 3 : ℂ) = ((4 * k + m + 2 : ℕ) : ℂ) + 1 by push_cast; ring,
+    pochhammer_natCast_add_one_div_factorial, show 4 * k + m + 2 + m = 4 * k + 2 * m + 2 by ring]
+
+/-- Termwise bound for the double series of `H_1` in products of Bessel functions, given bounds
+`‖1/Γ(3/2 + n)‖ ≤ C 2ⁿ/n!` and `‖1/Γ(5/2 + n)‖ ≤ C' 2ⁿ/n!`. -/
+private lemma norm_struveHOneProductTerm_le {u : ℂ} {C C' : ℝ} (hC0 : 0 ≤ C) (hC0' : 0 ≤ C')
+    (hC : ∀ n : ℕ, ‖(Gamma (3 / 2 + n))⁻¹‖ ≤ C * (2 ^ n / n !))
+    (hC' : ∀ n : ℕ, ‖(Gamma (5 / 2 + n))⁻¹‖ ≤ C' * (2 ^ n / n !)) (k m : ℕ) :
+    ‖struveHOneProductTerm u (k, m)‖ ≤ 16 * C * C' * ‖u‖ ^ 2 *
+      ((256 * ‖u‖ ^ 4) ^ k / k ! * ((16 * ‖u‖ ^ 2) ^ m / m !)) := by
+  simp only [struveHOneProductTerm]
+  rw [mul_div_right_comm, pochhammer_four_mul_add_three_div_factorial]
+  simp only [norm_mul, norm_pow, norm_neg, Complex.norm_natCast, Complex.norm_ofNat]
+  have hch : ((4 * k + 2 * m + 2).choose m : ℝ) ≤ 4 * 16 ^ k * 4 ^ m := by
+    have := Nat.choose_le_two_pow (4 * k + 2 * m + 2) m
+    have h' : (2 : ℕ) ^ (4 * k + 2 * m + 2) = 4 * 16 ^ k * 4 ^ m := by
+      rw [pow_add, pow_add, pow_mul, pow_mul]; norm_num; ring
+    exact_mod_cast h' ▸ this
+  have hG := hC (2 * k + m)
+  have hG' := hC' (2 * k + m)
+  rw [show (3 / 2 : ℂ) + ((2 * k + m : ℕ) : ℂ) = 2 * k + m + 3 / 2 by push_cast; ring] at hG
+  rw [show (5 / 2 : ℂ) + ((2 * k + m : ℕ) : ℂ) = 2 * k + m + 5 / 2 by push_cast; ring] at hG'
+  have hfac : ((k ! : ℝ) * m !) ≤ ((2 * k + m)! : ℝ) ^ 2 := by
+    have h1 : ((k ! : ℝ) * m !) ≤ (2 * k + m)! := by
+      have h0 : k ! * m ! ≤ (k + m)! := Nat.le_of_dvd (Nat.factorial_pos _)
+        (Nat.factorial_mul_factorial_dvd_factorial_add k m)
+      exact_mod_cast h0.trans (Nat.factorial_le (by omega))
+    have h2 : (1 : ℝ) ≤ (2 * k + m)! := by
+      exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero _)
+    nlinarith
+  have hk0 : (0 : ℝ) < k ! := by exact_mod_cast Nat.factorial_pos k
+  have hm0 : (0 : ℝ) < m ! := by exact_mod_cast Nat.factorial_pos m
+  have hn0 : (0 : ℝ) < (2 * k + m)! := by exact_mod_cast Nat.factorial_pos _
+  calc 4 * ‖u‖ ^ (4 * k + 2) * (((4 * k + 2 * m + 2).choose m : ℝ) * (‖u‖ ^ 2) ^ m *
+        (‖(Gamma (2 * k + m + 3 / 2))⁻¹‖ * ‖(Gamma (2 * k + m + 5 / 2))⁻¹‖))
+      ≤ 4 * ‖u‖ ^ (4 * k + 2) * ((4 * 16 ^ k * 4 ^ m) * (‖u‖ ^ 2) ^ m *
+        ((C * (2 ^ (2 * k + m) / (2 * k + m)!)) * (C' * (2 ^ (2 * k + m) / (2 * k + m)!)))) := by
+        gcongr
+    _ = 16 * C * C' * ‖u‖ ^ 2 * ((256 * ‖u‖ ^ 4) ^ k * (16 * ‖u‖ ^ 2) ^ m /
+          ((2 * k + m)! : ℝ) ^ 2) := by
+        field_simp
+        rw [mul_pow (‖u‖ ^ 4), mul_pow (‖u‖ ^ 2),
+          show (256 : ℝ) ^ k = 16 ^ k * 16 ^ k by rw [← mul_pow]; norm_num,
+          show (16 : ℝ) ^ m = 4 ^ m * 4 ^ m by rw [← mul_pow]; norm_num,
+          show ((2 : ℝ) ^ (2 * k + m)) ^ 2 = 16 ^ k * 4 ^ m by
+            rw [← pow_mul, show (2 * k + m) * 2 = 2 * (2 * k) + 2 * m by ring, pow_add, pow_mul,
+              pow_mul, ← pow_mul]; norm_num; rw [pow_mul, pow_mul]; norm_num]
+        ring
+    _ ≤ 16 * C * C' * ‖u‖ ^ 2 * ((256 * ‖u‖ ^ 4) ^ k * (16 * ‖u‖ ^ 2) ^ m /
+          ((k ! : ℝ) * m !)) := by
+        gcongr
+    _ = _ := by field_simp
+
+/-- The double series of `H_1` in products of Bessel functions converges absolutely. -/
+private lemma summable_norm_struveHOneProductTerm (u : ℂ) :
+    Summable fun p => ‖struveHOneProductTerm u p‖ := by
   obtain ⟨C, hC0, hC⟩ := exists_norm_recip_Gamma_add_nat_le (3 / 2 : ℂ)
   obtain ⟨C', hC0', hC'⟩ := exists_norm_recip_Gamma_add_nat_le (5 / 2 : ℂ)
-  -- absolute summability
-  have hsum : Summable fun p => ‖f p‖ := by
-    have hA := Real.summable_pow_div_factorial (256 * ‖u‖ ^ 4)
-    have hB := Real.summable_pow_div_factorial (16 * ‖u‖ ^ 2)
-    refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun p => ?_)
-      ((hA.mul_of_nonneg hB (fun _ => by positivity) (fun _ => by positivity)).mul_left
-        (16 * C * C' * ‖u‖ ^ 2))
-    obtain ⟨k, m⟩ := p
-    simp only [hf]
-    rw [mul_div_right_comm, hpoch]
-    simp only [norm_mul, norm_pow, norm_neg, Complex.norm_natCast, Complex.norm_ofNat]
-    have hch : ((4 * k + 2 * m + 2).choose m : ℝ) ≤ 4 * 16 ^ k * 4 ^ m := by
-      have := Nat.choose_le_two_pow (4 * k + 2 * m + 2) m
-      have h' : (2 : ℕ) ^ (4 * k + 2 * m + 2) = 4 * 16 ^ k * 4 ^ m := by
-        rw [pow_add, pow_add, pow_mul, pow_mul]; norm_num; ring
-      exact_mod_cast h' ▸ this
-    have hG := hC (2 * k + m)
-    have hG' := hC' (2 * k + m)
-    rw [show (3 / 2 : ℂ) + ((2 * k + m : ℕ) : ℂ) = 2 * k + m + 3 / 2 by push_cast; ring] at hG
-    rw [show (5 / 2 : ℂ) + ((2 * k + m : ℕ) : ℂ) = 2 * k + m + 5 / 2 by push_cast; ring] at hG'
-    have hfac : ((k ! : ℝ) * m !) ≤ ((2 * k + m)! : ℝ) ^ 2 := by
-      have h1 : ((k ! : ℝ) * m !) ≤ (2 * k + m)! := by
-        have h0 : k ! * m ! ≤ (k + m)! := Nat.le_of_dvd (Nat.factorial_pos _)
-          (Nat.factorial_mul_factorial_dvd_factorial_add k m)
-        exact_mod_cast h0.trans (Nat.factorial_le (by omega))
-      have h2 : (1 : ℝ) ≤ (2 * k + m)! := by
-        exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero _)
-      nlinarith
-    have hk0 : (0 : ℝ) < k ! := by exact_mod_cast Nat.factorial_pos k
-    have hm0 : (0 : ℝ) < m ! := by exact_mod_cast Nat.factorial_pos m
-    have hn0 : (0 : ℝ) < (2 * k + m)! := by exact_mod_cast Nat.factorial_pos _
-    calc 4 * ‖u‖ ^ (4 * k + 2) * (((4 * k + 2 * m + 2).choose m : ℝ) * (‖u‖ ^ 2) ^ m *
-          (‖(Gamma (2 * k + m + 3 / 2))⁻¹‖ * ‖(Gamma (2 * k + m + 5 / 2))⁻¹‖))
-        ≤ 4 * ‖u‖ ^ (4 * k + 2) * ((4 * 16 ^ k * 4 ^ m) * (‖u‖ ^ 2) ^ m *
-          ((C * (2 ^ (2 * k + m) / (2 * k + m)!)) * (C' * (2 ^ (2 * k + m) / (2 * k + m)!)))) := by
-          gcongr
-      _ = 16 * C * C' * ‖u‖ ^ 2 * ((256 * ‖u‖ ^ 4) ^ k * (16 * ‖u‖ ^ 2) ^ m /
-            ((2 * k + m)! : ℝ) ^ 2) := by
-          field_simp
-          rw [mul_pow (‖u‖ ^ 4), mul_pow (‖u‖ ^ 2),
-            show (256 : ℝ) ^ k = 16 ^ k * 16 ^ k by rw [← mul_pow]; norm_num,
-            show (16 : ℝ) ^ m = 4 ^ m * 4 ^ m by rw [← mul_pow]; norm_num,
-            show ((2 : ℝ) ^ (2 * k + m)) ^ 2 = 16 ^ k * 4 ^ m by
-              rw [← pow_mul, show (2 * k + m) * 2 = 2 * (2 * k) + 2 * m by ring, pow_add, pow_mul,
-                pow_mul, ← pow_mul]; norm_num; rw [pow_mul, pow_mul]; norm_num]
-          ring
-      _ ≤ 16 * C * C' * ‖u‖ ^ 2 * ((256 * ‖u‖ ^ 4) ^ k * (16 * ‖u‖ ^ 2) ^ m /
-            ((k ! : ℝ) * m !)) := by
-          gcongr
-      _ = _ := by field_simp
-  have hs := hsum.of_norm
-  -- inner sums
-  have hinner : ∀ k : ℕ, HasSum (fun m => f (k, m))
+  have hA := Real.summable_pow_div_factorial (256 * ‖u‖ ^ 4)
+  have hB := Real.summable_pow_div_factorial (16 * ‖u‖ ^ 2)
+  refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
+    (fun p => norm_struveHOneProductTerm_le hC0 hC0' hC hC' p.1 p.2)
+    ((hA.mul_of_nonneg hB (fun _ => by positivity) (fun _ => by positivity)).mul_left
+      (16 * C * C' * ‖u‖ ^ 2))
+
+/-- The inner sums of the double series: the `k`-th term `4 J_{2k+1/2}(z/2) J_{2k+3/2}(z/2)` of
+DLMF 11.4.22, by the product formula for Bessel functions. -/
+private lemma hasSum_struveHOneProductTerm_inner {z : ℂ} (hz : z ∈ slitPlane) (k : ℕ) :
+    HasSum (fun m => struveHOneProductTerm (z / 4) (k, m))
       (4 * besselJ (2 * k + 1 / 2) (z / 2) * besselJ (2 * k + 3 / 2) (z / 2)) := by
-    intro k
-    rw [mul_assoc, besselJ_mul_besselJ _ _ hx]
-    rw [show (2 * k : ℂ) + 1 / 2 + (2 * k + 3 / 2) = ((4 * k + 2 : ℕ) : ℂ) by push_cast; ring,
-      cpow_natCast, show z / 2 / 2 = u by rw [hu]; ring]
-    convert (hs.prod_factor k).hasSum using 1
-    rw [← tsum_mul_left, ← tsum_mul_left]
-    refine tsum_congr fun m => ?_
-    simp only [hf]
-    rw [show (((4 * k + 2 : ℕ) : ℂ) + m + 1) = 4 * k + m + 3 by push_cast; ring,
-      show (2 * k : ℂ) + 1 / 2 + m + 1 = 2 * k + m + 3 / 2 by ring,
-      show (2 * k : ℂ) + 3 / 2 + m + 1 = 2 * k + m + 5 / 2 by ring,
-      show -((z / 2) ^ 2 / 4) = -(u ^ 2) by rw [hu]; ring]
-    ring
-  have h1 := hs.hasSum.prod_fiberwise hinner
-  -- spread the first index over even integers
-  set h : ℕ × ℕ → ℂ := fun p => if Even p.1 then f (p.1 / 2, p.2) else 0 with hh
+  have hs := (summable_norm_struveHOneProductTerm (z / 4)).of_norm
+  rw [mul_assoc, besselJ_mul_besselJ _ _ (div_two_mem_slitPlane hz)]
+  rw [show (2 * k : ℂ) + 1 / 2 + (2 * k + 3 / 2) = ((4 * k + 2 : ℕ) : ℂ) by push_cast; ring,
+    cpow_natCast, show z / 2 / 2 = z / 4 by ring]
+  convert (hs.prod_factor k).hasSum using 1
+  rw [← tsum_mul_left, ← tsum_mul_left]
+  refine tsum_congr fun m => ?_
+  simp only [struveHOneProductTerm]
+  rw [show (((4 * k + 2 : ℕ) : ℂ) + m + 1) = 4 * k + m + 3 by push_cast; ring,
+    show (2 * k : ℂ) + 1 / 2 + m + 1 = 2 * k + m + 3 / 2 by ring,
+    show (2 * k : ℂ) + 3 / 2 + m + 1 = 2 * k + m + 5 / 2 by ring,
+    show -((z / 2) ^ 2 / 4) = -((z / 4) ^ 2) by ring]
+  ring
+
+/-- The double-series term spread over even first indices: `h(2k, m) = f(k, m)` and
+`h(a, m) = 0` for odd `a`. -/
+private noncomputable def struveHOneSpreadTerm (u : ℂ) (p : ℕ × ℕ) : ℂ :=
+  if Even p.1 then struveHOneProductTerm u (p.1 / 2, p.2) else 0
+
+/-- The spread double series has the same sum as the original one. -/
+private lemma hasSum_struveHOneSpreadTerm (u : ℂ) :
+    HasSum (struveHOneSpreadTerm u) (∑' p, struveHOneProductTerm u p) := by
   set g : ℕ × ℕ → ℕ × ℕ := fun p => (2 * p.1, p.2) with hg
   have hginj : Function.Injective g := by
     intro p q hpq
     simp only [hg, Prod.mk.injEq] at hpq
     exact Prod.ext (by omega) hpq.2
-  have hhg : h ∘ g = f := by
+  have hhg : struveHOneSpreadTerm u ∘ g = struveHOneProductTerm u := by
     funext p
-    simp [hh, hg, Nat.mul_div_cancel_left _ two_pos]
-  have hzero : ∀ x ∉ Set.range g, h x = 0 := by
+    simp [struveHOneSpreadTerm, hg, Nat.mul_div_cancel_left _ two_pos]
+  have hzero : ∀ x ∉ Set.range g, struveHOneSpreadTerm u x = 0 := by
     intro x hx'
-    simp only [hh]
+    simp only [struveHOneSpreadTerm]
     split_ifs with he
     · exfalso; apply hx'
       obtain ⟨r, hr⟩ := he
       exact ⟨(r, x.2), Prod.ext (by simp only [hg]; omega) rfl⟩
     · rfl
-  have hhs : HasSum h (∑' p, f p) := by
-    rw [← hginj.hasSum_iff hzero, hhg]; exact hs.hasSum
-  have hs2 := hhs
+  rw [← hginj.hasSum_iff hzero, hhg]
+  exact (summable_norm_struveHOneProductTerm u).of_norm.hasSum
+
+/-- The spread term on the antidiagonal `a + b = j`, as a multiple of a binomial coefficient. -/
+private lemma struveHOneSpreadTerm_of_mem_antidiagonal (u : ℂ) {j : ℕ} {p : ℕ × ℕ}
+    (hp : p ∈ Finset.antidiagonal j) :
+    struveHOneSpreadTerm u p = 4 * (-1) ^ j * u ^ (2 * j + 2) *
+      ((Gamma (j + 3 / 2))⁻¹ * (Gamma (j + 5 / 2))⁻¹) *
+      (if Even p.1 then (((2 * j + 2).choose (j - p.1) : ℕ) : ℂ) else 0) := by
+  rw [Finset.mem_antidiagonal] at hp
+  obtain ⟨a, b⟩ := p
+  simp only at hp
+  subst hp
+  simp only [struveHOneSpreadTerm]
+  split_ifs with he
+  · obtain ⟨k, rfl⟩ := he
+    simp only [struveHOneProductTerm]
+    rw [show (k + k) / 2 = k by omega, mul_div_right_comm,
+      pochhammer_four_mul_add_three_div_factorial,
+      show 4 * k + 2 * b + 2 = 2 * (k + k + b) + 2 by ring,
+      show k + k + b - (k + k) = b by omega, neg_pow (u ^ 2) b, ← pow_mul]
+    rw [show (-1 : ℂ) ^ (k + k + b) = (-1) ^ b by
+      rw [pow_add, ← two_mul, pow_mul]; norm_num]
+    push_cast
+    rw [show (2 * (k : ℂ) + b + 3 / 2) = k + k + b + 3 / 2 by ring,
+      show (2 * (k : ℂ) + b + 5 / 2) = k + k + b + 5 / 2 by ring]
+    ring
+  · simp
+
+/-- The antidiagonal sums of the spread double series are the terms of the power series of
+`H_1(z) / (z/2)²` (DLMF 11.2.1), multiplied by `(z/2)²`. -/
+private lemma sum_antidiagonal_struveHOneSpreadTerm (z : ℂ) (j : ℕ) :
+    ∑ b : Finset.antidiagonal j, (struveHOneSpreadTerm (z / 4) ∘
+      Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd) ⟨j, b⟩ =
+      (z / 2) ^ 2 * ((-1) ^ j * (z / 2) ^ (2 * j) * struveCoeff 1 j) := by
+  simp only [Function.comp_apply, Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd_apply]
+  rw [Finset.sum_coe_sort (Finset.antidiagonal j) (struveHOneSpreadTerm (z / 4)),
+    Finset.sum_congr rfl fun p hp => struveHOneSpreadTerm_of_mem_antidiagonal _ hp,
+    ← Finset.mul_sum, Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun a _ =>
+      (if Even a then (((2 * j + 2).choose (j - a) : ℕ) : ℂ) else 0)) j]
+  have h4 : ∑ a ∈ Finset.range j.succ,
+      (if Even a then (((2 * j + 2).choose (j - a) : ℕ) : ℂ) else 0) = ((4 ^ j : ℕ) : ℂ) := by
+    rw [← sum_range_even_choose_eq_four_pow j]
+    push_cast
+    refine Finset.sum_congr rfl fun a _ => ?_
+    split_ifs <;> simp
+  rw [h4, struveCoeff]
+  push_cast
+  rw [show (j : ℂ) + 1 + 3 / 2 = j + 5 / 2 by ring]
+  have h4' : (4 : ℂ) = 2 ^ 2 := by norm_num
+  rw [h4', div_pow, div_pow]
+  simp only [← pow_mul]
+  field_simp
+  congr 1
+  rw [div_pow]
+  field_simp
+  ring
+
+/-- The series with terms `(fun k : ℕ => 4*besselJ (2*k+1/2) (z/2)*besselJ (2*k+3/2) (z/2))`
+converges to `(struveH 1 z)`. -/
+@[dlmf 11.4.E22]
+theorem struveH_one_products {z : ℂ} (hz : z ∈ slitPlane) :
+    HasSum (fun k : ℕ => 4*besselJ (2*k+1/2) (z/2)*besselJ (2*k+3/2) (z/2)) (struveH 1 z) := by
+  have hs := (summable_norm_struveHOneProductTerm (z / 4)).of_norm
+  have h1 := hs.hasSum.prod_fiberwise (hasSum_struveHOneProductTerm_inner hz)
+  have hs2 := hasSum_struveHOneSpreadTerm (z / 4)
   rw [← (Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd).hasSum_iff] at hs2
   have h2 := hs2.sigma fun j => hasSum_fintype _
-  have hcoef : ∀ j : ℕ, ∑ b : Finset.antidiagonal j,
-      (h ∘ Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd) ⟨j, b⟩ =
-      (z / 2) ^ 2 * ((-1) ^ j * (z / 2) ^ (2 * j) * struveCoeff 1 j) := by
-    intro j
-    simp only [Function.comp_apply, Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd_apply]
-    rw [Finset.sum_coe_sort (Finset.antidiagonal j) h]
-    have hterm : ∀ p ∈ Finset.antidiagonal j, h p = 4 * (-1) ^ j * u ^ (2 * j + 2) *
-        ((Gamma (j + 3 / 2))⁻¹ * (Gamma (j + 5 / 2))⁻¹) *
-        (if Even p.1 then (((2 * j + 2).choose (j - p.1) : ℕ) : ℂ) else 0) := by
-      intro p hp
-      rw [Finset.mem_antidiagonal] at hp
-      obtain ⟨a, b⟩ := p
-      simp only at hp
-      subst hp
-      simp only [hh]
-      split_ifs with he
-      · obtain ⟨k, rfl⟩ := he
-        simp only [hf]
-        rw [show (k + k) / 2 = k by omega, mul_div_right_comm, hpoch,
-          show 4 * k + 2 * b + 2 = 2 * (k + k + b) + 2 by ring,
-          show k + k + b - (k + k) = b by omega, neg_pow (u ^ 2) b, ← pow_mul]
-        rw [show (-1 : ℂ) ^ (k + k + b) = (-1) ^ b by
-          rw [pow_add, ← two_mul, pow_mul]; norm_num]
-        push_cast
-        rw [show (2 * (k : ℂ) + b + 3 / 2) = k + k + b + 3 / 2 by ring,
-          show (2 * (k : ℂ) + b + 5 / 2) = k + k + b + 5 / 2 by ring]
-        ring
-      · simp
-    rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum]
-    rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun a _ =>
-      (if Even a then (((2 * j + 2).choose (j - a) : ℕ) : ℂ) else 0)) j]
-    have h4 : ∑ a ∈ Finset.range j.succ,
-        (if Even a then (((2 * j + 2).choose (j - a) : ℕ) : ℂ) else 0) = ((4 ^ j : ℕ) : ℂ) := by
-      rw [← sum_range_even_choose_eq_four_pow j]
-      push_cast
-      refine Finset.sum_congr rfl fun a _ => ?_
-      split_ifs <;> simp
-    rw [h4, struveCoeff, hu]
-    push_cast
-    rw [show (j : ℂ) + 1 + 3 / 2 = j + 5 / 2 by ring]
-    have h4' : (4 : ℂ) = 2 ^ 2 := by norm_num
-    rw [h4', div_pow, div_pow]
-    simp only [← pow_mul]
-    field_simp
-    congr 1
-    rw [div_pow]
-    field_simp
-    ring
-  simp_rw [hcoef] at h2
-  have h3 := (hasSum_struveHCore 1 z).mul_left ((z / 2) ^ 2)
-  have heq := h2.unique h3
+  simp_rw [sum_antidiagonal_struveHOneSpreadTerm] at h2
+  have heq := h2.unique ((hasSum_struveHCore 1 z).mul_left ((z / 2) ^ 2))
   rw [struveH, show ((1 : ℂ) + 1) = ((2 : ℕ) : ℂ) by norm_num, cpow_natCast, ← heq]
   exact h1
 

@@ -240,7 +240,6 @@ theorem bbpSeries_eq_integral {a : ℤ} (ha : 2 ≤ |a|) {h n : ℕ}
   have hTerms : HasSum (fun k => C * term k) (C * bbpSeries a h n b) :=
     (summable_bbpSeries ha hh hn b).hasSum.mul_left C
   have hSum := (hTerms.congr_fun hEq).unique hint
-  change bbpSeries a h n b = (-1 : ℂ) ^ p / (p.factorial : ℂ) * ∫ x in (0 : ℝ)..1, f x
   rw [← hSum, ← mul_assoc]
   have hsign : (-1 : ℂ) ^ p * (-1 : ℂ) ^ p = 1 := by rw [← mul_pow]; norm_num
   have hfac : (p.factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero p

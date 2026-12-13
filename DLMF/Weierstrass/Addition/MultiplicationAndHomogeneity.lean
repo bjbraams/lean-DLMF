@@ -695,7 +695,6 @@ private theorem divisionThetaPhase (H : HalfPeriods) {n : ℕ} (hn : 0 < n) :
       (I ^ (n * (n - 1) / 2 * 2))⁻¹ * (H.nome ^ (n * (n - 1) / 2))⁻¹ := by
   let T := n * (n - 1) / 2
   rw [sum_divisionThetaArgument H hn]
-  change cexp (-I * (π * (T : ℂ) * (1 + H.tau))) = (I ^ (T * 2))⁻¹ * (H.nome ^ T)⁻¹
   have he : -I * (π * (T : ℂ) * (1 + H.tau)) =
       -((T : ℂ) * (π * I)) + -((T : ℂ) * (π * I * H.tau)) := by ring
   rw [he, Complex.exp_add, Complex.exp_neg, Complex.exp_neg, Complex.exp_nat_mul,

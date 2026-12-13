@@ -203,7 +203,6 @@ theorem associatedQ_zero_order_eq_intervalIntegral (ν : ℂ) (hν : -1 < ν.re)
   have hEuler := regularizedGaussHypergeometric_eq_regularizedGaussHypergeometricIntegral
     (a := a) ha hcb hw
   rw [regularizedGaussHypergeometricIntegral, hsub] at hEuler
-  change associatedQ ν 0 z = (2 : ℂ) ^ (-ν - 1) * ∫ t in (-1 : ℝ)..1, f t
   rw [hI, associatedQ, olverQ_zero_linear_eq hν hz]
   simp only [zero_mul, exp_zero, one_mul, add_zero]
   change Gamma a * ((2 : ℂ) ^ ν * Gamma a * (z - 1) ^ (-ν - 1) *

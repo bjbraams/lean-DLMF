@@ -476,6 +476,145 @@ private lemma meromorphicAt_weierstrassZeta (L : PeriodPair) (a : ℂ) :
     convert h using 1; funext z; simp
   · exact (analyticOnNhd_weierstrassZeta L a ha).meromorphicAt
 
+/-- The function `F(w) = ζ(w) - ζ(w + s) + ζ(s)` used to identify an antiperiodic elliptic
+function with simple poles on `𝕃 ∪ (𝕃 - s)`. -/
+private def zetaShiftSum (L : PeriodPair) (s w : ℂ) : ℂ :=
+  L.weierstrassZeta w - L.weierstrassZeta (w + s) + L.weierstrassZeta s
+
+/-- Quasi-periodicity of `ζ` under the lattice vector `2s`: `ζ(w + 2s) = ζ(w) + 2ζ(s)` for
+`w ∉ 𝕃`, `s ∉ 𝕃` and `2s ∈ 𝕃`. -/
+private lemma weierstrassZeta_add_two_mul (L : PeriodPair) {s w : ℂ} (hs : s ∉ L.lattice)
+    (h2s : 2 * s ∈ L.lattice) (hw : w ∉ L.lattice) :
+    L.weierstrassZeta (w + 2 * s) = L.weierstrassZeta w + 2 * L.weierstrassZeta s := by
+  have hns : -s ∉ L.lattice := fun h => hs (by simpa using L.lattice.neg_mem h)
+  have := weierstrassZeta_add_sub_eq_of_mem L h2s hw hns
+  rw [show -s + 2 * s = s by ring, weierstrassZeta_neg] at this
+  linear_combination this
+
+/-- `ζ(w) - ζ(w + s) + ζ(s)` is `𝕃`-periodic off `𝕃 ∪ (𝕃 - s)`. -/
+private lemma zetaShiftSum_add_mem (L : PeriodPair) {s w l : ℂ} (hw : w ∉ L.lattice)
+    (hws : w + s ∉ L.lattice) (hl : l ∈ L.lattice) :
+    zetaShiftSum L s (w + l) = zetaShiftSum L s w := by
+  have := weierstrassZeta_add_sub_eq_of_mem L hl hw hws
+  simp only [zetaShiftSum, show w + l + s = w + s + l by ring]
+  linear_combination this
+
+/-- For `2s ∈ 𝕃`, `ζ(w) - ζ(w + s) + ζ(s)` changes sign under `w ↦ w + s`. -/
+private lemma zetaShiftSum_add_self (L : PeriodPair) {s w : ℂ} (hs : s ∉ L.lattice)
+    (h2s : 2 * s ∈ L.lattice) (hw : w ∉ L.lattice) :
+    zetaShiftSum L s (w + s) = -zetaShiftSum L s w := by
+  simp only [zetaShiftSum, show w + s + s = w + 2 * s by ring,
+    weierstrassZeta_add_two_mul L hs h2s hw]
+  ring
+
+/-- For `2s ∈ 𝕃`, `ζ(w) - ζ(w + s) + ζ(s)` is odd off `𝕃 - s`. -/
+private lemma zetaShiftSum_neg (L : PeriodPair) {s w : ℂ} (hs : s ∉ L.lattice)
+    (h2s : 2 * s ∈ L.lattice) (hws : w + s ∉ L.lattice) :
+    zetaShiftSum L s (-w) = -zetaShiftSum L s w := by
+  have hw' : -w - s ∉ L.lattice := fun h => hws (by
+    simpa [show -(-w - s) = w + s by ring] using L.lattice.neg_mem h)
+  have e1 : L.weierstrassZeta (-w + s) = -L.weierstrassZeta (w + s) +
+      2 * L.weierstrassZeta s := by
+    rw [show -w + s = (-w - s) + 2 * s by ring, weierstrassZeta_add_two_mul L hs h2s hw',
+      show -w - s = -(w + s) by ring, weierstrassZeta_neg]
+  simp only [zetaShiftSum, e1, weierstrassZeta_neg]
+  ring
+
+/-- Near any point, punctured nearby points `w` satisfy `w ∉ 𝕃` and `w + s ∉ 𝕃`. -/
+private lemma eventually_notMem_lattice_and_add (L : PeriodPair) (s a : ℂ) :
+    ∀ᶠ w in 𝓝[≠] a, w ∉ L.lattice ∧ w + s ∉ L.lattice := by
+  have h2 : ∀ᶠ w in 𝓝[≠] a, w + s ∉ L.lattice := by
+    have ht : Tendsto (fun w => w + s) (𝓝[≠] a) (𝓝[≠] (a + s)) :=
+      tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
+        ((continuous_id.add continuous_const).tendsto a |>.mono_left nhdsWithin_le_nhds)
+        (by filter_upwards [self_mem_nhdsWithin] with w hw
+            exact fun h => hw (add_right_cancel h))
+    exact ht.eventually (eventually_notMem_lattice L (a + s))
+  exact (eventually_notMem_lattice L a).and h2
+
+/-- The set of `w` with `w ∉ 𝕃` and `w + s ∉ 𝕃` is open. -/
+private lemma isOpen_notMem_lattice_and_add (L : PeriodPair) (s : ℂ) :
+    IsOpen {w : ℂ | w ∉ L.lattice ∧ w + s ∉ L.lattice} := by
+  have h1 : IsOpen (L.latticeᶜ : Set ℂ) := L.isClosed_lattice.isOpen_compl
+  exact h1.inter (h1.preimage (continuous_id.add continuous_const))
+
+/-- `ζ(w) - ζ(w + s) + ζ(s)` is meromorphic. -/
+private lemma meromorphicAt_zetaShiftSum (L : PeriodPair) (s a : ℂ) :
+    MeromorphicAt (zetaShiftSum L s) a := by
+  have e : zetaShiftSum L s =
+      (L.weierstrassZeta - L.weierstrassZeta ∘ fun w => w + s) + fun _ => L.weierstrassZeta s := by
+    funext w; simp [zetaShiftSum]
+  rw [e]
+  exact ((meromorphicAt_weierstrassZeta L a).sub
+    ((meromorphicAt_weierstrassZeta L (a + s)).comp_analyticAt (g := fun w : ℂ => w + s)
+      (by fun_prop))).add (MeromorphicAt.const _ a)
+
+/-- `ζ(w) - ζ(w + s) + ζ(s)` is analytic at `a` when `a ∉ 𝕃` and `a + s ∉ 𝕃`. -/
+private lemma analyticAt_zetaShiftSum (L : PeriodPair) {s a : ℂ} (ha : a ∉ L.lattice)
+    (has : a + s ∉ L.lattice) : AnalyticAt ℂ (zetaShiftSum L s) a := by
+  have h1 := analyticOnNhd_weierstrassZeta L a ha
+  have h2 := (analyticOnNhd_weierstrassZeta L (a + s) has).comp_of_eq
+    (by fun_prop : AnalyticAt ℂ (fun w : ℂ => w + s) a) rfl
+  exact (h1.sub h2).add analyticAt_const
+
+/-- For `s ∉ 𝕃` with `2s ∈ 𝕃`, neither `s/2` nor `s/2 + s` lies in `𝕃`. -/
+private lemma half_notMem_lattice_and_add (L : PeriodPair) {s : ℂ} (hs : s ∉ L.lattice)
+    (h2s : 2 * s ∈ L.lattice) : s / 2 ∉ L.lattice ∧ s / 2 + s ∉ L.lattice := by
+  have hh : s / 2 ∉ L.lattice := by
+    intro h
+    have := L.lattice.add_mem h h
+    rw [show s / 2 + s / 2 = s by ring] at this
+    exact hs this
+  refine ⟨hh, fun h => hh ?_⟩
+  have := L.lattice.sub_mem h2s h
+  rwa [show 2 * s - (s / 2 + s) = s / 2 by ring] at this
+
+/-- Adding a lattice vector does not change whether a point lies in `𝕃`. -/
+private lemma add_mem_lattice_iff (L : PeriodPair) {w l : ℂ} (hl : l ∈ L.lattice) :
+    w + l ∈ L.lattice ↔ w ∈ L.lattice :=
+  ⟨fun h => by simpa using L.lattice.sub_mem h hl, fun h => L.lattice.add_mem h hl⟩
+
+/-- The set `𝕃 ∪ (𝕃 - s)` is invariant under translation by lattice vectors. -/
+private lemma mem_lattice_or_add_add_mem_iff (L : PeriodPair) {s w l : ℂ}
+    (hl : l ∈ L.lattice) :
+    (w + l ∈ L.lattice ∨ w + l + s ∈ L.lattice) ↔ (w ∈ L.lattice ∨ w + s ∈ L.lattice) := by
+  rw [add_mem_lattice_iff L hl, show w + l + s = w + s + l by ring, add_mem_lattice_iff L hl]
+
+/-- For `2s ∈ 𝕃`, the set `𝕃 ∪ (𝕃 - s)` is invariant under translation by `s`. -/
+private lemma mem_lattice_or_add_add_self_iff (L : PeriodPair) {s w : ℂ}
+    (h2s : 2 * s ∈ L.lattice) :
+    (w + s ∈ L.lattice ∨ w + s + s ∈ L.lattice) ↔ (w ∈ L.lattice ∨ w + s ∈ L.lattice) := by
+  rw [show w + s + s = w + 2 * s by ring, add_mem_lattice_iff L h2s]; tauto
+
+/-- For `2s ∈ 𝕃`, the set `𝕃 ∪ (𝕃 - s)` is invariant under `w ↦ -w`. -/
+private lemma mem_lattice_or_add_neg_iff (L : PeriodPair) {s w : ℂ}
+    (h2s : 2 * s ∈ L.lattice) :
+    (-w ∈ L.lattice ∨ -w + s ∈ L.lattice) ↔ (w ∈ L.lattice ∨ w + s ∈ L.lattice) := by
+  rw [neg_mem_iff, show -w + s = -(w + s) + 2 * s by ring, add_mem_lattice_iff L h2s,
+    neg_mem_iff]
+
+/-- A function `G` that is `𝕃`-periodic, changes sign under `w ↦ w + s` and has nonnegative
+order at `0` has nonnegative order at every point of `𝕃 ∪ (𝕃 - s)`. -/
+private lemma meromorphicOrderAt_nonneg_of_antiperiodic {L : PeriodPair} {s : ℂ}
+    {G : ℂ → ℂ} (hGl : ∀ w, ∀ l ∈ L.lattice, G (w + l) = G w) (hGs : ∀ w, G (w + s) = -G w)
+    (hord0 : 0 ≤ meromorphicOrderAt G 0) {x : ℂ} (hx : x ∈ L.lattice ∨ x + s ∈ L.lattice) :
+    0 ≤ meromorphicOrderAt G x := by
+  have h1 := meromorphicOrderAt_comp_add_const_eq_meromorphicOrderAt (x := (0 : ℂ))
+    (c := x) (f := G)
+  rw [zero_add] at h1
+  rcases hx with hx | hx
+  · have e : G ∘ (· + x) = G := funext fun w => hGl w x hx
+    rw [e] at h1
+    rw [← h1]; exact hord0
+  · have e : G ∘ (· + x) = (-1 : ℂ) • G := by
+      funext w
+      have h1 := hGs (w + x)
+      rw [show w + x + s = w + (x + s) by ring, hGl w _ hx] at h1
+      simp only [Function.comp_apply, Pi.smul_apply, smul_eq_mul]
+      linear_combination h1
+    rw [e, meromorphicOrderAt_const_smul_eq_meromorphicOrderAt (by norm_num)] at h1
+    rw [← h1]; exact hord0
+
 /-- Liouville identification: an odd elliptic function `f` for `𝕃` with `f(z + s) = -f(z)`
 (`2s ∈ 𝕃`, `s ∉ 𝕃`), poles only on `𝕃 ∪ (𝕃 - s)` and `f(z) - 1/z` regular at `0` equals
 `ζ(z) - ζ(z + s) + ζ(s)`. -/
@@ -491,51 +630,23 @@ private lemma weierstrassZeta_sub_add_eq_of_antiperiodic (L : PeriodPair) {s : �
   classical
   set ζ := L.weierstrassZeta with hζ
   set P : ℂ → Prop := fun w => w ∈ L.lattice ∨ w + s ∈ L.lattice with hP
-  set F : ℂ → ℂ := fun w => ζ w - ζ (w + s) + ζ s with hF
+  set F : ℂ → ℂ := zetaShiftSum L s with hF
   set G : ℂ → ℂ := fun w => if P w then 0 else F w - f w with hG
-  have hmem_add : ∀ {w l : ℂ}, l ∈ L.lattice → (w + l ∈ L.lattice ↔ w ∈ L.lattice) := by
-    intro w l hl
-    exact ⟨fun h => by simpa using L.lattice.sub_mem h hl, fun h => L.lattice.add_mem h hl⟩
-  have hPl : ∀ w, ∀ l ∈ L.lattice, (P (w + l) ↔ P w) := by
-    intro w l hl
-    simp only [hP, hmem_add hl, show w + l + s = w + s + l by ring]
-  have hPs : ∀ w, (P (w + s) ↔ P w) := by
-    intro w
-    simp only [hP, show w + s + s = w + 2 * s by ring, hmem_add h2s]; tauto
-  have hPneg : ∀ w, (P (-w) ↔ P w) := by
-    intro w
-    have e1 : -w ∈ L.lattice ↔ w ∈ L.lattice := neg_mem_iff
-    have e2 : -w + s ∈ L.lattice ↔ w + s ∈ L.lattice := by
-      rw [show -w + s = -(w + s) + 2 * s by ring, hmem_add h2s, neg_mem_iff]
-    simp only [hP, e1, e2]
-  -- quasi-periodicity of `ζ`
-  have hns : -s ∉ L.lattice := fun h => hs (by simpa using L.lattice.neg_mem h)
-  have hζ2s : ∀ w, w ∉ L.lattice → ζ (w + 2 * s) = ζ w + 2 * ζ s := by
-    intro w hw
-    have := weierstrassZeta_add_sub_eq_of_mem L h2s hw hns
-    rw [show -s + 2 * s = s by ring, weierstrassZeta_neg] at this
-    simp only [hζ]; linear_combination this
-  have hFl : ∀ w, ¬ P w → ∀ l ∈ L.lattice, F (w + l) = F w := by
-    intro w hw l hl
+  have hPl : ∀ w, ∀ l ∈ L.lattice, (P (w + l) ↔ P w) := fun w l hl => by
+    simp only [hP]; exact mem_lattice_or_add_add_mem_iff L hl
+  have hPs : ∀ w, (P (w + s) ↔ P w) := fun w => by
+    simp only [hP]; exact mem_lattice_or_add_add_self_iff L h2s
+  have hPneg : ∀ w, (P (-w) ↔ P w) := fun w => by
+    simp only [hP]; exact mem_lattice_or_add_neg_iff L h2s
+  have hFl : ∀ w, ¬ P w → ∀ l ∈ L.lattice, F (w + l) = F w := fun w hw l hl => by
     simp only [hP, not_or] at hw
-    have := weierstrassZeta_add_sub_eq_of_mem L hl hw.1 hw.2
-    simp only [hF, show w + l + s = w + s + l by ring]
-    linear_combination this
-  have hFs : ∀ w, ¬ P w → F (w + s) = -F w := by
-    intro w hw
+    exact zetaShiftSum_add_mem L hw.1 hw.2 hl
+  have hFs : ∀ w, ¬ P w → F (w + s) = -F w := fun w hw => by
     simp only [hP, not_or] at hw
-    simp only [hF, show w + s + s = w + 2 * s by ring, hζ2s w hw.1]; ring
-  have hFneg : ∀ w, ¬ P w → F (-w) = -F w := by
-    intro w hw
+    exact zetaShiftSum_add_self L hs h2s hw.1
+  have hFneg : ∀ w, ¬ P w → F (-w) = -F w := fun w hw => by
     simp only [hP, not_or] at hw
-    have hw' : -w - s ∉ L.lattice := fun h => hw.2 (by
-      simpa [show -(-w - s) = w + s by ring] using L.lattice.neg_mem h)
-    have e1 : ζ (-w + s) = -ζ (w + s) + 2 * ζ s := by
-      rw [show -w + s = (-w - s) + 2 * s by ring, hζ2s _ hw', show -w - s = -(w + s) by ring]
-      simp only [hζ, weierstrassZeta_neg]
-    have e2 : ζ (-w) = -ζ w := by simp only [hζ, weierstrassZeta_neg]
-    simp only [hF]
-    rw [e1, e2]; ring
+    exact zetaShiftSum_neg L hs h2s hw.2
   have hGl : ∀ w, ∀ l ∈ L.lattice, G (w + l) = G w := by
     intro w l hl
     by_cases hw : P w
@@ -552,49 +663,25 @@ private lemma weierstrassZeta_sub_add_eq_of_antiperiodic (L : PeriodPair) {s : �
     · simp [hG, hw, (hPneg w).mpr hw]
     · simp only [hG, hw, (hPneg w).not.mpr hw, ite_false, hFneg w hw, hodd]; ring
   -- local structure
-  have hPev : ∀ a, ∀ᶠ w in 𝓝[≠] a, ¬ P w := by
-    intro a
-    have h1 := eventually_notMem_lattice L a
-    have h2 : ∀ᶠ w in 𝓝[≠] a, w + s ∉ L.lattice := by
-      have ht : Tendsto (fun w => w + s) (𝓝[≠] a) (𝓝[≠] (a + s)) :=
-        tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
-          ((continuous_id.add continuous_const).tendsto a |>.mono_left nhdsWithin_le_nhds)
-          (by filter_upwards [self_mem_nhdsWithin] with w hw
-              exact fun h => hw (add_right_cancel h))
-      exact ht.eventually (eventually_notMem_lattice L (a + s))
-    filter_upwards [h1, h2] with w hw1 hw2
-    simp only [hP, not_or]; exact ⟨hw1, hw2⟩
+  have hPev : ∀ a, ∀ᶠ w in 𝓝[≠] a, ¬ P w := fun a => by
+    filter_upwards [eventually_notMem_lattice_and_add L s a] with w hw
+    simp only [hP, not_or]; exact hw
   have hGev : ∀ a, G =ᶠ[𝓝[≠] a] fun w => F w - f w := by
     intro a
     filter_upwards [hPev a] with w hw
     simp [hG, hw]
-  have hFm : ∀ a, MeromorphicAt F a := by
-    intro a
-    have e : F = (L.weierstrassZeta - L.weierstrassZeta ∘ fun w => w + s) + fun _ => ζ s := by
-      funext w; simp [hF, hζ]
-    rw [e]
-    exact ((meromorphicAt_weierstrassZeta L a).sub
-      ((meromorphicAt_weierstrassZeta L (a + s)).comp_analyticAt (g := fun w : ℂ => w + s)
-        (by fun_prop))).add (MeromorphicAt.const _ a)
+  have hFm : ∀ a, MeromorphicAt F a := fun a => meromorphicAt_zetaShiftSum L s a
   have hGm : Meromorphic G := fun a =>
     ((hFm a).sub (hfm a)).congr (hGev a).symm
   have hGan : ∀ a, ¬ P a → AnalyticAt ℂ G a := by
     intro a ha
     simp only [hP, not_or] at ha
     have hopen : IsOpen {w : ℂ | ¬ P w} := by
-      have h1 : IsOpen (L.latticeᶜ : Set ℂ) := L.isClosed_lattice.isOpen_compl
-      have h2 : IsOpen ((fun w => w + s) ⁻¹' (L.latticeᶜ : Set ℂ)) :=
-        h1.preimage (continuous_id.add continuous_const)
-      convert h1.inter h2 using 1
+      convert isOpen_notMem_lattice_and_add L s using 1
       ext w; simp [hP]
-    have hFa : AnalyticAt ℂ F a := by
-      have h1 := analyticOnNhd_weierstrassZeta L a ha.1
-      have h2 := (analyticOnNhd_weierstrassZeta L (a + s) ha.2).comp_of_eq
-        (by fun_prop : AnalyticAt ℂ (fun w : ℂ => w + s) a) rfl
-      exact (h1.sub h2).add analyticAt_const
-    refine (hFa.sub (han a ha.1 ha.2)).congr ?_
+    refine ((analyticAt_zetaShiftSum L ha.1 ha.2).sub (han a ha.1 ha.2)).congr ?_
     filter_upwards [hopen.mem_nhds (show ¬ P a by simp [hP, ha.1, ha.2])] with w hw
-    simp [hG, hw]
+    simp [hG, hF, hw]
   -- orders
   have hord0 : 0 ≤ meromorphicOrderAt G 0 := by
     obtain ⟨A, hA, hfA⟩ := h0
@@ -603,41 +690,17 @@ private lemma weierstrassZeta_sub_add_eq_of_antiperiodic (L : PeriodPair) {s : �
         (by fun_prop : AnalyticAt ℂ (fun w : ℂ => w + s) 0) rfl
     have hev : G =ᶠ[𝓝[≠] 0] fun w => (ζ w - 1 / (w - 0)) - ζ (w + s) + ζ s - A w := by
       filter_upwards [hGev 0, hfA] with w hw hwA
-      rw [hw, ← hwA]; simp only [hF, sub_zero]; ring
+      rw [hw, ← hwA]; simp only [hF, zetaShiftSum, hζ, sub_zero]; ring
     rw [meromorphicOrderAt_congr hev]
     exact (((h1.sub h2).add analyticAt_const).sub hA).meromorphicOrderAt_nonneg
   have hord : ∀ x, 0 ≤ meromorphicOrderAt G x := by
     intro x
     by_cases hx : P x
-    · rcases hx with hx | hx
-      · have e : G ∘ (· + x) = G := funext fun w => hGl w x hx
-        have h1 := meromorphicOrderAt_comp_add_const_eq_meromorphicOrderAt (x := (0 : ℂ))
-          (c := x) (f := G)
-        rw [zero_add, e] at h1
-        rw [← h1]; exact hord0
-      · have e : G ∘ (· + x) = (-1 : ℂ) • G := by
-          funext w
-          have h1 := hGs (w + x)
-          rw [show w + x + s = w + (x + s) by ring, hGl w _ hx] at h1
-          simp only [Function.comp_apply, Pi.smul_apply, smul_eq_mul]
-          linear_combination h1
-        have h1 := meromorphicOrderAt_comp_add_const_eq_meromorphicOrderAt (x := (0 : ℂ))
-          (c := x) (f := G)
-        rw [zero_add, e, meromorphicOrderAt_const_smul_eq_meromorphicOrderAt
-          (by norm_num)] at h1
-        rw [← h1]; exact hord0
+    · exact meromorphicOrderAt_nonneg_of_antiperiodic hGl hGs hord0 hx
     · exact (hGan x hx).meromorphicOrderAt_nonneg
   obtain ⟨c, hc⟩ := exists_eq_const_of_periodic_of_order_nonneg L hGm hGl hord
   have hhalf : ¬ P (s / 2) := by
-    have hh : s / 2 ∉ L.lattice := by
-      intro h
-      have := L.lattice.add_mem h h
-      rw [show s / 2 + s / 2 = s by ring] at this
-      exact hs this
-    simp only [hP, not_or]
-    refine ⟨hh, fun h => hh ?_⟩
-    have := L.lattice.sub_mem h2s h
-    rwa [show 2 * s - (s / 2 + s) = s / 2 by ring] at this
+    simp only [hP, not_or]; exact half_notMem_lattice_and_add L hs h2s
   have hhalf' : ¬ P (-(s / 2)) := (hPneg _).not.mpr hhalf
   have hc0 : c = 0 := by
     have e1 := hc _ (hGan _ hhalf)
@@ -647,7 +710,7 @@ private lemma weierstrassZeta_sub_add_eq_of_antiperiodic (L : PeriodPair) {s : �
   have hzP : ¬ P z := by simp [hP, hz, hz']
   have := hc z (hGan z hzP)
   rw [hc0] at this
-  simp only [hG, hzP, ite_false, hF] at this
+  simp only [hG, hzP, ite_false, hF, zetaShiftSum] at this
   exact sub_eq_zero.mp this
 
 /-- Linear independence of the generators of a period lattice, with real coefficients. -/

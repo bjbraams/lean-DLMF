@@ -168,7 +168,6 @@ private theorem eventually_geometric_bounds {𝕜 : Type*} [NormedField 𝕜]
     have H : t ^ j = t ^ (j - m) * t ^ m := by rw [← pow_add, Nat.sub_add_cancel hj]
     rw [H]
     field_simp [ht.ne']
-  change W m / p ^ m * p ^ j ≤ W j ∧ W j ≤ W m / q ^ m * q ^ j
   rw [hre p hp, hre q hq]
   exact ⟨hl, hu⟩
 
@@ -216,7 +215,6 @@ theorem limsup_norm_rpow_inv_natCast_of_equal_root_moduli {𝕜 : Type*} [Normed
     ⟨R + 1, hupper _ (lt_add_one R)⟩
   have hco : IsCoboundedUnder (· ≤ ·) atTop g :=
     isCoboundedUnder_le_of_le atTop (x := 0) fun n => Real.rpow_nonneg (norm_nonneg (x n)) _
-  change limsup g atTop = R
   apply le_antisymm
   · rw [← forall_gt_iff_le]
     intro s hs
@@ -224,7 +222,6 @@ theorem limsup_norm_rpow_inv_natCast_of_equal_root_moduli {𝕜 : Type*} [Normed
     exact (limsup_le_of_le hco (hupper q hq)).trans_lt hqs
   · apply le_limsup_of_le hbounded
     intro b hb'
-    change ∀ᶠ n in atTop, g n ≤ b at hb'
     by_contra! hbr
     let s := max b (R / 2)
     have hs : 0 < s := (by positivity : 0 < R / 2).trans_le (le_max_right _ _)
@@ -392,7 +389,6 @@ private theorem tendsto_div_of_component_bounds_of_lt {u v : ℕ → ℝ} {r s :
   obtain ⟨K, hK⟩ := eventually_atTop.mp (hlim.eventually_lt_const hε)
   refine ⟨P + K, fun k hk => ?_⟩
   obtain ⟨j, rfl⟩ : ∃ j, k = P + j := ⟨k - P, by omega⟩
-  change dist (w (P + j)) 0 < ε
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (hw _)]
   exact (hiterate j).trans_lt (max_lt (hK j (by omega)) hηε)
 
@@ -448,7 +444,6 @@ private theorem tendsto_div_of_component_bounds_of_gt {u v : ℕ → ℝ} {r s :
       _ = G * v k := by dsimp only [q, w]; field_simp
       _ ≤ v (k + 1) := hlarge
   refine ⟨P, fun k hk => ?_⟩
-  change dist (w k) 0 < ε
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (hw _)]
   by_contra! hh
   have hw₀ : η ≤ w k := (min_le_left _ _).trans hh

@@ -172,7 +172,6 @@ theorem euler_transformation_real {a b c : ℂ} {z : ℝ}
   have hJ : (∫ u : ℝ in (0 : ℝ)..1, J u) =
       (1 - (z : ℂ)) ^ (c - a - b) * ∫ u : ℝ in (0 : ℝ)..1, J' u := by
     linear_combination hsub
-  change _ * (∫ u : ℝ in (0 : ℝ)..1, J u) = _ * (_ * ∫ u : ℝ in (0 : ℝ)..1, J' u)
   rw [hJ]
   ring
 

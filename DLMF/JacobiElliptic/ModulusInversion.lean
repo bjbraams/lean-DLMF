@@ -170,7 +170,6 @@ private lemma jacobiThetaThreeNullQ_sq_sub_jacobiThetaFourNullQ_sq {q : ℝ} (hq
   have hHs : Summable H := hP3.sub hP4
   rw [Real.jacobiThetaThreeNullQ, Real.jacobiThetaFourNullQ, jacobiThetaTwoReducedQ, sq, sq, sq,
       h33, h44, hPP, ← hP3.tsum_sub hP4]
-  change ∑' p, H p = _
   rw [← hHs.tsum_subtype_add_tsum_subtype_compl {p : ℤ × ℤ | Even (p.1 + p.2)}]
   have heven : ∀ p : ↥({p : ℤ × ℤ | Even (p.1 + p.2)}), H p = 0 := by
     rintro ⟨⟨a, b⟩, hp⟩
@@ -207,7 +206,6 @@ theorem jacobiThetaTwoReducedQ_sq {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
   set H : ℤ × ℤ → ℝ := fun p => q ^ (p.1 ^ 2 + p.1) * q ^ (p.2 ^ 2 + p.2) with hH
   rw [jacobiThetaTwoReducedQ, sq, hPP, jacobiThetaTwoReducedQ,
       Real.jacobiThetaThreeNullQ, hP3, two_mul]
-  change ∑' p, H p = _
   rw [← hHs.tsum_subtype_add_tsum_subtype_compl {p : ℤ × ℤ | Even (p.1 + p.2)}]
   congr 1
   · rw [show (∑' p : ↥{p : ℤ × ℤ | Even (p.1 + p.2)}, H p) =

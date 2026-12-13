@@ -432,73 +432,89 @@ private def sigmaM (ω z : ℂ) : ℝ :=
     (16 * ‖Complex.sin (π * z / (2 * ω)) ^ 2‖ + (64 / 9 * ‖Complex.sin (π * z / (2 * ω)) ^ 2‖) ^ 2 +
       64 * ‖Complex.sin (π * z / (2 * ω)) ^ 2‖)
 
-/-- Explicit form of DLMF 23.12.3 for small nome. -/
-private lemma norm_weierstrassSigma_sub_le (H : HalfPeriods) (z : ℂ)
-    (hq : ‖H.nome‖ ≤ 1 / 2)
-    (hu : 64 / 9 * ‖Complex.sin (π * z / (2 * H.ω₁)) ^ 2‖ * ‖H.nome‖ ^ 2 ≤ 1 / 2)
-    (hv : (‖sigmaEps H.ω₁ z‖ + sigmaM H.ω₁ z) * ‖H.nome‖ ^ 2 ≤ 1) :
-    ‖H.weierstrassSigma z - 2 * H.ω₁ / π * cexp (π ^ 2 * z ^ 2 / (24 * H.ω₁ ^ 2)) *
-        Complex.sin (π * z / (2 * H.ω₁)) *
-        (1 - (π ^ 2 * z ^ 2 / H.ω₁ ^ 2 - 4 * Complex.sin (π * z / (2 * H.ω₁)) ^ 2) *
-          H.nome ^ 2)‖ ≤
-      ‖2 * H.ω₁ / π * cexp (π ^ 2 * z ^ 2 / (24 * H.ω₁ ^ 2)) * Complex.sin (π * z / (2 * H.ω₁))‖ *
-        ((‖sigmaEps H.ω₁ z‖ + sigmaM H.ω₁ z) ^ 2 + sigmaM H.ω₁ z) * ‖H.nome ^ 4‖ := by
-  have hπ : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
-  have hω := H.ω₁_ne_zero
-  set q := H.nome with hqdef
-  set w := π * z / (2 * H.ω₁) with hw
-  set s2 := Complex.sin w ^ 2 with hs2
-  set K := ‖s2‖ with hK
+/-- For `‖q‖ ≤ 1/2`, the factors of the product for `σ` satisfy `3/4 ≤ ‖1 - q^{2(n+1)}‖`. -/
+private lemma three_div_four_le_norm_one_sub_pow {q : ℂ} (hq : ‖q‖ ≤ 1 / 2) (n : ℕ) :
+    (3 / 4 : ℝ) ≤ ‖1 - q ^ (2 * (n + 1))‖ := by
+  have hρ4 : ‖q‖ ^ 2 ≤ 1 / 4 := by
+    have := pow_le_pow_left₀ (norm_nonneg q) hq 2
+    linarith [show ((1 : ℝ) / 2) ^ 2 = 1 / 4 by norm_num]
+  have hx : ‖q ^ (2 * (n + 1))‖ = (‖q‖ ^ 2) ^ (n + 1) := by rw [norm_pow, pow_mul]
+  have hxl : (‖q‖ ^ 2) ^ (n + 1) ≤ ‖q‖ ^ 2 :=
+    pow_le_of_le_one (by positivity) (by linarith) (by omega)
+  have := norm_sub_norm_le (1 : ℂ) (q ^ (2 * (n + 1)))
+  rw [norm_one, hx] at this
+  linarith
+
+/-- The terms `u n = 4 s q^{2(n+1)} / (1 - q^{2(n+1)})²` of the logarithm of the product for `σ`
+satisfy `‖u n‖ ≤ (64/9) ‖s‖ (‖q‖²)^{n+1}` for `‖q‖ ≤ 1/2`. -/
+private lemma norm_sigma_term_le {s q : ℂ} (hq : ‖q‖ ≤ 1 / 2) (n : ℕ) :
+    ‖4 * s * q ^ (2 * (n + 1)) / (1 - q ^ (2 * (n + 1))) ^ 2‖ ≤
+      64 / 9 * ‖s‖ * (‖q‖ ^ 2) ^ (n + 1) := by
+  have hd := three_div_four_le_norm_one_sub_pow hq n
+  have h9 : (9 / 16 : ℝ) ≤ ‖1 - q ^ (2 * (n + 1))‖ ^ 2 := by
+    have := pow_le_pow_left₀ (by norm_num) hd 2
+    linarith [show ((3 : ℝ) / 4) ^ 2 = 9 / 16 by norm_num]
+  have hx : ‖q ^ (2 * (n + 1))‖ = (‖q‖ ^ 2) ^ (n + 1) := by rw [norm_pow, pow_mul]
+  rw [norm_div, norm_mul, norm_mul, Complex.norm_ofNat, hx, norm_pow (1 - _),
+    div_le_iff₀ (by positivity)]
+  have : 0 ≤ ‖s‖ * (‖q‖ ^ 2) ^ (n + 1) := by positivity
+  have := mul_le_mul_of_nonneg_left h9 this
+  linarith
+
+/-- The first term `u 0 = 4 s q² / (1 - q²)²` of the logarithm of the product for `σ` satisfies
+`‖u 0 - 4 s q²‖ ≤ 16 ‖s‖ (‖q‖²)²` for `‖q‖ ≤ 1/2`. -/
+private lemma norm_sigma_first_term_sub_le {s q : ℂ} (hq : ‖q‖ ≤ 1 / 2) :
+    ‖4 * s * q ^ 2 / (1 - q ^ 2) ^ 2 - 4 * s * q ^ 2‖ ≤ 16 * ‖s‖ * (‖q‖ ^ 2) ^ 2 := by
+  have hn1 : (3 / 4 : ℝ) ≤ ‖1 - q ^ 2‖ := by simpa using three_div_four_le_norm_one_sub_pow hq 0
+  have h1q : 1 - q ^ 2 ≠ 0 := fun h0 => by rw [h0, norm_zero] at hn1; norm_num at hn1
+  have e : 4 * s * q ^ 2 / (1 - q ^ 2) ^ 2 - 4 * s * q ^ 2 =
+      4 * s * (q ^ 4 * (2 - q ^ 2)) / (1 - q ^ 2) ^ 2 := by
+    field_simp; ring
+  rw [e, norm_div, norm_mul, norm_mul, norm_mul, norm_pow q 4, norm_pow (1 - q ^ 2) 2,
+    Complex.norm_ofNat]
+  have h2 : ‖2 - q ^ 2‖ ≤ 9 / 4 := by
+    refine (norm_sub_le _ _).trans ?_
+    have := pow_le_pow_left₀ (norm_nonneg q) hq 2
+    rw [norm_pow, Complex.norm_ofNat]
+    linarith [show ((1 : ℝ) / 2) ^ 2 = 1 / 4 by norm_num]
+  rw [div_le_iff₀ (pow_pos (by linarith) 2)]
+  have h9 : (9 / 16 : ℝ) ≤ ‖1 - q ^ 2‖ ^ 2 := by
+    have := pow_le_pow_left₀ (by norm_num) hn1 2
+    linarith [show ((3 : ℝ) / 4) ^ 2 = 9 / 16 by norm_num]
+  have : ‖q‖ ^ 4 = (‖q‖ ^ 2) ^ 2 := by ring
+  rw [this]
+  have h0 : 0 ≤ ‖s‖ * (‖q‖ ^ 2) ^ 2 := by positivity
+  have A := mul_le_mul_of_nonneg_left h2 h0
+  have B := mul_le_mul_of_nonneg_left h9 h0
+  linarith
+
+/-- The logarithm `L = ∑ log (1 + u n)` of the product for `σ` (DLMF 23.8.7), with
+`u n = 4 s q^{2(n+1)} / (1 - q^{2(n+1)})²`: for `‖q‖ ≤ 1/2` and `(64/9) ‖s‖ ‖q‖² ≤ 1/2` the
+series converges, no factor `1 + u n` vanishes, and
+`‖L - 4 s q²‖ ≤ (16 ‖s‖ + ((64/9) ‖s‖)² + 64 ‖s‖) (‖q‖²)²`. -/
+private lemma sigma_log_sum_bound {s q : ℂ} (hq : ‖q‖ ≤ 1 / 2)
+    (hu : 64 / 9 * ‖s‖ * ‖q‖ ^ 2 ≤ 1 / 2) :
+    Summable (fun n : ℕ =>
+      Complex.log (1 + 4 * s * q ^ (2 * (n + 1)) / (1 - q ^ (2 * (n + 1))) ^ 2)) ∧
+    (∀ n : ℕ, 1 + 4 * s * q ^ (2 * (n + 1)) / (1 - q ^ (2 * (n + 1))) ^ 2 ≠ 0) ∧
+    ‖∑' n : ℕ, Complex.log (1 + 4 * s * q ^ (2 * (n + 1)) / (1 - q ^ (2 * (n + 1))) ^ 2) -
+        4 * s * q ^ 2‖ ≤
+      (16 * ‖s‖ + (64 / 9 * ‖s‖) ^ 2 + 64 * ‖s‖) * (‖q‖ ^ 2) ^ 2 := by
+  set K := ‖s‖ with hK
   have hK0 : 0 ≤ K := norm_nonneg _
-  have hq0 := norm_nonneg q
   set ρ := ‖q‖ ^ 2 with hρ
   have hρ0 : 0 ≤ ρ := by positivity
   have hρ4 : ρ ≤ 1 / 4 := by
-    have := pow_le_pow_left₀ hq0 hq 2
+    have := pow_le_pow_left₀ (norm_nonneg q) hq 2
     rw [hρ]; linarith [show ((1 : ℝ) / 2) ^ 2 = 1 / 4 by norm_num]
-  set u : ℕ → ℂ := fun n => 4 * s2 * q ^ (2 * (n + 1)) / (1 - q ^ (2 * (n + 1))) ^ 2 with hudef
-  have hx : ∀ n : ℕ, ‖q ^ (2 * (n + 1))‖ = ρ ^ (n + 1) := by
-    intro n; rw [norm_pow, pow_mul]
-  have hxl : ∀ n : ℕ, ρ ^ (n + 1) ≤ ρ := fun n =>
-    pow_le_of_le_one hρ0 (by linarith) (by omega)
-  have hd : ∀ n : ℕ, (3 / 4 : ℝ) ≤ ‖1 - q ^ (2 * (n + 1))‖ := by
-    intro n
-    have := norm_sub_norm_le (1 : ℂ) (q ^ (2 * (n + 1)))
-    rw [norm_one, hx] at this; linarith [hxl n]
-  have hd0 : ∀ n : ℕ, 1 - q ^ (2 * (n + 1)) ≠ 0 := fun n h0 => by
-    have := hd n; rw [h0, norm_zero] at this; norm_num at this
-  have hub : ∀ n : ℕ, ‖u n‖ ≤ 64 / 9 * K * ρ ^ (n + 1) := by
-    intro n
-    have h9 : (9 / 16 : ℝ) ≤ ‖1 - q ^ (2 * (n + 1))‖ ^ 2 := by
-      have := pow_le_pow_left₀ (by norm_num) (hd n) 2
-      linarith [show ((3 : ℝ) / 4) ^ 2 = 9 / 16 by norm_num]
-    have e : ‖u n‖ = 4 * K * ρ ^ (n + 1) / ‖1 - q ^ (2 * (n + 1))‖ ^ 2 := by
-      simp only [hudef]
-      rw [norm_div, norm_mul, norm_mul, Complex.norm_ofNat, hx, norm_pow (1 - _)]
-    rw [e, div_le_iff₀ (by have := hd n; positivity)]
-    have : 0 ≤ K * ρ ^ (n + 1) := by positivity
-    have := mul_le_mul_of_nonneg_left h9 this
-    linarith
+  set u : ℕ → ℂ := fun n => 4 * s * q ^ (2 * (n + 1)) / (1 - q ^ (2 * (n + 1))) ^ 2 with hudef
+  have hub : ∀ n : ℕ, ‖u n‖ ≤ 64 / 9 * K * ρ ^ (n + 1) := norm_sigma_term_le hq
   have hu2 : ∀ n : ℕ, ‖u n‖ ≤ 1 / 2 := by
     intro n
     refine (hub n).trans ?_
-    have := mul_le_mul_of_nonneg_left (hxl n) (show 0 ≤ 64 / 9 * K by positivity)
+    have hxl : ρ ^ (n + 1) ≤ ρ := pow_le_of_le_one hρ0 (by linarith) (by omega)
+    have := mul_le_mul_of_nonneg_left hxl (show 0 ≤ 64 / 9 * K by positivity)
     linarith
-  -- the product
-  obtain ⟨-, hσ⟩ := H.weierstrassSigma_prod z
-  have hc : Complex.cos (π * z / H.ω₁) = 1 - 2 * s2 := by
-    rw [show π * z / H.ω₁ = 2 * w by rw [hw]; field_simp, Complex.cos_two_mul]
-    have := Complex.sin_sq_add_cos_sq w
-    rw [hs2]; linear_combination 2 * this
-  have hP : ∀ n : ℕ, (1 - 2 * q ^ (2 * (n + 1)) * Complex.cos (π * z / H.ω₁) +
-      q ^ (4 * (n + 1))) / (1 - q ^ (2 * (n + 1))) ^ 2 = 1 + u n := by
-    intro n
-    have h4 : q ^ (4 * (n + 1)) = (q ^ (2 * (n + 1))) ^ 2 := by
-      rw [← pow_mul, show 2 * (n + 1) * 2 = 4 * (n + 1) by ring]
-    rw [hc, h4]
-    simp only [hudef]
-    rw [eq_comm, one_add_div (pow_ne_zero 2 (hd0 n))]
-    congr 1; ring
   have hsum_u : Summable u := by
     refine Summable.of_norm_bounded (g := fun n => 64 / 9 * K * ρ ^ (n + 1)) ?_ hub
     exact ((summable_geometric_of_lt_one hρ0 (by linarith)).mul_left (64 / 9 * K * ρ)).congr
@@ -508,11 +524,7 @@ private lemma norm_weierstrassSigma_sub_le (H : HalfPeriods) (z : ℂ)
     intro n h0
     have : ‖u n‖ = 1 := by rw [show u n = -1 by linear_combination h0]; simp
     linarith [hu2 n]
-  set L := ∑' n, Complex.log (1 + u n) with hL
-  have hprod : ∏' n : ℕ, (1 - 2 * q ^ (2 * (n + 1)) * Complex.cos (π * z / H.ω₁) +
-      q ^ (4 * (n + 1))) / (1 - q ^ (2 * (n + 1))) ^ 2 = cexp L := by
-    rw [tprod_congr hP, hL, Complex.cexp_tsum_eq_tprod hne hlog]
-  -- bounds on `L`
+  refine ⟨hlog, hne, ?_⟩
   have hL1 := (hasSum_nat_add_iff' 1).mpr hlog.hasSum
   simp only [Finset.range_one, Finset.sum_singleton] at hL1
   have hLt := norm_le_of_hasSum_le_mul_pow hL1 (ρ := ρ) (C := 32 / 3 * K) hρ0 (by linarith)
@@ -534,34 +546,63 @@ private lemma norm_weierstrassSigma_sub_le (H : HalfPeriods) (z : ℂ)
     have h5 : ‖u 0‖ ^ 2 * (1 - ‖u 0‖)⁻¹ ≤ ‖u 0‖ ^ 2 * 2 := mul_le_mul_of_nonneg_left h1 h4
     have : (64 / 9 * K * ρ) ^ 2 = (64 / 9 * K) ^ 2 * ρ ^ 2 := by ring
     linarith
-  have hu0 : ‖u 0 - 4 * s2 * q ^ 2‖ ≤ 16 * K * ρ ^ 2 := by
-    have h1q := hd0 0
-    simp only [zero_add, mul_one] at h1q
-    have e : u 0 - 4 * s2 * q ^ 2 = 4 * s2 * (q ^ 4 * (2 - q ^ 2)) / (1 - q ^ 2) ^ 2 := by
-      simp only [hudef]; field_simp; ring
-    rw [e, norm_div, norm_mul, norm_mul, norm_mul, norm_pow q 4, norm_pow (1 - q ^ 2) 2,
-      Complex.norm_ofNat]
-    have hn1 : (3 / 4 : ℝ) ≤ ‖1 - q ^ 2‖ := by simpa using hd 0
-    have h2 : ‖2 - q ^ 2‖ ≤ 9 / 4 := by
-      refine (norm_sub_le _ _).trans ?_
-      rw [norm_pow, ← hρ, Complex.norm_ofNat]; linarith
-    rw [div_le_iff₀ (pow_pos (by linarith) 2)]
-    have h9 : (9 / 16 : ℝ) ≤ ‖1 - q ^ 2‖ ^ 2 := by
-      have := pow_le_pow_left₀ (by norm_num) hn1 2
-      linarith [show ((3 : ℝ) / 4) ^ 2 = 9 / 16 by norm_num]
-    have : ‖q‖ ^ 4 = ρ ^ 2 := by rw [hρ]; ring
-    rw [this]
-    have h0 : 0 ≤ K * ρ ^ 2 := by positivity
-    have A := mul_le_mul_of_nonneg_left h2 h0
-    have B := mul_le_mul_of_nonneg_left h9 h0
-    linarith
-  have hLb : ‖L - 4 * s2 * q ^ 2‖ ≤ (16 * K + (64 / 9 * K) ^ 2 + 64 * K) * ρ ^ 2 := by
-    have e : L - 4 * s2 * q ^ 2 = (L - Complex.log (1 + u 0)) +
-        (Complex.log (1 + u 0) - u 0) + (u 0 - 4 * s2 * q ^ 2) := by ring
-    rw [e]
-    refine (norm_add_le _ _).trans ?_
-    have := norm_add_le (L - Complex.log (1 + u 0)) (Complex.log (1 + u 0) - u 0)
-    linarith
+  have hu0 : ‖u 0 - 4 * s * q ^ 2‖ ≤ 16 * K * ρ ^ 2 := by
+    simpa [hudef] using norm_sigma_first_term_sub_le (s := s) hq
+  have e : (∑' n, Complex.log (1 + u n)) - 4 * s * q ^ 2 =
+      ((∑' n, Complex.log (1 + u n)) - Complex.log (1 + u 0)) +
+        (Complex.log (1 + u 0) - u 0) + (u 0 - 4 * s * q ^ 2) := by ring
+  rw [e]
+  refine (norm_add_le _ _).trans ?_
+  have := norm_add_le ((∑' n, Complex.log (1 + u n)) - Complex.log (1 + u 0))
+    (Complex.log (1 + u 0) - u 0)
+  linarith
+
+/-- Explicit form of DLMF 23.12.3 for small nome. -/
+private lemma norm_weierstrassSigma_sub_le (H : HalfPeriods) (z : ℂ)
+    (hq : ‖H.nome‖ ≤ 1 / 2)
+    (hu : 64 / 9 * ‖Complex.sin (π * z / (2 * H.ω₁)) ^ 2‖ * ‖H.nome‖ ^ 2 ≤ 1 / 2)
+    (hv : (‖sigmaEps H.ω₁ z‖ + sigmaM H.ω₁ z) * ‖H.nome‖ ^ 2 ≤ 1) :
+    ‖H.weierstrassSigma z - 2 * H.ω₁ / π * cexp (π ^ 2 * z ^ 2 / (24 * H.ω₁ ^ 2)) *
+        Complex.sin (π * z / (2 * H.ω₁)) *
+        (1 - (π ^ 2 * z ^ 2 / H.ω₁ ^ 2 - 4 * Complex.sin (π * z / (2 * H.ω₁)) ^ 2) *
+          H.nome ^ 2)‖ ≤
+      ‖2 * H.ω₁ / π * cexp (π ^ 2 * z ^ 2 / (24 * H.ω₁ ^ 2)) * Complex.sin (π * z / (2 * H.ω₁))‖ *
+        ((‖sigmaEps H.ω₁ z‖ + sigmaM H.ω₁ z) ^ 2 + sigmaM H.ω₁ z) * ‖H.nome ^ 4‖ := by
+  have hπ : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+  have hω := H.ω₁_ne_zero
+  set q := H.nome with hqdef
+  set w := π * z / (2 * H.ω₁) with hw
+  set s2 := Complex.sin w ^ 2 with hs2
+  obtain ⟨hlog, hne, hLb⟩ := sigma_log_sum_bound hq hu
+  set K := ‖s2‖ with hK
+  have hq0 := norm_nonneg q
+  set ρ := ‖q‖ ^ 2 with hρ
+  have hρ0 : 0 ≤ ρ := by positivity
+  have hρ4 : ρ ≤ 1 / 4 := by
+    have := pow_le_pow_left₀ hq0 hq 2
+    rw [hρ]; linarith [show ((1 : ℝ) / 2) ^ 2 = 1 / 4 by norm_num]
+  set u : ℕ → ℂ := fun n => 4 * s2 * q ^ (2 * (n + 1)) / (1 - q ^ (2 * (n + 1))) ^ 2 with hudef
+  have hd0 : ∀ n : ℕ, 1 - q ^ (2 * (n + 1)) ≠ 0 := fun n h0 => by
+    have := three_div_four_le_norm_one_sub_pow hq n; rw [h0, norm_zero] at this; norm_num at this
+  -- the product
+  obtain ⟨-, hσ⟩ := H.weierstrassSigma_prod z
+  have hc : Complex.cos (π * z / H.ω₁) = 1 - 2 * s2 := by
+    rw [show π * z / H.ω₁ = 2 * w by rw [hw]; field_simp, Complex.cos_two_mul]
+    have := Complex.sin_sq_add_cos_sq w
+    rw [hs2]; linear_combination 2 * this
+  have hP : ∀ n : ℕ, (1 - 2 * q ^ (2 * (n + 1)) * Complex.cos (π * z / H.ω₁) +
+      q ^ (4 * (n + 1))) / (1 - q ^ (2 * (n + 1))) ^ 2 = 1 + u n := by
+    intro n
+    have h4 : q ^ (4 * (n + 1)) = (q ^ (2 * (n + 1))) ^ 2 := by
+      rw [← pow_mul, show 2 * (n + 1) * 2 = 4 * (n + 1) by ring]
+    rw [hc, h4]
+    simp only [hudef]
+    rw [eq_comm, one_add_div (pow_ne_zero 2 (hd0 n))]
+    congr 1; ring
+  set L := ∑' n, Complex.log (1 + u n) with hL
+  have hprod : ∏' n : ℕ, (1 - 2 * q ^ (2 * (n + 1)) * Complex.cos (π * z / H.ω₁) +
+      q ^ (4 * (n + 1))) / (1 - q ^ (2 * (n + 1))) ^ 2 = cexp L := by
+    rw [tprod_congr hP, hL, Complex.cexp_tsum_eq_tprod hne hlog]
   -- the exponent
   have hη := norm_eta_one_sub_le H hq
   set δ := H.eta 1 * z ^ 2 / (2 * H.ω₁) - π ^ 2 * z ^ 2 / (24 * H.ω₁ ^ 2) with hδ

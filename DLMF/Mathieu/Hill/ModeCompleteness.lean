@@ -220,7 +220,6 @@ private theorem hillEigenvalueHat_blockModeNumber {Q : ℝ → ℝ}
   let before := ∑ᶠ x ∈ Iio t, hillEigenMultiplicity Q s x
   obtain ⟨hinf, hfin⟩ := hillDiscriminant_levelSet_infinite_finite_Iic hQ (hillSign_cases_complex b)
   have he := support_hillEigenMultiplicity hQ (hillSign_cases_complex b)
-  change sInf {u : ℝ | (before + i.val) + 1 ≤ hillEigenCount Q s u} = t
   exact ODE.finsum_threshold_eq_of_index_bounds (w := hillEigenMultiplicity Q s)
     (fun u => by rw [he]; exact (hfin u).subset fun _ hx => ⟨hx.2, hx.1⟩)
     (he ▸ hinf) (Nat.le_add_right before i.val) (Nat.add_lt_add_left i.isLt before)
@@ -237,14 +236,12 @@ private def hillMultiplierL2 {Q : ℝ → ℝ} (t : ℝ) (b : Bool) :
         apply ContinuousMap.ext
         intro y
         obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective y
-        change hillLoop _ _ (x : AddCircle hillPeriod) = hillLoop _ _ x + hillLoop _ _ x
         simp only [hillLoop_coe]
         rfl
       map_smul' := fun c u => by
         apply ContinuousMap.ext
         intro y
         obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective y
-        change hillLoop _ _ (x : AddCircle hillPeriod) = c • hillLoop _ _ x
         simp only [hillLoop_coe]
         rfl })
 
@@ -296,7 +293,6 @@ private theorem mem_span_hillEigenL2_of_hillSolution {Q : ℝ → ℝ} {w : ℕ 
   have hM : hillMultiplierSolutions (fun x => (Q x : ℂ)) lam (hillSign b) ≠ ⊥ :=
     (Submodule.ne_bot_iff _).mpr ⟨u, hb, hn⟩
   obtain ⟨n, ht⟩ := ((hillEigenCount_threshold_spec hQ (hillSign_cases_complex b)).2.2.1 lam).mp hM
-  change lam = (hillValue Q (b, n) : ℂ) at ht
   rw [ht] at hb
   exact hillMultiplierL2_mem_span hQ hw (hillValue Q (b, n)) b ⟨u, hb⟩
 

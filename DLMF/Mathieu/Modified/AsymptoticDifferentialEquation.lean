@@ -156,7 +156,6 @@ private theorem potential_eq {σ a h z : ℂ} (hσ : σ ^ 2 = 1) (hh : h ≠ 0) 
     rw [mul_pow, mul_pow, mul_pow, hσ, I_sq]
     ring
   rw [potential, logarithmicDerivative, Complex.cosh_two_mul, scale]
-  change 1 / 4 + b + 2 * h ^ 2 - a + 2 * b * (-2 * b * (cosh z + 1))⁻¹ = _
   have heu : 2 * b * (-2 * b * (cosh z + 1))⁻¹ = -(cosh z + 1)⁻¹ := by
     field_simp [hb, cosh_add_one_ne_zero hz]
   rw [heu]

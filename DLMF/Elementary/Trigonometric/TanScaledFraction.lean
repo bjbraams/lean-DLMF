@@ -1152,8 +1152,6 @@ theorem proj_int {t : ℂ} (ht0 : t ≠ 0) (ht : t ∈ arctanCutPlane) {a : ℂ}
       g.dens (j + 1 + n) = g.dens (j + 1) * T'.dens n := by
     intro n
     obtain ⟨c1, c2⟩ := GenContFract.ofFun_continuants_compose 0 (elem a t) (fun _ => (1 : ℂ)) j n
-    change g.nums (j + 1 + n) = g.nums (j + 1) * T'.dens n + g.nums j * T'.nums n at c1
-    change g.dens (j + 1 + n) = g.dens (j + 1) * T'.dens n + g.dens j * T'.nums n at c2
     rw [hT'n, mul_zero, add_zero] at c1 c2
     exact ⟨c1, c2⟩
   have hE0 := tail_dens_add_ne_zero ht0 hω hc hu.le ham r (hT a haB)

@@ -76,7 +76,6 @@ theorem normalizedDoubleCoeff_recursion (m n : ℕ) :
   have h₀ : (6 * (2 * (k : ℚ)) * (2 * k + 1)) * normalizedDoubleCoeff m n =
       6 * sigmaCoeff m n / d := by
     rw [normalizedDoubleCoeff]
-    change _ * (sigmaCoeff m n / ((2 * k + 1).factorial : ℚ)) = _
     rw [hfac]
     have hkq : (k : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hk
     have hdq : (2 * (k : ℚ) + 1) ≠ 0 := by positivity
@@ -89,7 +88,6 @@ theorem normalizedDoubleCoeff_recursion (m n : ℕ) :
         dsimp only [k, weight]
         omega
       rw [normalizedDoubleCoeff, hW]
-      change _ * (_ / d) = _
       ring
     · simp
   have h₂ :
@@ -100,7 +98,6 @@ theorem normalizedDoubleCoeff_recursion (m n : ℕ) :
         dsimp only [k, weight]
         omega
       rw [normalizedDoubleCoeff, hW]
-      change _ * (_ / d) = _
       ring
     · simp
   have h₃ :
@@ -137,7 +134,6 @@ theorem normalizedDoubleCoeff_recursion (m n : ℕ) :
       rw [hnum, mul_div_mul_left _ _ (mul_ne_zero hd₁ hd₂)]
     · simp
   dsimp only
-  change (6 * (2 * (k : ℚ)) * (2 * k + 1)) * normalizedDoubleCoeff m n = _
   rw [h₀, h₁, h₂, h₃]
   have hz : ¬ (m = 0 ∧ n = 0) := by
     rintro ⟨rfl, rfl⟩

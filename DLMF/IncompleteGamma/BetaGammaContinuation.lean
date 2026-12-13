@@ -277,7 +277,6 @@ theorem analyticAt_betaGammaAmplitude {μ x : ℝ} (hμ : 0 < μ)
   have hc : g c = (a : ℂ) := (betaGammaContinuation_ofReal hμ hμ).trans
     (congrArg Complex.ofReal (betaGeneralX_saddle μ))
   have hd : deriv g c ≠ 0 := by
-    change deriv (betaGammaContinuation μ) (μ : ℂ) ≠ 0
     rw [betaGammaContinuation_deriv_saddle hμ]
     exact ofReal_ne_zero.mpr (betaGammaSaddleDerivative_neg hμ).ne
   by_cases he : x = a
@@ -451,7 +450,6 @@ theorem tendsto_norm_betaGammaContinuation_hankel_atTop {μ : ℝ} (hμ : 0 < μ
   filter_upwards [hθ, ht.eventually_lt_atBot (-((1 + μ) * Real.log (1 + m)))] with θ hθ ht
   have hSk : betaGammaHankelPoint μ θ ∈ betaGammaSkeleton μ := Or.inr ⟨θ, hθ, rfl⟩
   have hEq := betaGammaContinuation_eq_skeleton hμ hSk
-  change t θ = _ at hEq
   have hP := betaGammaSkeleton_phase hμ hSk
   rw [← hEq] at hP
   have h := congrArg Complex.re hP.2.2
@@ -502,7 +500,6 @@ private theorem betaGammaContinuation_deriv_of_hankel {μ θ : ℝ} (hμ : 0 < �
       zero_mul, add_zero, sub_zero] at h
     exact betaGammaContinuation_im_ne_zero hμ hθ hθ₀
       ((mul_eq_zero.mp h).resolve_left (by positivity))
-  change deriv g s = (1 - (μ : ℂ) / s) * (g s * (1 - g s)) / ((1 + (μ : ℂ)) * g s - 1)
   apply (eq_div_iff hN).mpr
   have h1 : g s ≠ 0 := slitPlane_ne_zero ht
   have h2 : 1 - g s ≠ 0 := slitPlane_ne_zero ht₁
@@ -510,7 +507,6 @@ private theorem betaGammaContinuation_deriv_of_hankel {μ θ : ℝ} (hμ : 0 < �
       (1 + (μ : ℂ)) * g s - 1 := by
     field_simp [h1, h2]
     ring
-  change (-1 / g s + (μ : ℂ) / (1 - g s)) * deriv g s = 1 - (μ : ℂ) / s at hD
   calc
     _ = (g s * (1 - g s)) * ((-1 / g s + (μ : ℂ) / (1 - g s)) * deriv g s) := by
       rw [← hE]
@@ -536,19 +532,16 @@ private theorem abs_betaGammaAmplitude_ratio_le {μ x θ : ℝ} (hμ : 0 < μ)
     simpa only [norm_mul, norm_one, ← ofReal_one, ← ofReal_add, norm_real, Real.norm_eq_abs,
       abs_of_pos (show 0 < 1 + μ by positivity)] using h
   have hT₁ : ‖t‖ / 2 ≤ ‖(1 + (μ : ℂ)) * t - 1‖ := by
-    change 2 ≤ ‖t‖ at hT
     nlinarith [mul_nonneg hμ.le (norm_nonneg t)]
   have hT₂ : ‖t‖ / 2 ≤ ‖t - (x : ℂ)‖ := by
     have h := norm_sub_norm_le t (x : ℂ)
     rw [norm_real, Real.norm_eq_abs, abs_of_pos hx] at h
-    change 2 ≤ ‖t‖ at hT
     linarith
   have hB : ‖t * (1 - t)‖ ≤ 2 * ‖t‖ ^ 2 := by
     rw [norm_mul]
     have h := norm_sub_le (1 : ℂ) t
     rw [norm_one] at h
     have h' : ‖1 - t‖ ≤ 2 * ‖t‖ := by
-      change 2 ≤ ‖t‖ at hT
       linarith
     exact (mul_le_mul_of_nonneg_left h' (norm_nonneg t)).trans_eq (by ring)
   have hR : ‖1 - (μ : ℂ) / s‖ ≤ 2 := by
@@ -571,7 +564,6 @@ private theorem abs_betaGammaAmplitude_ratio_le {μ x θ : ℝ} (hμ : 0 < μ)
     calc
       _ ≤ (2 * (2 * ‖t‖ ^ 2)) / (‖t‖ / 2) / (‖t‖ / 2) := by gcongr
       _ = 16 := by field_simp [ht.ne']; ring
-  change ‖betaGammaAmplitude μ x s / s‖ ≤ 17
   rw [betaGammaAmplitude_def]
   change ‖(if s = (η : ℂ) then _ else
     s * (deriv (betaGammaContinuation μ) s / (t - (x : ℂ)) - (s - (η : ℂ))⁻¹)) / s‖ ≤ _
@@ -645,7 +637,6 @@ theorem betaGammaAmplitude_ratio_bounded {μ x : ℝ} (hμ : 0 < μ)
     ((continuousOn_betaGammaAmplitude_ratio hμ hx hx1).mono hsub)
   refine ⟨max B 17, le_trans (by norm_num) (le_max_right _ _), ?_⟩
   intro θ hθ
-  change ‖f θ‖ ≤ _
   rcases lt_or_ge θ (-π + r) with hθ' | hθ'
   · have h : θ ∈ ball (-π : ℝ) a := by
       rw [mem_ball, Real.dist_eq, abs_lt]

@@ -325,7 +325,6 @@ private theorem expression_eq_seed_representation (a b c : ℂ) (i : Fin 6) (j :
   have hC' : p.2.2 = P.2.2 := hC
   have hPQ : regularizedGaussHypergeometric p.1 p.2.1 p.2.2 w =
       regularizedGaussHypergeometric P.1 P.2.1 P.2.2 w := by
-    change (p.1 = P.1 ∧ p.2.1 = P.2.1) ∨ (p.1 = P.2.1 ∧ p.2.1 = P.1) at hAB
     rcases hAB with ⟨hA, hB⟩ | ⟨hA, hB⟩
     · rw [hC', hA, hB]
     · rw [hC', hA, hB]
@@ -412,7 +411,6 @@ theorem analyticOnNhd_and_gaussOperator_expression (a b c : ℂ) (i : Fin 6) (j 
     have he : μ 0 = z := by simp [μ]
     rw [he] at ht
     exact ht.mono_left nhdsWithin_le_nhds
-  change gaussOperator a b c F z = 0
   refine tendsto_nhds_unique (hG.continuousAt.tendsto.comp hμ) ?_
   refine (tendsto_const_nhds :
     Tendsto (fun _ : ℝ => (0 : ℂ)) (𝓝[>] 0) (𝓝 0)).congr' ?_

@@ -1171,7 +1171,6 @@ private lemma turningEuler_convolution_alpha (s : ℕ) {ζ : ℝ}
     ((differentiableAt_parabolicCylinderAiryB s hζ).hasDerivAt.neg).congr_of_eventuallyEq
       (Eventually.of_forall fun _ => rfl)
   rw [hB.deriv]
-  change _ = -(ζ ^ ((3 * s + 2) + 1) * deriv (parabolicCylinderAiryB s) ζ)
   rw [pow_succ]
   ring
 

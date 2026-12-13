@@ -475,7 +475,7 @@ theorem erfc_eq_integral_rotate_laplace {θ : ℝ} (hθ : |θ| < π) {z : ℂ}
     intro x hx y hy a b ha hb hab
     have hx : |(x * ω).im| < (x * ω).re := hx
     have hy : |(y * ω).im| < (y * ω).re := hy
-    show |((a • x + b • y) * ω).im| < ((a • x + b • y) * ω).re
+    simp only [hU, mem_ofPred_eq]
     have hre : ((a • x + b • y) * ω).re = a * (x * ω).re + b * (y * ω).re := by
       simp only [add_mul, add_re, Complex.real_smul, mul_assoc, re_ofReal_mul]
     have him : ((a • x + b • y) * ω).im = a * (x * ω).im + b * (y * ω).im := by
@@ -560,9 +560,9 @@ theorem erfc_eq_integral_rotate_laplace {θ : ℝ} (hθ : |θ| < π) {z : ℂ}
       linarith
   have hz₀a : |z₀.im| < z₀.re := hsec _ (by rwa [abs_neg])
   have hz₀U : z₀ ∈ U := by
-    show |(z₀ * ω).im| < (z₀ * ω).re
-    rw [hz₀, hω, ← Complex.exp_add, show ((-(θ / 4) : ℝ) : ℂ) * I + ((θ / 2 : ℝ) : ℂ) * I =
-      ((θ / 4 : ℝ) : ℂ) * I by push_cast; ring]
+    rw [hU, mem_ofPred_eq, hz₀, hω, ← Complex.exp_add,
+      show ((-(θ / 4) : ℝ) : ℂ) * I + ((θ / 2 : ℝ) : ℂ) * I =
+        ((θ / 4 : ℝ) : ℂ) * I by push_cast; ring]
     exact hsec _ hθ4
   have hev : erfc =ᶠ[𝓝 z₀] (fun z : ℂ => exp (-z ^ 2) / π * (exp (θ * I) *
       ∫ r in Ioi (0 : ℝ), cexp (-(z ^ 2 * exp (θ * I) * r)) * G r)) := by
@@ -571,6 +571,160 @@ theorem erfc_eq_integral_rotate_laplace {θ : ℝ} (hθ : |θ| < π) {z : ℂ}
     exact hagree w hw hwU
   exact (hd1.differentiableOn.analyticOnNhd hUo).eqOn_of_preconnected_of_eventuallyEq
     (hR.analyticOnNhd hUo) hUc.isPreconnected hz₀U hev hz
+
+/-- The sector constant of DLMF 7.12.2, `1` for `|α| ≤ π/4` and `sin 2|α|` otherwise, is positive
+and bounds `‖1 + r e^{-2iα}‖` from below for `r ≥ 0`, when `|α| < π/2`. -/
+private theorem erfc_sectorConstant_spec {α : ℝ} (hα : |α| < π / 2) :
+    0 < (if |α| ≤ π / 4 then 1 else Real.sin (2 * |α|)) ∧ ∀ r : ℝ, 0 ≤ r →
+      (if |α| ≤ π / 4 then 1 else Real.sin (2 * |α|)) ≤
+        ‖1 + (r : ℂ) * exp (((-2 * α : ℝ) : ℂ) * I)‖ := by
+  refine ⟨?_, fun r hr => ?_⟩
+  · split_ifs with h
+    · exact one_pos
+    · push Not at h
+      exact Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
+  split_ifs with h
+  · refine one_le_norm_one_add_ofReal_mul_exp hr ?_
+    rw [← Real.cos_abs, abs_mul, abs_neg, abs_two]
+    exact Real.cos_nonneg_of_mem_Icc ⟨by linarith [abs_nonneg α, Real.pi_pos], by linarith⟩
+  · have hsin2 : |Real.sin (-2 * α)| = Real.sin (2 * |α|) := by
+      have hpos : 0 ≤ Real.sin (2 * |α|) :=
+        Real.sin_nonneg_of_nonneg_of_le_pi (by positivity) (by linarith)
+      have key : |Real.sin (-2 * α)| = |Real.sin (2 * |α|)| := by
+        rcases le_total 0 α with h0 | h0
+        · rw [abs_of_nonneg h0, neg_mul, Real.sin_neg, abs_neg]
+        · rw [abs_of_nonpos h0]; ring_nf
+      rw [key, abs_of_nonneg hpos]
+    rw [← hsin2]; exact abs_sin_le_norm_one_add_ofReal_mul_exp _ _
+
+/-- The real Gaussian-Laplace moments:
+`∫₀^∞ r^{n-1/2} e^{-s² r} dr = Γ(n + 1/2) / s^{2n+1}` for `s > 0`. -/
+private theorem integral_rpow_sub_half_mul_exp_neg_sq_mul {s : ℝ} (hs0 : 0 < s) (n : ℕ) :
+    (∫ r in Ioi (0:ℝ), r ^ ((n : ℝ) - 1/2) * Real.exp (-(s ^ 2 * r))) =
+      Real.Gamma (n + 1/2) / s ^ (2 * n + 1) := by
+  have hr0 : 0 < s ^ 2 := by positivity
+  have := Real.integral_rpow_mul_exp_neg_mul_Ioi (a := (n:ℝ)+1/2) (by positivity) hr0
+  rw [show (n:ℝ)+1/2-1 = (n:ℝ)-1/2 by ring] at this
+  rw [this, Real.div_rpow zero_le_one hr0.le, Real.one_rpow, ← Real.rpow_two,
+    ← Real.rpow_mul hs0.le, show 2*((n:ℝ)+1/2) = ((2*n+1:ℕ):ℝ) by push_cast; ring,
+    Real.rpow_natCast]
+  ring
+
+/-- The integrands `r^{n-1/2} e^{-s² r}` of the Gaussian-Laplace moments are integrable on
+`(0, ∞)` for `s ≠ 0`. -/
+private theorem integrableOn_rpow_sub_half_mul_exp_neg_sq_mul {s : ℝ} (hs0 : 0 < s) (n : ℕ) :
+    IntegrableOn (fun r : ℝ => r ^ ((n : ℝ) - 1/2) * Real.exp (-(s ^ 2 * r))) (Ioi 0) := by
+  have := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) (s := (n:ℝ)-1/2) (b := s ^ 2)
+    (by have : (0:ℝ) ≤ n := Nat.cast_nonneg n; linarith) one_pos (by positivity)
+  refine this.congr_fun (fun u _ => ?_) measurableSet_Ioi
+  simp [Real.rpow_one, neg_mul]
+
+/-- Finite geometric expansion `(1 + x)⁻¹ = ∑_{n<N} (-x)ⁿ + (-x)ᴺ (1 + x)⁻¹`. -/
+private theorem inv_one_add_eq_geom_sum_add {x : ℂ} (hx : 1 + x ≠ 0) (N : ℕ) :
+    (1 + x)⁻¹ = ∑ n ∈ Finset.range N, (-x) ^ n + (-x) ^ N * (1 + x)⁻¹ := by
+  have hS : (∑ n ∈ Finset.range N, (-x) ^ n) * (1 + x) = 1 - (-x) ^ N := by
+    linear_combination (-1 : ℂ) * geom_sum_mul (-x) N
+  have hS' : ∑ n ∈ Finset.range N, (-x) ^ n = (1 - (-x) ^ N) * (1 + x)⁻¹ := by
+    rw [← hS, mul_assoc, mul_inv_cancel₀ hx, mul_one]
+  rw [hS']; ring
+
+/-- Pointwise splitting of the rotated `erfc` Laplace integrand into `N` moment terms and a
+remainder, for `r > 0`, with `ω = e^{iθ/2}`, `e = e^{iθ}`, `|θ| < π` and `z² e = s²`. -/
+private theorem erfc_rotated_integrand_eq_sum_add {θ s r : ℝ} {z : ℂ} (hθ : |θ| < π)
+    (hz2e : z ^ 2 * exp (θ * I) = ((s ^ 2 : ℝ) : ℂ)) (hr : 0 < r)
+    (hd : 1 + (r : ℂ) * exp (θ * I) ≠ 0) (N : ℕ) :
+    cexp (-(z ^ 2 * exp (θ * I) * r)) *
+      (((r : ℂ) * exp (θ * I)) ^ (-1/2 : ℂ) * (1 + (r : ℂ) * exp (θ * I))⁻¹) =
+      ∑ n ∈ Finset.range N, (exp (((θ / 2 : ℝ) : ℂ) * I))⁻¹ * (-exp (θ * I)) ^ n *
+        ((r ^ ((n : ℝ) - 1/2) * Real.exp (-(s ^ 2 * r)) : ℝ) : ℂ) +
+      (exp (((θ / 2 : ℝ) : ℂ) * I))⁻¹ * (((r ^ (-1/2 : ℝ) * Real.exp (-(s ^ 2 * r)) : ℝ) : ℂ) *
+        ((-((r : ℂ) * exp (θ * I))) ^ N * (1 + (r : ℂ) * exp (θ * I))⁻¹)) := by
+  set e := exp (θ * I)
+  have hcp : ((r : ℂ) * e) ^ (-1/2 : ℂ) =
+      ((r ^ (-1/2 : ℝ) : ℝ) : ℂ) * (exp (((θ / 2 : ℝ) : ℂ) * I))⁻¹ := by
+    rw [ofReal_mul_exp_cpow hr (by linarith [(abs_lt.mp hθ).1]) (abs_lt.mp hθ).2.le,
+      Complex.ofReal_cpow hr.le, ← Complex.exp_neg]
+    push_cast
+    ring_nf
+  have hpow (n : ℕ) : r ^ ((n:ℝ) - 1/2) = r ^ (-1/2 : ℝ) * r ^ n := by
+    rw [← Real.rpow_natCast, ← Real.rpow_add hr]; ring_nf
+  have hex : cexp (-(z ^ 2 * e * r)) = ((Real.exp (-(s ^ 2 * r)) : ℝ) : ℂ) := by
+    rw [hz2e, Complex.ofReal_exp]; push_cast; ring_nf
+  rw [hcp, hex]
+  conv_lhs => rw [inv_one_add_eq_geom_sum_add hd N]
+  simp only [hpow]
+  push_cast
+  rw [mul_add, mul_add, Finset.mul_sum, Finset.mul_sum]
+  congr 1
+  · refine Finset.sum_congr rfl fun n _ => ?_
+    rw [neg_pow ((r : ℂ) * e), mul_pow, neg_pow e]; ring
+  · ring
+
+/-- Bound for the remainder integrand of the rotated `erfc` Laplace integral: if `‖ω‖ = ‖e‖ = 1`
+and `0 < L ≤ ‖1 + r e‖`, it is at most `L⁻¹ r^{N-1/2} e^{-s² r}`. -/
+private theorem norm_erfc_rotated_remainder_le {ω e : ℂ} {s r L : ℝ} {N : ℕ} (hr : 0 < r)
+    (hωn : ‖ω‖ = 1) (hen : ‖e‖ = 1) (hL0 : 0 < L) (hL : L ≤ ‖1 + (r : ℂ) * e‖) :
+    ‖ω⁻¹ * (((r ^ (-1/2 : ℝ) * Real.exp (-(s ^ 2 * r)) : ℝ) : ℂ) *
+        ((-((r : ℂ) * e)) ^ N * (1 + (r : ℂ) * e)⁻¹))‖ ≤
+      1 / L * (r ^ ((N : ℝ) - 1/2) * Real.exp (-(s ^ 2 * r))) := by
+  rw [norm_mul, norm_inv, hωn, inv_one, one_mul, norm_mul, Complex.norm_real,
+    Real.norm_of_nonneg (by positivity), norm_mul, norm_pow, norm_neg, norm_mul,
+    Complex.norm_real, Real.norm_of_nonneg hr.le, hen, mul_one, norm_inv]
+  have h2 : ‖1 + (r : ℂ) * e‖⁻¹ ≤ 1 / L := by rw [one_div]; exact inv_anti₀ hL0 hL
+  have hpow : r ^ ((N:ℝ) - 1/2) = r ^ (-1/2 : ℝ) * r ^ N := by
+    rw [← Real.rpow_natCast, ← Real.rpow_add hr]; ring_nf
+  rw [hpow]
+  have h0 : 0 ≤ r ^ (-1/2:ℝ) * Real.exp (-(s^2*r)) * r ^ N := by positivity
+  calc r ^ (-1/2:ℝ) * Real.exp (-(s^2*r)) * (r ^ N * ‖1 + (r:ℂ) * e‖⁻¹)
+      = (r ^ (-1/2:ℝ) * Real.exp (-(s^2*r)) * r ^ N) * ‖1 + (r:ℂ) * e‖⁻¹ := by ring
+    _ ≤ (r ^ (-1/2:ℝ) * Real.exp (-(s^2*r)) * r ^ N) * (1 / L) := by gcongr
+    _ = _ := by ring
+
+/-- The remainder integrand of the rotated `erfc` Laplace integral is continuous on `(0, ∞)`
+when `1 + r e` does not vanish there. -/
+private theorem continuousOn_erfc_rotated_remainder {ω e : ℂ} {s : ℝ} {N : ℕ}
+    (hden0 : ∀ r : ℝ, 0 ≤ r → 1 + (r : ℂ) * e ≠ 0) :
+    ContinuousOn (fun r : ℝ => ω⁻¹ * (((r ^ (-1/2 : ℝ) * Real.exp (-(s ^ 2 * r)) : ℝ) : ℂ) *
+        ((-((r : ℂ) * e)) ^ N * (1 + (r : ℂ) * e)⁻¹))) (Ioi 0) := by
+  intro r hr
+  have hr : (0:ℝ) < r := hr
+  refine (continuousAt_const.mul (ContinuousAt.mul ?_ ?_)).continuousWithinAt
+  · exact Complex.continuous_ofReal.continuousAt.comp
+      ((Real.continuousAt_rpow_const _ _ (Or.inl hr.ne')).mul (by fun_prop))
+  · exact (by fun_prop : Continuous fun r : ℝ => (-((r:ℂ) * e)) ^ N).continuousAt.mul
+      (ContinuousAt.inv₀ (by fun_prop) (hden0 r hr.le))
+
+/-- The `n`-th moment term of the rotated `erfc` Laplace integral is the `n`-th term of the
+asymptotic expansion of `erfc z`, when `z ω = s > 0` and `e = ω²`. -/
+private theorem erfc_rotated_moment_term_eq {z ω e : ℂ} {s : ℝ} (hs0 : 0 < s)
+    (hzω : z * ω = (s : ℂ)) (hωne : ω ≠ 0) (heω : e = ω ^ 2) (n : ℕ) :
+    exp (-z^2) / π * (e * (ω⁻¹ * (-e) ^ n * ((Real.Gamma (n+1/2) / s^(2*n+1) : ℝ) : ℂ))) =
+      exp (-z^2) / Real.sqrt π * ((-1 : ℂ)^n * pochhammer (1/2) n / z^(2*n+1)) := by
+  have hsqrt : ((Real.sqrt π : ℝ) : ℂ) * (Real.sqrt π : ℂ) = π := by
+    exact_mod_cast Real.mul_self_sqrt Real.pi_pos.le
+  have hsq0 : ((Real.sqrt π : ℝ) : ℂ) ≠ 0 := by
+    exact_mod_cast (Real.sqrt_pos.mpr Real.pi_pos).ne'
+  have hzpow : z ^ (2*n+1) = (s : ℂ) ^ (2*n+1) / ω ^ (2*n+1) := by
+    rw [← hzω, mul_pow]; field_simp
+  rw [pochhammer_half_eq_Gamma, hzpow, heω, neg_pow (ω^2)]
+  have hs' : (s:ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hs0.ne'
+  push_cast
+  rw [← hsqrt]
+  field_simp
+  ring
+
+/-- Norm of the `N`-th term of the asymptotic expansion of `erfc z`:
+`‖e^{-z²} (1/2)_N / (√π z^{2N+1})‖ = ‖e^{-z²}‖ Γ(N + 1/2) / (π ‖z‖^{2N+1})`. -/
+private theorem norm_erfc_asymptotic_term (z : ℂ) (N : ℕ) :
+    ‖exp (-z^2)/Real.sqrt π*pochhammer (1/2) N/z^(2*N+1)‖ =
+      ‖exp (-z^2)‖ / π * (Real.Gamma (N+1/2) / ‖z‖^(2*N+1)) := by
+  have hG0 : 0 < Real.Gamma (N+1/2) := Real.Gamma_pos_of_pos (by positivity)
+  rw [pochhammer_half_eq_Gamma, norm_div, norm_mul, norm_div, Complex.norm_real,
+    Complex.norm_real, norm_pow, Real.norm_of_nonneg (Real.sqrt_nonneg _),
+    Real.norm_of_nonneg (by positivity : 0 ≤ Real.Gamma (N+1/2) / Real.sqrt π)]
+  have h0 : 0 < Real.sqrt π := Real.sqrt_pos.mpr Real.pi_pos
+  field_simp
+  rw [Real.sq_sqrt Real.pi_pos.le]
 
 /-- Sector-dependent next-term bounds from DLMF §7.12(i). -/
 theorem erfc_remainder_bound {z : ℂ} (hz0 : z ≠ 0) (hz : |arg z| < π/2) (N : ℕ) :
@@ -592,7 +746,6 @@ theorem erfc_remainder_bound {z : ℂ} (hz0 : z ≠ 0) (hz : |arg z| < π/2) (N 
     rw [hω, hθ2, mul_assoc, ← Complex.exp_add]
     push_cast
     simp [hs, hα]
-  have hωne : ω ≠ 0 := Complex.exp_ne_zero _
   have hωn : ‖ω‖ = 1 := by rw [hω]; exact norm_exp_ofReal_mul_I _
   have heω : e = ω ^ 2 := by
     rw [he, hω, ← Complex.exp_nat_mul]; push_cast; ring_nf
@@ -604,116 +757,31 @@ theorem erfc_remainder_bound {z : ℂ} (hz0 : z ≠ 0) (hz : |arg z| < π/2) (N 
     rw [heω, ← mul_pow, hzω]; push_cast; ring
   -- the sector constant
   set L : ℝ := if |arg z| ≤ π/4 then 1 else Real.sin (2*|arg z|) with hL
-  have hL0 : 0 < L := by
-    rw [hL]; split_ifs with h
-    · exact one_pos
-    · push Not at h
-      exact Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
-  have hLden : ∀ r : ℝ, 0 ≤ r → L ≤ ‖1 + (r : ℂ) * e‖ := by
-    intro r hr
-    rw [hL]; split_ifs with h
-    · refine one_le_norm_one_add_ofReal_mul_exp hr ?_
-      rw [← Real.cos_abs, hθdef, abs_mul, abs_neg, abs_two]
-      exact Real.cos_nonneg_of_mem_Icc ⟨by linarith [abs_nonneg α, Real.pi_pos],
-        by linarith⟩
-    · have hsin2 : |Real.sin θ| = Real.sin (2 * |arg z|) := by
-        have hpos : 0 ≤ Real.sin (2 * |arg z|) :=
-          Real.sin_nonneg_of_nonneg_of_le_pi (by positivity) (by linarith)
-        have key : |Real.sin (-2 * α)| = |Real.sin (2 * |α|)| := by
-          rcases le_total 0 α with h0 | h0
-          · rw [abs_of_nonneg h0, neg_mul, Real.sin_neg, abs_neg]
-          · rw [abs_of_nonpos h0]; ring_nf
-        rw [hθdef, key, abs_of_nonneg hpos]
-      rw [← hsin2]; exact abs_sin_le_norm_one_add_ofReal_mul_exp _ _
+  obtain ⟨hL0, hLden⟩ := erfc_sectorConstant_spec hz
   have hden0 : ∀ r : ℝ, 0 ≤ r → 1 + (r : ℂ) * e ≠ 0 := fun r hr h0 => by
-    have := hLden r hr; rw [h0, norm_zero] at this; linarith
-  -- real moments
+    have := hLden r hr; rw [← hθdef, ← he, h0, norm_zero] at this; linarith
+  -- real moments and the pointwise decomposition
   set g : ℕ → ℝ → ℝ := fun n r => r ^ ((n : ℝ) - 1/2) * Real.exp (-(s ^ 2 * r)) with hg
-  have hmom (n : ℕ) : (∫ r in Ioi (0:ℝ), g n r) = Real.Gamma (n+1/2) / s^(2*n+1) := by
-    have hr0 : 0 < s ^ 2 := by positivity
-    have := Real.integral_rpow_mul_exp_neg_mul_Ioi (a := (n:ℝ)+1/2) (by positivity) hr0
-    rw [show (n:ℝ)+1/2-1 = (n:ℝ)-1/2 by ring] at this
-    simp only [hg]
-    rw [this, Real.div_rpow zero_le_one hr0.le, Real.one_rpow, ← Real.rpow_two,
-      ← Real.rpow_mul hs0.le, show 2*((n:ℝ)+1/2) = ((2*n+1:ℕ):ℝ) by push_cast; ring,
-      Real.rpow_natCast]
-    ring
-  have hint (n : ℕ) : IntegrableOn (g n) (Ioi 0) := by
-    have := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) (s := (n:ℝ)-1/2) (b := s ^ 2)
-      (by have : (0:ℝ) ≤ n := Nat.cast_nonneg n; linarith) one_pos (by positivity)
-    refine this.congr_fun (fun u _ => ?_) measurableSet_Ioi
-    simp [hg, Real.rpow_one, neg_mul]
-  -- pointwise decomposition
+  have hint (n : ℕ) : IntegrableOn (g n) (Ioi 0) :=
+    integrableOn_rpow_sub_half_mul_exp_neg_sq_mul hs0 n
   set R : ℝ → ℂ := fun r => ω⁻¹ * (((r ^ (-1/2 : ℝ) * Real.exp (-(s ^ 2 * r)) : ℝ) : ℂ) *
     ((-((r : ℂ) * e)) ^ N * (1 + (r : ℂ) * e)⁻¹)) with hR
   have hpt : ∀ r ∈ Ioi (0 : ℝ), cexp (-(z ^ 2 * e * r)) *
       (((r : ℂ) * e) ^ (-1/2 : ℂ) * (1 + (r : ℂ) * e)⁻¹) =
-      ∑ n ∈ Finset.range N, ω⁻¹ * (-e) ^ n * ((g n r : ℝ) : ℂ) + R r := by
-    intro r hr
-    have hr : (0 : ℝ) < r := hr
-    have hd := hden0 r hr.le
-    have hgeom : (1 + (r : ℂ) * e)⁻¹ =
-        ∑ n ∈ Finset.range N, (-((r : ℂ) * e))^n + (-((r : ℂ) * e))^N * (1 + (r : ℂ) * e)⁻¹ := by
-      have hgs := geom_sum_mul (-((r : ℂ) * e)) N
-      have hS : (∑ n ∈ Finset.range N, (-((r : ℂ) * e))^n) * (1 + (r : ℂ) * e) =
-          1 - (-((r : ℂ) * e))^N := by linear_combination (-1 : ℂ) * hgs
-      have hS' : ∑ n ∈ Finset.range N, (-((r : ℂ) * e))^n =
-          (1 - (-((r : ℂ) * e))^N) * (1 + (r : ℂ) * e)⁻¹ := by
-        rw [← hS, mul_assoc, mul_inv_cancel₀ hd, mul_one]
-      rw [hS']; ring
-    have hcp : ((r : ℂ) * e) ^ (-1/2 : ℂ) = ((r ^ (-1/2 : ℝ) : ℝ) : ℂ) * ω⁻¹ := by
-      rw [he, ofReal_mul_exp_cpow hr (by linarith [(abs_lt.mp hθ).1]) (abs_lt.mp hθ).2.le,
-        Complex.ofReal_cpow hr.le, hω, ← Complex.exp_neg]
-      push_cast
-      ring_nf
-    have hpow (n : ℕ) : r ^ ((n:ℝ) - 1/2) = r ^ (-1/2 : ℝ) * r ^ n := by
-      rw [← Real.rpow_natCast, ← Real.rpow_add hr]; ring_nf
-    have hex : cexp (-(z ^ 2 * e * r)) = ((Real.exp (-(s ^ 2 * r)) : ℝ) : ℂ) := by
-      rw [hz2e, Complex.ofReal_exp]; push_cast; ring_nf
-    rw [hcp, hex, hgeom, hR]
-    simp only [hg, hpow]
-    push_cast
-    rw [mul_add, mul_add, Finset.mul_sum, Finset.mul_sum]
-    congr 1
-    · refine Finset.sum_congr rfl fun n _ => ?_
-      rw [neg_pow ((r : ℂ) * e), mul_pow, neg_pow e]; ring
-    · ring
+      ∑ n ∈ Finset.range N, ω⁻¹ * (-e) ^ n * ((g n r : ℝ) : ℂ) + R r := fun r hr =>
+    erfc_rotated_integrand_eq_sum_add hθ hz2e hr (hden0 r (le_of_lt hr)) N
   have hTi : ∀ n, IntegrableOn (fun r : ℝ => ω⁻¹ * (-e) ^ n * ((g n r : ℝ) : ℂ)) (Ioi 0) :=
     fun n => ((hint n).ofReal).const_mul _
   have hTint : ∀ n, ∫ r in Ioi (0:ℝ), ω⁻¹ * (-e) ^ n * ((g n r : ℝ) : ℂ) =
       ω⁻¹ * (-e) ^ n * ((Real.Gamma (n+1/2) / s^(2*n+1) : ℝ) : ℂ) := by
-    intro n; rw [integral_const_mul, integral_complex_ofReal, hmom]
-  have hRb : ∀ r ∈ Ioi (0:ℝ), ‖R r‖ ≤ 1 / L * g N r := by
-    intro r hr
-    have hr : (0:ℝ) < r := hr
-    rw [hR]; simp only
-    rw [norm_mul, norm_inv, hωn, inv_one, one_mul, norm_mul, Complex.norm_real,
-      Real.norm_of_nonneg (by positivity), norm_mul, norm_pow, norm_neg, norm_mul,
-      Complex.norm_real, Real.norm_of_nonneg hr.le, hen, mul_one, norm_inv]
-    have h1 := hLden r hr.le
-    have h2 : ‖1 + (r : ℂ) * e‖⁻¹ ≤ 1 / L := by rw [one_div]; exact inv_anti₀ hL0 h1
-    have hpow : r ^ ((N:ℝ) - 1/2) = r ^ (-1/2 : ℝ) * r ^ N := by
-      rw [← Real.rpow_natCast, ← Real.rpow_add hr]; ring_nf
-    simp only [hg, hpow]
-    have h0 : 0 ≤ r ^ (-1/2:ℝ) * Real.exp (-(s^2*r)) * r ^ N := by positivity
-    calc r ^ (-1/2:ℝ) * Real.exp (-(s^2*r)) * (r ^ N * ‖1 + (r:ℂ) * e‖⁻¹)
-        = (r ^ (-1/2:ℝ) * Real.exp (-(s^2*r)) * r ^ N) * ‖1 + (r:ℂ) * e‖⁻¹ := by ring
-      _ ≤ (r ^ (-1/2:ℝ) * Real.exp (-(s^2*r)) * r ^ N) * (1 / L) := by gcongr
-      _ = _ := by ring
+    intro n
+    rw [integral_const_mul, integral_complex_ofReal, integral_rpow_sub_half_mul_exp_neg_sq_mul hs0]
+  have hRb : ∀ r ∈ Ioi (0:ℝ), ‖R r‖ ≤ 1 / L * g N r := fun r hr =>
+    norm_erfc_rotated_remainder_le hr hωn hen hL0 (by simpa [← hθdef, ← he] using hLden r hr.le)
   have hbi : IntegrableOn (fun r => 1 / L * g N r) (Ioi 0) := (hint N).const_mul _
-  have hRc : ContinuousOn R (Ioi 0) := by
-    intro r hr
-    have hr : (0:ℝ) < r := hr
-    have hd := hden0 r hr.le
-    refine ContinuousAt.continuousWithinAt ?_
-    rw [hR]
-    refine continuousAt_const.mul (ContinuousAt.mul ?_ ?_)
-    · exact Complex.continuous_ofReal.continuousAt.comp
-        ((Real.continuousAt_rpow_const _ _ (Or.inl hr.ne')).mul (by fun_prop))
-    · exact (by fun_prop : Continuous fun r : ℝ => (-((r:ℂ) * e)) ^ N).continuousAt.mul
-        (ContinuousAt.inv₀ (by fun_prop) hd)
   have hRi : IntegrableOn R (Ioi 0) :=
-    Integrable.mono' hbi (hRc.aestronglyMeasurable measurableSet_Ioi)
+    Integrable.mono' hbi
+      ((continuousOn_erfc_rotated_remainder hden0).aestronglyMeasurable measurableSet_Ioi)
       ((ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall hRb))
   have hint2 : ∫ r in Ioi (0:ℝ), cexp (-(z ^ 2 * e * r)) *
       (((r : ℂ) * e) ^ (-1/2 : ℂ) * (1 + (r : ℂ) * e)⁻¹) =
@@ -725,48 +793,21 @@ theorem erfc_remainder_bound {z : ℂ} (hz0 : z ≠ 0) (hz : |arg z| < π/2) (N 
   have hRn := norm_integral_le_of_norm_le hbi
     ((ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall hRb))
   have hgN : ∫ r in Ioi (0:ℝ), 1 / L * g N r = 1 / L * (Real.Gamma (N+1/2) / s^(2*N+1)) := by
-    rw [integral_const_mul, hmom]
+    rw [integral_const_mul, integral_rpow_sub_half_mul_exp_neg_sq_mul hs0]
   rw [hgN] at hRn
   -- assemble
-  have hsqrt : ((Real.sqrt π : ℝ) : ℂ) * (Real.sqrt π : ℂ) = π := by
-    exact_mod_cast Real.mul_self_sqrt Real.pi_pos.le
-  have hsq0 : ((Real.sqrt π : ℝ) : ℂ) ≠ 0 := by
-    exact_mod_cast (Real.sqrt_pos.mpr Real.pi_pos).ne'
-  have hzpow : ∀ n : ℕ, z ^ (2*n+1) = (s : ℂ) ^ (2*n+1) / ω ^ (2*n+1) := by
-    intro n; rw [← hzω, mul_pow]; field_simp
-  have hterm : ∀ n ∈ Finset.range N, exp (-z^2) / π * (e * (ω⁻¹ * (-e) ^ n *
-      ((Real.Gamma (n+1/2) / s^(2*n+1) : ℝ) : ℂ))) =
-      exp (-z^2) / Real.sqrt π * ((-1 : ℂ)^n * pochhammer (1/2) n / z^(2*n+1)) := by
-    intro n _
-    rw [pochhammer_half_eq_Gamma, hzpow, heω, neg_pow (ω^2)]
-    have hs' : (s:ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hs0.ne'
-    push_cast
-    rw [← hsqrt]
-    field_simp
-    ring
   have hsum : exp (-z^2) / π * (e * ∑ n ∈ Finset.range N, ω⁻¹ * (-e) ^ n *
       ((Real.Gamma (n+1/2) / s^(2*n+1) : ℝ) : ℂ)) =
       exp (-z^2) / Real.sqrt π * ∑ n ∈ Finset.range N, (-1 : ℂ)^n * pochhammer (1/2) n /
           z^(2*n+1) := by
     rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
-    exact Finset.sum_congr rfl hterm
+    exact Finset.sum_congr rfl fun n _ =>
+      erfc_rotated_moment_term_eq hs0 hzω (Complex.exp_ne_zero _) heω n
   have hmain : erfcAsymptoticRemainder N z = exp (-z^2) / π * (e * ∫ r in Ioi (0:ℝ), R r) := by
     rw [erfcAsymptoticRemainder, hrep, ← he, hint2, mul_add, mul_add, hsum]
     ring
   rw [hmain, norm_mul, norm_mul, hen, one_mul, norm_div, Complex.norm_real,
-    Real.norm_of_nonneg Real.pi_pos.le]
-  have hG0 : 0 < Real.Gamma (N+1/2) := Real.Gamma_pos_of_pos (by positivity)
-  have hrhs : ‖exp (-z^2)/Real.sqrt π*pochhammer (1/2) N/z^(2*N+1)‖ =
-      ‖exp (-z^2)‖ / π * (Real.Gamma (N+1/2) / s^(2*N+1)) := by
-    rw [pochhammer_half_eq_Gamma, norm_div, norm_mul, norm_div, Complex.norm_real,
-        Complex.norm_real,
-      norm_pow, ← hs, Real.norm_of_nonneg (Real.sqrt_nonneg _),
-      Real.norm_of_nonneg (by positivity : 0 ≤ Real.Gamma (N+1/2) / Real.sqrt π)]
-    have h := Real.mul_self_sqrt Real.pi_pos.le
-    have h0 : 0 < Real.sqrt π := Real.sqrt_pos.mpr Real.pi_pos
-    field_simp
-    rw [Real.sq_sqrt Real.pi_pos.le]
-  rw [hrhs]
+    Real.norm_of_nonneg Real.pi_pos.le, norm_erfc_asymptotic_term, ← hs]
   have hc : (if |arg z| ≤ π/4 then (1:ℝ) else 1/Real.sin (2*|arg z|)) = 1 / L := by
     rw [hL]; split_ifs <;> simp
   rw [hc]

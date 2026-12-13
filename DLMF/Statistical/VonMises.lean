@@ -534,7 +534,6 @@ theorem Real.vonMisesGaussianMoment_eq_lowerIncompleteGamma {κ : ℝ} (hκ : 0 
     (if b < 0 then (-1 : ℝ) else if b = 0 then 0 else 1) * _ / _
   rcases lt_trichotomy b 0 with hb | hb | hb
   · have h := vonMisesGaussianMoment_of_pos_endpoint hκ (neg_pos.mpr hb) n
-    change ((∫ u in (0 : ℝ)..(-b), f u : ℝ) : ℂ) = _ at h
     have hneg : (∫ u in (0 : ℝ)..(-b), f u) = -(∫ u in (0 : ℝ)..b, f u) := by
       simpa only [he, neg_neg, neg_zero, intervalIntegral.integral_symm b 0] using
         (intervalIntegral.integral_comp_neg (a := 0) (b := -b) (f := f))
@@ -830,7 +829,6 @@ theorem Real.vonMisesCDF_gaussian_uniform (N : ℕ) :
     (intervalIntegrable_vonMisesGaussian_weight_to_sin θ κ)
     ((continuous_vonMisesGaussian_mul_polynomial κ N).intervalIntegrable _ _)]
   simp_rw [← mul_sub]
-  change |vonMisesNormalization κ * ∫ u in (0 : ℝ)..b, f u| ≤ _
   rw [abs_mul, abs_of_pos (vonMisesNormalization_pos κ)]
   calc
     _ ≤ vonMisesNormalization κ * ∫ u in (0 : ℝ)..1, g u :=

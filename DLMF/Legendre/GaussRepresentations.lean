@@ -183,7 +183,6 @@ theorem cos_mul_associatedP_neg_order_eq_hypergeometric_inv_sq (ν μ : ℂ) {z 
   have hDc : IsPreconnected D := by
     have : D = (fun w => w+1) '' slitPlane := by
       ext w; simp only [hD, mem_image]
-      show w - 1 ∈ slitPlane ↔ _
       exact ⟨fun h => ⟨w-1, h, by ring⟩, fun ⟨u, hu, e⟩ => by rw [← e]; simpa using hu⟩
     rw [this]
     exact (StarConvex.isPathConnected starConvex_one_slitPlane
@@ -477,7 +476,6 @@ lemma olverQ_linear_eq {v : ℂ} (μ : ℂ) (hv : ∀ k : ℕ, 2*v+2 ≠ -k) {z 
   have hDc : IsPreconnected D := by
     have : D = (fun w => w+1) '' slitPlane := by
       ext w; simp only [hD, mem_image]
-      show w - 1 ∈ slitPlane ↔ _
       exact ⟨fun h => ⟨w-1, h, by ring⟩, fun ⟨u, hu, e⟩ => by rw [← e]; simpa using hu⟩
     rw [this]
     exact (StarConvex.isPathConnected starConvex_one_slitPlane

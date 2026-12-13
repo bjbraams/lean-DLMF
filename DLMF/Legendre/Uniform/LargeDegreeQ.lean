@@ -358,7 +358,6 @@ private theorem complexExteriorKernel_eq_ofReal (ν μ : ℝ) {ξ v : ℝ}
       push_cast; ring,
     ← Complex.ofReal_cpow hX.le]
   simp only [← Complex.ofReal_mul, ← Complex.ofReal_div, Complex.ofReal_inj]
-  change _ = _ * (Real.sinh v ^ (2 * μ) / (x + s * Real.cosh v) ^ (ν + μ + 1))
   ring
 
 /-- Exterior integral representation of Olver Q. -/
@@ -461,7 +460,6 @@ private theorem integral_distortedKernel_error {a k ξ : ℝ} (ha : -1 < a) (hk 
   have hR := integrableOn_distortedKernel ha (show |a| < k by linarith) hξ
   have hJ : IntegrableOn J (Ioi 0) := Real.integrableOn_tilted_shiftedPowerWeight_first_moment
     ha (by positivity) (show |a| < k by linarith)
-  change |(∫ r in Ioi (0 : ℝ), F r * R r) - ∫ r in Ioi (0 : ℝ), F r| ≤ _
   rw [← integral_sub hR hI, ← Real.norm_eq_abs]
   refine (norm_integral_le_integral_norm _).trans ?_
   calc
@@ -470,7 +468,6 @@ private theorem integral_distortedKernel_error {a k ξ : ℝ} (ha : -1 < a) (hk 
       have hr' : 0 < r := hr
       have hw : 0 ≤ F r := mul_nonneg (Real.shiftedPowerWeight_pos a (by positivity) hr').le
         (Real.exp_pos _).le
-      change ‖F r * R r - F r‖ ≤ _
       rw [show F r * R r - F r = F r * (R r - 1) by ring, norm_mul,
         Real.norm_of_nonneg hw, Real.norm_eq_abs]
       exact (mul_le_mul_of_nonneg_left (distortion_le a hξ hr').2 hw).trans_eq (by unfold J; ring)
@@ -528,7 +525,6 @@ private theorem bessel_leading_eq_commonFactor {μ ν ξ : ℝ} (hμ : 0 ≤ μ)
   have hR : (k / (2 * ξ)) ^ μ = k ^ μ * (2 * ξ) ^ (-μ) := by
     rw [Real.div_rpow hk.le hB.le, Real.rpow_neg hB.le, div_eq_mul_inv]
   rw [hR, commonFactor, normalization_eq hν]
-  change _ = _ / (Real.Gamma (ν + μ + 1) / (Real.Gamma (ν - μ + 1) * ν ^ μ * k ^ μ)) * _
   unfold k laplaceKernel
   field_simp [hG, hG', (Real.rpow_pos_of_pos hν μ).ne', (Real.rpow_pos_of_pos hk μ).ne']
 
@@ -568,7 +564,6 @@ private theorem shifted_power_error {μ ν : ℝ} (hμ : 0 ≤ μ) (hν : 0 < ν
   have hxp : 0 < x := zero_lt_one.trans_le hx
   have hb : x ^ (-μ) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hx (neg_nonpos.mpr hμ)
   refine ⟨Real.rpow_nonneg hxp.le _, hb, ?_⟩
-  change |x ^ (-μ) - 1| ≤ _
   rw [abs_of_nonpos (sub_nonpos.mpr hb), Real.rpow_def_of_pos hxp]
   have h := Real.add_one_le_exp (Real.log x * (-μ))
   have hlog := Real.log_le_sub_one_of_pos hxp
@@ -668,7 +663,6 @@ private theorem large_degree_error_bound {μ : ℝ} (hμ : 0 ≤ μ) :
         (div_le_div_of_nonneg_left hC hνp (by unfold k; linarith)) hJ.le)
   rw [ratio_eq_normalized_integral hμ hνp hν' hlarge'' hξ,
     ← Complex.ofReal_one, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
-  change |normalization μ ν * R - 1| ≤ _
   calc
     _ = |normalization μ ν * (R - 1) + (normalization μ ν - 1)| := by congr 1; ring
     _ ≤ |normalization μ ν| * |R - 1| + |normalization μ ν - 1| := by

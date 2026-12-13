@@ -160,7 +160,6 @@ theorem Real.tendsto_kummerU_div_kummerM_upper_parameter {a c z : ℝ}
       rw [Real.rpow_mul (Real.sqrt_nonneg _), Real.rpow_two, Real.sq_sqrt (Nat.cast_nonneg _)]
     simp only [Function.comp_apply, hp, g]
     ring
-  show Tendsto (fun n : ℕ => A n / B n) atTop (𝓝 0)
   refine squeeze_zero_norm' (a := g) ?_ hg
   filter_upwards [hU, hQNorm, eventually_gt_atTop (0 : ℕ)] with n hu hq hn
   have hn₀ : 0 < (n : ℝ) := Nat.cast_pos.2 hn
@@ -378,7 +377,6 @@ theorem Real.isEquivalent_kummerU_lower_parameter {a c z : ℝ}
       ofReal_cpow hz.le, ← Gamma_ofReal]
     push_cast
     congr 2 <;> ring
-  change (F n : ℂ) / (M n : ℂ) = _ / _
   rw [mul_assoc (cexp (z : ℂ)), ← hM n]
   have hGne := Gamma_ne_zero_of_re_pos (show 0 < (a : ℂ).re by simpa only [ofReal_re])
   have hMne : (M n : ℂ) ≠ 0 := by

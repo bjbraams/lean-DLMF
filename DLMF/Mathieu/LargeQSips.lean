@@ -132,7 +132,6 @@ private theorem sqrt_sub_quadratic_le {u : ℝ} (hu₀ : 0 ≤ u) (hu₁ : u ≤
   have hre : r - (1 - u / 2 - u ^ 2 / 8) = -(1 - r) ^ 3 * (r + 3) / 8 := by
     rw [show u = 1 - r ^ 2 by linarith]
     ring1
-  change |r - _| ≤ _
   rw [hre]
   simp only [abs_div, abs_mul, abs_pow, abs_neg,
     abs_of_nonneg (sub_nonneg.mpr hr₁), abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 8),
@@ -246,7 +245,6 @@ private theorem sineQuadraticWave_polynomial_relation_isBigO (m : ℕ) (R : ℝ)
     normalizationRatioPolynomial m (t p) * quadraticWave m (t p) p.2‖ ≤ _
   rw [polynomialSine, sine_wave_residual]
   rw [Real.norm_eq_abs]
-  change |t p ^ 3 * A p.2 - t p ^ 4 * B p.2| ≤ _
   rw [Real.norm_of_nonneg (pow_nonneg ht _)]
   refine (abs_sub ..).trans ?_
   rw [abs_mul, abs_mul, abs_of_nonneg (pow_nonneg ht 3), abs_of_nonneg (pow_nonneg ht 4)]

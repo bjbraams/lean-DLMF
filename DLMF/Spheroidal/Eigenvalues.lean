@@ -305,7 +305,6 @@ theorem continuedFractionTail_of_solution {α β γ : ℕ → ℝ} {lam : ℝ} {
   have hwN : w N ≠ 0 := fun h => hd0 (by rw [← inv2, h, mul_zero])
   have := DLMF.Legendre.ContinuedFraction.continuants_eq (b := bL) haL N le_rfl
   simp only [DLMF.Core.continuedFractionTail, this]
-  change (GenContFract.ofFun 0 aL bL).nums N / (GenContFract.ofFun 0 aL bL).dens N = _
   rw [← mul_div_mul_right _ _ hwN, inv1, inv2, hw1]
   simp only [aL, ↓reduceIte, one_mul, mul_zero, Nat.sub_zero]
   push_cast

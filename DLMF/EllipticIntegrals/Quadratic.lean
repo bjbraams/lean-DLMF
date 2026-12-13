@@ -287,6 +287,92 @@ theorem incompleteElliptic_gauss {k φ : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (hφ0 
   linear_combination symmetricEllipticRG (C1 : ℂ) (D1 : ℂ) 1 * hA' -
     symmetricEllipticRF (C1 : ℂ) (D1 : ℂ) 1 * hB' + hC'
 
+/-- The angle facts behind the ascending Landen transformation: for `0 < k < 1` and
+`0 < φ < π/2`, with `θ = arcsin(k sin φ)`, `sin φ, cos φ, 1 - k² sin² φ > 0`,
+`cos(φ + θ) = cos φ √(1 - k² sin² φ) - k sin² φ` and `0 < θ < π/2`. -/
+private lemma landen_ascending_angle_facts {k φ : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
+    (hφ0 : 0 < φ) (hφ1 : φ < π / 2) :
+    0 < Real.sin φ ∧ 0 < Real.cos φ ∧ 0 < 1 - k ^ 2 * Real.sin φ ^ 2 ∧
+      Real.cos (φ + Real.arcsin (k * Real.sin φ)) =
+        Real.cos φ * √(1 - k ^ 2 * Real.sin φ ^ 2) - k * Real.sin φ ^ 2 ∧
+      0 < Real.arcsin (k * Real.sin φ) ∧ Real.arcsin (k * Real.sin φ) < π / 2 := by
+  have hs : 0 < Real.sin φ := Real.sin_pos_of_pos_of_lt_pi hφ0 (by linarith)
+  have hc : 0 < Real.cos φ := Real.cos_pos_of_mem_Ioo ⟨by linarith, hφ1⟩
+  have hsc : Real.sin φ ^ 2 + Real.cos φ ^ 2 = 1 := Real.sin_sq_add_cos_sq φ
+  have hs1 : Real.sin φ < 1 := by nlinarith
+  have hks0 : 0 < k * Real.sin φ := by positivity
+  have hks1 : k * Real.sin φ < 1 := by nlinarith
+  refine ⟨hs, hc, by nlinarith, ?_, Real.arcsin_pos.mpr hks0,
+    Real.arcsin_lt_pi_div_two.mpr hks1⟩
+  rw [Real.cos_add, Real.sin_arcsin (by linarith) hks1.le, Real.cos_arcsin,
+    show 1 - (k * Real.sin φ) ^ 2 = 1 - k ^ 2 * Real.sin φ ^ 2 by ring]
+  ring
+
+/-- The polynomial identities behind the ascending Landen transformation: with
+`s² + c² = 1`, `Δ² = 1 - k²s²`, `A = (1 - cΔ + ks²)/2`, `B = (1 + cΔ - ks²)/2` and
+`u = (c + Δ)/2`, four relations between `u`, `A` and `B` hold. -/
+private lemma landen_ascending_identities {s c Δ k u A B : ℝ} (hsc : s ^ 2 + c ^ 2 = 1)
+    (hΔ2 : Δ ^ 2 = 1 - k ^ 2 * s ^ 2) (hu : u = (c + Δ) / 2)
+    (hA : A = (1 - c * Δ + k * s ^ 2) / 2) (hB : B = (1 + c * Δ - k * s ^ 2) / 2) :
+    u ^ 2 * ((1 + k) ^ 2 - 4 * k * A) = B ^ 2 * (1 + k) ^ 2 ∧
+      4 * u ^ 2 * A = B * s ^ 2 * (1 + k) ^ 2 ∧
+      2 * c * (c + Δ) * A = s ^ 2 * (1 + k) * ((1 + k) * B - (1 - k) * A) ∧
+      u ^ 2 * (2 * (1 + k) ^ 2 - 4 * k * A) = (1 + c * Δ) * B * (1 + k) ^ 2 := by
+  subst hu hA hB
+  have h1 : ((c + Δ) / 2) ^ 2 * ((1 + k) ^ 2 - 4 * k * ((1 - c * Δ + k * s ^ 2) / 2)) =
+      ((1 + c * Δ - k * s ^ 2) / 2) ^ 2 * (1 + k) ^ 2 := by
+    linear_combination
+      (-(Δ ^ 2 * k ^ 2 - 2 * Δ ^ 2 * k + Δ ^ 2 - 2 * Δ * c * k + 2 * k ^ 2 * s ^ 2 - k ^ 2 - 1)
+        / 4) * hsc +
+      (-(-2 * Δ * c * k + k ^ 2 * s ^ 2 + 2 * k * s ^ 2 - 2 * k - s ^ 2) / 4) * hΔ2
+  have h2 : 4 * ((c + Δ) / 2) ^ 2 * ((1 - c * Δ + k * s ^ 2) / 2) =
+      (1 + c * Δ - k * s ^ 2) / 2 * s ^ 2 * (1 + k) ^ 2 := by
+    linear_combination ((-2 * Δ ^ 2 - Δ * c + k * s ^ 2 + 1) / 2) * hsc +
+      ((-Δ * c + k * s ^ 2 + 2 * s ^ 2 - 1) / 2) * hΔ2
+  have h3 : 2 * c * (c + Δ) * ((1 - c * Δ + k * s ^ 2) / 2) = s ^ 2 * (1 + k) *
+      ((1 + k) * ((1 + c * Δ - k * s ^ 2) / 2) - (1 - k) * ((1 - c * Δ + k * s ^ 2) / 2)) := by
+    linear_combination (-Δ ^ 2 - Δ * c + k * s ^ 2 + 1) * hsc + ((s - 1) * (s + 1)) * hΔ2
+  have h4 : ((c + Δ) / 2) ^ 2 * (2 * (1 + k) ^ 2 - 4 * k * ((1 - c * Δ + k * s ^ 2) / 2)) =
+      (1 + c * Δ) * ((1 + c * Δ - k * s ^ 2) / 2) * (1 + k) ^ 2 := by
+    linear_combination
+      (-(Δ ^ 2 * k ^ 2 + Δ ^ 2 - Δ * c * k + k ^ 2 * s ^ 2 - k ^ 2 - k - 1) / 2) * hsc +
+      ((Δ * c * k + k + s ^ 2) / 2) * hΔ2
+  exact ⟨h1, h2, h3, h4⟩
+
+/-- The coefficient identities that turn Landen's transformation of `R_F`, `R_G` into the
+ascending Landen transformation of `F` and `E`, in terms of `s = sin φ`, `c = cos φ`,
+`s₂ = sin φ₂`, `c₂ = cos φ₂`, `u = (c + Δ)/2` and `μ = u/√B`. -/
+private lemma landen_ascending_coefficients {s c Δ k μ s₂ c₂ u A B : ℝ} (hs : 0 < s)
+    (hs₂ : 0 < s₂) (hc₂ : 0 < c₂) (hμ : 0 < μ) (hu : 0 < u) (hB : 0 < B) (hk0 : 0 < k)
+    (hμ2 : μ ^ 2 = u ^ 2 / B) (hs22 : s₂ ^ 2 = A) (hc22 : c₂ ^ 2 = B)
+    (I2 : 4 * u ^ 2 * A = B * s ^ 2 * (1 + k) ^ 2)
+    (I3 : 2 * c * (c + Δ) * A = s ^ 2 * (1 + k) * ((1 + k) * B - (1 - k) * A))
+    (hBdef : B = (1 + c * Δ - k * s ^ 2) / 2) :
+    s * μ⁻¹ = 2 / (1 + k) * s₂ ∧ 4 * μ / s = 2 * (1 + k) / s₂ ∧
+      (c * Δ + c ^ 2) * μ⁻¹ / s = (1 + k) * B / s₂ - (1 - k) * s₂ ∧
+      (1 + c * Δ) / s = (1 + k) * (c₂ * (B / u)) / s₂ + k * s := by
+  have hK : 2 * s₂ * μ = s * (1 + k) := by
+    rw [← pow_left_inj₀ (by positivity) (by positivity) two_ne_zero, mul_pow, mul_pow, hμ2,
+      hs22, mul_pow]
+    field_simp
+    linear_combination I2
+  have hK2 : 2 * u * s₂ = s * (1 + k) * c₂ := by
+    rw [← pow_left_inj₀ (by positivity) (by positivity) two_ne_zero, mul_pow, mul_pow, mul_pow,
+      mul_pow, hs22, hc22]
+    linear_combination I2
+  have hμi : μ⁻¹ = 2 * s₂ / (s * (1 + k)) := by
+    rw [← hK]; field_simp
+  refine ⟨by field_simp; linear_combination -hK, by field_simp; linear_combination 2 * hK, ?_, ?_⟩
+  · rw [hμi]
+    have key : 2 * (c * Δ + c ^ 2) * s₂ ^ 2 =
+        s ^ 2 * (1 + k) * ((1 + k) * B - (1 - k) * s₂ ^ 2) := by
+      rw [hs22]; linear_combination I3
+    field_simp
+    linear_combination key
+  · field_simp
+    rw [hBdef]
+    linear_combination ((1 + c * Δ - k * s ^ 2) / 2) * hK2
+
 /-- The ascending Landen transformation for `0 < φ < π/2`, from Landen's transformation of
 `R_F`, `R_G` with the assignment `(cos φ, Δ, 1)`. -/
 private theorem incompleteElliptic_landen_ascending_of_lt {k φ : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
@@ -298,28 +384,17 @@ private theorem incompleteElliptic_landen_ascending_of_lt {k φ : ℝ} (hk0 : 0 
           incompleteEllipticF φ₂ k₂ -
         (k * Real.sin φ : ℝ) := by
   intro k₂ φ₂
+  obtain ⟨hs, hc, hD0, hcos, hθ0, hθ1⟩ := landen_ascending_angle_facts hk0 hk1 hφ0 hφ1
   set s := Real.sin φ with hsdef
   set c := Real.cos φ with hcdef
-  have hs : 0 < s := Real.sin_pos_of_pos_of_lt_pi hφ0 (by linarith)
-  have hc : 0 < c := Real.cos_pos_of_mem_Ioo ⟨by linarith, hφ1⟩
   have hsc : s ^ 2 + c ^ 2 = 1 := Real.sin_sq_add_cos_sq φ
-  have hs1 : s < 1 := by nlinarith
-  have hks0 : 0 < k * s := by positivity
-  have hks1 : k * s < 1 := by nlinarith
-  have hD0 : 0 < 1 - k ^ 2 * s ^ 2 := by nlinarith
   set Δ := √(1 - k ^ 2 * s ^ 2) with hΔdef
   have hΔ2 : Δ ^ 2 = 1 - k ^ 2 * s ^ 2 := Real.sq_sqrt hD0.le
   have hΔ0 : 0 < Δ := Real.sqrt_pos.mpr hD0
-  set θ := Real.arcsin (k * s) with hθdef
-  have hθs : Real.sin θ = k * s := Real.sin_arcsin (by linarith) hks1.le
-  have hθc : Real.cos θ = Δ := by
-    rw [hθdef, Real.cos_arcsin, hΔdef]; ring_nf
-  have hθ0 : 0 < θ := Real.arcsin_pos.mpr hks0
-  have hθ1 : θ < π / 2 := Real.arcsin_lt_pi_div_two.mpr hks1
   have hφ₂0 : 0 < φ₂ := by simp only [φ₂]; linarith
   have hφ₂1 : φ₂ < π / 2 := by simp only [φ₂]; linarith
   have hcos2 : Real.cos (2 * φ₂) = c * Δ - k * s ^ 2 := by
-    rw [show 2 * φ₂ = φ + θ by simp only [φ₂]; ring, Real.cos_add, hθs, hθc]; ring
+    rw [show 2 * φ₂ = φ + Real.arcsin (k * s) by simp only [φ₂]; ring]; exact hcos
   set A := (1 - c * Δ + k * s ^ 2) / 2 with hAdef
   set B := (1 + c * Δ - k * s ^ 2) / 2 with hBdef
   set s₂ := Real.sin φ₂ with hs₂def
@@ -341,23 +416,11 @@ private theorem incompleteElliptic_landen_ascending_of_lt {k φ : ℝ} (hk0 : 0 
   set D2 := 1 - k₂ ^ 2 * s₂ ^ 2 with hD2def
   have hD2' : D2 = 1 - 4 * k * A / (1 + k) ^ 2 := by rw [hD2def, hk₂, hs22]; ring
   have hk1' : (1 + k) ^ 2 ≠ 0 := by positivity
+  obtain ⟨h, I2, I3, I4⟩ := landen_ascending_identities hsc hΔ2 hudef hAdef hBdef
   have I1 : u ^ 2 * D2 = B ^ 2 := by
     rw [hD2']
-    have h : u ^ 2 * ((1 + k) ^ 2 - 4 * k * A) = B ^ 2 * (1 + k) ^ 2 := by
-      rw [hudef, hAdef, hBdef]
-      linear_combination
-        (-(Δ ^ 2 * k ^ 2 - 2 * Δ ^ 2 * k + Δ ^ 2 - 2 * Δ * c * k + 2 * k ^ 2 * s ^ 2 - k ^ 2 - 1)
-          / 4) * hsc +
-        (-(-2 * Δ * c * k + k ^ 2 * s ^ 2 + 2 * k * s ^ 2 - 2 * k - s ^ 2) / 4) * hΔ2
     field_simp
     linear_combination h
-  have I2 : 4 * u ^ 2 * A = B * s ^ 2 * (1 + k) ^ 2 := by
-    rw [hudef, hAdef, hBdef]
-    linear_combination ((-2 * Δ ^ 2 - Δ * c + k * s ^ 2 + 1) / 2) * hsc +
-      ((-Δ * c + k * s ^ 2 + 2 * s ^ 2 - 1) / 2) * hΔ2
-  have I3 : 2 * c * (c + Δ) * A = s ^ 2 * (1 + k) * ((1 + k) * B - (1 - k) * A) := by
-    rw [hAdef, hBdef]
-    linear_combination (-Δ ^ 2 - Δ * c + k * s ^ 2 + 1) * hsc + ((s - 1) * (s + 1)) * hΔ2
   have hD2 : 0 < D2 := by
     by_contra h; push Not at h; nlinarith [mul_nonpos_of_nonneg_of_nonpos (sq_nonneg u) h]
   have hΔ₂ : √D2 = B / u := by
@@ -371,26 +434,11 @@ private theorem incompleteElliptic_landen_ascending_of_lt {k φ : ℝ} (hk0 : 0 
   have hw : 0 < w := by positivity
   have hv2 : μ ^ 2 + w ^ 2 = 1 ^ 2 + c * Δ := by
     rw [hwdef, mul_pow, hμ2, ← hΔ₂, Real.sq_sqrt hD2.le, hldef, hD2']
-    have h : u ^ 2 * (2 * (1 + k) ^ 2 - 4 * k * A) = (1 + c * Δ) * B * (1 + k) ^ 2 := by
-      rw [hudef, hAdef, hBdef]
-      linear_combination
-        (-(Δ ^ 2 * k ^ 2 + Δ ^ 2 - Δ * c * k + k ^ 2 * s ^ 2 - k ^ 2 - k - 1) / 2) * hsc +
-        ((Δ * c * k + k + s ^ 2) / 2) * hΔ2
     field_simp
-    linear_combination h
+    linear_combination I4
   have hvw : μ * w = 1 * ((c + Δ) / 2) := by
     rw [hwdef, ← mul_assoc, ← sq, hμ2, hldef, ← hudef]
     field_simp
-  -- key relations
-  have hK : 2 * s₂ * μ = s * (1 + k) := by
-    rw [← pow_left_inj₀ (by positivity) (by positivity) two_ne_zero, mul_pow, mul_pow, hμ2,
-      hs22, hldef, mul_pow]
-    field_simp
-    linear_combination I2
-  have hK2 : 2 * u * s₂ = s * (1 + k) * c₂ := by
-    rw [← pow_left_inj₀ (by positivity) (by positivity) two_ne_zero, mul_pow, mul_pow, mul_pow,
-      mul_pow, hs22, hc22]
-    linear_combination I2
   obtain ⟨hLF, hLG⟩ := symmetricElliptic_landen hc hΔ0 one_pos hμ hw hv2 hvw
   have eu : ((c + Δ) / 2) ^ 2 = l * B := by rw [hldef, ← hudef]; field_simp
   have ew : w ^ 2 = l * D2 := by
@@ -414,25 +462,10 @@ private theorem incompleteElliptic_landen_ascending_of_lt {k φ : ℝ} (hk0 : 0 
   rw [← hsdef, ← hcdef] at hF0 hE0
   rw [hLF] at hF0
   rw [hΔ₂] at hE1
-  have hcoef : s * μ⁻¹ = 2 / (1 + k) * s₂ := by
-    field_simp; linear_combination -hK
+  obtain ⟨hcoef, hG', hF', hC'⟩ := landen_ascending_coefficients hs hs₂ hc₂ hμ hu hB hk0
+    (hμ2.trans hldef) hs22 hc22 I2 I3 hBdef
   constructor
   · rw [hF0, hF1, ← mul_assoc, ← mul_assoc, ← ofReal_inv, ← ofReal_mul, ← ofReal_mul, hcoef]
-  have hμi : μ⁻¹ = 2 * s₂ / (s * (1 + k)) := by
-    rw [← hK]; field_simp
-  have hG' : 4 * μ / s = 2 * (1 + k) / s₂ := by
-    field_simp; linear_combination 2 * hK
-  have hF' : (c * Δ + c ^ 2) * μ⁻¹ / s = (1 + k) * B / s₂ - (1 - k) * s₂ := by
-    rw [hμi]
-    have key : 2 * (c * Δ + c ^ 2) * s₂ ^ 2 =
-        s ^ 2 * (1 + k) * ((1 + k) * B - (1 - k) * s₂ ^ 2) := by
-      rw [hs22]; linear_combination I3
-    field_simp
-    linear_combination key
-  have hC' : (1 + c * Δ) / s = (1 + k) * (c₂ * (B / u)) / s₂ + k * s := by
-    field_simp
-    rw [hBdef]
-    linear_combination ((1 + c * Δ - k * s ^ 2) / 2) * hK2
   rw [hE0, hE1, hF1, ← hΔdef]
   have hGc : (4 * μ / s : ℂ) = 2 * (1 + k) / s₂ := by exact_mod_cast hG'
   have hFc : ((c * Δ + c ^ 2) * (μ : ℂ)⁻¹ / s : ℂ) = (1 + k) * B / s₂ - (1 - k) * s₂ := by

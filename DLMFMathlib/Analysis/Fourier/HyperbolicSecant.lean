@@ -90,7 +90,6 @@ theorem integral_exp_div_cosh {c : ℂ} (hc : |c.re| < 1 / 2) :
   refine ⟨hi, ?_⟩
   rw [show (fun t : ℝ => exp (2 * c * t) / (Real.cosh t : ℝ)) =
       fun t => |f' t| • g (f t) from funext hpt, ← setIntegral_univ, ← key]
-  change (∫ u : ℝ in Ioi 0, (u : ℂ) ^ (a - 1) / (1 + (u : ℂ)) ^ (a + b)) = _
   rw [integral_cpow_div_one_add_cpow, betaIntegral_eq_Gamma_mul_div a b ha hb,
     show a + b = 1 by dsimp [a, b]; ring, Gamma_one, div_one,
     show b = 1 - a by dsimp [a, b]; ring, Gamma_mul_Gamma_one_sub]

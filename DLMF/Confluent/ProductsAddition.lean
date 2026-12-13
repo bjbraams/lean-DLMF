@@ -265,7 +265,6 @@ theorem kummerM_product {a b z : ℂ} (hb : ∀ k : ℕ, b ≠ -k) (hb1 : ∀ k 
     have hV' : HasDerivAt V (-(a / b) * kummerM (1 - a) (1 - b) (-w)) w := by
       convert hV using 1 <;> simp only [V, Function.comp_def,
         show -a + 1 = 1 - a by ring, show -b + 1 = 1 - b by ring]; ring
-    change HasDerivAt F _ w
     convert (hU.mul hV').add (((((hasDerivAt_id w).pow 2).const_mul c).mul hP).mul hQ) using 1
     · rfl
     · simp only [Pi.mul_apply, Pi.pow_apply, id_eq, Nat.cast_ofNat, mul_one]

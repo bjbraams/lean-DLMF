@@ -213,7 +213,6 @@ theorem inv_Gamma_eq_contourIntegral (s : ℂ) {c : ℝ} (hc : 0 ≤ c) :
       exp_add]
     ring
   have h := (DLMF.Gamma.inv_Gamma_eq_hankel_fixed_radius s (Real.exp_pos c)).2.2
-  change _ = ((∫ t in Ioi (Real.exp c), bank t) + _) / _ at h
   rw [hB, hV] at h
   exact h
 
@@ -266,7 +265,6 @@ private theorem integral_laplace_swap (a ℓ : ℝ) {μ : Measure ℝ} [SigmaFin
   have hF : Integrable F (μ.prod ν) := by
     refine (hK.norm.mul_prod hExp).mono' hcont.aestronglyMeasurable ?_
     apply (Measure.ae_prod_iff_ae_ae (by
-      change MeasurableSet {p : ℝ × ℝ | ‖F p‖ ≤ ‖kernel a (q p.1)‖ * Real.exp (-(p.2 - a))}
       exact measurableSet_le hcont.norm.measurable (by unfold kernel; fun_prop))).mpr
     filter_upwards [hre] with r hr
     filter_upwards [hv] with v hv'
@@ -507,7 +505,6 @@ theorem integral_sub_exp_eq_contour (a t : ℝ) (ht : 1 < t)
   have hK : K ≠ 0 :=
     mul_ne_zero (mul_ne_zero (by norm_num) (ofReal_ne_zero.mpr Real.pi_ne_zero)) I_ne_zero
   have h := contourIntegral_sub_eq_residue (a : ℂ) (Real.log_pos ht)
-  change contourIntegral f (Real.log t + 1) - contourIntegral f 0 = K * kernel a (Real.log t) at h
   have ht₀ := zero_lt_one.trans ht
   have hexp : ((t ^ (a - 1) : ℝ) : ℂ) * kernel a (Real.log t) = (Real.exp t : ℂ) := by
     rw [kernel, Real.rpow_def_of_pos ht₀, ofReal_exp, ← exp_add, ← ofReal_exp, Real.exp_log ht₀]

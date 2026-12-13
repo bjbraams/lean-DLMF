@@ -418,7 +418,6 @@ theorem incompleteEllipticPi_add_first' {φ k α2 ω2 : ℝ} (hφ0 : 0 < φ) (h�
     symmetricEllipticRJ_comm_right ((c - 1 : ℝ) : ℂ) ((c - k ^ 2 : ℝ) : ℂ) c,
     symmetricEllipticRF_comm_left ((c - 1 : ℝ) : ℂ) c,
     symmetricEllipticRF_comm_right ((c - 1 : ℝ) : ℂ) ((c - k ^ 2 : ℝ) : ℂ) c] at H
-  change _ + _ = _ + _
   rw [hF]
   change incompleteEllipticPi φ α2 k =
     symmetricEllipticRF ((c : ℂ) - 1) ((c : ℂ) - k ^ 2) c + (α2 : ℂ) / 3 *

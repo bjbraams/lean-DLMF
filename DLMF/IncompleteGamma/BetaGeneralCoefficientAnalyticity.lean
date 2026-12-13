@@ -581,7 +581,6 @@ private theorem betaCDF_endpoint_bigO {m s : ℝ} (hm : 0 < m) (hs : 0 < s) (h :
   · simpa only [S, show ∀ a : ℝ, 2 * π * (a * (1 + m)) = (2 * π * (1 + m)) * a from
       fun _ => by ring] using sqrtScale_inv_bigO (show 0 < 2 * π * (1 + m) by positivity)
   · filter_upwards [eventually_gt_atTop (0 : ℝ)] with a ha
-    change Real.sqrt (2 * π * (a * (1 + m))) ≠ 0
     exact (Real.sqrt_pos.mpr (by positivity)).ne'
 
 /-- Subtraction preserves decay of every inverse power order. -/
@@ -669,7 +668,6 @@ private theorem gammaCDF_truncation_flat {m l r : ℝ} (hm : 0 < m)
   intro N
   refine ((H N).neg_left.add ((H' N).neg_left)).congr_left ?_
   intro a
-  change -(1 - gammaCDF m a l) + -(gammaCDF m a r) = gammaCDF m a l - gammaCDF m a r - 1
   ring
 
 /-- Normalized gamma mass on a truncated interval with amplitude p. -/
@@ -741,7 +739,6 @@ private theorem truncatedGammaMass_expansion {m l r : ℝ} (hm : 0 < m)
     have H₂ := allInversePowerBounds_mul_bounded (allInversePowerBounds_sub hL hR) hZ
     intro N
     exact ((H₁ N).add (H₂ N)).congr_left (fun a => by
-      change c n * (G a - 1) + (a * z a)⁻¹ * (L n a - R n a) = E n a
       rw [mul_comm ((a * z a)⁻¹)])
   have hRec (n : ℕ) : U n =ᶠ[atTop] fun a => c n + a⁻¹ * U (n+1) a + E n a := by
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with a ha
@@ -839,7 +836,6 @@ private theorem cdf_truncation_error_flat {m l r s : ℝ} (hm : 0 < m)
   intro N
   refine ((hR' N).sub (hL' N)).congr' ?_ EventuallyEq.rfl
   filter_upwards [hE] with a ha
-  change (1 - T a) * (S a * F a r) - T a * (S a * (1 - F a l)) = S a * (F a s - T a)
   linear_combination -S a * ha
 
 /-- Ratio of truncated weighted beta masses above the specified coordinate. -/
@@ -942,7 +938,6 @@ private theorem betaGeneralScaledCDF_ofReal {m a s : ℝ} (hm : 0 < m) (ha : 0 <
     (regularizedIncompleteBeta a ((a : ℂ) * m) x - regularizedIncompleteGammaQ (a*m) (a*s)) = _
   have hΦ' : -a * Real.log (x / x₀) - a * m * Real.log ((1 - x) / (1 - x₀)) =
       a * gammaPhase m s := by
-    change -Real.log (x / x₀) - m * Real.log ((1 - x) / (1 - x₀)) = gammaPhase m s at hΦ
     linear_combination a * hΦ
   have hB : regularizedIncompleteBeta (a : ℂ) ((a : ℂ)*m) (x : ℂ) = (betaCDF m a s : ℂ) := by
     rw [← ofReal_mul, regularizedIncompleteBeta_ofReal

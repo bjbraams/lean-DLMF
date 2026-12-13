@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AsymptoticApproximations.Distributional.Basic
-import DLMF.AsymptoticApproximations.Distributional.Regularization
+import DLMF.AsymptoticApproximations.Distributional.StieltjesRemainderMellin
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!

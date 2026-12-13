@@ -328,7 +328,6 @@ private lemma firstKind_derivative_sum (n : ℕ) :
   simp only [Set.mem_ofPred_eq, eval_finsetSum, eval_mul, eval_C,
     congrFun (derivative_eval (firstKind n)) z, firstKind_eval]
   have hh := congrFun (derivative_eval (firstKind n)) z
-  change (firstKind n).derivative.eval z = _ at hh
   rw [firstKind_function] at hh
   simpa only [hh] using firstKind_derivative_sum_eval n hz
 

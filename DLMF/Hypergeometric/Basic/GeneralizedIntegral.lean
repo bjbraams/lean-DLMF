@@ -79,7 +79,6 @@ theorem regularizedHGFun_cons_eq_integral {a₀ b₀ : ℂ} (ha : 0 < a₀.re) (
         S n * (z * (t : ℂ)) ^ n).aestronglyMeasurable)
     (fun n => (Eventually.of_forall fun t ht => by
       rw [uIoc_of_le zero_le_one] at ht
-      show ‖w t * (S n * (z * t) ^ n)‖ ≤ ‖S n‖ * ‖z‖ ^ n * ‖w t‖
       have hS : ‖S n * (z * t) ^ n‖ ≤ ‖S n‖ * ‖z‖ ^ n := by
         rw [norm_mul, norm_pow, norm_mul, norm_real, Real.norm_of_nonneg ht.1.le]
         have h0 : 0 ≤ ‖z‖ * t := mul_nonneg (norm_nonneg z) ht.1.le

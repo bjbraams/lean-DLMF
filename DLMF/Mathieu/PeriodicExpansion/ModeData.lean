@@ -133,7 +133,6 @@ private theorem periodicMathieuEigenvalue_near_square (q : ℝ) (n : ℤ) :
   obtain ⟨k, hk, hmax⟩ := exists_max_norm_fourierCoeff hc hj
   have h := mathieuMode_fourierRecurrence (isMathieuSolution_periodicMathieuMode q n)
     (periodicMathieuMode_periodic q n) k
-  change _ * c k = _ * (c (k - 2) + c (k + 2)) at h
   refine ⟨k, (mul_le_mul_iff_left₀ (norm_pos_iff.mpr hk)).mp ?_⟩
   have he : |periodicMathieuEigenvalue q n - (k : ℝ) ^ 2| =
       ‖(periodicMathieuEigenvalue q n : ℂ) - (k : ℂ) ^ 2‖ := by

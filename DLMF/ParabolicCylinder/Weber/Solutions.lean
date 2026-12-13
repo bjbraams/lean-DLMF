@@ -61,7 +61,6 @@ theorem continuous_digamma_half_line : Continuous fun t : ℝ => Complex.digamma
       hdG.div hG.continuousOn (fun s hs => Complex.Gamma_ne_zero_of_re_pos hs)
     exact this.congr fun s _ => rfl
   refine hψ.comp_continuous (by fun_prop) fun t => ?_
-  show (0:ℝ) < (1/2+I*t).re
   simp
 
 /-- DLMF 12.14.7: `Γ(1/2 + ia) = |Γ(1/2 + ia)| e^{iφ₂}` with the continuous phase `φ₂ =

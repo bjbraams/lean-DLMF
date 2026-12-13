@@ -157,7 +157,6 @@ private theorem tricomiIntegral_eq_laplaceKernel (μ τ : ℝ) {θ : ℝ} (hθ :
       ← Real.rpow_neg hk.le, ← Real.rpow_add hk, show -a + -a = -(2 * a) by ring]
     ring
   rw [show -(2 * (τ * θ)) = -(k * τ) by unfold k; ring]
-  change (∫ t in Ioi (0 : ℝ), F t) = _
   rw [← h, he, ← mul_assoc, show k⁻¹ = k ^ (-1 : ℝ) by rw [Real.rpow_neg_one],
     ← Real.rpow_add hk,
     show -1 + -(2 * a) = -(2 * μ) by unfold a; ring]

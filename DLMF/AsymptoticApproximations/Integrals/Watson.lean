@@ -513,6 +513,103 @@ theorem tendsto_bromwichPartialIntegral_Gamma_cpow {α : ℂ} (hα : 0 < α.re) 
         ring
     _ = _ := integral_cpow_mul_cexp_neg_mul_Ioi hα (by simpa using hσ)
 
+/-- Linearity of the Bromwich partial integral: on a vertical line `ℜz = σ ≥ c > 0` inside the
+half-plane where `Q` is continuous, the partial integral of `Q` splits into that of the
+remainder `Q - ∑_{s<N} Γ(βₛ) bₛ z^{-βₛ}` and the partial integrals of the power terms. -/
+private lemma bromwichPartialIntegral_eq_sub_sum_add {Q : ℂ → ℂ} {c σ t η : ℝ} (hc : 0 < c)
+    (hQ : ContinuousOn Q {z | c ≤ z.re}) (hσ : c ≤ σ) (β : ℕ → ℝ) (b : ℕ → ℂ) (N : ℕ) :
+    bromwichPartialIntegral Q σ t η = bromwichPartialIntegral
+        (fun z => Q z - ∑ s ∈ range N, z ^ (-(β s : ℂ)) * (Gamma (β s) * b s)) σ t η +
+      ∑ s ∈ range N,
+        bromwichPartialIntegral (fun z => Gamma (β s) * z ^ (-(β s : ℂ))) σ t η * b s := by
+  have hiQ : IntervalIntegrable (fun y : ℝ => exp (t * (σ + y * I)) * Q (σ + y * I))
+      volume (-η) η :=
+    ((by fun_prop : Continuous fun y : ℝ => exp (t * (σ + y * I))).mul
+      (hQ.comp_continuous (by fun_prop) fun y => by
+        simpa using hσ)).intervalIntegrable _ _
+  have hiP (s : ℕ) : IntervalIntegrable (fun y : ℝ =>
+      exp (t * (σ + y * I)) * ((σ + y * I) ^ (-(β s : ℂ)) * (Gamma (β s) * b s)))
+      volume (-η) η := by
+    apply Continuous.intervalIntegrable
+    refine (by fun_prop : Continuous fun y : ℝ => exp (t * (σ + y * I))).mul ?_
+    apply Continuous.mul_const
+    have hzz : Continuous (fun y : ℝ => (σ : ℂ) + y * I) := by fun_prop
+    exact continuous_iff_continuousAt.mpr fun y =>
+      hzz.continuousAt.cpow continuousAt_const (Or.inl (by simpa using hc.trans_le hσ))
+  have he : (fun y : ℝ => exp (t * (σ + y * I)) * ((fun z => Q z - ∑ s ∈ range N,
+        z ^ (-(β s : ℂ)) * (Gamma (β s) * b s)) (σ + y * I))) =
+      (fun y : ℝ => exp (t * (σ + y * I)) * Q (σ + y * I) -
+        ∑ s ∈ range N, exp (t * (σ + y * I)) *
+          ((σ + y * I) ^ (-(β s : ℂ)) * (Gamma (β s) * b s))) := by
+    funext y
+    dsimp only
+    rw [mul_sub, mul_sum]
+  unfold bromwichPartialIntegral
+  have hiSum : IntervalIntegrable (fun y : ℝ => ∑ s ∈ range N,
+      exp (t * (σ + y * I)) *
+        ((σ + y * I) ^ (-(β s : ℂ)) * (Gamma (β s) * b s))) volume (-η) η := by
+    convert IntervalIntegrable.sum (range N) (fun s _ => hiP s) using 1
+    funext y
+    simp only [Finset.sum_apply]
+  rw [he, intervalIntegral.integral_sub hiQ hiSum,
+    intervalIntegral.integral_finsetSum (fun s _ => hiP s), mul_sub, Finset.mul_sum]
+  have hterm (s : ℕ) :
+      ((2 * Real.pi : ℝ) : ℂ)⁻¹ * (∫ y in -η..η, exp (t * (σ + y * I)) *
+        ((σ + y * I) ^ (-(β s : ℂ)) * (Gamma (β s) * b s))) =
+      (((2 * Real.pi : ℝ) : ℂ)⁻¹ * ∫ y in -η..η, exp (t * (σ + y * I)) *
+        (Gamma (β s) * (σ + y * I) ^ (-(β s : ℂ)))) * b s := by
+    rw [mul_assoc, ← intervalIntegral.integral_mul_const]
+    congr 1
+    apply intervalIntegral.integral_congr
+    intro y _
+    dsimp only
+    ring
+  simp_rw [hterm]
+  ring
+
+/-- Inverse Laplace transform of a truncated expansion remainder: if `Q` is holomorphic on
+`ℜz ≥ c > 0` with the expansion `Q(z) ∼ ∑ Γ((s+λ)/μ) aₛ z^{-(s+λ)/μ}`, and the `N`-th exponent
+`(N+λ)/μ` is at least `2`, then the remainder `Q - ∑_{s<N}` has an inverse Laplace transform
+`q_N` (the limit of its Bromwich partial integrals on every line `ℜz = σ ≥ c`) with
+`q_N(t) = O(t^{(N+λ)/μ - 1})` as `t → 0+`. -/
+private lemma exists_inverseLaplace_sub_sum {Q : ℂ → ℂ} {a : ℕ → ℂ} {lam mu c : ℝ}
+    (hc : 0 < c) (hQ : DifferentiableOn ℂ Q {z | c ≤ z.re})
+    (hexp : HasAsymptoticExpansion (comap (fun z : ℂ => ‖z‖) atTop ⊓ 𝓟 {z | c ≤ z.re})
+      (fun (s : ℕ) (z : ℂ) => z ^ (-(((s : ℂ) + lam) / mu)))
+      (fun s => Complex.Gamma (((s : ℂ) + lam) / mu) * a s) Q)
+    (N : ℕ) (hN : 2 ≤ ((N : ℝ) + lam) / mu) : ∃ qN : ℝ → ℂ,
+      (∀ σ, c ≤ σ → ∀ t, 0 < t → Tendsto (bromwichPartialIntegral (fun z => Q z -
+          ∑ s ∈ range N, z ^ (-((((s : ℝ) + lam) / mu : ℝ) : ℂ)) *
+            (Gamma ((((s : ℝ) + lam) / mu : ℝ) : ℂ) * a s)) σ t) atTop (𝓝 (qN t))) ∧
+      qN =O[𝓝[>] 0] (fun t : ℝ => t ^ (((N : ℝ) + lam) / mu - 1)) := by
+  let α : ℕ → ℝ := fun s => ((s : ℝ) + lam) / mu
+  have hαcast (s : ℕ) : (α s : ℂ) = ((s : ℂ) + lam) / mu := by
+    simp only [α, ofReal_div, ofReal_add, ofReal_natCast]
+  let P : ℂ → ℂ := fun z => ∑ s ∈ range N, z ^ (-(α s : ℂ)) * (Gamma (α s) * a s)
+  have hPc : DifferentiableOn ℂ P {z | c ≤ z.re} := by
+    intro z hz
+    apply DifferentiableWithinAt.fun_sum
+    intro s _
+    exact (((hasDerivAt_id z).cpow_const (c := -(α s : ℂ))
+      (Or.inl (hc.trans_le hz))).differentiableAt.mul_const _).differentiableWithinAt
+  obtain ⟨C, hC, hb⟩ := (hexp N).exists_pos
+  have hb' : ∀ᶠ z in comap (fun z : ℂ => ‖z‖) atTop ⊓ 𝓟 {z | c ≤ z.re},
+      ‖Q z - P z‖ ≤ C * ‖z‖ ^ (-α N) := by
+    filter_upwards [hb.bound] with z hz
+    have hp : ‖z ^ (-(((N : ℂ) + lam) / mu))‖ = ‖z‖ ^ (-α N) := by
+      rw [← hαcast, ← ofReal_neg, norm_cpow_real]
+    rw [hp] at hz
+    simpa only [P, hαcast, smul_eq_mul] using hz
+  rw [eventually_inf_principal, eventually_comap] at hb'
+  obtain ⟨K, hK⟩ := eventually_atTop.mp hb'
+  obtain ⟨qN, hqN, hbN⟩ := exists_inverseLaplace_of_norm_le_rpow hc hC.le (by linarith)
+    (hQ.sub hPc) (fun z hz hKz => hK ‖z‖ hKz z rfl hz)
+  refine ⟨qN, fun σ hσ t ht => ?_, hbN⟩
+  convert hqN σ hσ t ht using 1
+  funext η
+  simp only [bromwichPartialIntegral, P, α, Pi.sub_apply, ofReal_div, ofReal_add,
+    ofReal_natCast, ofReal_mul, ofReal_ofNat]
+
 /-- Stronger than DLMF 2.4.4–2.4.5, which assumes a differentiated expansion: for
 arithmetic positive exponents, holomorphy and the expansion of `Q` alone give its inverse
 Laplace expansion. The inverse is independent of the positive inversion line. -/
@@ -540,82 +637,16 @@ theorem inverseLaplace_of_hasAsymptoticExpansion' {Q : ℂ → ℂ} {a : ℕ →
   let P : ℕ → ℂ → ℂ := fun N z =>
     ∑ s ∈ range N, z ^ (-(α s : ℂ)) * (Gamma (α s) * a s)
   let R : ℕ → ℂ → ℂ := fun N z => Q z - P N z
-  have hPc (N : ℕ) : DifferentiableOn ℂ (P N) {z | c ≤ z.re} := by
-    intro z hz
-    apply DifferentiableWithinAt.fun_sum
-    intro s _
-    exact (((hasDerivAt_id z).cpow_const (c := -(α s : ℂ))
-      (Or.inl (hc.trans_le hz))).differentiableAt.mul_const _).differentiableWithinAt
-  have hRd (N : ℕ) : DifferentiableOn ℂ (R N) {z | c ≤ z.re} := hQ.sub (hPc N)
   have hRi (N : ℕ) (hN : 2 ≤ α N) : ∃ qN : ℝ → ℂ,
       (∀ σ, c ≤ σ → ∀ t, 0 < t →
         Tendsto (bromwichPartialIntegral (R N) σ t) atTop (𝓝 (qN t))) ∧
-      qN =O[𝓝[>] 0] (fun t : ℝ => t ^ (α N - 1)) := by
-    obtain ⟨C, hC, hb⟩ := (hexp N).exists_pos
-    have hb' : ∀ᶠ z in comap (fun z : ℂ => ‖z‖) atTop ⊓ 𝓟 {z | c ≤ z.re},
-        ‖R N z‖ ≤ C * ‖z‖ ^ (-α N) := by
-      filter_upwards [hb.bound] with z hz
-      have hp : ‖z ^ (-(((N : ℂ) + lam) / mu))‖ = ‖z‖ ^ (-α N) := by
-        rw [← hαcast, ← ofReal_neg, norm_cpow_real]
-      rw [hp] at hz
-      simpa only [R, P, hαcast, smul_eq_mul] using hz
-    rw [eventually_inf_principal, eventually_comap] at hb'
-    obtain ⟨K, hK⟩ := eventually_atTop.mp hb'
-    obtain ⟨qN, hqN, hbN⟩ := exists_inverseLaplace_of_norm_le_rpow hc hC.le (by linarith) (hRd N)
-      (fun z hz hKz => hK ‖z‖ hKz z rfl hz)
-    refine ⟨qN, fun σ hσ t ht => ?_, hbN⟩
-    convert hqN σ hσ t ht using 1
-    funext η
-    unfold bromwichPartialIntegral
-    push_cast
-    rfl
+      qN =O[𝓝[>] 0] (fun t : ℝ => t ^ (α N - 1)) :=
+    exists_inverseLaplace_sub_sum hc hQ hexp N hN
   have hlin (N : ℕ) (σ t η : ℝ) (hσ : c ≤ σ) :
       bromwichPartialIntegral Q σ t η = bromwichPartialIntegral (R N) σ t η +
         ∑ s ∈ range N,
-          bromwichPartialIntegral (fun z => Gamma (α s) * z ^ (-(α s : ℂ))) σ t η * a s := by
-    have hiQ : IntervalIntegrable (fun y : ℝ => exp (t * (σ + y * I)) * Q (σ + y * I))
-        volume (-η) η :=
-      ((by fun_prop : Continuous fun y : ℝ => exp (t * (σ + y * I))).mul
-        (hQ.continuousOn.comp_continuous (by fun_prop) fun y => by
-          simpa using hσ)).intervalIntegrable _ _
-    have hiP (s : ℕ) : IntervalIntegrable (fun y : ℝ =>
-        exp (t * (σ + y * I)) * ((σ + y * I) ^ (-(α s : ℂ)) * (Gamma (α s) * a s)))
-        volume (-η) η := by
-      apply Continuous.intervalIntegrable
-      refine (by fun_prop : Continuous fun y : ℝ => exp (t * (σ + y * I))).mul ?_
-      apply Continuous.mul_const
-      have hzz : Continuous (fun y : ℝ => (σ : ℂ) + y * I) := by fun_prop
-      exact continuous_iff_continuousAt.mpr fun y =>
-        hzz.continuousAt.cpow continuousAt_const (Or.inl (by simpa using hc.trans_le hσ))
-    have he : (fun y : ℝ => exp (t * (σ + y * I)) * R N (σ + y * I)) =
-        (fun y : ℝ => exp (t * (σ + y * I)) * Q (σ + y * I) -
-          ∑ s ∈ range N, exp (t * (σ + y * I)) *
-            ((σ + y * I) ^ (-(α s : ℂ)) * (Gamma (α s) * a s))) := by
-      funext y
-      dsimp [R, P]
-      rw [mul_sub, mul_sum]
-    unfold bromwichPartialIntegral
-    have hiSum : IntervalIntegrable (fun y : ℝ => ∑ s ∈ range N,
-        exp (t * (σ + y * I)) *
-          ((σ + y * I) ^ (-(α s : ℂ)) * (Gamma (α s) * a s))) volume (-η) η := by
-      convert IntervalIntegrable.sum (range N) (fun s _ => hiP s) using 1
-      funext y
-      simp only [Finset.sum_apply]
-    rw [he, intervalIntegral.integral_sub hiQ hiSum,
-      intervalIntegral.integral_finsetSum (fun s _ => hiP s), mul_sub, Finset.mul_sum]
-    have hterm (s : ℕ) :
-        ((2 * Real.pi : ℝ) : ℂ)⁻¹ * (∫ y in -η..η, exp (t * (σ + y * I)) *
-          ((σ + y * I) ^ (-(α s : ℂ)) * (Gamma (α s) * a s))) =
-        (((2 * Real.pi : ℝ) : ℂ)⁻¹ * ∫ y in -η..η, exp (t * (σ + y * I)) *
-          (Gamma (α s) * (σ + y * I) ^ (-(α s : ℂ)))) * a s := by
-      rw [mul_assoc, ← intervalIntegral.integral_mul_const]
-      congr 1
-      apply intervalIntegral.integral_congr
-      intro y _
-      dsimp only
-      ring
-    simp_rw [hterm]
-    ring
+          bromwichPartialIntegral (fun z => Gamma (α s) * z ^ (-(α s : ℂ))) σ t η * a s :=
+    bromwichPartialIntegral_eq_sub_sum_add hc hQ.continuousOn hσ (fun s => α s) a N
   have hfull (N : ℕ) (qN : ℝ → ℂ)
       (hN : ∀ σ, c ≤ σ → ∀ t, 0 < t →
         Tendsto (bromwichPartialIntegral (R N) σ t) atTop (𝓝 (qN t)))
@@ -849,6 +880,7 @@ theorem haar_isLittleO_pow' {Q F : ℂ → ℂ} {q f : ℝ → ℂ} {c T : ℝ} 
     have hs : Tendsto s atTop (𝓝[Ici T] t) := by
       refine tendsto_nhdsWithin_iff.2 ⟨hs0, ?_⟩
       filter_upwards [eventually_gt_atTop 0] with η hη
+      -- unfold the membership `s η ∈ Ici T` into an inequality for `linarith`
       show T ≤ t + π / η
       have : 0 < π / η := by positivity
       linarith

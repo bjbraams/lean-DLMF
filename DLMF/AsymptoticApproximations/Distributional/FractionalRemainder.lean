@@ -249,7 +249,6 @@ private theorem hasDerivAt_repeatedRemainder_succ {f : ℝ → ℂ}
       have hj' : (j : ℂ) + 1 ≠ 0 := by exact_mod_cast j.succ_ne_zero
       field_simp
     rw [← mul_assoc, he] at h
-    change HasDerivAt (repeatedRemainder ((j + 1) + 1) f) (repeatedRemainder (j + 1) f t) t
     rw [repeatedRemainder_succ (j + 1) f, repeatedRemainder_succ j f]
     exact h
 

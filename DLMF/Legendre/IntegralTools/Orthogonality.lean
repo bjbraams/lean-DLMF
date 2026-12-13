@@ -489,7 +489,6 @@ theorem OrthogonalityIntegrals.iterate_segment (ν : ℂ) (k : ℕ) {w : ℂ}
   | zero => simp [OrthogonalityIntegrals.associatedPrimitive, associatedP]
   | succ k ih =>
     rw [Function.iterate_succ_apply']
-    show segmentIntegral _ 1 w = _
     rw [segmentIntegral]
     have hc : (∫ t : ℝ in (0:ℝ)..1, ((fun f : ℂ → ℂ => fun z => segmentIntegral f 1 z)^[k])
         (associatedP ν 0) (1 + t*(w-1))) =

@@ -314,7 +314,6 @@ private theorem integrable_and_integral_eq_zero_gauss_hermite_remainder
   have he := integral_sub hfInt hqInt
   simp only [Pi.sub_apply] at hd he
   -- Keep the squared polynomial folded while applying integrability and its norm identity.
-  change ∫ t, f t - q.eval t - c * square.eval t ∂μ = 0
   rw [hd, he, hquad, integral_const_mul, hnorm, hc, sub_self]
 
 /-- The Gaussian quadrature error is a derivative value times the monic squared norm.

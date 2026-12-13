@@ -99,7 +99,6 @@ theorem re_sinh_sub_self_ray_le {θ r : ℝ} (hθ : exp (3 * ((θ : ℂ) * I)) =
   rw [sub_re, div_ofNat_re, hU, neg_re, ← ofReal_pow, ofReal_re, hun] at hre
   have hsmall : r ^ 2 ≤ 1 / 16 := by nlinarith [sq_nonneg r]
   have hp := mul_le_mul_of_nonneg_right hsmall (pow_nonneg hr 3)
-  change (sinh u - u).re ≤ _
   nlinarith [pow_nonneg hr 3]
 
 /-- Local error of the cubic exponent approximation. -/
@@ -137,7 +136,6 @@ private theorem re_exponent_ray_le {θ r m A : ℝ} {a : ℂ}
       _ = _ := by rw [hun]; ring
   have h := mul_le_mul_of_nonneg_left (re_sinh_sub_self_ray_le hθ hr hr₁) (pow_nonneg hm 3)
   rw [exponent, add_re, ← ofReal_pow, re_ofReal_mul]
-  change m ^ 3 * (sinh u - u).re + (a * m * sinh u).re ≤ _
   calc
     _ ≤ m ^ 3 * (-r ^ 3 / 12) + 2 * A * (m * r) := add_le_add h hb
     _ = _ := by ring
@@ -381,7 +379,6 @@ private theorem norm_exp_sub_exp_sub_linear_le (z w : ℂ) :
   have hz : z ∈ S := ⟨by rw [Metric.mem_closedBall, dist_eq_norm],
     show z.re ≤ M from le_max_left z.re w.re⟩
   have hd (u : ℂ) : HasDerivAt F (exp u - exp w) u := by
-    change HasDerivAt (exp - fun y : ℂ => exp w * (y - w)) _ _
     simpa only [id_eq, mul_one] using!
       (hasDerivAt_exp u).sub (((hasDerivAt_id u).sub_const w).const_mul (exp w))
   have hb (u : ℂ) (hu : u ∈ S) : ‖deriv F u‖ ≤ ‖z - w‖ * Real.exp M := by
@@ -451,7 +448,6 @@ private theorem norm_exp_exponent_sub_quintic_model_le {θ r m A : ℝ} {a : ℂ
     have hp := pow_nonneg (mul_nonneg hm.le hr) 3
     have hs := mul_nonneg hA (mul_nonneg hm.le hr)
     exact max_le (by linarith only [hre]) (hc.trans (by linarith only [hp, hs]))
-  change ‖exp E - exp C * (1 + Q)‖ ≤ _
   rw [show exp E - exp C * (1 + Q) =
     (exp E - exp C - exp C * (E - C)) + exp C * (E - C - Q) by ring]
   refine (norm_add_le _ _).trans ?_

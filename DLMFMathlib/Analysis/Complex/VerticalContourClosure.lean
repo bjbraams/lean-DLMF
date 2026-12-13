@@ -261,7 +261,6 @@ private theorem eqOn_returnFromRight_line_rectBoundary {T : ℝ} (hT : 0 < T)
     rw [returnFromRight_eq_initial _ _ _ _ _ h₁, rectBoundary_of_mem_Icc_three_four hθ,
       reverseRectangleParam, ite_eq_left h₁]
     simp only [point_re, point_im]
-    change point c t = point c (T + (3 + (T - t) / (2 * T) - 3) * (-T - T))
     congr 1
     field_simp [hT.ne']
     ring

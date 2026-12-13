@@ -562,7 +562,6 @@ private theorem exists_norm_kummerBarnesIntegrand_horizontal_le {a c z : ℂ}
     rw [← Real.exp_add, ← Real.exp_add, ← Real.exp_add]
     congr 1
     ring
-  change ‖kummerBarnesIntegrand a c z s‖ ≤ _
   have hw' : ‖(-z) ^ s‖ ≤ ‖z‖ ^ p * W :=
     hw.trans (mul_le_mul_of_nonneg_right (hpow hx) (Real.exp_pos _).le)
   calc

@@ -37,7 +37,6 @@ private lemma hasDerivAt_angularWronskian {p t F₂ : ℝ} {F F' : ℝ → ℝ}
   have hcos := ((hasDerivAt_id t).const_mul p).cos
   have hsin := ((hasDerivAt_id t).const_mul p).sin
   have h := (hF'.mul hcos).add ((hF.const_mul p).mul hsin)
-  change HasDerivAt (fun m => F' m * Real.cos (p * m) + p * F m * Real.sin (p * m)) _ t
   convert h using 1
   · rfl
   · simp only [id_eq]
@@ -110,7 +109,6 @@ private lemma antitoneOn_div_cos_of_angularWronskian_nonpos {p : ℝ} {F F' : �
       HasDerivAt (fun t => F t / Real.cos (p*t))
         (angularWronskian p F F' t / (Real.cos (p*t))^2) t := by
     have h := (hd t ht).div ((hasDerivAt_id t).const_mul p).cos (hcos t (interior_subset ht))
-    change HasDerivAt (fun t => F t / Real.cos (p*t)) _ t
     convert h using 1
     · rfl
     · simp only [angularWronskian, id_eq, mul_one]
@@ -234,7 +232,6 @@ private lemma hasDerivAt_angularPower {p a b t : ℝ} (hp : 1 < p) (ht : t ∈ I
   have h := (((hasDerivAt_abs_rpow (Real.cos t) hp).comp t (Real.hasDerivAt_cos t)).const_mul a).add
     (((hasDerivAt_abs_rpow (Real.sin t) hp).comp t (Real.hasDerivAt_sin t)).const_mul b)
   have ⟨hc, hs⟩ := trig_nonneg_on_quadrant ht
-  change HasDerivAt (fun m => a * |Real.cos m| ^ p + b * |Real.sin m| ^ p) _ t
   convert h using 1
   · rfl
   · rw [angularPowerDeriv, abs_of_nonneg hc, abs_of_nonneg hs,

@@ -214,7 +214,6 @@ theorem integrableOn_marcumBesselTail_kernel (ν : ℝ) {ξ σ : ℝ}
       rw [norm_marcumScaledBessel ν t] at H
       exact (le_mul_of_one_le_left (norm_nonneg _) hs).trans H
     have he : -((1 + σ) * t : ℝ) = -σ * t + -t := by ring
-    change ‖f t‖ ≤ 2 * _root_.Real.exp (-σ * t)
     rw [show f t = exp ((-σ * t : ℝ) : ℂ) * (exp (-(t : ℂ)) * besselI ν t) by
       unfold f; rw [← ofReal_neg, he, ofReal_add, Complex.exp_add, ofReal_neg, mul_assoc],
       norm_mul, norm_exp, ofReal_re, mul_comm 2]

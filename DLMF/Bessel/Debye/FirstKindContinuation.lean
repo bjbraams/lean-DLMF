@@ -142,7 +142,6 @@ private lemma hasDerivAt_series (ν : ℂ) (j : ℕ) {t : ℂ} (ht : t ≠ 0) :
   have h := (hasDerivAt_regularized0F1 (ν + 1 + j) (argument ν t)).comp t
     (hasDerivAt_argument ν ht)
   rw [hp] at h
-  change HasDerivAt (series ν j) (series ν (j + 1) t * argumentDerivative ν t) t at h
   exact h.congr_deriv (mul_comm _ _)
 
 /-- Differential equation relating the first three shifted series. -/
@@ -839,7 +838,6 @@ private lemma drivenNorm_le_exp_of_open_variation (ν : ℂ) (N : ℕ)
   let M := Real.exp (2 / ‖ν‖ * V 1)
   have ht := (hzero.add_const (2 / ‖ν‖ ^ N * V N)).mul_const M
   rw [zero_add] at ht
-  change _ ≤ (2 / ‖ν‖ ^ N) * V N * M
   refine ge_of_tendsto ht ?_
   filter_upwards [Ioo_mem_nhdsGT (by norm_num : (0 : ℝ) < 1)] with s hs
   have hsub : Icc s 1 ⊆ Ioc (0 : ℝ) 1 := fun r hr => ⟨hs.1.trans_le hr.1, hr.2⟩

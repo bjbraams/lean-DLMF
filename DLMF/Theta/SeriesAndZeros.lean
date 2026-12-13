@@ -308,7 +308,6 @@ private theorem thetaCusp_transform_bound {s : ℝ} (hs : 0 < s) (x r : ℝ) :
   have hv : jacobiTheta₂ Z T = 1 / (Real.sqrt s : ℂ) * ∑' m : ℤ, F m := by
     rw [jacobiTheta₂_functional_equation, hroot, jacobiTheta₂, mul_assoc]
     simp only [F, P, tsum_mul_left]
-  change ‖jacobiTheta₂ Z T‖ ≤ _
   rw [hv, one_div, norm_mul, norm_inv, Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
   apply mul_le_mul_of_nonneg_left _ (inv_nonneg.mpr (Real.sqrt_nonneg _))
   calc
@@ -404,7 +403,6 @@ private theorem jacobiTheta₂_cusp_split (x : ℝ) (a : ℤ) {N : ℕ} (hN : 0 
     (summable_jacobiTheta₂_term_iff _ _).mpr (by rw [him]; exact ht)
   have hperiod (u : ℂ) (b : ℤ) : cexp (u + b * (2 * π * I)) = cexp u := by
     rw [Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
-  change jacobiTheta₂ x ((a : ℂ) / N + I * t) = ∑ r : Fin N, _
   rw [jacobiTheta₂, TauCeti.tsum_int_eq_sum_fin_tsum hsum N]
   refine Finset.sum_congr rfl fun r _ => ?_
   have hterm (k : ℤ) :

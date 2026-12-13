@@ -377,7 +377,6 @@ theorem mathieuNormalSegment_real {ν q : ℝ} (hν : ∀ m : ℤ, (m : ℂ) ≠
     have heq := eqOn_of_re_mathieuWI_pi_eq hc (Λ₁ := fun t => (Λ' t).re) (Λ₂ := Λ)
       (Complex.continuous_re.comp_continuousOn hp.continuousOn_lambda) hΛc.continuousOn
       (by
-        show (Λ' 0).re = Λ 0
         rw [hp.lambda_zero, hΛ0, ← Complex.ofReal_pow, Complex.ofReal_re]) hroot
       (fun t _ => hΛ t)
     have hΛeq : ∀ t ∈ Icc (0 : ℝ) 1, Λ' t = (Λ t : ℂ) := fun t ht => by

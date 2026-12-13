@@ -161,7 +161,6 @@ private theorem residue_mul_Gamma_neg_at_natCast {G : ℂ → ℂ} (n : ℕ)
     have hGamma : ContinuousAt Gamma (-z + (n : ℂ) + 1) := by
       rw [hx]
       exact Complex.differentiableAt_Gamma_one.continuousAt
-    change ContinuousAt (Gamma ∘ (fun s : ℂ => -s + (n : ℂ) + 1)) z
     apply ContinuousAt.comp
     · exact hGamma
     · exact hArg
@@ -316,7 +315,6 @@ theorem tendsto_segmentIntegral_right_halfIntegers (a b : Multiset ℂ) (w : ℂ
       |h₀ - h₁| * D * E n := by
     rw [norm_mul, hδ, hline]
     let y := h₁ + t * (h₀ - h₁)
-    change |h₀ - h₁| * ‖meijerGKernelLog P w (point (x n) y)‖ ≤ _
     have hy : y ∈ uIcc h₁ h₀ := by
       rw [uIoc_of_le zero_le_one] at ht
       have H := (convex_uIcc (𝕜 := ℝ) h₁ h₀) left_mem_uIcc right_mem_uIcc

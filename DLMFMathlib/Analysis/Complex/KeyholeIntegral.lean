@@ -202,7 +202,6 @@ theorem keyholeIntegral_eq_mul_integral_Ioi {g : ℂ → ℂ} {a : ℂ} {R δ : 
   set A : ℂ := cexp (-(π * I * a)) - cexp (π * I * a)
   set C : ℝ → ℂ := fun d => ∫ θ in (-π)..π, (d : ℂ) ^ a * cexp (I * a * θ) *
     g (d * cexp (I * θ)) * (I * d * cexp (I * θ))
-  change A * (∫ x in Ioi δ, f x) + C δ = A * ∫ x in Ioi 0, f x
   have hK : ∀ d, 0 < d → d ≤ δ → A * (∫ x in Ioi d, f x) + C d = A * (∫ x in Ioi δ, f x) + C δ :=
     fun d hd hle => by
       have h1 := keyholeCircleIntegral_sub (a := a) hd hle hδR hg

@@ -68,7 +68,6 @@ private theorem norm_wave_deriv_le {w w' : ℝ → ℂ} {a q : ℂ} {B : ℝ}
       rw [add_mul]
       gcongr
       exact le_mul_of_one_le_right (norm_nonneg _) hE
-    change ‖(a - 2 * q * (Real.cosh (2 * u) : ℂ)) * w u‖ ≤ _
     rw [norm_mul, mul_right_comm _ B]
     exact mul_le_mul hNorm' (hBW u hu.1) (norm_nonneg _) (by positivity)
   rw [← hInt]
@@ -158,7 +157,6 @@ private theorem tendsto_laplaceKernelWronskian_zero {w w' : ℝ → ℂ} {a q : 
       convert pow_le_pow_left₀ (Real.exp_pos t).le hh 3 using 1
       · rw [← Real.exp_nat_mul]; norm_num
       · ring1
-    change ‖k t * w' t - k' t * w t‖ ≤ _
     refine (norm_sub_le _ _).trans ?_
     rw [norm_mul, norm_mul]
     refine add_le_add ?_ ?_
@@ -166,7 +164,6 @@ private theorem tendsto_laplaceKernelWronskian_zero {w w' : ℝ → ℂ} {a q : 
         hD₁.trans (mul_le_mul_of_nonneg_left hExp (by unfold D; positivity))
       exact (mul_le_mul_of_nonneg_left hDB (norm_nonneg _)).trans_eq (by rw [hK]; ring1)
     · exact (mul_le_mul hKP (hBW t ht) (norm_nonneg _) (by positivity)).trans_eq (by rw [hK]; ring1)
-  change Tendsto ww atTop (𝓝 0)
   rw [tendsto_zero_iff_norm_tendsto_zero]
   apply squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _)
     ((eventually_ge_atTop (0 : ℝ)).mono fun t ht => hN t ht)
@@ -698,7 +695,6 @@ private lemma hasDerivAt_moment {w : ℝ → ℂ} (hw : Continuous w)
   have hIW : IntegrableOn W (Ioi 0) := by
     simpa only [W, pow_zero, one_mul] using integrableOn_momentIntegrand hw hi 0 hc
   have hs' : 0 < (s - c).re := by
-    change 0 < s.re - s.re / 2
     exact sub_pos.mpr (half_lt_self hs)
   have he (k : ℕ) (z : ℂ) : moment w k z = hyperbolicLaplaceMoment W k (z - c) := by
     unfold moment hyperbolicLaplaceMoment
@@ -820,7 +816,6 @@ private lemma tendsto_kernelWronskian_zero {w w' : ℝ → ℂ} {a q : ℂ} {B :
       rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg (Real.cosh_pos t).le]
       have hC₁ : C ≤ C ^ 4 := by simpa using pow_le_pow_right₀ hC (show 1 ≤ 4 by decide)
       have hC₂ : C ^ 2 ≤ C ^ 4 := pow_le_pow_right₀ hC (by decide)
-      change C + ‖s‖ * ‖(Real.sinh t : ℂ)‖ ^ 2 ≤ (1 + ‖s‖) * C ^ 4
       rw [add_mul, one_mul]
       refine add_le_add hC₁ (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))
       exact (pow_le_pow_left₀ (norm_nonneg _) hS _).trans hC₂
@@ -999,14 +994,12 @@ private lemma moment_zero_mul_eq_derivative {w w' : ℝ → ℂ}
     filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
     have hK : ‖K t‖ = Real.exp (-s * Real.cosh t) := by
       simp only [K, Complex.norm_exp, mul_re, neg_re, ofReal_re, ofReal_im, mul_zero, sub_zero]
-    change ‖K t * w t‖ ≤ _
     rw [norm_mul, hK, mul_comm B]
     exact mul_le_mul_of_nonneg_left (hBW t ht) (Real.exp_pos _).le
   have hzero : W 0 = 0 := by simp [W, h₀]
   have hZ := integral_Ioi_of_hasDerivAt_of_tendsto' (fun t _ => hG t)
     (hI₁.sub (hI₀.const_mul (s : ℂ))) hTail
   rw [hzero, sub_zero] at hZ
-  change (∫ t in Ioi (0 : ℝ), K t * w' t - (s : ℂ) * (K t * amplitude w t)) = 0 at hZ
   rw [integral_sub hI₁ (hI₀.const_mul _), integral_const_mul] at hZ
   simpa only [moment, hyperbolicLaplaceMoment, K, pow_zero, one_mul] using (sub_eq_zero.mp hZ).symm
 
@@ -1033,7 +1026,6 @@ private lemma tendsto_damped_derivative {w' : ℝ → ℂ} (hw' : Continuous w')
   let W (t : ℝ) := exp (1 - (Real.cosh t : ℂ)) * w' t
   have hc : Continuous W := by unfold W; fun_prop
   have hB (t : ℝ) (ht : 0 ≤ t) : ‖W t‖ ≤ Real.exp 1 * D * (6 * 2 ^ 3) := by
-    change ‖exp (1 - (Real.cosh t : ℂ)) * w' t‖ ≤ _
     rw [norm_mul, Complex.norm_exp, sub_re, one_re, ofReal_re, Real.exp_sub, div_eq_mul_inv,
       ← Real.exp_neg]
     refine (mul_le_mul_of_nonneg_left (hDW t ht) (by positivity)).trans ?_

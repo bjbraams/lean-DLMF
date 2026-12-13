@@ -113,7 +113,6 @@ theorem ZeroLocalization.existsUnique_zero_closedBall {f f' : ℂ → ℂ} {z₀
   have hcontr : ContractingWith K (hmaps.restrict T (closedBall z₀ r) (closedBall z₀ r)) := by
     refine ⟨by exact_mod_cast hκ, LipschitzWith.of_dist_le_mul fun x y => ?_⟩
     simp only [MapsTo.restrict, Subtype.dist_eq, dist_eq_norm]
-    change ‖T x - T y‖ ≤ κ * ‖(x : ℂ) - y‖
     exact hlip y y.2 x x.2
   obtain ⟨y, hy, hfix, -⟩ := hcontr.exists_fixedPoint' isClosed_closedBall.isComplete hmaps hz₀
     (edist_ne_top _ _)

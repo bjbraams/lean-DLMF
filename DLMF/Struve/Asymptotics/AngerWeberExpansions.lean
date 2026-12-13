@@ -699,7 +699,6 @@ theorem angerScaledA_succ_eq (k : ℕ) {g d e G : ℂ → ℂ}
     by_cases h1 : lam = 1
     · subst h1; exact self_mem_nhdsWithin
     · exact nhdsWithin_le_nhds (eventually_ne_nhds h1)
-  show limUnder _ _ = _
   refine (((hG lam hlam).tendsto.mono_left nhdsWithin_le_nhds).congr' ?_).limUnder_eq
   filter_upwards [hev] with l hl
   rw [hAe l hl.1, (hAd l hl.1).deriv, halg l hl.1 hl.2]
@@ -1001,7 +1000,6 @@ theorem angerA_isBigO_sub_sum_sector {lam : ℝ} (hlam : 0 < lam) {δ : ℝ} (h�
               fun w => (ν⁻¹) ^ 2 * normalizedDifferentialExpression (positiveRemainder ν n) w := by
             filter_upwards [eventually_ne_nhds hw, hODE, hA.eventually_analyticAt] with w h₁ h₂ h₃
             have hn : 1 + w ≠ 0 := fun h => h₁ (by linear_combination h)
-            change (1 - w) * positiveRemainder ν (n + 1) w = _
             calc
               _ = ((1 - w ^ 2) * positiveRemainder ν (n + 1) w) / (1 + w) := by
                 field_simp [hn]

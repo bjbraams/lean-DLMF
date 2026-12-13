@@ -800,7 +800,6 @@ theorem IsSimpleClosedContour.residue_theorem {γ : ℝ → ℂ} {a b : ℝ} {f 
     simp [G, removeLaurentPrincipalParts, hnt, V]
   rw [heq, hGI, zero_add]
   have hI (s : (↑S : Set ℂ)) : contourIntegral γ a b (V s) = (2 * π * I) * residueAt f s := by
-    change contourIntegral γ a b (TauCeti.laurentNegPart (A s) s) = _
     rw [contourIntegral_laurentNegPart (hA s) hγ (hS s.property) hpos, hres s]
   simp_rw [hI]
   have hπ : (2 * π * I : ℂ) ≠ 0 := by simp [Real.pi_ne_zero, I_ne_zero]

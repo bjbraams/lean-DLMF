@@ -104,9 +104,7 @@ private theorem tendsto_productOscillation_integral {k : ℝ} (hk : k ≠ 0) :
       push_cast
       congr 1
       ring
-    change _ = _
     rw [show exp (c * airyPhase t) = e t from rfl, productOscillation, ← hE]
-    change _ = _ + (-(5 / 4 : ℂ) * c⁻¹) * (t ^ (-(9 / 4) : ℝ) : ℝ) * e t
     calc
       _ = ((c⁻¹ * c) * (((t ^ (-(5 / 4) : ℝ) : ℝ) : ℂ) *
           ((t ^ (1 / 2 : ℝ) : ℝ) : ℂ))) * e t +
@@ -117,7 +115,6 @@ private theorem tendsto_productOscillation_integral {k : ℝ} (hk : k ≠ 0) :
       (by simpa only [mul_zero] using (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 5
         / 4)).const_mul ‖c⁻¹‖)
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
-    change ‖c⁻¹ * ((t ^ (-(5 / 4) : ℝ) : ℝ) : ℂ) * e t‖ ≤ _
     rw [norm_mul, norm_mul, he, mul_one, norm_real, Real.norm_of_nonneg (Real.rpow_nonneg ht.le _)]
   have hDc : ContinuousOn D (Ioi 0) := by
     intro t ht
@@ -386,7 +383,6 @@ private theorem tendsto_airyCubicProduct_damped_right :
     simp only [F, norm_mul, norm_exp, re_mul_ofReal, ofReal_re, one_mul]
     exact mul_le_mul_of_nonneg_right
       (Real.exp_le_exp.mpr (mul_le_of_le_one_left ht.le hδ.2)) (norm_nonneg _)
-  change Tendsto (fun δ => ∫ t, F δ t ∂μ) (𝓝[>] 0) (𝓝 (∫ t, airyCubicProduct t ∂μ))
   apply tendsto_integral_filter_of_dominated_convergence (fun t : ℝ => ‖F 1 t‖)
     (Eventually.of_forall fun δ => (hC δ).aestronglyMeasurable) hBound hB
   exact Eventually.of_forall fun t => by

@@ -38,7 +38,223 @@ namespace DLMF.SphericalHarmonics
 
 open DLMF.OrthogonalPolynomials DLMF.Hypergeometric
 
-set_option maxHeartbeats 2000000 in
+/-- The right side of Gegenbauer's addition theorem in Jacobi coefficient form, with complex
+parameter `lam`, complex angles `θ`, `φ` and complex argument `t`. -/
+private noncomputable def gegenbauerAdditionRightSide (lam : ℂ) (m : ℕ) (θ φ t : ℂ) : ℂ :=
+  m.factorial / pochhammer (2 * lam) m *
+    ultrasphericalPolynomial lam m (Complex.cos θ) *
+      ultrasphericalPolynomial lam m (Complex.cos φ) +
+  ∑ j ∈ Icc 1 m,
+    (4 : ℂ) ^ j * (m - j).factorial * pochhammer lam j * (2 * j + 2 * lam - 1) /
+      pochhammer (2 * lam + j - 1) (m + 1) *
+      (Complex.sin θ * Complex.sin φ) ^ j *
+      ultrasphericalPolynomial (lam + j) (m - j) (Complex.cos θ) *
+      ultrasphericalPolynomial (lam + j) (m - j) (Complex.cos φ) *
+      jacobiExtended (lam - 1) (lam - 1) j t
+
+/-- For `λ > 1/2`, the Gamma-function coefficients of the addition theorem
+`ultrasphericalPolynomial_addition` times `C^{(λ-1/2)}_j(t)` equal the Jacobi coefficient form
+`4^j (m-j)! (λ)_j (2j+2λ-1)/(2λ+j-1)_{m+1} P^{(λ-1,λ-1)}_j(t)`. -/
+private lemma gegenbauer_gamma_coefficient_eq {lam : ℝ} (hlam : 1 / 2 < lam)
+    (m j : ℕ) (t : ℂ) :
+    (Gamma (2 * lam - 1) * 4 ^ j * (m - j).factorial *
+      Gamma (j + (lam : ℂ)) ^ 2 * (2 * j + 2 * (lam : ℂ) - 1) /
+        (Gamma (lam : ℂ) ^ 2 * Gamma (j + m + 2 * (lam : ℂ)))) *
+      ultrasphericalPolynomial ((lam : ℂ) - 1 / 2) j t =
+        (4 : ℂ) ^ j * (m - j).factorial * pochhammer lam j *
+          (2 * j + 2 * lam - 1) / pochhammer (2 * lam + j - 1) (m + 1) *
+            jacobiExtended (lam - 1) (lam - 1) j t := by
+  have hl : 0 < (lam : ℂ).re := by simp only [ofReal_re]; linarith
+  have hb : 0 < (2 * (lam : ℂ) - 1).re := by simp; linarith
+  have hbj : 0 < (2 * (lam : ℂ) + j - 1).re := by
+    simp
+    have hj : (0 : ℝ) ≤ j := Nat.cast_nonneg j
+    linarith [hj]
+  have hp := pochhammer_ne_zero_of_re_pos hl j
+  have hG := Gamma_ne_zero_of_re_pos hl
+  have hGb := Gamma_ne_zero_of_re_pos hb
+  have hpb := pochhammer_ne_zero_of_re_pos hb j
+  have hden := pochhammer_ne_zero_of_re_pos hbj (m + 1)
+  have h1 : Gamma (j + (lam : ℂ)) = pochhammer lam j * Gamma lam := by
+    rw [add_comm]
+    exact Gamma_add_nat_eq_pochhammer_mul_Gamma hl j
+  have h2 : Gamma (2 * (lam : ℂ) + j - 1) =
+      pochhammer (2 * (lam : ℂ) - 1) j * Gamma (2 * (lam : ℂ) - 1) := by
+    rw [show 2 * (lam : ℂ) + j - 1 = (2 * (lam : ℂ) - 1) + j by ring]
+    exact Gamma_add_nat_eq_pochhammer_mul_Gamma hb j
+  have h3 : Gamma (j + m + 2 * (lam : ℂ)) =
+      pochhammer (2 * (lam : ℂ) + j - 1) (m + 1) *
+        Gamma (2 * (lam : ℂ) + j - 1) := by
+    rw [show (j : ℂ) + m + 2 * (lam : ℂ) =
+      (2 * (lam : ℂ) + j - 1) + (m + 1 : ℕ) by push_cast; ring]
+    exact Gamma_add_nat_eq_pochhammer_mul_Gamma hbj (m + 1)
+  have hC : ultrasphericalPolynomial ((lam : ℂ) - 1 / 2) j t =
+      pochhammer (2 * (lam : ℂ) - 1) j / pochhammer lam j *
+        jacobiExtended (lam - 1) (lam - 1) j t := by
+    rw [ultrasphericalPolynomial_eq_jacobiPolynomialP j t (by
+      simpa only [sub_add_cancel] using hp)]
+    rw [show (lam : ℂ) - 1 / 2 + 1 / 2 = lam by ring,
+      show 2 * ((lam : ℂ) - 1 / 2) = 2 * lam - 1 by ring,
+      show (lam : ℂ) - 1 / 2 - 1 / 2 = lam - 1 by ring,
+      jacobiExtended_eq_jacobiPolynomialP (by simp; linarith)]
+  rw [hC, h1, h3, h2]
+  field_simp
+
+/-- Gegenbauer's addition theorem in Jacobi coefficient form for `λ > 1/2` and real angles. -/
+private lemma ultrasphericalPolynomial_addition_real_eq {lam : ℝ} (hlam : 1 / 2 < lam)
+    (m : ℕ) (θ φ ψ : ℝ) :
+    ultrasphericalPolynomial lam m (Complex.cos θ * Complex.cos φ +
+      Complex.sin θ * Complex.sin φ * Complex.cos ψ) =
+        gegenbauerAdditionRightSide lam m θ φ (Complex.cos ψ) := by
+  have he := ultrasphericalPolynomial_addition hlam m θ φ ψ
+  simp only [← Complex.ofReal_cos, ← Complex.ofReal_sin]
+  rw [he]
+  let term (j : ℕ) : ℂ :=
+    (4 : ℂ) ^ j * (m - j).factorial * pochhammer lam j * (2 * j + 2 * lam - 1) /
+      pochhammer (2 * lam + j - 1) (m + 1) *
+      ((Real.sin θ : ℂ) * Real.sin φ) ^ j *
+      ultrasphericalPolynomial (lam + j) (m - j) (Real.cos θ) *
+      ultrasphericalPolynomial (lam + j) (m - j) (Real.cos φ) *
+      jacobiExtended (lam - 1) (lam - 1) j (Real.cos ψ)
+  have hterms : (∑ j ∈ range (m + 1),
+      (Gamma (2 * lam - 1) * 4 ^ j * (m - j).factorial *
+        Gamma (j + (lam : ℂ)) ^ 2 * (2 * j + 2 * (lam : ℂ) - 1) /
+          (Gamma (lam : ℂ) ^ 2 * Gamma (j + m + 2 * (lam : ℂ)))) *
+        (Real.sin θ : ℂ) ^ j *
+          ultrasphericalPolynomial (j + (lam : ℂ)) (m - j) (Real.cos θ) *
+        (Real.sin φ : ℂ) ^ j *
+          ultrasphericalPolynomial (j + (lam : ℂ)) (m - j) (Real.cos φ) *
+        ultrasphericalPolynomial ((lam : ℂ) - 1 / 2) j (Real.cos ψ)) =
+      ∑ j ∈ range (m + 1), term j := by
+    apply Finset.sum_congr rfl
+    intro j _
+    have hc := gegenbauer_gamma_coefficient_eq hlam m j (Real.cos ψ)
+    dsimp only [term]
+    rw [add_comm (j : ℂ) (lam : ℂ), mul_pow]
+    rw [add_comm (j : ℂ) (lam : ℂ)] at hc
+    linear_combination ((Real.sin θ : ℂ) ^ j * (Real.sin φ : ℂ) ^ j *
+      ultrasphericalPolynomial ((lam : ℂ) + j) (m - j) (Real.cos θ) *
+      ultrasphericalPolynomial ((lam : ℂ) + j) (m - j) (Real.cos φ)) * hc
+  rw [hterms]
+  have hsplit : range (m + 1) = insert 0 (Icc 1 m) := by
+    ext j
+    simp only [mem_range, mem_insert, mem_Icc]
+    omega
+  rw [hsplit, sum_insert (by simp)]
+  have h0 : term 0 =
+      m.factorial / pochhammer (2 * lam) m *
+        ultrasphericalPolynomial lam m (Real.cos θ) *
+          ultrasphericalPolynomial lam m (Real.cos φ) := by
+    dsimp only [term]
+    simp only [pow_zero, one_mul, Nat.sub_zero, pochhammer_zero, Nat.cast_zero,
+      mul_one, add_zero, jacobiExtended_zero]
+    have hl : 0 < (2 * (lam : ℂ) - 1).re := by simp; linarith
+    have hn := pochhammer_ne_zero_of_re_pos (z := 2 * (lam : ℂ)) (by simp; linarith) m
+    have hb : 2 * (lam : ℂ) - 1 ≠ 0 := ne_zero_of_re_pos hl
+    rw [pochhammer_succ_left, show 2 * (lam : ℂ) - 1 + 1 = 2 * lam by ring]
+    field_simp
+    ring
+  rw [h0]
+  simp only [gegenbauerAdditionRightSide, term, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
+
+/-- Gegenbauer's addition theorem in Jacobi coefficient form for `λ > 1/2`, continued to
+complex angles and complex argument by the identity theorem. -/
+private lemma ultrasphericalPolynomial_addition_complex_eq {lam : ℝ} (hlam : 1 / 2 < lam)
+    (m : ℕ) (θ φ t : ℂ) :
+    ultrasphericalPolynomial lam m (Complex.cos θ * Complex.cos φ +
+      Complex.sin θ * Complex.sin φ * t) = gegenbauerAdditionRightSide lam m θ φ t := by
+  have hRθ (φ t : ℂ) : Differentiable ℂ fun θ => gegenbauerAdditionRightSide lam m θ φ t := by
+    intro θ
+    apply AnalyticAt.differentiableAt
+    unfold gegenbauerAdditionRightSide
+    fun_prop
+  have hRφ (θ t : ℂ) : Differentiable ℂ fun φ => gegenbauerAdditionRightSide lam m θ φ t := by
+    intro φ
+    apply AnalyticAt.differentiableAt
+    unfold gegenbauerAdditionRightSide
+    fun_prop
+  have hRψ (θ φ : ℂ) :
+      Differentiable ℂ fun ψ => gegenbauerAdditionRightSide lam m θ φ (Complex.cos ψ) := by
+    intro ψ
+    apply AnalyticAt.differentiableAt
+    unfold gegenbauerAdditionRightSide jacobiExtended
+    fun_prop
+  have hθ (θ : ℂ) (φ ψ : ℝ) :
+      ultrasphericalPolynomial lam m (Complex.cos θ * Complex.cos φ +
+        Complex.sin θ * Complex.sin φ * Complex.cos ψ) =
+          gegenbauerAdditionRightSide lam m θ φ (Complex.cos ψ) := by
+    apply congrFun (Complex.eq_of_differentiable_of_eqOn_pos_reals
+      (f := fun θ => ultrasphericalPolynomial lam m (Complex.cos θ * Complex.cos φ +
+        Complex.sin θ * Complex.sin φ * Complex.cos ψ))
+      (g := fun θ => gegenbauerAdditionRightSide lam m θ φ (Complex.cos ψ)) ?_ (hRθ _ _)
+        (fun r _ => ultrasphericalPolynomial_addition_real_eq hlam m r φ ψ)) θ
+    intro θ
+    exact ((analyticAt_ultrasphericalPolynomial _ _ _).comp
+      (by fun_prop)).differentiableAt
+  have hφ (θ φ : ℂ) (ψ : ℝ) :
+      ultrasphericalPolynomial lam m (Complex.cos θ * Complex.cos φ +
+        Complex.sin θ * Complex.sin φ * Complex.cos ψ) =
+          gegenbauerAdditionRightSide lam m θ φ (Complex.cos ψ) := by
+    apply congrFun (Complex.eq_of_differentiable_of_eqOn_pos_reals
+      (f := fun φ => ultrasphericalPolynomial lam m (Complex.cos θ * Complex.cos φ +
+        Complex.sin θ * Complex.sin φ * Complex.cos ψ))
+      (g := fun φ => gegenbauerAdditionRightSide lam m θ φ (Complex.cos ψ)) ?_ (hRφ _ _)
+        (fun r _ => hθ θ r ψ)) φ
+    intro φ
+    exact ((analyticAt_ultrasphericalPolynomial _ _ _).comp
+      (by fun_prop)).differentiableAt
+  obtain ⟨ψ, rfl⟩ := Complex.cos_surjective t
+  apply congrFun (Complex.eq_of_differentiable_of_eqOn_pos_reals
+    (f := fun ψ => ultrasphericalPolynomial lam m (Complex.cos θ * Complex.cos φ +
+      Complex.sin θ * Complex.sin φ * Complex.cos ψ))
+    (g := fun ψ => gegenbauerAdditionRightSide lam m θ φ (Complex.cos ψ)) ?_ (hRψ _ _)
+      (fun r _ => hφ θ φ r)) ψ
+  intro ψ
+  exact ((analyticAt_ultrasphericalPolynomial _ _ _).comp
+    (by fun_prop)).differentiableAt
+
+/-- The right side of the addition theorem is analytic in the parameter on `Re λ > 0`. -/
+private lemma analyticOnNhd_gegenbauerAdditionRightSide (m : ℕ) (θ φ t : ℂ) :
+    AnalyticOnNhd ℂ (fun lam => gegenbauerAdditionRightSide lam m θ φ t)
+      {lam : ℂ | 0 < lam.re} := by
+  intro a ha
+  have haR : 0 < a.re := ha
+  have hP (f : ℂ → ℂ) (hf : Differentiable ℂ f) (k : ℕ) :
+      AnalyticAt ℂ (fun z => pochhammer (f z) k) a :=
+    ((ascPochhammer ℂ k).differentiable.comp hf).analyticAt a
+  have hC (k : ℕ) (x : ℂ) : AnalyticAt ℂ (fun z => ultrasphericalPolynomial z k x) a :=
+    analyticOnNhd_ultrasphericalPolynomial_param k x a (by
+      simp only [Set.mem_ofPred_eq] at ha ⊢
+      linarith)
+  unfold gegenbauerAdditionRightSide
+  refine (((analyticAt_const.div (hP (fun z => 2 * z) (by fun_prop) m) ?_).mul
+    (hC m (Complex.cos θ))).mul (hC m (Complex.cos φ))).add ?_
+  · exact pochhammer_ne_zero_of_re_pos (by simpa using mul_pos (by norm_num : (0 : ℝ) < 2) ha) m
+  · refine Finset.analyticAt_fun_sum (Icc 1 m) fun j hj => ?_
+    have hj1 : 1 ≤ j := (mem_Icc.mp hj).1
+    have hjR : (1 : ℝ) ≤ j := by exact_mod_cast hj1
+    have hd : pochhammer (2 * a + j - 1) (m + 1) ≠ 0 :=
+      pochhammer_ne_zero_of_re_pos (by simp; linarith [hjR, haR]) (m + 1)
+    have hJ : AnalyticAt ℂ (fun z => jacobiExtended (z - 1) (z - 1) j t) a := by
+      unfold jacobiExtended
+      refine analyticAt_const.mul (Finset.analyticAt_fun_sum (range (j + 1)) fun k _ => ?_)
+      exact ((((hP (fun z => z - 1 + j - k + 1) (by fun_prop) k).div_const.mul
+        ((hP (fun z => z - 1 + k + 1) (by fun_prop) (j - k)).div_const)).mul
+          analyticAt_const).mul analyticAt_const)
+    have hCj (x : ℂ) : AnalyticAt ℂ (fun z => ultrasphericalPolynomial (z + j) (m - j) x) a :=
+      (analyticOnNhd_ultrasphericalPolynomial_param (m - j) x (a + j) (by
+        simp only [Set.mem_ofPred_eq, add_re, natCast_re]
+        have hj0 : (0 : ℝ) ≤ j := Nat.cast_nonneg j
+        linarith [hj0, haR])).comp (f := fun z : ℂ => z + (j : ℂ))
+        (by fun_prop : AnalyticAt ℂ (fun z : ℂ => z + (j : ℂ)) a)
+    have hn : AnalyticAt ℂ (fun z =>
+        (4 : ℂ) ^ j * (m - j).factorial * pochhammer z j * (2 * j + 2 * z - 1) /
+          pochhammer (2 * z + j - 1) (m + 1)) a :=
+      ((analyticAt_const.mul (hP id differentiable_id j)).mul
+        (by fun_prop)).div (hP (fun z => 2 * z + j - 1) (by fun_prop) (m + 1)) hd
+    exact ((((hn.mul analyticAt_const).mul (hCj (Complex.cos θ))).mul
+      (hCj (Complex.cos φ))).mul hJ)
+
 /-- Gegenbauer's addition theorem (DLMF 18.18.8; Andrews–Askey–Roy, *Special Functions*,
 Theorem 9.8.1, pp. 459–463) for every `λ > 0`, with complex angles `θ`, `φ` and complex
 argument `t` in place of `cos ψ`:
@@ -63,219 +279,17 @@ theorem ultrasphericalPolynomial_addition_of_pos {lam : ℝ} (hlam : 0 < lam)
           ultrasphericalPolynomial (lam + j) (m - j) (Complex.cos θ) *
           ultrasphericalPolynomial (lam + j) (m - j) (Complex.cos φ) *
           jacobiExtended (lam - 1) (lam - 1) j t := by
-  let R (lam : ℂ) (m : ℕ) (θ φ t : ℂ) : ℂ :=
-    m.factorial / pochhammer (2 * lam) m *
-      ultrasphericalPolynomial lam m (Complex.cos θ) *
-        ultrasphericalPolynomial lam m (Complex.cos φ) +
-    ∑ j ∈ Icc 1 m,
-      (4 : ℂ) ^ j * (m - j).factorial * pochhammer lam j * (2 * j + 2 * lam - 1) /
-        pochhammer (2 * lam + j - 1) (m + 1) *
-        (Complex.sin θ * Complex.sin φ) ^ j *
-        ultrasphericalPolynomial (lam + j) (m - j) (Complex.cos θ) *
-        ultrasphericalPolynomial (lam + j) (m - j) (Complex.cos φ) *
-        jacobiExtended (lam - 1) (lam - 1) j t
-  have hGamma {lam : ℝ} (hlam : 1 / 2 < lam)
-      (m j : ℕ) (t : ℂ) :
-      (Gamma (2 * lam - 1) * 4 ^ j * (m - j).factorial *
-        Gamma (j + (lam : ℂ)) ^ 2 * (2 * j + 2 * (lam : ℂ) - 1) /
-          (Gamma (lam : ℂ) ^ 2 * Gamma (j + m + 2 * (lam : ℂ)))) *
-        ultrasphericalPolynomial ((lam : ℂ) - 1 / 2) j t =
-          (4 : ℂ) ^ j * (m - j).factorial * pochhammer lam j *
-            (2 * j + 2 * lam - 1) / pochhammer (2 * lam + j - 1) (m + 1) *
-              jacobiExtended (lam - 1) (lam - 1) j t := by
-    have hl : 0 < (lam : ℂ).re := by simp only [ofReal_re]; linarith
-    have hb : 0 < (2 * (lam : ℂ) - 1).re := by simp; linarith
-    have hbj : 0 < (2 * (lam : ℂ) + j - 1).re := by
-      simp
-      have hj : (0 : ℝ) ≤ j := Nat.cast_nonneg j
-      linarith [hj]
-    have hp := pochhammer_ne_zero_of_re_pos hl j
-    have hG := Gamma_ne_zero_of_re_pos hl
-    have hGb := Gamma_ne_zero_of_re_pos hb
-    have hpb := pochhammer_ne_zero_of_re_pos hb j
-    have hden := pochhammer_ne_zero_of_re_pos hbj (m + 1)
-    have h1 : Gamma (j + (lam : ℂ)) = pochhammer lam j * Gamma lam := by
-      rw [add_comm]
-      exact Gamma_add_nat_eq_pochhammer_mul_Gamma hl j
-    have h2 : Gamma (2 * (lam : ℂ) + j - 1) =
-        pochhammer (2 * (lam : ℂ) - 1) j * Gamma (2 * (lam : ℂ) - 1) := by
-      rw [show 2 * (lam : ℂ) + j - 1 = (2 * (lam : ℂ) - 1) + j by ring]
-      exact Gamma_add_nat_eq_pochhammer_mul_Gamma hb j
-    have h3 : Gamma (j + m + 2 * (lam : ℂ)) =
-        pochhammer (2 * (lam : ℂ) + j - 1) (m + 1) *
-          Gamma (2 * (lam : ℂ) + j - 1) := by
-      rw [show (j : ℂ) + m + 2 * (lam : ℂ) =
-        (2 * (lam : ℂ) + j - 1) + (m + 1 : ℕ) by push_cast; ring]
-      exact Gamma_add_nat_eq_pochhammer_mul_Gamma hbj (m + 1)
-    have hC : ultrasphericalPolynomial ((lam : ℂ) - 1 / 2) j t =
-        pochhammer (2 * (lam : ℂ) - 1) j / pochhammer lam j *
-          jacobiExtended (lam - 1) (lam - 1) j t := by
-      rw [ultrasphericalPolynomial_eq_jacobiPolynomialP j t (by
-        simpa only [sub_add_cancel] using hp)]
-      rw [show (lam : ℂ) - 1 / 2 + 1 / 2 = lam by ring,
-        show 2 * ((lam : ℂ) - 1 / 2) = 2 * lam - 1 by ring,
-        show (lam : ℂ) - 1 / 2 - 1 / 2 = lam - 1 by ring,
-        jacobiExtended_eq_jacobiPolynomialP (by simp; linarith)]
-    rw [hC, h1, h3, h2]
-    field_simp
-  have hreal {lam : ℝ} (hlam : 1 / 2 < lam)
-      (m : ℕ) (θ φ ψ : ℝ) :
-      ultrasphericalPolynomial lam m (Complex.cos θ * Complex.cos φ +
-        Complex.sin θ * Complex.sin φ * Complex.cos ψ) =
-          R lam m θ φ (Complex.cos ψ) := by
-    have he := ultrasphericalPolynomial_addition hlam m θ φ ψ
-    simp only [← Complex.ofReal_cos, ← Complex.ofReal_sin]
-    rw [he]
-    let term (j : ℕ) : ℂ :=
-      (4 : ℂ) ^ j * (m - j).factorial * pochhammer lam j * (2 * j + 2 * lam - 1) /
-        pochhammer (2 * lam + j - 1) (m + 1) *
-        ((Real.sin θ : ℂ) * Real.sin φ) ^ j *
-        ultrasphericalPolynomial (lam + j) (m - j) (Real.cos θ) *
-        ultrasphericalPolynomial (lam + j) (m - j) (Real.cos φ) *
-        jacobiExtended (lam - 1) (lam - 1) j (Real.cos ψ)
-    have hterms : (∑ j ∈ range (m + 1),
-        (Gamma (2 * lam - 1) * 4 ^ j * (m - j).factorial *
-          Gamma (j + (lam : ℂ)) ^ 2 * (2 * j + 2 * (lam : ℂ) - 1) /
-            (Gamma (lam : ℂ) ^ 2 * Gamma (j + m + 2 * (lam : ℂ)))) *
-          (Real.sin θ : ℂ) ^ j *
-            ultrasphericalPolynomial (j + (lam : ℂ)) (m - j) (Real.cos θ) *
-          (Real.sin φ : ℂ) ^ j *
-            ultrasphericalPolynomial (j + (lam : ℂ)) (m - j) (Real.cos φ) *
-          ultrasphericalPolynomial ((lam : ℂ) - 1 / 2) j (Real.cos ψ)) =
-        ∑ j ∈ range (m + 1), term j := by
-      apply Finset.sum_congr rfl
-      intro j _
-      have hc := hGamma hlam m j (Real.cos ψ)
-      dsimp only [term]
-      rw [add_comm (j : ℂ) (lam : ℂ), mul_pow]
-      rw [add_comm (j : ℂ) (lam : ℂ)] at hc
-      linear_combination ((Real.sin θ : ℂ) ^ j * (Real.sin φ : ℂ) ^ j *
-        ultrasphericalPolynomial ((lam : ℂ) + j) (m - j) (Real.cos θ) *
-        ultrasphericalPolynomial ((lam : ℂ) + j) (m - j) (Real.cos φ)) * hc
-    rw [hterms]
-    have hsplit : range (m + 1) = insert 0 (Icc 1 m) := by
-      ext j
-      simp only [mem_range, mem_insert, mem_Icc]
-      omega
-    rw [hsplit, sum_insert (by simp)]
-    have h0 : term 0 =
-        m.factorial / pochhammer (2 * lam) m *
-          ultrasphericalPolynomial lam m (Real.cos θ) *
-            ultrasphericalPolynomial lam m (Real.cos φ) := by
-      dsimp only [term]
-      simp only [pow_zero, one_mul, Nat.sub_zero, pochhammer_zero, Nat.cast_zero,
-        mul_one, add_zero, jacobiExtended_zero]
-      have hl : 0 < (2 * (lam : ℂ) - 1).re := by simp; linarith
-      have hn := pochhammer_ne_zero_of_re_pos (z := 2 * (lam : ℂ)) (by simp; linarith) m
-      have hb : 2 * (lam : ℂ) - 1 ≠ 0 := ne_zero_of_re_pos hl
-      rw [pochhammer_succ_left, show 2 * (lam : ℂ) - 1 + 1 = 2 * lam by ring]
-      field_simp
-      ring
-    rw [h0]
-    simp only [R, term, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
-  have hcomplex {lam : ℝ} (hlam : 1 / 2 < lam)
-      (m : ℕ) (θ φ t : ℂ) :
-      ultrasphericalPolynomial lam m (Complex.cos θ * Complex.cos φ +
-        Complex.sin θ * Complex.sin φ * t) = R lam m θ φ t := by
-    have hRθ (φ t : ℂ) : Differentiable ℂ fun θ => R lam m θ φ t := by
-      intro θ
-      apply AnalyticAt.differentiableAt
-      unfold R
-      fun_prop
-    have hRφ (θ t : ℂ) : Differentiable ℂ fun φ => R lam m θ φ t := by
-      intro φ
-      apply AnalyticAt.differentiableAt
-      unfold R
-      fun_prop
-    have hRψ (θ φ : ℂ) :
-        Differentiable ℂ fun ψ => R lam m θ φ (Complex.cos ψ) := by
-      intro ψ
-      apply AnalyticAt.differentiableAt
-      unfold R jacobiExtended
-      fun_prop
-    have hθ (θ : ℂ) (φ ψ : ℝ) :
-        ultrasphericalPolynomial lam m (Complex.cos θ * Complex.cos φ +
-          Complex.sin θ * Complex.sin φ * Complex.cos ψ) =
-            R lam m θ φ (Complex.cos ψ) := by
-      apply congrFun (Complex.eq_of_differentiable_of_eqOn_pos_reals
-        (f := fun θ => ultrasphericalPolynomial lam m (Complex.cos θ * Complex.cos φ +
-          Complex.sin θ * Complex.sin φ * Complex.cos ψ))
-        (g := fun θ => R lam m θ φ (Complex.cos ψ)) ?_ (hRθ _ _)
-          (fun r _ => hreal hlam m r φ ψ)) θ
-      intro θ
-      exact ((analyticAt_ultrasphericalPolynomial _ _ _).comp
-        (by fun_prop)).differentiableAt
-    have hφ (θ φ : ℂ) (ψ : ℝ) :
-        ultrasphericalPolynomial lam m (Complex.cos θ * Complex.cos φ +
-          Complex.sin θ * Complex.sin φ * Complex.cos ψ) =
-            R lam m θ φ (Complex.cos ψ) := by
-      apply congrFun (Complex.eq_of_differentiable_of_eqOn_pos_reals
-        (f := fun φ => ultrasphericalPolynomial lam m (Complex.cos θ * Complex.cos φ +
-          Complex.sin θ * Complex.sin φ * Complex.cos ψ))
-        (g := fun φ => R lam m θ φ (Complex.cos ψ)) ?_ (hRφ _ _)
-          (fun r _ => hθ θ r ψ)) φ
-      intro φ
-      exact ((analyticAt_ultrasphericalPolynomial _ _ _).comp
-        (by fun_prop)).differentiableAt
-    obtain ⟨ψ, rfl⟩ := Complex.cos_surjective t
-    apply congrFun (Complex.eq_of_differentiable_of_eqOn_pos_reals
-      (f := fun ψ => ultrasphericalPolynomial lam m (Complex.cos θ * Complex.cos φ +
-        Complex.sin θ * Complex.sin φ * Complex.cos ψ))
-      (g := fun ψ => R lam m θ φ (Complex.cos ψ)) ?_ (hRψ _ _)
-        (fun r _ => hφ θ φ r)) ψ
-    intro ψ
-    exact ((analyticAt_ultrasphericalPolynomial _ _ _).comp
-      (by fun_prop)).differentiableAt
-  have hAnalytic (m : ℕ) (θ φ t : ℂ) :
-      AnalyticOnNhd ℂ (fun lam => R lam m θ φ t)
-        {lam : ℂ | 0 < lam.re} := by
-    intro a ha
-    have haR : 0 < a.re := ha
-    have hP (f : ℂ → ℂ) (hf : Differentiable ℂ f) (k : ℕ) :
-        AnalyticAt ℂ (fun z => pochhammer (f z) k) a :=
-      ((ascPochhammer ℂ k).differentiable.comp hf).analyticAt a
-    have hC (k : ℕ) (x : ℂ) : AnalyticAt ℂ (fun z => ultrasphericalPolynomial z k x) a :=
-      analyticOnNhd_ultrasphericalPolynomial_param k x a (by
-        simp only [Set.mem_ofPred_eq] at ha ⊢
-        linarith)
-    unfold R
-    refine (((analyticAt_const.div (hP (fun z => 2 * z) (by fun_prop) m) ?_).mul
-      (hC m (Complex.cos θ))).mul (hC m (Complex.cos φ))).add ?_
-    · exact pochhammer_ne_zero_of_re_pos (by simpa using mul_pos (by norm_num : (0 : ℝ) < 2) ha) m
-    · refine Finset.analyticAt_fun_sum (Icc 1 m) fun j hj => ?_
-      have hj1 : 1 ≤ j := (mem_Icc.mp hj).1
-      have hjR : (1 : ℝ) ≤ j := by exact_mod_cast hj1
-      have hd : pochhammer (2 * a + j - 1) (m + 1) ≠ 0 :=
-        pochhammer_ne_zero_of_re_pos (by simp; linarith [hjR, haR]) (m + 1)
-      have hJ : AnalyticAt ℂ (fun z => jacobiExtended (z - 1) (z - 1) j t) a := by
-        unfold jacobiExtended
-        refine analyticAt_const.mul (Finset.analyticAt_fun_sum (range (j + 1)) fun k _ => ?_)
-        exact ((((hP (fun z => z - 1 + j - k + 1) (by fun_prop) k).div_const.mul
-          ((hP (fun z => z - 1 + k + 1) (by fun_prop) (j - k)).div_const)).mul
-            analyticAt_const).mul analyticAt_const)
-      have hCj (x : ℂ) : AnalyticAt ℂ (fun z => ultrasphericalPolynomial (z + j) (m - j) x) a :=
-        (analyticOnNhd_ultrasphericalPolynomial_param (m - j) x (a + j) (by
-          simp only [Set.mem_ofPred_eq, add_re, natCast_re]
-          have hj0 : (0 : ℝ) ≤ j := Nat.cast_nonneg j
-          linarith [hj0, haR])).comp (f := fun z : ℂ => z + (j : ℂ))
-          (by fun_prop : AnalyticAt ℂ (fun z : ℂ => z + (j : ℂ)) a)
-      have hn : AnalyticAt ℂ (fun z =>
-          (4 : ℂ) ^ j * (m - j).factorial * pochhammer z j * (2 * j + 2 * z - 1) /
-            pochhammer (2 * z + j - 1) (m + 1)) a :=
-        ((analyticAt_const.mul (hP id differentiable_id j)).mul
-          (by fun_prop)).div (hP (fun z => 2 * z + j - 1) (by fun_prop) (m + 1)) hd
-      exact ((((hn.mul analyticAt_const).mul (hCj (Complex.cos θ))).mul
-        (hCj (Complex.cos φ))).mul hJ)
   let F : ℂ → ℂ := fun a => ultrasphericalPolynomial a m
     (Complex.cos θ * Complex.cos φ + Complex.sin θ * Complex.sin φ * t)
-  let G : ℂ → ℂ := fun a => R a m θ φ t
+  let G : ℂ → ℂ := fun a => gegenbauerAdditionRightSide a m θ φ t
   have hf : AnalyticOnNhd ℂ F {a : ℂ | 0 < a.re} := by
     intro a ha
     exact analyticOnNhd_ultrasphericalPolynomial_param _ _ a (by
       have haR : 0 < a.re := ha
       simp only [Set.mem_ofPred_eq]
       linarith)
-  have hg : AnalyticOnNhd ℂ G {a : ℂ | 0 < a.re} := hAnalytic m θ φ t
+  have hg : AnalyticOnNhd ℂ G {a : ℂ | 0 < a.re} :=
+    analyticOnNhd_gegenbauerAdditionRightSide m θ φ t
   have ht : Filter.Tendsto (fun r : ℝ => (r : ℂ)) (nhdsWithin 1 {1}ᶜ)
       (nhdsWithin (1 : ℂ) {1}ᶜ) :=
     Complex.continuous_ofReal.continuousWithinAt.tendsto_nhdsWithin fun r hr =>
@@ -283,7 +297,7 @@ theorem ultrasphericalPolynomial_addition_of_pos {lam : ℝ} (hlam : 0 < lam)
   have hev : ∀ᶠ r : ℝ in nhdsWithin 1 {1}ᶜ, F r = G r := by
     filter_upwards [nhdsWithin_le_nhds
       (Ioi_mem_nhds (by norm_num : (1 / 2 : ℝ) < 1))] with r hr
-    exact hcomplex hr m θ φ t
+    exact ultrasphericalPolynomial_addition_complex_eq hr m θ φ t
   exact hf.eqOn_of_preconnected_of_frequently_eq hg
     (convex_halfSpace_re_gt 0).isPreconnected (by simp) (ht.frequently hev.frequently) hlam
 

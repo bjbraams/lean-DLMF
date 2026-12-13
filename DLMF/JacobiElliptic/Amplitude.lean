@@ -200,7 +200,6 @@ private lemma jacobiAmOfParameter_derivatives_zero {m : ℝ} (hm : m < 1) :
     simp (disch := fun_prop) [dS, dC, dD]
     ring
   intro i
-  change iteratedDeriv (i : ℕ) A 0 = _
   fin_cases i <;> simp [j1, j2, j3, j4, j5, j6, A, S, C, D, Real.jacobiAmOfParameter_zero hm,
     Real.jacobiSnOfParameter, Real.jacobiCnOfParameter, Real.jacobiDnOfParameter, add_comm]
 

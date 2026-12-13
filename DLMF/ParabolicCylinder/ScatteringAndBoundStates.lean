@@ -260,7 +260,6 @@ private theorem initial_product (a : ℝ) :
     congr 1
     dsimp [θ]; ring
   rw [htheta]
-  change _ = -((Real.exp θ * Real.exp θ : ℝ) : ℂ) + I
   have hplus : (Real.cosh θ : ℂ) + Real.sinh θ = Real.exp θ := by
     rw [← Complex.ofReal_add, Real.cosh_add_sinh]
   have hminus : (Real.cosh θ : ℂ) - Real.sinh θ = Real.exp (-θ) := by

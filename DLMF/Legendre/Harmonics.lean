@@ -732,7 +732,6 @@ theorem scaledOblate_real (n m : ℕ) {x : ℝ} (hx : 0 < x) :
     have hF : F.im = 0 := by
       rw [← conj_eq_iff_im, hFdef, harg]
       have hcut : ((-1/x^2 : ℝ) : ℂ) ∈ cutPlane := by
-        show 1 - _ ∈ slitPlane
         refine Or.inl ?_
         simp only [sub_re, one_re, ofReal_re]
         have : 0 < 1/x^2 := by positivity

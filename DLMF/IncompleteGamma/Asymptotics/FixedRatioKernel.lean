@@ -227,7 +227,6 @@ theorem fixedRatio_eq_rayLaplace_zero {s lam0 : ℝ} (hlam0 : 0 < lam0) (hs : s 
       E * kummerUContinuedOnLog 1 (1 + (s : ℂ) * A) v := by
     rw [upperIncompleteGammaOnLog_eq_tricomi, he, add_comm ((s : ℂ) * A)]
     simp only [E, mul_comm A]
-  change kummerUContinuedOnLog 1 (1 + (s : ℂ) * A) v = rayLaplace q 0 w
   apply mul_left_cancel₀ (exp_ne_zero ((s : ℂ) * A * v - (lam0 : ℂ) * A))
   calc
     _ = upperIncompleteGammaOnLog ((s : ℂ) * A) v := hU.symm

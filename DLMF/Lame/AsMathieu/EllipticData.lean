@@ -130,7 +130,6 @@ private theorem continuous_uncurry_limitEllipticAm :
   let w := Real.jacobiAmOfParameter p.2 (limitEllipticParameter p.1)
   have hw : F p.1 w = p.2 := hAm p.1 p.2
   rw [← hw] at hp₁ hp₂
-  change dist w z < ε
   rw [Real.dist_eq, abs_lt]
   exact ⟨by linarith [(hmono p.1).lt_iff_lt.mp hp₁],
     by linarith [(hmono p.1).lt_iff_lt.mp hp₂]⟩

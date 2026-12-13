@@ -494,7 +494,6 @@ theorem DegreeCoordinate.rhsRight_tendsto_atTop {a : ℝ} (ha : 0 ≤ a) (ha1 : 
     nlinarith [mul_le_mul_of_nonneg_left this ha2.le]
   have h3 : a/2 * Real.log k ≤ a/2 * Real.log ((1-a^2)*|1-x^2|/((1+a^2)*x^2-1+a^2+2*a*x*W)) :=
     mul_le_mul_of_nonneg_left (Real.log_le_log hk h2) (by positivity)
-  show Real.log x + (-Real.log c + a/2 * Real.log k) ≤ DegreeCoordinate.rhsRight a x
   unfold DegreeCoordinate.rhsRight
   linarith
 
@@ -595,7 +594,6 @@ theorem DegreeCoordinate.existsUnique {a x : ℝ} (ha : 0 ≤ a) (ha1 : a < 1) (
   · -- `x > 1`
     have hsr : ∀ y, y < 0 → Real.sqrt (a^2 - y) ∈ Ioi a := by
       intro y hy
-      show a < Real.sqrt (a^2 - y)
       calc a = Real.sqrt (a^2) := (Real.sqrt_sq ha).symm
         _ < _ := Real.sqrt_lt_sqrt (by positivity) (by linarith)
     refine ⟨?_, fun y₁ y₂ h₁ h₂ => ?_⟩

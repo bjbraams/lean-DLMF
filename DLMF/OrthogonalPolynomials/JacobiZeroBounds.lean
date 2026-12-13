@@ -135,7 +135,6 @@ theorem hasDerivAt_weight (α β : ℝ) {t : ℝ} (ht : t ∈ Ioo 0 π) :
   have h := (((((hasDerivAt_cos t).const_sub 1).log hminus.ne').const_mul (α / 2 + 1 / 4)).add
     ((((hasDerivAt_cos t).const_add 1).log hplus.ne').const_mul (β / 2 + 1 / 4))).exp
   refine h.congr_deriv ?_
-  change weight α β t * _ = weight α β t * _
   congr 1
   dsimp [logDeriv, shiftedHalfSum, halfDifference]
   have hs2 : sin t ^ 2 = 1 - cos t ^ 2 := by nlinarith [sin_sq_add_cos_sq t]

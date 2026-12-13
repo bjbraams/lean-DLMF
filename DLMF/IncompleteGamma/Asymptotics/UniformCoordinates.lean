@@ -115,7 +115,6 @@ theorem IncompleteGammaEtaInverse.compact_sublevel {M : ℝ} (hMπ : M < 2*π) :
     intro w hw
     simpa using IncompleteGammaEtaInverse.norm_bound hw.1 hw.2
   · intro w hw
-    change |w.im| < 2*π
     exact lt_of_le_of_ne hw.1
         (fun he => not_le.mpr hMπ ((IncompleteGammaEtaInverse.boundary_norm he).trans hw.2))
 
@@ -340,12 +339,10 @@ theorem IncompleteGammaUniform.gammaUniformC_zero_comp_eq_dslope {η : ℂ}
   have hD2 : deriv (deriv f) 0 = 2/3 := by
     have h := gammaUniformAlpha_two
     norm_num [gammaUniformAlpha, iteratedDeriv_succ, iteratedDeriv_one] at h
-    change deriv (deriv f) 0 / 2 = 1/3 at h
     linear_combination 2*h
   by_cases hη0 : η=0
   · subst η
     simp only [gammaUniformInverseLog_spec.1, gammaUniformC, ↓reduceIte, dslope_same]
-    change -(1:ℂ)/3 = deriv (deriv f) 0-1
     rw [hD2]
     norm_num
   have hs := gammaUniformInverseLog_spec.2.2 η hη
@@ -356,11 +353,8 @@ theorem IncompleteGammaUniform.gammaUniformC_zero_comp_eq_dslope {η : ℂ}
     exact hη0 h.symm
   have hE := IncompleteGammaUniform.exp_sub_one_ne_zero hs.2.1 hw0
   have hode := deriv_exp_gammaUniformInverseLog_mul_sub_one hη
-  change deriv f η*(f η-1) = η*f η at hode
   rw [gammaUniformC, ite_eq_right hw0, hs.2.2]
-  change 1/(f η-1)-1/η = dslope (deriv f) 0 η-1
   rw [dslope_of_ne _ hη0, slope_def_field, hD1, sub_zero]
-  change f η-1 ≠ 0 at hE
   field_simp [hη0, hE]
   linear_combination -hode
 

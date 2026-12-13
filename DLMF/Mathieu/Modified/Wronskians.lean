@@ -484,7 +484,6 @@ theorem modMathieuM_sub_mathieuCylExp_isBigO_of_admissible (j : ℕ) (hj₁ : 1 
       ring
     rw [hd] at hb
     rw [congrFun (modMathieuM_eq_crossSeries j ν h) z]
-    change ‖(c n)⁻¹ * crossSeries j ν h c (-n) n z - _‖ ≤ _
     rw [show (c n)⁻¹ * crossSeries j ν h c (-n) n z -
         besselJExp 0 h (-z) * leading z =
         (c n)⁻¹ * (crossSeries j ν h c (-n) n z -
@@ -514,7 +513,6 @@ theorem modMathieuM_sub_mathieuCylExp_isBigO_of_admissible (j : ℕ) (hj₁ : 1 
     rw [one_mul, Real.norm_of_nonneg (hU z)]
     simp only [leading, norm_mul, norm_zpow, norm_neg, norm_one, one_zpow, one_mul, U]
     exact le_add_of_nonneg_left (by positivity)
-  change (fun z => modMathieuM j ν z h - leading z) =O[l] (fun z => U z * Real.exp (-z.re))
   refine (hR.add (hCyl.mul hJ)).congr_left fun z => ?_
   ring
 

@@ -277,7 +277,6 @@ private theorem coeff_logOf_normalizedHankelSeries_im (ν : ℝ) (n : ℕ) :
   have hcoeff (k : ℕ) : coeff k R = (↑((coeff k A).im) : ℂ) := by
     dsimp only [R]
     rw [coeff_C_mul, map_sub]
-    change (-I / 2) * (coeff k A - coeff k (PowerSeries.map (starRingEnd ℂ) A)) = _
     rw [coeff_map]
     apply Complex.ext
     · simp [mul_re, div_ofNat_re, div_ofNat_im]
@@ -325,7 +324,6 @@ private theorem rescale_neg_one_besselZeroPhaseSeries (ν : ℝ) :
         rw [hT]
         dsimp only [A, logOf_eq]
         have h := PowerSeries.map_subst hSub (h := starRingEnd ℂ) (PowerSeries.log ℂ)
-        change @Eq (MvPowerSeries Unit ℂ) _ _
         simp only [map_log, map_sub, map_one] at h
         convert h.symm using 1 <;> rfl
   ext n
@@ -354,7 +352,6 @@ theorem coeff_four_besselZeroCorrectionSeries (ν : ℝ) :
     norm_num at hh
     linear_combination -hh / 2
   have h := natCast_mul_coeff_mcMahonSeries (besselZeroPhaseSeries ν) (n := 4) (by decide)
-  change (4 : ℂ) * coeff 4 (besselZeroCorrectionSeries ν) = -coeff 5 F at h
   rw [hf, neg_zero] at h
   exact (mul_eq_zero.mp h).resolve_left (by norm_num)
 

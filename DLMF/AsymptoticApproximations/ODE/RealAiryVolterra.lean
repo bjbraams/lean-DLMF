@@ -205,7 +205,6 @@ private theorem abs_greenDeterminant_le (forward : Bool) {scale : ℝ} (hscale :
     _ = _ := by
       rw [add_comm (B ^ 2), show A ^ 2 + B ^ 2 = m ^ 2 from hM,
         show C ^ 2 + D ^ 2 = L ^ 2 from hnorm, mul_pow]
-  change |b * p - a * q| ≤ m * E * (L / e)
   rw [show b * p - a * q = (E / e) * (B * C - A * (D * R)) by
     dsimp only [A, B, C, D, R]
     field_simp [hE.ne', he.ne'], abs_mul, abs_of_pos (div_pos hE he)]

@@ -170,7 +170,6 @@ theorem exists_linearMap_bijOn_riemannNormalSolutions_quadratic
     filter_upwards [hT.continuousAt.eventually_mem (hV.mem_nhds hv),
       hS'.norm.eventually_lt hbound hpos] with v hv hlt
     have hs := hTS (T v) hv
-    change (2 * S (T v) - 1) ^ 2 = (2 * v - 1) ^ 2 at hs
     have he : (S (T v) - v) * (S (T v) + v - 1) = 0 := by linear_combination hs / 4
     rcases mul_eq_zero.mp he with h | h
     · exact ⟨T v, hv, sub_eq_zero.mp h⟩
@@ -195,7 +194,6 @@ theorem exists_linearMap_bijOn_riemannNormalSolutions_quadratic
     rw [riemannNormalOperator_congr_germ _ _ _ _ _ _ (germ f u hu)]
     exact riemannNormalOperator_quadratic_iff b₁ b₂ c₁ c₂ hfuchs f hu₀ hu₁ hum
       ((hf (T u) (hTU hu)).contDiffAt (hV.mem_nhds (hTU hu)))
-  change ∃ L : (ℂ → ℂ) →ₗ[ℂ] (ℂ → ℂ), _
   refine ⟨L, hL, ?_, ?_, ?_⟩
   · rintro f ⟨hf, hfEq, _⟩
     refine ⟨(hf.comp hTd.contDiffOn hTU).congr (fun u hu => ?_), ?_, ?_⟩

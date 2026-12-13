@@ -776,7 +776,6 @@ theorem SecondKindAddition.associatedP_nat_eq (ν : ℂ) (m : ℕ) {z : ℂ} (hz
       associatedP ν (-(m:ℂ)) z
   have hD : Differentiable ℂ D := by
     have hp : Differentiable ℂ (fun ν : ℂ => pochhammer (ν - m + 1) (2 * m)) := by
-      show Differentiable ℂ (fun ν : ℂ => (ascPochhammer ℂ (2 * m)).eval (ν - m + 1))
       exact ((ascPochhammer ℂ (2 * m)).differentiable).comp (by fun_prop)
     exact (AdditionTheorem.differentiable_associatedP _ hz').sub (hp.mul
       (AdditionTheorem.differentiable_associatedP _ hz'))

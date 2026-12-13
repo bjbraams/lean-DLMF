@@ -529,6 +529,67 @@ theorem coefficient_ratio_asymptotic {A h a b c d e : ℂ} {k : ℕ → ℂ}
   ring
 
 open Polynomial in
+/-- The coefficients of the three-term recurrence of the Jacobi basis (DLMF 31.10.14) as
+rational functions of `w = 1/n`, with `L = 2 + (c + d - 2)w`, `M = 2 + (c + d - 1)w`,
+`R = 2 + (c + d)w`, `U = (1 + (c + d - 1)w)(1 + cw)` and `V = 1 + (d - 1)w`. -/
+private lemma coefficients_eq_eval {c d : ℂ} {L M R U V : ℂ[X]}
+    (hLdef : L = 2 + C (c + d - 2) * X) (hMdef : M = 2 + C (c + d - 1) * X)
+    (hRdef : R = 2 + C (c + d) * X) (hUdef : U = (1 + C (c + d - 1) * X) * (1 + C c * X))
+    (hVdef : V = 1 + C (d - 1) * X) {n : ℕ} (hn : 1 ≤ n) (hL : L.eval ((n : ℂ)⁻¹) ≠ 0)
+    (hM : M.eval ((n : ℂ)⁻¹) ≠ 0) (hR : R.eval ((n : ℂ)⁻¹) ≠ 0) :
+    upperCoefficient c d n =
+        -U.eval ((n : ℂ)⁻¹) / (M.eval ((n : ℂ)⁻¹) * R.eval ((n : ℂ)⁻¹)) ∧
+      lowerCoefficient c d n =
+        -V.eval ((n : ℂ)⁻¹) / (M.eval ((n : ℂ)⁻¹) * L.eval ((n : ℂ)⁻¹)) ∧
+      diagonalCoefficient c d n = 1 / 2 + (c + d - 2) * (c - d) * ((n : ℂ)⁻¹) ^ 2 /
+        (2 * L.eval ((n : ℂ)⁻¹) * R.eval ((n : ℂ)⁻¹)) := by
+  set N := (n : ℂ)
+  set w := N⁻¹ with hw
+  have hN : N ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  have h₀ : n ≠ 0 := by omega
+  have hs (b : ℂ) : 2 * N + b = N * (2 + b * w) := by
+    rw [hw]
+    field_simp [hN]
+  have hL' : 2 * N + c + d - 2 = N * L.eval w := by
+    simp only [hLdef, eval_add, eval_mul, eval_C, eval_X, eval_ofNat]
+    rw [← hs]
+    ring
+  have hM' : 2 * N + c + d - 1 = N * M.eval w := by
+    simp only [hMdef, eval_add, eval_mul, eval_C, eval_X, eval_ofNat]
+    rw [← hs]
+    ring
+  have hR' : 2 * N + c + d = N * R.eval w := by
+    simp only [hRdef, eval_add, eval_mul, eval_C, eval_X, eval_ofNat]
+    rw [← hs]
+    ring
+  refine ⟨?_, ?_, ?_⟩
+  · simp only [upperCoefficient, h₀, ite_false]
+    change -(N + c + d - 1) * (N + c) /
+      ((2 * N + c + d - 1) * (2 * N + c + d)) = -U.eval w / (M.eval w * R.eval w)
+    rw [hM', hR']
+    simp only [hUdef, eval_add, eval_mul, eval_C, eval_X, eval_one]
+    field_simp [hN, hM, hR]
+    rw [hw]
+    field_simp [hN]
+    ring
+  · simp only [lowerCoefficient, h₀, ite_false]
+    change -(N * (N + d - 1)) /
+      ((2 * N + c + d - 1) * (2 * N + c + d - 2)) = -V.eval w / (M.eval w * L.eval w)
+    rw [hM', hL']
+    simp only [hVdef, eval_add, eval_mul, eval_C, eval_X, eval_one]
+    field_simp [hN, hM, hL]
+    rw [hw]
+    field_simp [hN]
+    ring
+  · simp only [diagonalCoefficient, h₀, ite_false]
+    change 1 / 2 + (c + d - 2) * (c - d) /
+      (2 * (2 * N + c + d - 2) * (2 * N + c + d)) = _
+    rw [hL', hR']
+    field_simp [hN, hL, hR]
+    rw [hw]
+    field_simp [hN]
+
+open Polynomial in
 /-- Coefficient data for the Jacobi basis recurrence. -/
 private theorem jacobiBasis_recurrence_data {c d : ℂ}
     (hc : ∀ k : ℕ, c ≠ -(k : ℂ))
@@ -606,57 +667,9 @@ private theorem jacobiBasis_recurrence_data {c d : ℂ}
     intro z
     simp only [eval_mul, mul_ne_zero_iff] at hNN
     obtain ⟨⟨⟨hL, hM⟩, hR⟩, hU⟩ := hNN
-    let N := (n : ℂ)
-    let w := N⁻¹
-    have hN : N ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-    have h₀ : n ≠ 0 := by omega
-    have hs (b : ℂ) : 2 * N + b = N * (2 + b * w) := by
-      dsimp only [w]
-      field_simp [hN]
-    have hL' : 2 * N + c + d - 2 = N * L.eval w := by
-      simp only [L, eval_add, eval_mul, eval_C, eval_X, eval_ofNat]
-      rw [← hs]
-      dsimp only [s]
-      ring
-    have hM' : 2 * N + c + d - 1 = N * M.eval w := by
-      simp only [M, eval_add, eval_mul, eval_C, eval_X, eval_ofNat]
-      rw [← hs]
-      dsimp only [s]
-      ring
-    have hR' : 2 * N + c + d = N * R.eval w := by
-      simp only [R, eval_add, eval_mul, eval_C, eval_X, eval_ofNat]
-      rw [← hs]
-      dsimp only [s]
-      ring
-    have hu : upperCoefficient c d n = -U.eval w / (M.eval w * R.eval w) := by
-      simp only [upperCoefficient, h₀, ite_false]
-      change -(N + c + d - 1) * (N + c) /
-        ((2 * N + c + d - 1) * (2 * N + c + d)) = -U.eval w / (M.eval w * R.eval w)
-      rw [hM', hR']
-      simp only [U, eval_add, eval_mul, eval_C, eval_X, eval_one]
-      field_simp [hN, hM, hR]
-      dsimp only [w, s]
-      field_simp [hN]
-      ring
-    have hl : lowerCoefficient c d n = -V.eval w / (M.eval w * L.eval w) := by
-      simp only [lowerCoefficient, h₀, ite_false]
-      change -(N * (N + d - 1)) /
-        ((2 * N + c + d - 1) * (2 * N + c + d - 2)) = -V.eval w / (M.eval w * L.eval w)
-      rw [hM', hL']
-      simp only [V, eval_add, eval_mul, eval_C, eval_X, eval_one]
-      field_simp [hN, hM, hL]
-      dsimp only [w]
-      field_simp [hN]
-      ring
-    have hd : diagonalCoefficient c d n =
-        1 / 2 + (s - 2) * (c - d) * w ^ 2 / (2 * L.eval w * R.eval w) := by
-      simp only [diagonalCoefficient, h₀, ite_false]
-      change 1 / 2 + (s - 2) * (c - d) /
-        (2 * (2 * N + c + d - 2) * (2 * N + c + d)) = _
-      rw [hL', hR']
-      field_simp [hN, hL, hR]
-      dsimp only [w]
-      field_simp [hN]
+    let w := (n : ℂ)⁻¹
+    obtain ⟨hu, hl, hd⟩ := coefficients_eq_eval (c := c) (d := d) (L := L) (M := M) (R := R)
+      (U := U) (V := V) rfl rfl rfl rfl rfl hn hL hM hR
     have hUn : upperCoefficient c d n ≠ 0 := by
       rw [hu]
       exact div_ne_zero (neg_ne_zero.mpr hU) (mul_ne_zero hM hR)
@@ -879,6 +892,152 @@ private theorem jacobiBasis_uniform_model_defect {E : ℂ → ℕ → ℂ} {F : 
       add_le_add (add_le_add hPbound hQbound) htail
     _ = _ := by ring
 
+/-- If `m ≤ ‖t z‖ ≤ M` on `K`, then eventually `m - δ ≤ ‖t z (1 + a/n)‖` uniformly on `K`. -/
+private lemma eventually_sub_le_norm_mul_one_add {K : Set ℂ} {t : ℂ → ℂ} {a : ℂ} {m M δ : ℝ}
+    (hmin : ∀ z ∈ K, m ≤ ‖t z‖) (hmax : ∀ z ∈ K, ‖t z‖ ≤ M) (hδ : 0 < δ) :
+    ∀ᶠ n : ℕ in atTop, ∀ z ∈ K, m - δ ≤ ‖t z * (1 + a / n)‖ := by
+  have hb : Tendsto (fun n : ℕ => M * ‖a / (n : ℂ)‖) atTop (𝓝 0) := by
+    simpa only [div_eq_mul_inv, mul_zero, norm_zero] using
+      ((tendsto_inv_nat_complex.const_mul a).norm.const_mul M)
+  filter_upwards [hb.eventually_le_const hδ] with n hn z hzK
+  have hdist : ‖t z * (1 + a / n) - t z‖ ≤ δ := by
+    rw [show t z * (1 + a / n) - t z = t z * (a / n) by ring, norm_mul]
+    exact (mul_le_mul_of_nonneg_right (hmax z hzK) (norm_nonneg _)).trans hn
+  have hh := (le_abs_self (‖t z‖ - ‖t z * (1 + a / n)‖)).trans
+    (abs_norm_sub_norm_le (t z) (t z * (1 + a / n)))
+  rw [norm_sub_rev] at hh
+  linarith [hmin z hzK]
+
+/-- For `B > 1` the number `q = (1 + B⁻²)/2` satisfies `0 ≤ q < 1` and `1 < qB²`. -/
+private lemma contraction_constant_facts {B : ℝ} (hB : 1 < B) :
+    0 ≤ (1 + (B⁻¹) ^ 2) / 2 ∧ (1 + (B⁻¹) ^ 2) / 2 < 1 ∧ 1 < (1 + (B⁻¹) ^ 2) / 2 * B ^ 2 := by
+  have hB₀ : 0 < B := zero_lt_one.trans hB
+  refine ⟨by positivity, ?_, ?_⟩
+  · have h := inv_lt_one_of_one_lt₀ hB
+    have h' : (B⁻¹) ^ 2 < 1 := by
+      simpa only [one_pow] using
+        pow_lt_pow_left₀ h (inv_nonneg.mpr hB₀.le) (by decide : 2 ≠ 0)
+    linarith
+  · have he : (B⁻¹) ^ 2 * B ^ 2 = 1 := by rw [← mul_pow, inv_mul_cancel₀ hB₀.ne', one_pow]
+    nlinarith
+
+/-- One step of the ratio recurrence `r' = E + F/r` near the model `R`: if `‖R‖ ≥ B + δ`,
+`‖r - R‖ ≤ δ` and `‖F‖ ≤ qB²`, then `r ≠ 0` and
+`‖E + F/r - R'‖ ≤ q‖r - R‖ + ‖E + F/R - R'‖`. -/
+private lemma norm_ratio_step_le {B δ q : ℝ} {R R' r E F : ℂ} (hB₀ : 0 < B) (hδ : 0 ≤ δ)
+    (hq₀ : 0 ≤ q) (hRz : B + δ ≤ ‖R‖) (he : ‖r - R‖ ≤ δ) (hF : ‖F‖ ≤ q * B ^ 2) :
+    r ≠ 0 ∧ ‖E + F / r - R'‖ ≤ q * ‖r - R‖ + ‖E + F / R - R'‖ := by
+  have hdist := (le_abs_self (‖R‖ - ‖r‖)).trans (abs_norm_sub_norm_le R r)
+  rw [norm_sub_rev] at hdist
+  have hrz : B ≤ ‖r‖ := by linarith
+  have hRne : R ≠ 0 := norm_ne_zero_iff.mp (by linarith)
+  have hrne : r ≠ 0 := norm_ne_zero_iff.mp (by linarith)
+  refine ⟨hrne, ?_⟩
+  have he' : E + F / r - R' = (E + F / R - R') + (F / (R * r)) * (R - r) := by
+    field_simp [hRne, hrne]
+    ring
+  have hp : ‖F / (R * r)‖ ≤ q := by
+    rw [norm_div, norm_mul, div_le_iff₀ (mul_pos (by linarith) (hB₀.trans_le hrz))]
+    apply hF.trans
+    apply mul_le_mul_of_nonneg_left _ hq₀
+    rw [pow_two]
+    exact mul_le_mul (by linarith) hrz hB₀.le (norm_nonneg _)
+  rw [he']
+  calc
+    _ ≤ ‖E + F / R - R'‖ + ‖F / (R * r)‖ * ‖r - R‖ := by
+      simpa only [norm_mul, norm_sub_rev] using norm_add_le (E + F / R - R')
+        ((F / (R * r)) * (R - r))
+    _ ≤ _ := by
+      rw [add_comm]
+      exact add_le_add (mul_le_mul_of_nonneg_right hp (norm_nonneg _)) le_rfl
+
+/-- A uniform contraction `‖ε_{j+1}(z)‖ ≤ q‖ε_j(z)‖ + C/j²` with `0 ≤ q < 1`, valid for
+`j ≥ N` on a set `K` on which the `ε_j` stay bounded by `δ`, forces the uniform bound
+`‖ε_j(z)‖ ≤ D/j²` for all large `j`. -/
+private lemma exists_uniform_bound_of_contraction {K : Set ℂ} {z₀ : ℂ} (hz₀ : z₀ ∈ K)
+    {ε : ℕ → ℂ → ℂ} {N : ℕ} {δ q C : ℝ} (hq₀ : 0 ≤ q) (hq₁ : q < 1) (hC : 0 ≤ C)
+    (hN : 1 ≤ N) (hδ : ∀ j, N ≤ j → ∀ z ∈ K, ‖ε j z‖ ≤ δ)
+    (hstep : ∀ j, N ≤ j → ∀ z ∈ K, ‖ε (j + 1) z‖ ≤ q * ‖ε j z‖ + C / (j : ℝ) ^ 2) :
+    ∃ D : ℝ, ∃ L : ℕ, 0 ≤ D ∧ N ≤ L ∧ ∀ j, L ≤ j → ∀ z ∈ K, ‖ε j z‖ ≤ D / (j : ℝ) ^ 2 := by
+  let u := fun n : ℕ => sSup (Set.range (fun z : K => ‖ε n z‖))
+  have hle {j : ℕ} (hj : N ≤ j) (z : K) : ‖ε j z‖ ≤ u j := by
+    apply le_csSup _ (mem_range_self z)
+    refine ⟨δ, ?_⟩
+    rintro _ ⟨w, rfl⟩
+    exact hδ j hj w w.2
+  have hu₀ {j : ℕ} (hj : N ≤ j) : 0 ≤ u j := (norm_nonneg _).trans (hle hj ⟨z₀, hz₀⟩)
+  have hU : u =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ)) := by
+    apply Asymptotics.isBigO_rpow_neg_of_eventually_norm_succ_le (p := 2) hq₀ hq₁ hC
+    filter_upwards [eventually_ge_atTop N] with j hj
+    rw [Real.norm_of_nonneg (hu₀ hj), Real.norm_of_nonneg (hu₀ (hj.trans (Nat.le_succ j))),
+      Real.rpow_two]
+    apply csSup_le ⟨_, mem_range_self (⟨z₀, hz₀⟩ : K)⟩
+    rintro _ ⟨z, rfl⟩
+    exact (hstep j hj z z.2).trans
+      (add_le_add (mul_le_mul_of_nonneg_left (hle hj z) hq₀) le_rfl)
+  obtain ⟨D, hD, hbound⟩ := Asymptotics.isBigO_iff'.mp hU
+  obtain ⟨L, hL⟩ := eventually_atTop.mp (hbound.and (eventually_ge_atTop N))
+  refine ⟨D, max L N, hD.le, le_max_right _ _, ?_⟩
+  intro j hj z hzK
+  have hjN := (le_max_right L N).trans hj
+  have hjR : 0 < (j : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hb := (hL j ((le_max_left L N).trans hj)).1
+  rw [Real.norm_of_nonneg (hu₀ hjN), Real.norm_of_nonneg (Real.rpow_nonneg hjR.le _),
+    Real.rpow_neg hjR.le, Real.rpow_two, ← div_eq_mul_inv] at hb
+  exact (hle hjN ⟨z, hzK⟩).trans hb
+
+/-- If `F n = -1 - 2a/n + O(n⁻²)` and `1 < Q`, then eventually `‖F (n + 1)‖ ≤ Q`. -/
+private lemma eventually_norm_succ_le_of_isBigO {F : ℕ → ℂ} {a : ℂ} {Q : ℝ}
+    (hF : (fun n => F n - (-1 - 2 * a / n)) =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ)))
+    (hQ : 1 < Q) : ∀ᶠ n : ℕ in atTop, ‖F (n + 1)‖ ≤ Q := by
+  have hpow : Tendsto (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ)) atTop (𝓝 0) :=
+    (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 2)).comp tendsto_natCast_atTop_atTop
+  have hFn : Tendsto F atTop (𝓝 (-1)) := by
+    have hlin : Tendsto (fun n : ℕ => -1 - 2 * a / (n : ℂ)) atTop (𝓝 (-1)) := by
+      simpa only [div_eq_mul_inv, mul_zero, sub_zero] using
+        (tendsto_inv_nat_complex.const_mul (2 * a)).const_sub (-1)
+    simpa only [sub_add_cancel, zero_add] using (hF.trans_tendsto hpow).add hlin
+  have h := (hFn.comp (tendsto_add_atTop_nat 1)).norm
+  simp only [Function.comp_apply, norm_neg, norm_one] at h
+  exact h.eventually_le_const hQ
+
+/-- For `p > 0`, eventually `C/n² ≤ p`. -/
+private lemma eventually_div_sq_le (C : ℝ) {p : ℝ} (hp : 0 < p) :
+    ∀ᶠ n : ℕ in atTop, C / (n : ℝ) ^ 2 ≤ p := by
+  have hpow : Tendsto (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ)) atTop (𝓝 0) :=
+    (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 2)).comp tendsto_natCast_atTop_atTop
+  have hlim : Tendsto (fun n : ℕ => C * (n : ℝ) ^ (-2 : ℝ)) atTop (𝓝 0) := by
+    simpa only [mul_zero] using hpow.const_mul C
+  filter_upwards [hlim.eventually_le_const hp] with n hn
+  simpa only [Real.rpow_neg (Nat.cast_nonneg n), Real.rpow_two, ← div_eq_mul_inv] using hn
+
+/-- Off the focal segment, for every `N₀` there is `n ≥ N₀` such that near `z` the Jacobi
+basis `y_n` does not vanish and the ratio `y_{n+1}/y_n` is within `δ` of its two-term model. -/
+private lemma exists_ratio_defect_le_mem_nhds {c d z : ℂ} (hc : ∀ k : ℕ, c ≠ -(k : ℂ))
+    (hden : ∀ n : ℕ, 1 ≤ n → (2 * (n : ℂ) + c + d - 1) *
+      (2 * n + c + d - 2) * (2 * n + c + d) ≠ 0)
+    (hz : z ∉ segment ℝ (0 : ℂ) 1) {δ : ℝ} (hδ : 0 < δ) (N₀ : ℕ) :
+    ∃ n : ℕ, N₀ ≤ n ∧ {w : ℂ | jacobiBasis c d n w ≠ 0 ∧
+      ‖jacobiBasis c d (n + 1) w / jacobiBasis c d n w -
+        Complex.Joukowski.outerInverse w * (1 + (1 - 2 * c) / 2 / n)‖ ≤ δ} ∈ 𝓝 z := by
+  let ε := fun (n : ℕ) (w : ℂ) => jacobiBasis c d (n + 1) w / jacobiBasis c d n w -
+    Complex.Joukowski.outerInverse w * (1 + (1 - 2 * c) / 2 / n)
+  have hpow : Tendsto (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ)) atTop (𝓝 0) :=
+    (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 2)).comp tendsto_natCast_atTop_atTop
+  obtain ⟨hy, hε⟩ := basis_ratio_asymptotic hc hz hden
+  have he : (fun n => ε n z) =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ)) := by
+    exact hε.congr_left fun n => by dsimp only [ε, jacobiBasis]; ring
+  have hh : Tendsto (fun n => ‖ε n z‖) atTop (𝓝 0) := by
+    simpa only [norm_zero] using (he.trans_tendsto hpow).norm
+  obtain ⟨n, ⟨hn, hyn⟩, hεn⟩ := (((eventually_ge_atTop N₀).and hy).and
+    (hh.eventually_lt_const hδ)).exists
+  refine ⟨n, hn, ?_⟩
+  have hyc (j : ℕ) : ContinuousAt (jacobiBasis c d j) z :=
+    (analyticOnNhd_jacobiBasis c d j z (mem_univ _)).continuousAt
+  have hεc : ContinuousAt (ε n) z := ((hyc (n + 1)).div (hyc n) hyn).sub
+    ((Complex.Joukowski.continuousAt_outerInverse hz).mul continuousAt_const)
+  exact (hyc n).tendsto.eventually_ne hyn |>.and (hεc.norm.tendsto.eventually_le_const hεn)
+
 /-- The two-term Jacobi-basis ratio expansion is uniform on every compact set
 off the focal segment, and its denominators are uniformly eventually nonzero.
 Kristensson, Chapter 8, Lemma 8.1, pp. 148–151. -/
@@ -917,21 +1076,9 @@ theorem basis_ratio_asymptotic_uniform {c d : ℂ} (hc : ∀ k : ℕ, c ≠ -(k 
   have hB₀ : 0 < B := zero_lt_one.trans hB
   let δ := (‖t z₀‖ - B) / 2
   have hδ : 0 < δ := by dsimp only [δ, B]; linarith
-  have hR : ∀ᶠ n : ℕ in atTop, ∀ z ∈ K, B + δ ≤ ‖R n z‖ := by
-    have hb : Tendsto (fun n : ℕ => ‖t z₁‖ * ‖a / (n : ℂ)‖) atTop (𝓝 0) := by
-      simpa only [div_eq_mul_inv, mul_zero, norm_zero] using
-        ((tendsto_inv_nat_complex.const_mul a).norm.const_mul ‖t z₁‖)
-    filter_upwards [hb.eventually_le_const hδ] with n hn z hzK
-    have hdist : ‖R n z - t z‖ ≤ δ := by
-      have he : R n z - t z = t z * (a / n) := by dsimp only [R]; ring
-      rw [he, norm_mul]
-      exact (mul_le_mul_of_nonneg_right (hmax hzK) (norm_nonneg _)).trans hn
-    have hh := (le_abs_self (‖t z‖ - ‖R n z‖)).trans (abs_norm_sub_norm_le (t z) (R n z))
-    rw [norm_sub_rev] at hh
-    have hm := hmin hzK
-    change ‖t z₀‖ ≤ ‖t z‖ at hm
-    dsimp only [δ] at hdist ⊢
-    linarith
+  have hR : ∀ᶠ n : ℕ in atTop, ∀ z ∈ K, B + δ ≤ ‖R n z‖ :=
+    (eventually_sub_le_norm_mul_one_add (a := a) (fun z hz => hmin hz) (fun z hz => hmax hz)
+      hδ).mono fun n h z hzK => by have := h z hzK; dsimp only [δ] at this ⊢; linarith
   obtain ⟨E, F, hAff, hE, hF, hrec⟩ := jacobiBasis_recurrence_data hc hden
   have hE' (z : ℂ) : (fun n => E z n - (2 - 4 * z) * (1 + a / n)) =O[atTop]
       (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ)) := by
@@ -942,48 +1089,19 @@ theorem basis_ratio_asymptotic_uniform {c d : ℂ} (hc : ∀ k : ℕ, c ≠ -(k 
   obtain ⟨C, hC, hmodel⟩ := jacobiBasis_uniform_model_defect hM₀ hM hsegment hAff hE' hF'
     (hR.mono (fun n hn z hzK => (by linarith : 1 ≤ B + δ).trans (hn z hzK)))
   let q := (1 + (B⁻¹) ^ 2) / 2
-  have hq₀ : 0 ≤ q := by dsimp only [q]; positivity
-  have hq₁ : q < 1 := by
-    have h := inv_lt_one_of_one_lt₀ hB
-    have h' : (B⁻¹) ^ 2 < 1 := by
-      simpa only [one_pow] using
-        pow_lt_pow_left₀ h (inv_nonneg.mpr hB₀.le) (by decide : 2 ≠ 0)
-    dsimp only [q]
-    linarith
-  have hqB : 1 < q * B ^ 2 := by
-    have he : (B⁻¹) ^ 2 * B ^ 2 = 1 := by rw [← mul_pow, inv_mul_cancel₀ hB₀.ne', one_pow]
-    dsimp only [q]
-    nlinarith
-  have hpow : Tendsto (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ)) atTop (𝓝 0) :=
-    (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 2)).comp tendsto_natCast_atTop_atTop
-  have hFn : Tendsto F atTop (𝓝 (-1)) := by
-    have hlin : Tendsto (fun n : ℕ => -1 - 2 * a / (n : ℂ)) atTop (𝓝 (-1)) := by
-      simpa only [div_eq_mul_inv, mul_zero, sub_zero] using
-        (tendsto_inv_nat_complex.const_mul (2 * a)).const_sub (-1)
-    simpa only [sub_add_cancel, zero_add] using (hF'.trans_tendsto hpow).add hlin
-  have hFle : ∀ᶠ n : ℕ in atTop, ‖F (n + 1)‖ ≤ q * B ^ 2 := by
-    have h := (hFn.comp (tendsto_add_atTop_nat 1)).norm
-    simp only [Function.comp_apply, norm_neg, norm_one] at h
-    exact h.eventually_le_const hqB
-  have hsmall : ∀ᶠ n : ℕ in atTop, C / (n : ℝ) ^ 2 ≤ (1 - q) * δ := by
-    have hpos : 0 < (1 - q) * δ := mul_pos (sub_pos.mpr hq₁) hδ
-    have hlim : Tendsto (fun n : ℕ => C * (n : ℝ) ^ (-2 : ℝ)) atTop (𝓝 0) :=
-      by simpa only [mul_zero] using hpow.const_mul C
-    filter_upwards [hlim.eventually_le_const hpos] with n hn
-    simpa only [Real.rpow_neg (Nat.cast_nonneg n), Real.rpow_two, ← div_eq_mul_inv] using hn
+  obtain ⟨hq₀, hq₁, hqB⟩ : 0 ≤ q ∧ q < 1 ∧ 1 < q * B ^ 2 := contraction_constant_facts hB
+  have hFle : ∀ᶠ n : ℕ in atTop, ‖F (n + 1)‖ ≤ q * B ^ 2 :=
+    eventually_norm_succ_le_of_isBigO hF' hqB
+  have hsmall : ∀ᶠ n : ℕ in atTop, C / (n : ℝ) ^ 2 ≤ (1 - q) * δ :=
+    eventually_div_sq_le C (mul_pos (sub_pos.mpr hq₁) hδ)
   obtain ⟨N₀, hN₀⟩ := eventually_atTop.mp
     (hR.and (hmodel.and (hFle.and (hsmall.and (hrec.and (eventually_ge_atTop (1 : ℕ)))))))
   have hstep {n : ℕ} (hn : N₀ ≤ n) {z : ℂ} (hzK : z ∈ K) (hy : y n z ≠ 0)
       (he : ‖ε n z‖ ≤ δ) : y (n + 1) z ≠ 0 ∧
         ‖ε (n + 1) z‖ ≤ q * ‖ε n z‖ + C / (n : ℝ) ^ 2 := by
     obtain ⟨hRn, hmodeln, hFn, _, hrecn, _⟩ := hN₀ n hn
-    have hRz := hRn z hzK
-    have hdist := (le_abs_self (‖R n z‖ - ‖r n z‖)).trans (abs_norm_sub_norm_le (R n z) (r n z))
-    rw [norm_sub_rev] at hdist
-    change ‖R n z‖ - ‖r n z‖ ≤ ‖ε n z‖ at hdist
-    have hrz : B ≤ ‖r n z‖ := by linarith
-    have hRne : R n z ≠ 0 := norm_ne_zero_iff.mp (by linarith)
-    have hrne : r n z ≠ 0 := norm_ne_zero_iff.mp (by linarith)
+    obtain ⟨hrne, hbound⟩ := norm_ratio_step_le (E := E z (n + 1)) (R' := R (n + 1) z) hB₀
+      hδ.le hq₀ (hRn z hzK) he hFn
     have hyn : y (n + 1) z ≠ 0 := by
       intro h
       apply hrne
@@ -996,28 +1114,9 @@ theorem basis_ratio_asymptotic_uniform {c d : ℂ} (hc : ∀ k : ℕ, c ≠ -(k 
       rw [h]
       dsimp only [r]
       field_simp [hy, hyn]
-    have he' : ε (n + 1) z = (E z (n + 1) + F (n + 1) / R n z - R (n + 1) z) +
-        (F (n + 1) / (R n z * r n z)) * (R n z - r n z) := by
-      dsimp only [ε]
-      rw [hr']
-      field_simp [hRne, hrne]
-      ring
-    have hp : ‖F (n + 1) / (R n z * r n z)‖ ≤ q := by
-      rw [norm_div, norm_mul, div_le_iff₀ (mul_pos (by linarith) (hB₀.trans_le hrz))]
-      apply hFn.trans
-      apply mul_le_mul_of_nonneg_left _ hq₀
-      rw [pow_two]
-      exact mul_le_mul (by linarith) hrz hB₀.le (norm_nonneg _)
-    rw [he']
-    calc
-      _ ≤ ‖E z (n + 1) + F (n + 1) / R n z - R (n + 1) z‖ +
-          ‖F (n + 1) / (R n z * r n z)‖ * ‖ε n z‖ := by
-        simpa only [norm_mul, ε, norm_sub_rev] using norm_add_le
-          (E z (n + 1) + F (n + 1) / R n z - R (n + 1) z)
-          ((F (n + 1) / (R n z * r n z)) * (R n z - r n z))
-      _ ≤ _ := by
-        rw [add_comm]
-        exact add_le_add (mul_le_mul_of_nonneg_right hp (norm_nonneg _)) (hmodeln z hzK)
+    have h := hbound.trans (add_le_add le_rfl (hmodeln z hzK))
+    rw [← hr'] at h
+    exact h
   -- Each ratio that enters the contraction neighborhood stays there.
   let V := fun n : ℕ => {z : ℂ | y n z ≠ 0 ∧ ‖ε n z‖ ≤ δ}
   have hprop {n m : ℕ} (hn : N₀ ≤ n) (hnm : n ≤ m) {z : ℂ} (hzK : z ∈ K)
@@ -1029,20 +1128,8 @@ theorem basis_ratio_asymptotic_uniform {c d : ℂ} (hc : ∀ k : ℕ, c ≠ -(k 
       refine ⟨hy, he.trans ?_⟩
       have h := (hN₀ m (hn.trans hm)).2.2.2.1
       linarith [mul_le_mul_of_nonneg_left ih.2 hq₀]
-  have hinit (z : K) : ∃ n : ℕ, N₀ ≤ n ∧ V n ∈ 𝓝 (z : ℂ) := by
-    obtain ⟨hy, hε⟩ := basis_ratio_asymptotic hc (hz z.2) hden
-    have he : (fun n => ε n z) =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ)) := by
-      exact hε.congr_left fun n => by dsimp only [ε, r, R, y, t, a, jacobiBasis]; ring
-    have hh : Tendsto (fun n => ‖ε n z‖) atTop (𝓝 0) := by
-      simpa only [norm_zero] using (he.trans_tendsto hpow).norm
-    obtain ⟨n, ⟨hn, hyn⟩, hεn⟩ := (((eventually_ge_atTop N₀).and hy).and
-      (hh.eventually_lt_const hδ)).exists
-    refine ⟨n, hn, ?_⟩
-    have hyc (j : ℕ) : ContinuousAt (y j) (z : ℂ) :=
-      (analyticOnNhd_jacobiBasis c d j z (mem_univ _)).continuousAt
-    have hεc : ContinuousAt (ε n) (z : ℂ) := ((hyc (n + 1)).div (hyc n) hyn).sub
-      ((htc z.2).mul continuousAt_const)
-    exact (hyc n).tendsto.eventually_ne hyn |>.and (hεc.norm.tendsto.eventually_le_const hεn)
+  have hinit (z : K) : ∃ n : ℕ, N₀ ≤ n ∧ V n ∈ 𝓝 (z : ℂ) :=
+    exists_ratio_defect_le_mem_nhds hc hden (hz z.2) hδ N₀
   choose n hn hV using hinit
   obtain ⟨S, hS⟩ := hK.elim_nhds_subcover' (fun z hzK => V (n ⟨z, hzK⟩))
     (fun z hzK => hV ⟨z, hzK⟩)
@@ -1053,35 +1140,11 @@ theorem basis_ratio_asymptotic_uniform {c d : ℂ} (hc : ∀ k : ℕ, c ≠ -(k 
     obtain ⟨hiS, hiz⟩ := mem_iUnion.mp hi
     have hn' : n i ≤ j := (Finset.le_sup hiS).trans ((le_max_right _ _).trans hj)
     exact hprop (hn i) hn' hzK hiz
-  let W := fun n : ℕ => Set.range (fun z : K => ‖ε n z‖)
-  let u := fun n : ℕ => sSup (W n)
-  have hle {j : ℕ} (hj : N ≤ j) (z : K) : ‖ε j z‖ ≤ u j := by
-    apply le_csSup _ (mem_range_self z)
-    refine ⟨δ, ?_⟩
-    rintro _ ⟨w, rfl⟩
-    exact (hstable j hj w w.2).2
-  have hu₀ {j : ℕ} (hj : N ≤ j) : 0 ≤ u j := (norm_nonneg _).trans (hle hj ⟨z₀, hz₀⟩)
-  have hU : u =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ)) := by
-    apply Asymptotics.isBigO_rpow_neg_of_eventually_norm_succ_le (p := 2) hq₀ hq₁ hC
-    filter_upwards [eventually_ge_atTop N] with j hj
-    rw [Real.norm_of_nonneg (hu₀ hj), Real.norm_of_nonneg (hu₀ (hj.trans (Nat.le_succ j))),
-      Real.rpow_two]
-    apply csSup_le ⟨_, mem_range_self (⟨z₀, hz₀⟩ : K)⟩
-    rintro _ ⟨z, rfl⟩
-    have hzV := hstable j hj z z.2
-    exact (hstep ((le_max_left _ _).trans hj) z.2 hzV.1 hzV.2).2.trans
-      (add_le_add (mul_le_mul_of_nonneg_left (hle hj z) hq₀) le_rfl)
-  obtain ⟨D, hD, hbound⟩ := Asymptotics.isBigO_iff'.mp hU
-  obtain ⟨L, hL⟩ := eventually_atTop.mp (hbound.and (eventually_ge_atTop N))
-  refine ⟨D, max L N, hD.le, hN₁.trans (le_max_right _ _), ?_⟩
-  intro j hj z hzK
-  have hjN := (le_max_right L N).trans hj
-  have hjR : 0 < (j : ℝ) := Nat.cast_pos.mpr (by omega)
-  have hb := (hL j ((le_max_left L N).trans hj)).1
-  rw [Real.norm_of_nonneg (hu₀ hjN), Real.norm_of_nonneg (Real.rpow_nonneg hjR.le _),
-    Real.rpow_neg hjR.le, Real.rpow_two, ← div_eq_mul_inv] at hb
-  refine ⟨(hstable j hjN z hzK).1, ?_⟩
-  have h := (hle hjN ⟨z, hzK⟩).trans hb
+  obtain ⟨D, L, hD, hLN, hbound⟩ := exists_uniform_bound_of_contraction hz₀ hq₀ hq₁ hC hN₁
+    (fun j hj z hzK => (hstable j hj z hzK).2) fun j hj z hzK =>
+      (hstep ((le_max_left _ _).trans hj) hzK (hstable j hj z hzK).1 (hstable j hj z hzK).2).2
+  refine ⟨D, L, hD, hN₁.trans hLN, fun j hj z hzK => ⟨(hstable j (hLN.trans hj) z hzK).1, ?_⟩⟩
+  have h := hbound j hj z hzK
   convert h using 2
   dsimp only [ε, r, R, y, t, a, jacobiBasis]
   ring

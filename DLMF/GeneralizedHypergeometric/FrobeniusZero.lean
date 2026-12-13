@@ -324,7 +324,6 @@ private theorem exists_thetaJet_det_ne_zero {n : ℕ} {D U : Set ℂ} (hD : IsOp
   have he : (fun k i => (eulerTheta^[k.val] (F i)) z : Matrix (Fin n) (Fin n) ℂ) =
       W z * Matrix.diagonal (fun i => z ^ r i) := by
     ext k i
-    change (eulerTheta^[k.val] (F i)) z = (W z * Matrix.diagonal (fun j => z ^ r j)) k i
     rw [Matrix.mul_diagonal, funext (hF i)]
     rw [iterate_theta_cpow_on hD hS ((hG i).mono hcut) (r i) k.val hzD]
     exact mul_comm _ _
@@ -427,7 +426,6 @@ private theorem isPreconnected_frobeniusDomain : IsPreconnected generalizedFrobe
       exact ⟨Or.inl hw₀, Or.inl (by simpa only [sub_re, one_re, sub_pos] using hw₁)⟩
     · have hwI : w.im ≠ 0 := by rw [him]; exact mul_ne_zero hb'.ne' hzI
       refine ⟨Or.inr hwI, Or.inr ?_⟩
-      change (1 - w).im ≠ 0
       simpa only [sub_im, one_im, zero_sub, neg_ne_zero] using hwI
   exact (IsPathConnected.isConnected (hstar.isPathConnected hc)).isPreconnected
 

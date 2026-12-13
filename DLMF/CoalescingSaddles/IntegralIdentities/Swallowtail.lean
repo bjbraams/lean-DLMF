@@ -288,7 +288,6 @@ private theorem integrable_swallowtailSectionMajorant (x y z : ℝ) :
   have hneg : MeasurePreserving (Neg.neg : ℝ → ℝ) volume volume :=
     Measure.measurePreserving_neg volume
   have hflip : Integrable (far ∘ Neg.neg) := hneg.integrable_comp_of_integrable hf
-  change Integrable (fun u => near u + far u + far (-u))
   exact (hn.add hf).add hflip
 
 /-- Uniform domination of the quintic sections. -/
@@ -633,7 +632,6 @@ private theorem norm_swallowtailSwappedSection_tail (x y z R : ℝ) {u : ℝ}
     unfold a
     exact mul_nonneg (by positivity) ((by positivity : 0 ≤ 7 * u ^ 2).trans hquad)
   have hbound : r + |4 * u * y| ≤ 2 * a * K := by
-    change r + |4 * u * y| ≤ 2 * a * (A / r)
     rw [← mul_div_assoc]
     apply (le_div_iff₀ hr).2
     have hlin : |4 * u * y| ≤ 4 * r * |y| := by
@@ -715,7 +713,6 @@ private theorem normSq_swallowtail_eq_integral_swappedSection (x y z R : ℝ) (h
     rwa [Complex.ofReal_re, show (2 : ℂ) = ((2 : ℝ) : ℂ) by norm_num,
       Complex.re_ofReal_mul, ← hi] at H
   rw [hreal, ← integral_add_compl measurableSet_Ioi hG, compl_Ioi, hneg]
-  change 2 * _ = 4 * ∫ u in Ioi (0 : ℝ), G u
   ring
 
 /-- Limiting real part of the quartic section. -/

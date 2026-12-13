@@ -251,6 +251,181 @@ theorem IsPainleveVIOn.s₃ {α β γ δ : ℂ} {w : ℂ → ℂ} {U : Set ℂ}
       field_simp
       set_option maxRecDepth 100000 in ring
 
+/-- The function `R = z(z-1)W'/(W(W-1)(W-z)) + Θ₀/W + Θ₁/(W-1) + (Θ₂-1)/(W-z)` of the
+Okamoto-type transformation of `PVI` (DLMF 32.7.46). -/
+private def okamotoR (Θ₀ Θ₁ Θ₂ : ℂ) (W : ℂ → ℂ) (z : ℂ) : ℂ :=
+  z * (z - 1) * deriv W z / (W z * (W z - 1) * (W z - z)) + Θ₀ / W z +
+    Θ₁ / (W z - 1) + (Θ₂ - 1) / (W z - z)
+
+/-- For a solution `W` of `PVI(Θ∞²/2, -Θ₀²/2, Θ₁²/2, (1 - Θ₂²)/2)`, the function `R` of the
+Okamoto-type transformation satisfies a Riccati-type equation in `R` and `W`. -/
+private lemma hasDerivAt_okamotoR {Θ₀ Θ₁ Θ₂ Θinf : ℂ} {W : ℂ → ℂ} {U : Set ℂ}
+    (h : IsPainleveVIOn (Θinf ^ 2 / 2) (-Θ₀ ^ 2 / 2) (Θ₁ ^ 2 / 2) ((1 - Θ₂ ^ 2) / 2) W U)
+    {z : ℂ} (hz : z ∈ U) :
+    HasDerivAt (okamotoR Θ₀ Θ₁ Θ₂ W)
+      (((((((((((((((((((((((((((-3) * (okamotoR Θ₀ Θ₁ Θ₂ W z ^ 2)) * (W z ^ 2)) + (((2 * (okamotoR
+      Θ₀ Θ₁ Θ₂ W z ^ 2)) * W z) * z)) + ((2 * (okamotoR Θ₀ Θ₁ Θ₂ W z ^ 2)) * W z)) - ((okamotoR Θ₀
+      Θ₁ Θ₂ W z ^ 2) * z)) + (((4 * okamotoR Θ₀ Θ₁ Θ₂ W z) * Θ₀) * W z)) - (((2 * okamotoR Θ₀ Θ₁ Θ₂
+      W z) * Θ₀) * z)) - ((2 * okamotoR Θ₀ Θ₁ Θ₂ W z) * Θ₀)) + (((4 * okamotoR Θ₀ Θ₁ Θ₂ W z) * Θ₁) *
+      W z)) - (((2 * okamotoR Θ₀ Θ₁ Θ₂ W z) * Θ₁) * z)) + (((4 * okamotoR Θ₀ Θ₁ Θ₂ W z) * Θ₂) * W
+      z)) - ((2 * okamotoR Θ₀ Θ₁ Θ₂ W z) * Θ₂)) - ((4 * okamotoR Θ₀ Θ₁ Θ₂ W z) * W z)) + (2 *
+      okamotoR Θ₀ Θ₁ Θ₂ W z)) - (Θ₀ ^ 2)) - ((2 * Θ₀) * Θ₁)) - ((2 * Θ₀) * Θ₂)) + (2 * Θ₀)) - (Θ₁ ^
+      2)) - ((2 * Θ₁) * Θ₂)) + (2 * Θ₁)) - (Θ₂ ^ 2)) + (2 * Θ₂)) + (Θinf ^ 2)) - 1) / ((2 * z) * (z
+      - 1))) z := by
+  have hw := h.ode.hasDerivAt hz
+  have hv := h.ode.hasDerivAt_deriv z hz
+  have h0 := h.w_ne_zero z hz
+  have h1 : W z - 1 ≠ 0 := sub_ne_zero.mpr (h.w_ne_one z hz)
+  have h2 : W z - z ≠ 0 := sub_ne_zero.mpr (h.w_ne_self z hz)
+  have hz0 := h.ne_zero z hz
+  have hz1 : z - 1 ≠ 0 := sub_ne_zero.mpr (h.ne_one z hz)
+  have hid := hasDerivAt_id z
+  have hc := (((((((hid).mul ((hid).sub_const 1)).mul (hv)).div (((hw).mul ((hw).sub_const
+      1)).mul ((hw).sub (hid))) (mul_ne_zero (mul_ne_zero h0 h1) h2))).add (((hasDerivAt_const _
+      Θ₀).div (hw) h0))).add (((hasDerivAt_const _ Θ₁).div ((hw).sub_const 1) h1))).add
+      (((hasDerivAt_const _ (Θ₂ - 1)).div ((hw).sub (hid)) h2))
+  convert hc using 1
+  · funext x; simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply,
+        Pi.div_apply, id, okamotoR]
+  simp only [Pi.sub_apply, Pi.mul_apply,
+      id, painleveVIRhs]
+  simp only [okamotoR]
+  generalize deriv W z = b
+  generalize W z = a at h0 h1 h2 ⊢
+  field_simp
+  set_option maxRecDepth 100000 in ring
+
+/-- The derivative of `W` expressed through `R` and `W` (the definition of `R` solved for
+`W'`). -/
+private lemma hasDerivAt_okamoto_W {Θ₀ Θ₁ Θ₂ Θinf : ℂ} {W : ℂ → ℂ} {U : Set ℂ}
+    (h : IsPainleveVIOn (Θinf ^ 2 / 2) (-Θ₀ ^ 2 / 2) (Θ₁ ^ 2 / 2) ((1 - Θ₂ ^ 2) / 2) W U)
+    {z : ℂ} (hz : z ∈ U) :
+    HasDerivAt W
+      (((((((((((((((okamotoR Θ₀ Θ₁ Θ₂ W z * (W z ^ 3)) - ((okamotoR Θ₀ Θ₁ Θ₂ W z * (W z ^ 2)) * z))
+      - (okamotoR Θ₀ Θ₁ Θ₂ W z * (W z ^ 2))) + ((okamotoR Θ₀ Θ₁ Θ₂ W z * W z) * z)) - (Θ₀ * (W z ^
+      2))) + ((Θ₀ * W z) * z)) + (Θ₀ * W z)) - (Θ₀ * z)) - (Θ₁ * (W z ^ 2))) + ((Θ₁ * W z) * z)) -
+      (Θ₂ * (W z ^ 2))) + (Θ₂ * W z)) + (W z ^ 2)) - W z) / (z * (z - 1))) z := by
+  have h0 := h.w_ne_zero z hz
+  have h1 : W z - 1 ≠ 0 := sub_ne_zero.mpr (h.w_ne_one z hz)
+  have h2 : W z - z ≠ 0 := sub_ne_zero.mpr (h.w_ne_self z hz)
+  have hz0 := h.ne_zero z hz
+  have hz1 : z - 1 ≠ 0 := sub_ne_zero.mpr (h.ne_one z hz)
+  have hid := hasDerivAt_id z
+  refine (h.ode.hasDerivAt hz).congr_deriv ?_
+  simp only [okamotoR]
+  field_simp
+  ring
+
+/-- The derivative of the Okamoto transform `w = W + σ/R`, expressed through `R` and `w`. -/
+private lemma hasDerivAt_okamoto_w {Θ₀ Θ₁ Θ₂ Θinf σ z : ℂ} {W R w : ℂ → ℂ}
+    (hσ : σ = 1 - (Θ₀ + Θ₁ + Θ₂ + Θinf)) (hw : w = fun z => W z + σ / R z)
+    (hW : HasDerivAt W
+      (((((((((((((((R z * (W z ^ 3)) - ((R z * (W z ^ 2)) * z)) - (R z * (W z ^ 2))) + ((R z * W z)
+      * z)) - (Θ₀ * (W z ^ 2))) + ((Θ₀ * W z) * z)) + (Θ₀ * W z)) - (Θ₀ * z)) - (Θ₁ * (W z ^ 2))) +
+      ((Θ₁ * W z) * z)) - (Θ₂ * (W z ^ 2))) + (Θ₂ * W z)) + (W z ^ 2)) - W z) / (z * (z - 1))) z)
+    (hR : HasDerivAt R
+      (((((((((((((((((((((((((((-3) * (R z ^ 2)) * (W z ^ 2)) + (((2 * (R z ^ 2)) * W z) * z)) +
+      ((2 * (R z ^ 2)) * W z)) - ((R z ^ 2) * z)) + (((4 * R z) * Θ₀) * W z)) - (((2 * R z) * Θ₀) *
+      z)) - ((2 * R z) * Θ₀)) + (((4 * R z) * Θ₁) * W z)) - (((2 * R z) * Θ₁) * z)) + (((4 * R z) *
+      Θ₂) * W z)) - ((2 * R z) * Θ₂)) - ((4 * R z) * W z)) + (2 * R z)) - (Θ₀ ^ 2)) - ((2 * Θ₀) *
+      Θ₁)) - ((2 * Θ₀) * Θ₂)) + (2 * Θ₀)) - (Θ₁ ^ 2)) - ((2 * Θ₁) * Θ₂)) + (2 * Θ₁)) - (Θ₂ ^ 2)) +
+      (2 * Θ₂)) + (Θinf ^ 2)) - 1) / ((2 * z) * (z - 1))) z)
+    (hR0 : R z ≠ 0) (hz0 : z ≠ 0) (hz1 : z - 1 ≠ 0) :
+    HasDerivAt w
+      ((-((((((((((((((((((((-2) * R z) * (w z ^ 3)) + (((2 * R z) * (w z ^ 2)) * z)) + ((2 * R z) *
+      (w z ^ 2))) - (((2 * R z) * w z) * z)) + ((2 * Θ₀) * (w z ^ 2))) - (((2 * Θ₀) * w z) * z)) -
+      ((2 * Θ₀) * w z)) + ((2 * Θ₀) * z)) + ((2 * Θ₁) * (w z ^ 2))) - (((2 * Θ₁) * w z) * z)) + ((2
+      * Θ₂) * (w z ^ 2))) - ((2 * Θ₂) * w z)) + ((3 * (w z ^ 2)) * σ)) - (2 * (w z ^ 2))) - (((2 * w
+      z) * σ) * z)) - ((2 * w z) * σ)) + (2 * w z)) + (σ * z))) / ((2 * z) * (z - 1))) z := by
+  subst hw hσ
+  refine (hW.add ((hasDerivAt_const z _).div hR hR0)).congr_deriv ?_
+  beta_reduce
+  generalize R z = Rs at hR0 ⊢
+  generalize W z = a
+  field_simp
+  ring
+
+/-- The equation for `R` rewritten in terms of `R` and the transform `w = W + σ/R`. -/
+private lemma hasDerivAt_okamotoR_of_transform {Θ₀ Θ₁ Θ₂ Θinf σ z : ℂ} {W R w : ℂ → ℂ}
+    (hσ : σ = 1 - (Θ₀ + Θ₁ + Θ₂ + Θinf)) (hw : w = fun z => W z + σ / R z)
+    (hR : HasDerivAt R
+      (((((((((((((((((((((((((((-3) * (R z ^ 2)) * (W z ^ 2)) + (((2 * (R z ^ 2)) * W z) * z)) +
+      ((2 * (R z ^ 2)) * W z)) - ((R z ^ 2) * z)) + (((4 * R z) * Θ₀) * W z)) - (((2 * R z) * Θ₀) *
+      z)) - ((2 * R z) * Θ₀)) + (((4 * R z) * Θ₁) * W z)) - (((2 * R z) * Θ₁) * z)) + (((4 * R z) *
+      Θ₂) * W z)) - ((2 * R z) * Θ₂)) - ((4 * R z) * W z)) + (2 * R z)) - (Θ₀ ^ 2)) - ((2 * Θ₀) *
+      Θ₁)) - ((2 * Θ₀) * Θ₂)) + (2 * Θ₀)) - (Θ₁ ^ 2)) - ((2 * Θ₁) * Θ₂)) + (2 * Θ₁)) - (Θ₂ ^ 2)) +
+      (2 * Θ₂)) + (Θinf ^ 2)) - 1) / ((2 * z) * (z - 1))) z)
+    (hR0 : R z ≠ 0) (hz0 : z ≠ 0) (hz1 : z - 1 ≠ 0) :
+    HasDerivAt R
+      ((((((((((((((((((((((((-3) * (R z ^ 2)) * (w z ^ 2)) + (((2 * (R z ^ 2)) * w z) * z)) + ((2 *
+      (R z ^ 2)) * w z)) - ((R z ^ 2) * z)) + (((4 * R z) * Θ₀) * w z)) - (((2 * R z) * Θ₀) * z)) -
+      ((2 * R z) * Θ₀)) + (((4 * R z) * Θ₁) * w z)) - (((2 * R z) * Θ₁) * z)) + (((4 * R z) * Θ₂) *
+      w z)) - ((2 * R z) * Θ₂)) + (((6 * R z) * w z) * σ)) - ((4 * R z) * w z)) - (((2 * R z) * σ) *
+      z)) - ((2 * R z) * σ)) + (2 * R z)) - ((2 * Θ₀) * σ)) - ((2 * Θ₁) * σ)) - ((2 * Θ₂) * σ)) - (2
+      * (σ ^ 2))) + (2 * σ)) / ((2 * z) * (z - 1))) z := by
+  refine hR.congr_deriv ?_
+  subst hw hσ
+  beta_reduce
+  generalize R z = Rs at hR0 ⊢
+  generalize W z = a
+  field_simp
+  ring
+
+/-- The second-order step of the Okamoto-type transformation: the derivative of the
+expression for `w'` is the right-hand side of `PVI` with parameters built from
+`θ_j = Θ_j + σ/2`. -/
+private lemma hasDerivAt_okamoto_deriv {Θ₀ Θ₁ Θ₂ Θinf σ z : ℂ} {R w : ℂ → ℂ}
+    (hσ : σ = 1 - (Θ₀ + Θ₁ + Θ₂ + Θinf))
+    (hX : HasDerivAt w
+      ((-((((((((((((((((((((-2) * R z) * (w z ^ 3)) + (((2 * R z) * (w z ^ 2)) * z)) + ((2 * R z) *
+      (w z ^ 2))) - (((2 * R z) * w z) * z)) + ((2 * Θ₀) * (w z ^ 2))) - (((2 * Θ₀) * w z) * z)) -
+      ((2 * Θ₀) * w z)) + ((2 * Θ₀) * z)) + ((2 * Θ₁) * (w z ^ 2))) - (((2 * Θ₁) * w z) * z)) + ((2
+      * Θ₂) * (w z ^ 2))) - ((2 * Θ₂) * w z)) + ((3 * (w z ^ 2)) * σ)) - (2 * (w z ^ 2))) - (((2 * w
+      z) * σ) * z)) - ((2 * w z) * σ)) + (2 * w z)) + (σ * z))) / ((2 * z) * (z - 1))) z)
+    (hRX : HasDerivAt R
+      ((((((((((((((((((((((((-3) * (R z ^ 2)) * (w z ^ 2)) + (((2 * (R z ^ 2)) * w z) * z)) + ((2 *
+      (R z ^ 2)) * w z)) - ((R z ^ 2) * z)) + (((4 * R z) * Θ₀) * w z)) - (((2 * R z) * Θ₀) * z)) -
+      ((2 * R z) * Θ₀)) + (((4 * R z) * Θ₁) * w z)) - (((2 * R z) * Θ₁) * z)) + (((4 * R z) * Θ₂) *
+      w z)) - ((2 * R z) * Θ₂)) + (((6 * R z) * w z) * σ)) - ((4 * R z) * w z)) - (((2 * R z) * σ) *
+      z)) - ((2 * R z) * σ)) + (2 * R z)) - ((2 * Θ₀) * σ)) - ((2 * Θ₁) * σ)) - ((2 * Θ₂) * σ)) - (2
+      * (σ ^ 2))) + (2 * σ)) / ((2 * z) * (z - 1))) z)
+    (hz0 : z ≠ 0) (hz1 : z - 1 ≠ 0) (hX0 : w z ≠ 0) (hX1 : w z - 1 ≠ 0) (hXz : w z - z ≠ 0) :
+    HasDerivAt (fun z =>
+      ((-((((((((((((((((((((-2) * R z) * (w z ^ 3)) + (((2 * R z) * (w z ^ 2)) * z)) + ((2 * R z) *
+      (w z ^ 2))) - (((2 * R z) * w z) * z)) + ((2 * Θ₀) * (w z ^ 2))) - (((2 * Θ₀) * w z) * z)) -
+      ((2 * Θ₀) * w z)) + ((2 * Θ₀) * z)) + ((2 * Θ₁) * (w z ^ 2))) - (((2 * Θ₁) * w z) * z)) + ((2
+      * Θ₂) * (w z ^ 2))) - ((2 * Θ₂) * w z)) + ((3 * (w z ^ 2)) * σ)) - (2 * (w z ^ 2))) - (((2 * w
+      z) * σ) * z)) - ((2 * w z) * σ)) + (2 * w z)) + (σ * z))) / ((2 * z) * (z - 1))))
+      (painleveVIRhs ((Θinf + σ / 2) ^ 2 / 2) (-(Θ₀ + σ / 2) ^ 2 / 2) ((Θ₁ + σ / 2) ^ 2 / 2)
+        ((1 - (Θ₂ + σ / 2) ^ 2) / 2) z (w z)
+        ((-((((((((((((((((((((-2) * R z) * (w z ^ 3)) + (((2 * R z) * (w z ^ 2)) * z)) + ((2 * R z)
+        * (w z ^ 2))) - (((2 * R z) * w z) * z)) + ((2 * Θ₀) * (w z ^ 2))) - (((2 * Θ₀) * w z) * z))
+        - ((2 * Θ₀) * w z)) + ((2 * Θ₀) * z)) + ((2 * Θ₁) * (w z ^ 2))) - (((2 * Θ₁) * w z) * z)) +
+        ((2 * Θ₂) * (w z ^ 2))) - ((2 * Θ₂) * w z)) + ((3 * (w z ^ 2)) * σ)) - (2 * (w z ^ 2))) -
+        (((2 * w z) * σ) * z)) - ((2 * w z) * σ)) + (2 * w z)) + (σ * z))) / ((2 * z) * (z - 1))))
+      z := by
+  have hid := hasDerivAt_id z
+  have hc := ((((((((((((((((((((((hRX).const_mul (-2)).mul ((hX).pow 3)).add ((((hRX).const_mul
+      2).mul ((hX).pow 2)).mul (hid))).add (((hRX).const_mul 2).mul ((hX).pow 2))).sub
+      ((((hRX).const_mul 2).mul (hX)).mul (hid))).add (((hX).pow 2).const_mul (2 * Θ₀))).sub
+      (((hX).const_mul (2 * Θ₀)).mul (hid))).sub ((hX).const_mul (2 * Θ₀))).add ((hid).const_mul
+      (2 * Θ₀))).add (((hX).pow 2).const_mul (2 * Θ₁))).sub (((hX).const_mul (2 * Θ₁)).mul
+      (hid))).add (((hX).pow 2).const_mul (2 * Θ₂))).sub ((hX).const_mul (2 * Θ₂))).add
+      ((((hX).pow 2).const_mul 3).mul_const σ)).sub (((hX).pow 2).const_mul 2)).sub
+      ((((hX).const_mul 2).mul_const σ).mul (hid))).sub (((hX).const_mul 2).mul_const σ)).add
+      ((hX).const_mul 2)).add ((hid).const_mul σ)).neg).div (((hid).const_mul 2).mul
+      ((hid).sub_const 1)) (mul_ne_zero (mul_ne_zero (by norm_num) hz0) hz1))
+  refine (hc.congr_of_eventuallyEq (Filter.Eventually.of_forall fun x => ?_)).congr_deriv ?_
+  · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
+      Pi.div_apply, id]
+  simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
+      id, Nat.cast_ofNat, Nat.reduceSub, pow_one, painleveVIRhs]
+  generalize R z = Rs
+  generalize w z = X at hX0 hX1 hXz ⊢
+  field_simp
+  subst hσ
+  set_option maxRecDepth 100000 in ring
+
 /-- DLMF 32.7.42–32.7.46, the Okamoto-type transformation of `PVI`, **as corrected**: DLMF
 prints `α = (θ∞ - 1)²/2` and `A = (Θ∞ - 1)²/2` in 32.7.42–32.7.43; with those values the
 transformation fails (numerical and symbolic checks), while `α = θ∞²/2`, `A = Θ∞²/2` make
@@ -282,91 +457,22 @@ theorem IsPainleveVIOn.okamoto {Θ₀ Θ₁ Θ₂ Θinf : ℂ} {W : ℂ → ℂ}
       IsPainleveVIOn (θinf ^ 2 / 2) (-θ₀ ^ 2 / 2) (θ₁ ^ 2 / 2) ((1 - θ₂ ^ 2) / 2) w V := by
   intro σ R w θ₀ θ₁ θ₂ θinf
   have hσ' : σ ≠ 0 := hσ
-  have hRd' : ∀ z ∈ U, HasDerivAt R ((((((((((((((((((((((((((((-3) * (R z ^ 2)) * (W z ^ 2)) +
-      (((2 * (R z ^ 2)) * W z) * z)) + ((2 * (R z ^ 2)) * W z)) - ((R z ^ 2) * z)) + (((4 * R z) *
-      Θ₀) * W z)) - (((2 * R z) * Θ₀) * z)) - ((2 * R z) * Θ₀)) + (((4 * R z) * Θ₁) * W z)) - (((2
-      * R z) * Θ₁) * z)) + (((4 * R z) * Θ₂) * W z)) - ((2 * R z) * Θ₂)) - ((4 * R z) * W z)) + (2
-      * R z)) - (Θ₀ ^ 2)) - ((2 * Θ₀) * Θ₁)) - ((2 * Θ₀) * Θ₂)) + (2 * Θ₀)) - (Θ₁ ^ 2)) - ((2 * Θ₁)
-      * Θ₂)) + (2 * Θ₁)) - (Θ₂ ^ 2)) + (2 * Θ₂)) + (Θinf ^ 2)) - 1) / ((2 * z) * (z - 1)))) z := by
-    intro z hz
-    have hw := h.ode.hasDerivAt hz
-    have hv := h.ode.hasDerivAt_deriv z hz
-    have h0 := h.w_ne_zero z hz
-    have h1 : W z - 1 ≠ 0 := sub_ne_zero.mpr (h.w_ne_one z hz)
-    have h2 : W z - z ≠ 0 := sub_ne_zero.mpr (h.w_ne_self z hz)
-    have hz0 := h.ne_zero z hz
-    have hz1 : z - 1 ≠ 0 := sub_ne_zero.mpr (h.ne_one z hz)
-    have hid := hasDerivAt_id z
-    have hc := (((((((hid).mul ((hid).sub_const 1)).mul (hv)).div (((hw).mul ((hw).sub_const
-        1)).mul ((hw).sub (hid))) (mul_ne_zero (mul_ne_zero h0 h1) h2))).add (((hasDerivAt_const _
-        Θ₀).div (hw) h0))).add (((hasDerivAt_const _ Θ₁).div ((hw).sub_const 1) h1))).add
-        (((hasDerivAt_const _ (Θ₂ - 1)).div ((hw).sub (hid)) h2))
-    convert hc using 1
-    · funext x; simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply,
-          Pi.div_apply, id, R]
-    simp only [Pi.sub_apply, Pi.mul_apply,
-        id, painleveVIRhs]
-    simp only [R]
-    generalize deriv W z = b
-    generalize W z = a at h0 h1 h2 ⊢
-    field_simp
-    set_option maxRecDepth 100000 in ring
-  have hWd : ∀ z ∈ U, HasDerivAt W ((((((((((((((((R z * (W z ^ 3)) - ((R z * (W z ^ 2)) * z)) - (R
-      z * (W z ^ 2))) + ((R z * W z) * z)) - (Θ₀ * (W z ^ 2))) + ((Θ₀ * W z) * z)) + (Θ₀ * W z)) -
-      (Θ₀ * z)) - (Θ₁ * (W z ^ 2))) + ((Θ₁ * W z) * z)) - (Θ₂ * (W z ^ 2))) + (Θ₂ * W z)) + (W z ^
-      2)) - W z) / (z * (z - 1)))) z := by
-    intro z hz
-    have h0 := h.w_ne_zero z hz
-    have h1 : W z - 1 ≠ 0 := sub_ne_zero.mpr (h.w_ne_one z hz)
-    have h2 : W z - z ≠ 0 := sub_ne_zero.mpr (h.w_ne_self z hz)
-    have hz0 := h.ne_zero z hz
-    have hz1 : z - 1 ≠ 0 := sub_ne_zero.mpr (h.ne_one z hz)
-    have hid := hasDerivAt_id z
-    refine (h.ode.hasDerivAt hz).congr_deriv ?_
-    simp only [R]
-    field_simp
-    ring
-  have hXd : ∀ z ∈ U, HasDerivAt w (((-((((((((((((((((((((-2) * R z) * (w z ^ 3)) + (((2 * R z) *
-      (w z ^ 2)) * z)) + ((2 * R z) * (w z ^ 2))) - (((2 * R z) * w z) * z)) + ((2 * Θ₀) * (w z ^
-      2))) - (((2 * Θ₀) * w z) * z)) - ((2 * Θ₀) * w z)) + ((2 * Θ₀) * z)) + ((2 * Θ₁) * (w z ^
-      2))) - (((2 * Θ₁) * w z) * z)) + ((2 * Θ₂) * (w z ^ 2))) - ((2 * Θ₂) * w z)) + ((3 * (w z ^
-      2)) * σ)) - (2 * (w z ^ 2))) - (((2 * w z) * σ) * z)) - ((2 * w z) * σ)) + (2 * w z)) + (σ *
-      z))) / ((2 * z) * (z - 1)))) z := by
-    intro z hz
-    have h0 := h.w_ne_zero z hz
-    have h1 : W z - 1 ≠ 0 := sub_ne_zero.mpr (h.w_ne_one z hz)
-    have h2 : W z - z ≠ 0 := sub_ne_zero.mpr (h.w_ne_self z hz)
-    have hz0 := h.ne_zero z hz
-    have hz1 : z - 1 ≠ 0 := sub_ne_zero.mpr (h.ne_one z hz)
-    have hid := hasDerivAt_id z
-    have hR0 : R z ≠ 0 := hR z hz
-    have hc := (hWd z hz).add ((hasDerivAt_const z σ).div (hRd' z hz) hR0)
-    refine hc.congr_deriv ?_
-    simp only [w, σ]
-    generalize R z = Rs at hR0 ⊢
-    generalize W z = a at h0 ⊢
-    field_simp
-    ring
-  have hRX : ∀ z ∈ U, HasDerivAt R (((((((((((((((((((((((((-3) * (R z ^ 2)) * (w z ^ 2)) + (((2 *
-      (R z ^ 2)) * w z) * z)) + ((2 * (R z ^ 2)) * w z)) - ((R z ^ 2) * z)) + (((4 * R z) * Θ₀) * w
-      z)) - (((2 * R z) * Θ₀) * z)) - ((2 * R z) * Θ₀)) + (((4 * R z) * Θ₁) * w z)) - (((2 * R z) *
-      Θ₁) * z)) + (((4 * R z) * Θ₂) * w z)) - ((2 * R z) * Θ₂)) + (((6 * R z) * w z) * σ)) - ((4 *
-      R z) * w z)) - (((2 * R z) * σ) * z)) - ((2 * R z) * σ)) + (2 * R z)) - ((2 * Θ₀) * σ)) - ((2
-      * Θ₁) * σ)) - ((2 * Θ₂) * σ)) - (2 * (σ ^ 2))) + (2 * σ)) / ((2 * z) * (z - 1)))) z := by
-    intro z hz
-    have h0 := h.w_ne_zero z hz
-    have h1 : W z - 1 ≠ 0 := sub_ne_zero.mpr (h.w_ne_one z hz)
-    have h2 : W z - z ≠ 0 := sub_ne_zero.mpr (h.w_ne_self z hz)
-    have hz0 := h.ne_zero z hz
-    have hz1 : z - 1 ≠ 0 := sub_ne_zero.mpr (h.ne_one z hz)
-    have hid := hasDerivAt_id z
-    have hR0 : R z ≠ 0 := hR z hz
-    refine (hRd' z hz).congr_deriv ?_
-    simp only [w, σ]
-    generalize R z = Rs at hR0 ⊢
-    generalize W z = a at h0 ⊢
-    field_simp
-    ring
+  have hRd' : ∀ z ∈ U, HasDerivAt R
+      (((((((((((((((((((((((((((-3) * (R z ^ 2)) * (W z ^ 2)) + (((2 * (R z ^ 2)) * W z) * z)) +
+      ((2 * (R z ^ 2)) * W z)) - ((R z ^ 2) * z)) + (((4 * R z) * Θ₀) * W z)) - (((2 * R z) * Θ₀) *
+      z)) - ((2 * R z) * Θ₀)) + (((4 * R z) * Θ₁) * W z)) - (((2 * R z) * Θ₁) * z)) + (((4 * R z) *
+      Θ₂) * W z)) - ((2 * R z) * Θ₂)) - ((4 * R z) * W z)) + (2 * R z)) - (Θ₀ ^ 2)) - ((2 * Θ₀) *
+      Θ₁)) - ((2 * Θ₀) * Θ₂)) + (2 * Θ₀)) - (Θ₁ ^ 2)) - ((2 * Θ₁) * Θ₂)) + (2 * Θ₁)) - (Θ₂ ^ 2)) +
+      (2 * Θ₂)) + (Θinf ^ 2)) - 1) / ((2 * z) * (z - 1))) z :=
+    fun z hz => hasDerivAt_okamotoR h hz
+  have hXd : ∀ z ∈ U, HasDerivAt w
+      ((-((((((((((((((((((((-2) * R z) * (w z ^ 3)) + (((2 * R z) * (w z ^ 2)) * z)) + ((2 * R z) *
+      (w z ^ 2))) - (((2 * R z) * w z) * z)) + ((2 * Θ₀) * (w z ^ 2))) - (((2 * Θ₀) * w z) * z)) -
+      ((2 * Θ₀) * w z)) + ((2 * Θ₀) * z)) + ((2 * Θ₁) * (w z ^ 2))) - (((2 * Θ₁) * w z) * z)) + ((2
+      * Θ₂) * (w z ^ 2))) - ((2 * Θ₂) * w z)) + ((3 * (w z ^ 2)) * σ)) - (2 * (w z ^ 2))) - (((2 * w
+      z) * σ) * z)) - ((2 * w z) * σ)) + (2 * w z)) + (σ * z))) / ((2 * z) * (z - 1))) z :=
+    fun z hz => hasDerivAt_okamoto_w rfl rfl (hasDerivAt_okamoto_W h hz) (hRd' z hz) (hR z hz)
+      (h.ne_zero z hz) (sub_ne_zero.mpr (h.ne_one z hz))
   refine ⟨fun z hz hw0 hw1 hwz => ?_, fun V hV hVU hV0 => ?_⟩
   · rw [(hXd z hz).deriv]
     have hR0 : R z ≠ 0 := hR z hz
@@ -392,35 +498,11 @@ theorem IsPainleveVIOn.okamoto {Θ₀ Θ₁ Θ₂ Θinf : ℂ} {W : ℂ → ℂ}
       (fun z hz => ?_), fun z hz => h.ne_zero z (hVU hz), fun z hz => h.ne_one z (hVU hz),
       fun z hz => (hV0 z hz).1, fun z hz => (hV0 z hz).2.1, fun z hz => (hV0 z hz).2.2⟩
     have hz' := hVU hz
-    have hX := hXd z hz'
-    have hRX := hRX z hz'
-    have hR0 : R z ≠ 0 := hR z hz'
-    have hz0 := h.ne_zero z hz'
     have hz1 : z - 1 ≠ 0 := sub_ne_zero.mpr (h.ne_one z hz')
-    have hid := hasDerivAt_id z
-    have hX0 : w z ≠ 0 := (hV0 z hz).1
-    have hX1 : w z - 1 ≠ 0 := sub_ne_zero.mpr (hV0 z hz).2.1
-    have hXz : w z - z ≠ 0 := sub_ne_zero.mpr (hV0 z hz).2.2
-    have hc := ((((((((((((((((((((((hRX).const_mul (-2)).mul ((hX).pow 3)).add ((((hRX).const_mul
-        2).mul ((hX).pow 2)).mul (hid))).add (((hRX).const_mul 2).mul ((hX).pow 2))).sub
-        ((((hRX).const_mul 2).mul (hX)).mul (hid))).add (((hX).pow 2).const_mul (2 * Θ₀))).sub
-        (((hX).const_mul (2 * Θ₀)).mul (hid))).sub ((hX).const_mul (2 * Θ₀))).add ((hid).const_mul
-        (2 * Θ₀))).add (((hX).pow 2).const_mul (2 * Θ₁))).sub (((hX).const_mul (2 * Θ₁)).mul
-        (hid))).add (((hX).pow 2).const_mul (2 * Θ₂))).sub ((hX).const_mul (2 * Θ₂))).add
-        ((((hX).pow 2).const_mul 3).mul_const σ)).sub (((hX).pow 2).const_mul 2)).sub
-        ((((hX).const_mul 2).mul_const σ).mul (hid))).sub (((hX).const_mul 2).mul_const σ)).add
-        ((hX).const_mul 2)).add ((hid).const_mul σ)).neg).div (((hid).const_mul 2).mul
-        ((hid).sub_const 1)) (mul_ne_zero (mul_ne_zero (by norm_num) hz0) hz1))
-    refine (hc.congr_of_eventuallyEq (Filter.Eventually.of_forall fun x => ?_)).congr_deriv ?_
-    · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-        Pi.div_apply, id]
-    simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-        id, Nat.cast_ofNat, Nat.reduceSub, pow_one, painleveVIRhs]
-    generalize R z = Rs at hR0 ⊢
-    generalize w z = X at hX0 hX1 hXz ⊢
-    field_simp
-    simp only [θ₀, θ₁, θ₂, θinf, σ]
-    set_option maxRecDepth 100000 in ring
+    exact hasDerivAt_okamoto_deriv rfl (hXd z hz')
+      (hasDerivAt_okamotoR_of_transform rfl rfl (hRd' z hz') (hR z hz') (h.ne_zero z hz') hz1)
+      (h.ne_zero z hz') hz1 (hV0 z hz).1 (sub_ne_zero.mpr (hV0 z hz).2.1)
+      (sub_ne_zero.mpr (hV0 z hz).2.2)
 
 end DLMF.Painleve
 

@@ -198,7 +198,6 @@ private theorem coupled_numbers_eq (N₁ N₂ : ℕ) (q r : CoupledIndex N₁ N�
     rcases r with ⟨m, b⟩
     intro ⟨hJ, hM⟩
     have he : degree N₁ N₂ k.val = degree N₁ N₂ m.val := by
-      change (degree N₁ N₂ k.val : ℚ) / 2 = (degree N₁ N₂ m.val : ℚ) / 2 at hJ
       exact_mod_cast (show (degree N₁ N₂ k.val : ℚ) = (degree N₁ N₂ m.val : ℚ) by linarith)
     have hk₁ : k.val ≤ N₁ := (Nat.le_of_lt_succ k.isLt).trans (min_le_left _ _)
     have hk₂ : k.val ≤ N₂ := (Nat.le_of_lt_succ k.isLt).trans (min_le_right _ _)

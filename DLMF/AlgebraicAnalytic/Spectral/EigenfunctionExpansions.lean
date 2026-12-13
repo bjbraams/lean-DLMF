@@ -319,6 +319,230 @@ private lemma integral_indicator_eq_zero_of_odd {T : Set ℝ} (hT : ∀ u, -u �
     · rw [indicator_of_mem ((hT u).2 hu), indicator_of_mem hu, hk]
     · rw [indicator_of_notMem (mt (hT u).1 hu), indicator_of_notMem hu, neg_zero]
 
+/-- A function with compact support vanishes at `x - u` for all `|u|` beyond some `R > 0`. -/
+private lemma exists_pos_forall_lt_abs_eq_zero {f : ℝ → ℂ} (hcs : HasCompactSupport f) (x : ℝ) :
+    ∃ R : ℝ, 0 < R ∧ ∀ u : ℝ, R < |u| → f (x - u) = 0 := by
+  obtain ⟨r, hr⟩ := hcs.isCompact.isBounded.subset_closedBall x
+  refine ⟨max r 1, by positivity, fun u hu => ?_⟩
+  by_contra hne
+  have h1 := hr (subset_tsupport f hne)
+  rw [Metric.mem_closedBall, Real.dist_eq, show x - u - x = -u by ring, abs_neg] at h1
+  linarith [le_max_left r 1]
+
+/-- For an `L`-Lipschitz `f`, the difference quotient `(f(x - u) - f(x))/u` is bounded by `L`
+(it is `0` at `u = 0` by Lean's convention `a / 0 = 0`). -/
+private lemma norm_sub_div_le_of_lipschitzWith {f : ℝ → ℂ} {L : NNReal} (hL : LipschitzWith L f)
+    (x u : ℝ) : ‖(f (x - u) - f x) / u‖ ≤ L := by
+  rcases eq_or_ne u 0 with rfl | hu
+  · simp
+  have h := hL.dist_le_mul (x - u) x
+  rw [dist_eq_norm, dist_eq_norm, show x - u - x = -u by ring, norm_neg,
+    Real.norm_eq_abs] at h
+  simp only [norm_div, Complex.norm_real, Real.norm_eq_abs]
+  rw [div_le_iff₀ (abs_pos.2 hu)]
+  exact h
+
+/-- The interval `[-R, R]` is symmetric under `u ↦ -u`. -/
+private lemma neg_mem_Icc_neg_iff (R u : ℝ) : -u ∈ Icc (-R) R ↔ u ∈ Icc (-R) R := by
+  simp only [mem_Icc]; constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
+
+/-- A point outside `[-R, R]` satisfies `R < |u|`. -/
+private lemma lt_abs_of_notMem_Icc_neg {R u : ℝ} (hb : u ∉ Icc (-R) R) : R < |u| := by
+  simp only [mem_Icc, not_and_or, not_le] at hb
+  rcases hb with hb | hb
+  · exact lt_abs.2 (Or.inr (by linarith))
+  · exact lt_abs.2 (Or.inl hb)
+
+/-- A measurable function bounded on a measurable subset `A` of `[-R, R]` has an integrable
+indicator on `A`. -/
+private lemma integrable_indicator_of_subset_Icc {A : Set ℝ} {R c : ℝ} (hA : MeasurableSet A)
+    (hAR : A ⊆ Icc (-R) R) {g : ℝ → ℂ} (hg : Measurable g) (hc : ∀ u ∈ A, ‖g u‖ ≤ c) :
+    Integrable (A.indicator g) :=
+  (integrable_indicator_iff hA).2 (Measure.integrableOn_of_bounded
+    ((measure_mono hAR).trans_lt measure_Icc_lt_top).ne hg.aestronglyMeasurable
+    ((ae_restrict_iff' hA).2 (Eventually.of_forall hc)))
+
+/-- Dominated convergence for the Sokhotski–Plemelj integrals: for `G` measurable and bounded
+by `L`, weights `k δ` bounded by `1` with `k δ u → 1` and sets `T δ` eventually containing every
+`u ≠ 0`, the integrals of `G · k δ` over `T δ ∩ [-R, R]` tend to `∫_{-R}^{R} G` as `δ → 0+`. -/
+private lemma tendsto_integral_indicator_inter_Icc_mul {G : ℝ → ℂ} (hGm : Measurable G)
+    {L : ℝ} (hGb : ∀ u, ‖G u‖ ≤ L) (R : ℝ) (k : ℝ → ℝ → ℂ)
+    (hkm : ∀ δ, 0 < δ → Measurable (k δ)) (hk1 : ∀ δ, 0 < δ → ∀ u, ‖k δ u‖ ≤ 1)
+    (hk : ∀ u, u ≠ 0 → Tendsto (fun δ => k δ u) (𝓝[>] 0) (𝓝 1))
+    (T : ℝ → Set ℝ) (hTm : ∀ δ, 0 < δ → MeasurableSet (T δ))
+    (hT : ∀ u, u ≠ 0 → ∀ᶠ δ in 𝓝[>] 0, u ∈ T δ) :
+    Tendsto (fun δ => ∫ u, (T δ ∩ Icc (-R) R).indicator (fun u => G u * k δ u) u) (𝓝[>] 0)
+      (𝓝 (∫ u, (Icc (-R) R).indicator G u)) := by
+  set B := Icc (-R) R with hB
+  have hL0 : 0 ≤ L := (norm_nonneg _).trans (hGb 0)
+  refine tendsto_integral_filter_of_dominated_convergence (B.indicator fun _ => (L : ℝ))
+    ?_ ?_ ((integrable_indicator_iff measurableSet_Icc).2
+      (integrableOn_const measure_Icc_lt_top.ne)) ?_
+  · filter_upwards [self_mem_nhdsWithin] with δ (hδ : 0 < δ)
+    exact ((hGm.mul (hkm δ hδ)).indicator
+      ((hTm δ hδ).inter measurableSet_Icc)).aestronglyMeasurable
+  · filter_upwards [self_mem_nhdsWithin] with δ (hδ : 0 < δ)
+    refine Eventually.of_forall fun u => ?_
+    by_cases hu : u ∈ T δ ∩ B
+    · rw [indicator_of_mem hu, indicator_of_mem hu.2, norm_mul]
+      calc ‖G u‖ * ‖k δ u‖ ≤ L * 1 :=
+            mul_le_mul (hGb u) (hk1 δ hδ u) (norm_nonneg _) hL0
+        _ = L := mul_one _
+    · rw [indicator_of_notMem hu, norm_zero]
+      by_cases hb : u ∈ B
+      · rw [indicator_of_mem hb]; exact hL0
+      · rw [indicator_of_notMem hb]
+  · filter_upwards [Measure.ae_ne volume 0] with u hu
+    by_cases hb : u ∈ B
+    · have h := (hk u hu).const_mul (G u)
+      rw [mul_one] at h
+      rw [indicator_of_mem hb]
+      refine h.congr' ?_
+      filter_upwards [hT u hu] with δ hδ
+      rw [indicator_of_mem (show u ∈ T δ ∩ B from ⟨hδ, hb⟩)]
+    · rw [indicator_of_notMem hb]
+      exact tendsto_const_nhds.congr fun δ =>
+        (indicator_of_notMem (fun (h : u ∈ T δ ∩ B) => hb h.2) _).symm
+
+/-- The truncated principal-value integral `∫_{|x - y| > δ} f(y)/(x - y) dy` of a continuous `f`
+vanishing at `x - u` for `|u| > R` equals the integral of the difference quotient
+`(f(x - u) - f(x))/u` over `δ < |u| ≤ R`: the remaining term `f(x)/u` is odd. -/
+private lemma integral_principalValue_eq_integral_indicator {f : ℝ → ℂ} (hfc : Continuous f)
+    {x R L : ℝ} (hRs : ∀ u : ℝ, R < |u| → f (x - u) = 0)
+    (hGb : ∀ u, ‖(f (x - u) - f x) / u‖ ≤ L) {δ : ℝ} (hδ : 0 < δ) :
+    ∫ y in {y : ℝ | δ < |x - y|}, f y / (x - y) =
+      ∫ u, ({u : ℝ | δ < |u|} ∩ Icc (-R) R).indicator (fun u => (f (x - u) - f x) / u) u := by
+  set T : Set ℝ := {u : ℝ | δ < |u|} with hT
+  set B : Set ℝ := Icc (-R) R with hB
+  have hTm : MeasurableSet T := measurableSet_lt measurable_const continuous_abs.measurable
+  have hS : MeasurableSet {y : ℝ | δ < |x - y|} :=
+    measurableSet_lt measurable_const (by fun_prop)
+  rw [← MeasureTheory.integral_indicator hS, ← integral_sub_left_eq_self
+    ({y : ℝ | δ < |x - y|}.indicator fun y => f y / ((x : ℂ) - y)) volume x]
+  have hi1 : Integrable ((T ∩ B).indicator fun u => (f (x - u) - f x) / u) :=
+    integrable_indicator_of_subset_Icc (hTm.inter measurableSet_Icc) inter_subset_right
+      (by fun_prop) fun u _ => hGb u
+  have hi2 : Integrable ((T ∩ B).indicator fun u => f x / u) := by
+    refine integrable_indicator_of_subset_Icc (c := ‖f x‖ / δ) (hTm.inter measurableSet_Icc)
+      inter_subset_right (by fun_prop) fun u hu => ?_
+    rw [norm_div, Complex.norm_real, Real.norm_eq_abs]
+    exact div_le_div_of_nonneg_left (norm_nonneg _) hδ (show δ < |u| from hu.1).le
+  have hodd := integral_indicator_eq_zero_of_odd (T := T ∩ B)
+    (fun u => by simp only [mem_inter_iff, hT, mem_ofPred_eq, abs_neg, hB,
+      neg_mem_Icc_neg_iff])
+    (k := fun u => f x / u) (fun u => by push_cast; ring)
+  rw [← add_zero (∫ u, (T ∩ B).indicator (fun u => (f (x - u) - f x) / u) u), ← hodd,
+    ← MeasureTheory.integral_add hi1 hi2]
+  congr 1; funext u
+  by_cases hu : u ∈ T
+  · have hu' : δ < |u| := hu
+    have hmem : x - u ∈ {y : ℝ | δ < |x - y|} := by simpa using hu'
+    rw [indicator_of_mem hmem]
+    by_cases hb : u ∈ B
+    · rw [indicator_of_mem (show u ∈ T ∩ B from ⟨hu, hb⟩),
+        indicator_of_mem (show u ∈ T ∩ B from ⟨hu, hb⟩), ← add_div, sub_add_cancel]
+      push_cast
+      ring
+    · rw [indicator_of_notMem (fun (h : u ∈ T ∩ B) => hb h.2),
+        indicator_of_notMem (fun (h : u ∈ T ∩ B) => hb h.2),
+        hRs u (lt_abs_of_notMem_Icc_neg hb), zero_div, add_zero]
+  · have hmem : x - u ∉ {y : ℝ | δ < |x - y|} := by simpa using (show ¬ δ < |u| from hu)
+    rw [indicator_of_notMem hmem, indicator_of_notMem (fun (h : u ∈ T ∩ B) => hu h.1),
+      indicator_of_notMem (fun (h : u ∈ T ∩ B) => hu h.1), add_zero]
+
+/-- Pointwise splitting of the Cauchy kernel `1/(x ± iε - y)` at `y = x - u` into the
+regularized difference quotient, an odd term and the Poisson kernel:
+`f(x - u)/(u ± iε) = G(u) u²/(u² + ε²) + f(x) u/(u² + ε²) ∓ iπ P_ε(u) f(x - u)`,
+where `G(u) = (f(x - u) - f(x))/u`. -/
+private lemma add_sub_poissonKernelLine_eq_div {f : ℝ → ℂ} {x s ε : ℝ} (hs : s = 1 ∨ s = -1)
+    (hε : 0 < ε) (u : ℝ) :
+    (f (x - u) - f x) / u * ((u ^ 2 / (u ^ 2 + ε ^ 2) : ℝ) : ℂ) +
+        f x * ((u / (u ^ 2 + ε ^ 2) : ℝ) : ℂ) -
+        s * Real.pi * I * ((Real.poissonKernelLine 0 ε u : ℂ) * f (x - u)) =
+      f (x - u) / ((x : ℂ) + s * ε * I - ((x - u : ℝ) : ℂ)) := by
+  have hs2 : (s : ℂ) ^ 2 = 1 := by rcases hs with rfl | rfl <;> norm_num
+  have hD : ((u ^ 2 + ε ^ 2 : ℝ) : ℂ) ≠ 0 := by
+    rw [ofReal_ne_zero]; positivity
+  have hden : (x : ℂ) + s * ε * I - ((x - u : ℝ) : ℂ) ≠ 0 := by
+    intro h
+    have := congrArg Complex.im h
+    simp at this
+    rcases hs with rfl | rfl <;> simp at this <;> linarith
+  have hinv : 1 / ((x : ℂ) + s * ε * I - ((x - u : ℝ) : ℂ)) =
+      (u - s * ε * I) / ((u ^ 2 + ε ^ 2 : ℝ) : ℂ) := by
+    rw [div_eq_div_iff hden hD]
+    push_cast
+    ring_nf
+    rw [I_sq, hs2]
+    ring
+  have hGu : (f (x - u) - f x) / u * (u : ℂ) ^ 2 = (f (x - u) - f x) * u := by
+    rcases eq_or_ne u 0 with rfl | hu
+    · simp
+    have : (u : ℂ) ≠ 0 := ofReal_ne_zero.2 hu
+    field_simp
+  have hpi : (Real.pi : ℂ) ≠ 0 := ofReal_ne_zero.2 Real.pi_ne_zero
+  rw [div_eq_mul_one_div (f (x - u)), hinv]
+  generalize (f (x - u) - f x) / u = g at hGu ⊢
+  simp only [Real.poissonKernelLine, sub_zero]
+  push_cast at hD ⊢
+  field_simp
+  linear_combination hGu
+
+/-- For fixed `ε > 0`, the Cauchy integral `∫ f(y)/(x ± iε - y) dy` of a compactly supported
+continuous `f` vanishing at `x - u` for `|u| > R` is the integral over `[-R, R]` of the
+regularized difference quotient `G(u) u²/(u² + ε²)` minus `± iπ` times the Poisson integral
+`∫ P_ε(u) f(x - u) du`; the odd term `f(x) u/(u² + ε²)` integrates to `0`. -/
+private lemma integral_indicator_sub_poisson_eq {f : ℝ → ℂ} (hfc : Continuous f)
+    (hcs : HasCompactSupport f) {x R L s ε : ℝ} (hRs : ∀ u : ℝ, R < |u| → f (x - u) = 0)
+    (hGb : ∀ u, ‖(f (x - u) - f x) / u‖ ≤ L) (hs : s = 1 ∨ s = -1) (hε : 0 < ε) :
+    (∫ u, (Icc (-R) R).indicator
+        (fun u => (f (x - u) - f x) / u * ((u ^ 2 / (u ^ 2 + ε ^ 2) : ℝ) : ℂ)) u) -
+        s * Real.pi * I * ∫ u, (Real.poissonKernelLine 0 ε u : ℂ) * f (x - u) =
+      ∫ y : ℝ, f y / ((x : ℂ) + s * ε * I - y) := by
+  set B : Set ℝ := Icc (-R) R with hB
+  have hgi : Integrable fun u => f (x - u) :=
+    (hfc.integrable_of_hasCompactSupport hcs).comp_sub_left x
+  have hi1 : Integrable (B.indicator
+      fun u => (f (x - u) - f x) / u * ((u ^ 2 / (u ^ 2 + ε ^ 2) : ℝ) : ℂ)) := by
+    refine integrable_indicator_of_subset_Icc (c := L) measurableSet_Icc subset_rfl
+      (by fun_prop) fun u _ => ?_
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+    refine (mul_le_of_le_one_right (norm_nonneg _) ?_).trans (hGb u)
+    rw [div_le_one (by positivity)]
+    nlinarith [sq_nonneg ε]
+  have hi2 : Integrable (B.indicator fun u => f x * ((u / (u ^ 2 + ε ^ 2) : ℝ) : ℂ)) := by
+    refine integrable_indicator_of_subset_Icc (c := ‖f x‖ / ε) measurableSet_Icc subset_rfl
+      (by fun_prop) fun u _ => ?_
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_div,
+      abs_of_pos (by positivity : 0 < u ^ 2 + ε ^ 2), div_eq_mul_inv (‖f x‖)]
+    refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
+    rw [div_le_iff₀ (by positivity), inv_mul_eq_div, le_div_iff₀ hε]
+    nlinarith [sq_nonneg (|u| - ε), sq_abs u]
+  have hodd := integral_indicator_eq_zero_of_odd (T := B) (neg_mem_Icc_neg_iff R)
+    (k := fun u => f x * ((u / (u ^ 2 + ε ^ 2) : ℝ) : ℂ)) (fun u => by push_cast; ring)
+  have hi3 : Integrable fun u => (Real.poissonKernelLine 0 ε u : ℂ) * f (x - u) :=
+    hgi.bdd_mul (c := 1 / (Real.pi * ε))
+      (Complex.continuous_ofReal.comp
+        (Real.continuous_poissonKernelLine 0 hε)).aestronglyMeasurable
+      (Eventually.of_forall fun t => by
+        rw [Complex.norm_real, Real.norm_eq_abs,
+          abs_of_nonneg (Real.poissonKernelLine_nonneg 0 hε t)]
+        exact Real.poissonKernelLine_le 0 hε t)
+  have hi12 : Integrable fun u =>
+      B.indicator (fun u => (f (x - u) - f x) / u * ((u ^ 2 / (u ^ 2 + ε ^ 2) : ℝ) : ℂ)) u +
+        B.indicator (fun u => f x * ((u / (u ^ 2 + ε ^ 2) : ℝ) : ℂ)) u := hi1.add hi2
+  rw [← add_zero (∫ u, B.indicator _ u), ← hodd, ← MeasureTheory.integral_add hi1 hi2,
+    ← MeasureTheory.integral_const_mul, ← MeasureTheory.integral_sub hi12 (hi3.const_mul _),
+    ← integral_sub_left_eq_self (fun y => f y / ((x : ℂ) + s * ε * I - y)) volume x]
+  refine MeasureTheory.integral_congr_ae (Eventually.of_forall fun u => ?_)
+  simp only
+  by_cases hb : u ∈ B
+  · rw [indicator_of_mem hb, indicator_of_mem hb]
+    exact add_sub_poissonKernelLine_eq_div hs hε u
+  · rw [indicator_of_notMem hb, indicator_of_notMem hb,
+      hRs u (lt_abs_of_notMem_Icc_neg hb)]
+    simp
+
 /-- DLMF 1.18.54 (Sokhotski–Plemelj):
 `lim_{ε→0+} ∫ f(y)/(x ± iε - y) dy = ⨍ f(y)/(x - y) dy ∓ iπ f(x)`.
 
@@ -335,142 +559,23 @@ theorem tendsto_sokhotski_plemelj {f : ℝ → ℂ} (hf : ContDiff ℝ 1 f) (hcs
         (𝓝 (pv - s * Real.pi * I * f x)) := by
   have hfc : Continuous f := hf.continuous
   obtain ⟨L, hL⟩ := ContDiff.lipschitzWith_of_hasCompactSupport hcs hf one_ne_zero
-  obtain ⟨R, hR0, hRs⟩ : ∃ R : ℝ, 0 < R ∧ ∀ u : ℝ, R < |u| → f (x - u) = 0 := by
-    obtain ⟨r, hr⟩ := hcs.isCompact.isBounded.subset_closedBall x
-    refine ⟨max r 1, by positivity, fun u hu => ?_⟩
-    by_contra hne
-    have h1 := hr (subset_tsupport f hne)
-    rw [Metric.mem_closedBall, Real.dist_eq, show x - u - x = -u by ring, abs_neg] at h1
-    linarith [le_max_left r 1]
+  obtain ⟨R, -, hRs⟩ := exists_pos_forall_lt_abs_eq_zero hcs x
   set G : ℝ → ℂ := fun u => (f (x - u) - f x) / u with hG
-  have hGb : ∀ u, ‖G u‖ ≤ L := by
-    intro u
-    rcases eq_or_ne u 0 with rfl | hu
-    · simp [hG]
-    have h := hL.dist_le_mul (x - u) x
-    rw [dist_eq_norm, dist_eq_norm, show x - u - x = -u by ring, norm_neg,
-      Real.norm_eq_abs] at h
-    simp only [hG, norm_div, Complex.norm_real, Real.norm_eq_abs]
-    rw [div_le_iff₀ (abs_pos.2 hu)]
-    exact h
+  have hGb : ∀ u, ‖G u‖ ≤ L := norm_sub_div_le_of_lipschitzWith hL x
   have hGm : Measurable G := by simp only [hG]; fun_prop
-  set B : Set ℝ := Icc (-R) R with hB
-  have hBm : MeasurableSet B := measurableSet_Icc
-  have hBi : ∀ c : ℝ, Integrable (B.indicator fun _ : ℝ => c) :=
-    fun c => (integrable_indicator_iff hBm).2 (integrableOn_const measure_Icc_lt_top.ne)
-  have hBG : ∀ (S : Set ℝ), MeasurableSet S → ∀ k : ℝ → ℂ, Measurable k → (∀ u, ‖k u‖ ≤ 1) →
-      Integrable ((S ∩ B).indicator fun u => G u * k u) := by
-    intro S hS k hk hk1
-    refine (hBi L).mono' ((hGm.mul hk).indicator (hS.inter hBm)).aestronglyMeasurable ?_
-    · refine Eventually.of_forall fun u => ?_
-      by_cases hu : u ∈ S ∩ B
-      · rw [indicator_of_mem hu, indicator_of_mem hu.2, norm_mul]
-        simpa using mul_le_mul (hGb u) (hk1 u) (norm_nonneg _) (by
-          have := hGb u; exact (norm_nonneg _).trans this)
-      · rw [indicator_of_notMem hu, norm_zero]
-        by_cases hb : u ∈ B
-        · rw [indicator_of_mem hb]
-          exact L.2
-        · rw [indicator_of_notMem hb]
-  set pv : ℂ := ∫ u, B.indicator G u with hpv
-  have hBsymm : ∀ u, -u ∈ B ↔ u ∈ B := fun u => by
-    simp only [hB, mem_Icc]; constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
-  have hlimG : ∀ (k : ℝ → ℝ → ℂ), (∀ δ, 0 < δ → Measurable (k δ)) →
-      (∀ δ, 0 < δ → ∀ u, ‖k δ u‖ ≤ 1) →
-      (∀ u, u ≠ 0 → Tendsto (fun δ => k δ u) (𝓝[>] 0) (𝓝 1)) →
-      ∀ (T : ℝ → Set ℝ), (∀ δ, 0 < δ → MeasurableSet (T δ)) →
-      (∀ u, u ≠ 0 → ∀ᶠ δ in 𝓝[>] 0, u ∈ T δ) →
-      Tendsto (fun δ => ∫ u, (T δ ∩ B).indicator (fun u => G u * k δ u) u) (𝓝[>] 0)
-        (𝓝 pv) := by
-    intro k hkm hk1 hk T hTm hT
-    refine tendsto_integral_filter_of_dominated_convergence (B.indicator fun _ => (L : ℝ))
-      ?_ ?_ (hBi L) ?_
-    · filter_upwards [self_mem_nhdsWithin] with δ (hδ : 0 < δ)
-      exact (hBG _ (hTm δ hδ) _ (hkm δ hδ) (hk1 δ hδ)).aestronglyMeasurable
-    · filter_upwards [self_mem_nhdsWithin] with δ (hδ : 0 < δ)
-      refine Eventually.of_forall fun u => ?_
-      by_cases hu : u ∈ T δ ∩ B
-      · rw [indicator_of_mem hu, indicator_of_mem hu.2, norm_mul]
-        calc ‖G u‖ * ‖k δ u‖ ≤ L * 1 :=
-              mul_le_mul (hGb u) (hk1 δ hδ u) (norm_nonneg _) L.2
-          _ = L := mul_one _
-      · rw [indicator_of_notMem hu, norm_zero]
-        by_cases hb : u ∈ B
-        · rw [indicator_of_mem hb]; exact L.2
-        · rw [indicator_of_notMem hb]
-    · filter_upwards [Measure.ae_ne volume 0] with u hu
-      by_cases hb : u ∈ B
-      · have h := (hk u hu).const_mul (G u)
-        rw [mul_one] at h
-        rw [indicator_of_mem hb]
-        refine h.congr' ?_
-        filter_upwards [hT u hu] with δ hδ
-        rw [indicator_of_mem (show u ∈ T δ ∩ B from ⟨hδ, hb⟩)]
-      · rw [indicator_of_notMem hb]
-        exact tendsto_const_nhds.congr fun δ =>
-          (indicator_of_notMem (fun (h : u ∈ T δ ∩ B) => hb h.2) _).symm
-  refine ⟨pv, ?_, ?_⟩
-  · set T : ℝ → Set ℝ := fun δ => {u : ℝ | δ < |u|} with hT
-    have hTm : ∀ δ, MeasurableSet (T δ) := fun δ =>
-      measurableSet_lt measurable_const continuous_abs.measurable
-    have h := hlimG (fun _ _ => 1) (fun _ _ => measurable_const) (fun _ _ _ => by simp)
-      (fun _ _ => tendsto_const_nhds) T (fun δ _ => hTm δ) (fun u hu => by
+  refine ⟨∫ u, (Icc (-R) R).indicator G u, ?_, ?_⟩
+  · have h := tendsto_integral_indicator_inter_Icc_mul hGm hGb R (fun _ _ => 1)
+      (fun _ _ => measurable_const) (fun _ _ _ => by simp) (fun _ _ => tendsto_const_nhds)
+      (fun δ => {u : ℝ | δ < |u|})
+      (fun δ _ => measurableSet_lt measurable_const continuous_abs.measurable)
+      (fun u hu => by
         filter_upwards [Ioo_mem_nhdsGT (abs_pos.2 hu)] with δ hδ
         exact hδ.2)
+    simp only [mul_one] at h
     refine h.congr' ?_
-    filter_upwards [Ioo_mem_nhdsGT hR0] with δ hδ
-    have hS : MeasurableSet {y : ℝ | δ < |x - y|} :=
-      measurableSet_lt measurable_const (by fun_prop)
-    rw [← MeasureTheory.integral_indicator hS, ← integral_sub_left_eq_self
-      ({y : ℝ | δ < |x - y|}.indicator fun y => f y / ((x : ℂ) - y)) volume x]
-    have hi2 : Integrable ((T δ ∩ B).indicator fun u => f x / u) := by
-      refine (hBi (‖f x‖ / δ)).mono'
-        ((by fun_prop : Measurable fun u : ℝ => f x / u).indicator
-          ((hTm δ).inter hBm)).aestronglyMeasurable ?_
-      refine Eventually.of_forall fun u => ?_
-      by_cases hu : u ∈ T δ ∩ B
-      · rw [indicator_of_mem hu, indicator_of_mem hu.2, norm_div, Complex.norm_real,
-          Real.norm_eq_abs]
-        have h1 : δ < |u| := hu.1
-        exact div_le_div_of_nonneg_left (norm_nonneg _) hδ.1 h1.le
-      · rw [indicator_of_notMem hu, norm_zero]
-        by_cases hb : u ∈ B
-        · rw [indicator_of_mem hb]; exact div_nonneg (norm_nonneg _) hδ.1.le
-        · rw [indicator_of_notMem hb]
-    have hodd := integral_indicator_eq_zero_of_odd (T := T δ ∩ B)
-      (fun u => by simp only [mem_inter_iff, hT, mem_ofPred_eq, abs_neg, hBsymm])
-      (k := fun u => f x / u) (fun u => by push_cast; ring)
-    rw [← add_zero (∫ u, (T δ ∩ B).indicator (fun u => G u * 1) u), ← hodd,
-      ← MeasureTheory.integral_add (hBG _ (hTm δ) _ measurable_const (fun _ => by simp)) hi2]
-    congr 1; funext u
-    simp only [mul_one]
-    by_cases hu : u ∈ T δ
-    · have hu' : δ < |u| := hu
-      have hu0 : u ≠ 0 := fun h => by rw [h, abs_zero] at hu'; linarith [hδ.1]
-      have hmem : x - u ∈ {y : ℝ | δ < |x - y|} := by simpa using hu'
-      rw [indicator_of_mem hmem]
-      by_cases hb : u ∈ B
-      · rw [indicator_of_mem (show u ∈ T δ ∩ B from ⟨hu, hb⟩),
-          indicator_of_mem (show u ∈ T δ ∩ B from ⟨hu, hb⟩)]
-        have : (u : ℂ) ≠ 0 := ofReal_ne_zero.2 hu0
-        simp only [hG]
-        rw [← add_div, sub_add_cancel]
-        push_cast
-        ring
-      · rw [indicator_of_notMem (fun (h : u ∈ T δ ∩ B) => hb h.2),
-          indicator_of_notMem (fun (h : u ∈ T δ ∩ B) => hb h.2)]
-        have hbu : R < |u| := by
-          simp only [hB, mem_Icc, not_and_or, not_le] at hb
-          rcases hb with hb | hb
-          · rw [abs_of_neg (by linarith)]; linarith
-          · rw [abs_of_pos (by linarith)]; linarith
-        rw [hRs u hbu, zero_div, add_zero]
-    · have hu' : ¬ δ < |u| := hu
-      have hmem : x - u ∉ {y : ℝ | δ < |x - y|} := by simpa using hu'
-      rw [indicator_of_notMem hmem, indicator_of_notMem (fun (h : u ∈ T δ ∩ B) => hu h.1),
-        indicator_of_notMem (fun (h : u ∈ T δ ∩ B) => hu h.1), add_zero]
-  · have hs2 : (s : ℂ) ^ 2 = 1 := by rcases hs with rfl | rfl <;> norm_num
-    set k : ℝ → ℝ → ℂ := fun ε u => ((u ^ 2 / (u ^ 2 + ε ^ 2) : ℝ) : ℂ) with hk
+    filter_upwards [self_mem_nhdsWithin] with δ (hδ : 0 < δ)
+    exact (integral_principalValue_eq_integral_indicator hfc hRs hGb hδ).symm
+  · set k : ℝ → ℝ → ℂ := fun ε u => ((u ^ 2 / (u ^ 2 + ε ^ 2) : ℝ) : ℂ) with hk
     have hkm : ∀ ε, 0 < ε → Measurable (k ε) := fun ε _ => by simp only [hk]; fun_prop
     have hk1 : ∀ ε, 0 < ε → ∀ u, ‖k ε u‖ ≤ 1 := by
       intro ε hε u
@@ -487,94 +592,20 @@ theorem tendsto_sokhotski_plemelj {f : ℝ → ℂ} (hf : ContDiff ℝ 1 f) (hcs
       simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero,
         div_self hpos.ne', ofReal_one] at h
       exact h.mono_left nhdsWithin_le_nhds
-    have h1 := hlimG k hkm hk1 hk0 (fun _ => univ) (fun _ _ => MeasurableSet.univ)
-      (fun _ _ => Eventually.of_forall fun _ => mem_univ _)
+    have h1 := tendsto_integral_indicator_inter_Icc_mul hGm hGb R k hkm hk1 hk0 (fun _ => univ)
+      (fun _ _ => MeasurableSet.univ) (fun _ _ => Eventually.of_forall fun _ => mem_univ _)
     simp only [univ_inter] at h1
     -- the Poisson part
-    have hfi : Integrable f := hfc.integrable_of_hasCompactSupport hcs
-    have hgi : Integrable fun u => f (x - u) := hfi.comp_sub_left x
+    have hgi : Integrable fun u => f (x - u) :=
+      (hfc.integrable_of_hasCompactSupport hcs).comp_sub_left x
     have hgc : Tendsto (fun u => f (x - u)) (𝓝 0) (𝓝 (f x)) := by
-      have := ((by fun_prop : Continuous fun u : ℝ => f (x - u)).tendsto 0)
-      simpa using this
+      simpa using (by fun_prop : Continuous fun u : ℝ => f (x - u)).tendsto 0
     have h3 := Real.tendsto_integral_poissonKernelLine_mul hgi
       (hgc.mono_left nhdsWithin_le_nhds) (hgc.mono_left nhdsWithin_le_nhds)
     rw [← two_mul, mul_div_cancel_left₀ _ two_ne_zero] at h3
-    have hlim := h1.sub (h3.const_mul ((s : ℂ) * Real.pi * I))
-    refine hlim.congr' ?_
+    refine (h1.sub (h3.const_mul ((s : ℂ) * Real.pi * I))).congr' ?_
     filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
-    -- the odd part
-    have hi2 : Integrable (B.indicator fun u => f x * ((u / (u ^ 2 + ε ^ 2) : ℝ) : ℂ)) := by
-      refine (hBi (‖f x‖ / ε)).mono'
-        ((by fun_prop : Measurable fun u : ℝ => f x * ((u / (u ^ 2 + ε ^ 2) : ℝ) : ℂ)).indicator
-          hBm).aestronglyMeasurable ?_
-      refine Eventually.of_forall fun u => ?_
-      by_cases hb : u ∈ B
-      · rw [indicator_of_mem hb, indicator_of_mem hb, norm_mul, Complex.norm_real,
-          Real.norm_eq_abs, abs_div, abs_of_pos (by positivity : 0 < u ^ 2 + ε ^ 2),
-          div_eq_mul_inv (‖f x‖)]
-        refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
-        rw [div_le_iff₀ (by positivity), inv_mul_eq_div, le_div_iff₀ hε]
-        nlinarith [sq_nonneg (|u| - ε), sq_abs u]
-      · rw [indicator_of_notMem hb, indicator_of_notMem hb, norm_zero]
-    have hodd := integral_indicator_eq_zero_of_odd (T := B) hBsymm
-      (k := fun u => f x * ((u / (u ^ 2 + ε ^ 2) : ℝ) : ℂ)) (fun u => by push_cast; ring)
-    have hi3 : Integrable fun u => (Real.poissonKernelLine 0 ε u : ℂ) * f (x - u) :=
-      hgi.bdd_mul (c := 1 / (Real.pi * ε))
-        (Complex.continuous_ofReal.comp
-          (Real.continuous_poissonKernelLine 0 hε)).aestronglyMeasurable
-        (Eventually.of_forall fun t => by
-          rw [Complex.norm_real, Real.norm_eq_abs,
-            abs_of_nonneg (Real.poissonKernelLine_nonneg 0 hε t)]
-          exact Real.poissonKernelLine_le 0 hε t)
-    have hi1 := hBG univ MeasurableSet.univ (k ε) (hkm ε hε) (hk1 ε hε)
-    simp only [univ_inter] at hi1
-    have hi12 : Integrable fun u => B.indicator (fun u => G u * k ε u) u +
-        B.indicator (fun u => f x * ((u / (u ^ 2 + ε ^ 2) : ℝ) : ℂ)) u := hi1.add hi2
-    rw [← add_zero (∫ u, B.indicator (fun u => G u * k ε u) u), ← hodd,
-      ← MeasureTheory.integral_add hi1 hi2, ← MeasureTheory.integral_const_mul,
-      ← MeasureTheory.integral_sub hi12
-        (hi3.const_mul _), ← integral_sub_left_eq_self
-        (fun y => f y / ((x : ℂ) + s * ε * I - y)) volume x]
-    refine MeasureTheory.integral_congr_ae (Eventually.of_forall fun u => ?_)
-    simp only
-    have hD : ((u ^ 2 + ε ^ 2 : ℝ) : ℂ) ≠ 0 := by
-      rw [ofReal_ne_zero]; positivity
-    have hden : (x : ℂ) + s * ε * I - ((x - u : ℝ) : ℂ) ≠ 0 := by
-      intro h
-      have := congrArg Complex.im h
-      simp at this
-      rcases hs with rfl | rfl <;> simp at this <;> linarith
-    have hinv : 1 / ((x : ℂ) + s * ε * I - ((x - u : ℝ) : ℂ)) =
-        (u - s * ε * I) / ((u ^ 2 + ε ^ 2 : ℝ) : ℂ) := by
-      rw [div_eq_div_iff hden hD]
-      push_cast
-      ring_nf
-      rw [I_sq, hs2]
-      ring
-    have hGu : G u * (u : ℂ) ^ 2 = (f (x - u) - f x) * u := by
-      rcases eq_or_ne u 0 with rfl | hu
-      · simp
-      have : (u : ℂ) ≠ 0 := ofReal_ne_zero.2 hu
-      simp only [hG]
-      field_simp
-    have hpi : (Real.pi : ℂ) ≠ 0 := ofReal_ne_zero.2 Real.pi_ne_zero
-    rw [div_eq_mul_one_div, hinv]
-    by_cases hb : u ∈ B
-    · rw [indicator_of_mem hb, indicator_of_mem hb]
-      clear_value G
-      generalize G u = g at hGu ⊢
-      simp only [hk, Real.poissonKernelLine, sub_zero]
-      push_cast at hD ⊢
-      field_simp
-      linear_combination hGu
-    · rw [indicator_of_notMem hb, indicator_of_notMem hb]
-      have hbu : R < |u| := by
-        simp only [hB, mem_Icc, not_and_or, not_le] at hb
-        rcases hb with hb | hb
-        · rw [abs_of_neg (by linarith)]; linarith
-        · rw [abs_of_pos (by linarith)]; linarith
-      rw [hRs u hbu]
-      ring
+    exact integral_indicator_sub_poisson_eq hfc hcs hRs hGb hs hε
 
 /-- DLMF 1.18.55: `√x J_ν(x√λ)` is an eigenfunction of the Bessel operator with eigenvalue
 `λ ≥ 0` on `(0, ∞)` (real `ν`, Mathlib's `Complex.besselJ`, principal powers). -/

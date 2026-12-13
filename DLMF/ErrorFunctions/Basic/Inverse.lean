@@ -99,7 +99,6 @@ theorem invErf_analyticAt {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
 /-- On `(-1, 1)`, `d/dx inverf x = (√π/2) e^{(inverf x)²}`. -/
 theorem hasDerivAt_invErf {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
     HasDerivAt Real.invErf (Real.sqrt π / 2 * Real.exp (Real.invErf x ^ 2)) x := by
-  change HasDerivAt _root_.Real.erfInv _ x
   exact _root_.Real.hasDerivAt_erfInv hx
 
 /-- `inverf x ≥ 0` for `0 ≤ x < 1`. -/

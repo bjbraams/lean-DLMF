@@ -245,7 +245,6 @@ theorem analyticAt_dslope_joint {g : ℂ → ℂ} {c : ℂ} (hg : AnalyticAt ℂ
       (show ball c r ∈ 𝓝 ((c, c) : ℂ × ℂ).1 from hmem),
     continuous_snd.continuousAt.preimage_mem_nhds
       (show ball c r ∈ 𝓝 ((c, c) : ℂ × ℂ).2 from hmem)] with p hp₁ hp₂
-  change p.2 ∈ ball c r at hp₂
   have hd : DifferentiableOn ℂ (dslope g p.2) (closedBall c r) := fun z hz =>
     ((hA z (hsub hz)).dslope p.2).differentiableAt.differentiableWithinAt
   have hdc : DiffContOnCl ℂ (dslope g p.2) (ball c r) :=
@@ -259,7 +258,6 @@ theorem analyticAt_dslope_joint {g : ℂ → ℂ} {c : ℂ} (hg : AnalyticAt ℂ
     intro he
     have h₁ := mem_sphere.mp hz
     have h₂ := mem_ball.mp hp₂
-    change dist p.2 c < r at h₂
     rw [he] at h₁
     exact h₂.ne h₁
   simp only [smul_eq_mul, dslope_of_ne _ hne, slope_def_field]

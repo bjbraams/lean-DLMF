@@ -177,7 +177,6 @@ theorem inner_eq_Lp_mul_Lq_iff {n : ℕ} {p q : ℝ} (hpq : p.HolderConjugate q)
   have he : (∑ j, a j / A * (b j / B)) = (∑ j, a j * b j) / (A * B) := by
     rw [sum_div]
     exact sum_congr rfl fun j _ => by ring
-  change _ = A * B ↔ _
   rw [← div_eq_one_iff_eq (mul_pos hA hB).ne', ← he,
     sum_mul_eq_one_iff_of_sum_rpow_eq_one hpq _ _ (fun j => div_nonneg (ha j) hA.le)
       (fun j => div_nonneg (hb j) hB.le)

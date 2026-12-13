@@ -371,6 +371,207 @@ theorem tsum_at_int (ha : ∀ k : ℤ, a ≠ k) (hb : ∀ k : ℤ, b ≠ k) (m :
   field_simp
   linear_combination (-Gamma (c + m - a - b - 1)) * hs
 
+/-- `Γ(d-a)Γ(d-b)/Γ(c+d-a-b-1)` is holomorphic where `Re(d-a)` and `Re(d-b)` are positive. -/
+private theorem differentiableAt_gammaRatio {d : ℂ} (h1 : 0 < (d - a).re) (h2 : 0 < (d - b).re) :
+    DifferentiableAt ℂ
+      (fun d => Gamma (d - a) * Gamma (d - b) * (Gamma (c + d - a - b - 1))⁻¹) d := by
+  have hG1 : DifferentiableAt ℂ (fun d => Gamma (d - a)) d :=
+    (Complex.differentiableAt_Gamma _ fun m hm => by
+      rw [hm] at h1; simp at h1; linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]).comp d
+      (differentiableAt_id.sub_const _)
+  have hG2 : DifferentiableAt ℂ (fun d => Gamma (d - b)) d :=
+    (Complex.differentiableAt_Gamma _ fun m hm => by
+      rw [hm] at h2; simp at h2; linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]).comp d
+      (differentiableAt_id.sub_const _)
+  have hG3 : DifferentiableAt ℂ (fun d => (Gamma (c + d - a - b - 1))⁻¹) d :=
+    (Complex.differentiable_one_div_Gamma _).comp d (by fun_prop)
+  exact (hG1.mul hG2).mul hG3
+
+/-- One step of the periodicity in Dougall's proof: by `tsum_recurrence`, the product of the
+bilateral sum with `Γ(d-a)Γ(d-b)/Γ(c+d-a-b-1)` is unchanged under `d ↦ d + 1`. -/
+private theorem tsum_mul_gammaRatio_add_one (ha : ∀ k : ℤ, a ≠ k) (hb : ∀ k : ℤ, b ≠ k)
+    {d : ℂ} (hd2 : 2 + (a + b - c).re < d.re) (hda : d - a ≠ 0) (hdb : d - b ≠ 0)
+    (he : c + d - a - b - 1 ≠ 0) (hG3 : Gamma (c + d - a - b - 1) ≠ 0) :
+    (∑' n : ℤ, term a b c (d + 1) n) * (Gamma (d + 1 - a) * Gamma (d + 1 - b) *
+        (Gamma (c + (d + 1) - a - b - 1))⁻¹) =
+      (∑' n : ℤ, term a b c d n) *
+        (Gamma (d - a) * Gamma (d - b) * (Gamma (c + d - a - b - 1))⁻¹) := by
+  have hrec := tsum_recurrence (c := c) ha hb hd2
+  have g1 : Gamma (d + 1 - a) = (d - a) * Gamma (d - a) := by
+    rw [show d + 1 - a = (d - a) + 1 by ring, Complex.Gamma_add_one _ hda]
+  have g2 : Gamma (d + 1 - b) = (d - b) * Gamma (d - b) := by
+    rw [show d + 1 - b = (d - b) + 1 by ring, Complex.Gamma_add_one _ hdb]
+  have g3 : Gamma (c + (d + 1) - a - b - 1) =
+      (c + d - a - b - 1) * Gamma (c + d - a - b - 1) := by
+    rw [show c + (d + 1) - a - b - 1 = (c + d - a - b - 1) + 1 by ring,
+      Complex.Gamma_add_one _ he]
+  rw [g1, g2, g3, mul_inv]
+  field_simp
+  linear_combination (Gamma (d - a) * Gamma (d - b)) * hrec
+
+/-- At a natural number `d = m` in the half-plane of convergence, Gauss's summation
+`tsum_at_int` gives the value of the product of the bilateral sum with
+`Γ(d-a)Γ(d-b)/Γ(c+d-a-b-1)`. -/
+private theorem tsum_mul_gammaRatio_natCast (ha : ∀ k : ℤ, a ≠ k) (hb : ∀ k : ℤ, b ≠ k)
+    (hc : ∀ k : ℤ, c ≠ k) {m : ℕ} (hcv : 1 + (a + b).re < (c + m).re)
+    (hGa : Gamma (m - a) ≠ 0) (hGb : Gamma (m - b) ≠ 0) (hG3 : Gamma (c + m - a - b - 1) ≠ 0) :
+    (∑' n : ℤ, term a b c m n) *
+        (Gamma (m - a) * Gamma (m - b) * (Gamma (c + m - a - b - 1))⁻¹) =
+      π ^ 2 / (Complex.sin (π * a) * Complex.sin (π * b) * Gamma (c - a) * Gamma (c - b)) := by
+  have hγ : ∀ k : ℕ, c + 1 - ((m : ℤ) : ℂ) ≠ -k := fun k h =>
+    hc (m - 1 - k) (by push_cast at h ⊢; linear_combination h)
+  have h := tsum_at_int (c := c) ha hb (m : ℤ) hγ (by simpa using hcv)
+  simp only [Int.cast_natCast] at h
+  set K : ℂ := π ^ 2 /
+    (Complex.sin (π * a) * Complex.sin (π * b) * Gamma (c - a) * Gamma (c - b))
+  rw [h, show π ^ 2 * Gamma (c + m - a - b - 1) / (Complex.sin (π * a) * Complex.sin (π * b) *
+      Gamma (c - a) * Gamma (m - a) * Gamma (c - b) * Gamma (m - b)) =
+      K * Gamma (c + m - a - b - 1) * (Gamma (m - a))⁻¹ * (Gamma (m - b))⁻¹ by
+    simp only [K, div_eq_mul_inv, mul_inv]; ring]
+  field_simp
+
+/-- The Gamma-ratio factor of Dougall's proof decays like `e^{-π|y|/2}` on a vertical strip,
+given the strip bounds `Γ = O(|y|^K e^{-π|y|/2})` and `1/Γ = O(|y|^K e^{π|y|/2})`. -/
+private theorem norm_mul_mul_le_of_bounds {X Y Z : ℂ} {C₁ C₂ C₃ y : ℝ} {K₁ K₂ K₃ : ℕ}
+    (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂)
+    (h1 : ‖X‖ ≤ C₁ * (1 + |y|) ^ K₁ * Real.exp (-(π * |y|) / 2))
+    (h2 : ‖Y‖ ≤ C₂ * (1 + |y|) ^ K₂ * Real.exp (-(π * |y|) / 2))
+    (h3 : ‖Z‖ ≤ C₃ * (1 + |y|) ^ K₃ * Real.exp (π * |y| / 2)) :
+    ‖X * Y * Z‖ ≤
+      (C₁ * C₂ * C₃) * (1 + |y|) ^ (K₁ + K₂ + K₃) * Real.exp (-(π * |y|) / 2) := by
+  rw [norm_mul, norm_mul]
+  calc ‖X‖ * ‖Y‖ * ‖Z‖
+      ≤ (C₁ * (1 + |y|) ^ K₁ * Real.exp (-(π * |y|) / 2)) *
+          (C₂ * (1 + |y|) ^ K₂ * Real.exp (-(π * |y|) / 2)) *
+          (C₃ * (1 + |y|) ^ K₃ * Real.exp (π * |y| / 2)) := by
+        gcongr
+    _ = (C₁ * C₂ * C₃) * (1 + |y|) ^ (K₁ + K₂ + K₃) * Real.exp (-(π * |y|) / 2) := by
+        have hEE : Real.exp (-(π * |y|) / 2) * Real.exp (π * |y| / 2) = 1 := by
+          rw [← Real.exp_add]; ring_nf; exact Real.exp_zero
+        rw [pow_add, pow_add]
+        linear_combination (C₁ * C₂ * C₃ * (1 + |y|) ^ K₁ * (1 + |y|) ^ K₂ *
+          (1 + |y|) ^ K₃ * Real.exp (-(π * |y|) / 2)) * hEE
+
+/-- Combining a bound `e^{π|y|} S` for the bilateral sum with a bound `B P e^{-π|y|/2}` for the
+Gamma-ratio factor gives exponential type `π/2` for their product minus a constant. -/
+private theorem norm_mul_sub_le_of_bounds {ℓ ν κ : ℂ} {S B P y : ℝ} (hS : 0 ≤ S)
+    (hP : 1 ≤ P) (hℓ : ‖ℓ‖ ≤ Real.exp (π * |y|) * S)
+    (hν : ‖ν‖ ≤ B * P * Real.exp (-(π * |y|) / 2)) :
+    ‖ℓ * ν - κ‖ ≤ (S * B + ‖κ‖) * P * Real.exp (π / 2 * |y|) := by
+  have hpos : 1 ≤ P * Real.exp (π / 2 * |y|) :=
+    one_le_mul_of_one_le_of_one_le hP (Real.one_le_exp (by positivity))
+  calc ‖ℓ * ν - κ‖ ≤ ‖ℓ‖ * ‖ν‖ + ‖κ‖ := by
+        refine (norm_sub_le _ _).trans ?_; rw [norm_mul]
+    _ ≤ (Real.exp (π * |y|) * S) * (B * P * Real.exp (-(π * |y|) / 2)) +
+          ‖κ‖ * (P * Real.exp (π / 2 * |y|)) := by
+        gcongr
+        exact le_mul_of_one_le_right (norm_nonneg _) hpos
+    _ = (S * B + ‖κ‖) * P * Real.exp (π / 2 * |y|) := by
+        have : Real.exp (π * |y|) * Real.exp (-(π * |y|) / 2) = Real.exp (π / 2 * |y|) := by
+          rw [← Real.exp_add]; ring_nf
+        linear_combination (S * B * P) * this
+
+/-- On the strip `m₀ ≤ Re d ≤ m₀ + 1`, the product of the bilateral sum with
+`Γ(d-a)Γ(d-b)/Γ(c+d-a-b-1)`, minus a constant, has exponential type `π/2`. -/
+private theorem exists_bound_strip (ha : ∀ k : ℤ, a ≠ k) (hb : ∀ k : ℤ, b ≠ k) {m₀ : ℕ}
+    (hm₀ : (4 : ℝ) + |(a + b - c).re| + |a.re| + |b.re| ≤ m₀) (κ : ℂ) :
+    ∃ M : ℝ, ∃ k : ℕ, ∀ w : ℂ, 0 ≤ w.re → w.re ≤ 1 →
+      ‖(∑' n : ℤ, term a b c (m₀ + w) n) * (Gamma (m₀ + w - a) * Gamma (m₀ + w - b) *
+          (Gamma (c + (m₀ + w) - a - b - 1))⁻¹) - κ‖ ≤
+        M * (1 + |w.im|) ^ k * Real.exp (π / 2 * |w.im|) := by
+  set s : ℝ := (a + b - c).re
+  have hsa := le_abs_self s
+  have hpa := le_abs_self a.re
+  have hpb := le_abs_self b.re
+  have hns := neg_abs_le s
+  obtain ⟨C₁, K₁, hC₁, hb₁⟩ := exists_norm_Gamma_add_le_strip (-a)
+    (X₁ := m₀ - a.re) (X₂ := m₀ + 1 - a.re) (by linarith [abs_nonneg s, abs_nonneg b.re])
+  obtain ⟨C₂, K₂, hC₂, hb₂⟩ := exists_norm_Gamma_add_le_strip (-b)
+    (X₁ := m₀ - b.re) (X₂ := m₀ + 1 - b.re) (by linarith [abs_nonneg s, abs_nonneg a.re])
+  obtain ⟨C₃, K₃, -, hb₃⟩ := exists_norm_recip_Gamma_add_le_strip (c - a - b - 1)
+    (m₀ + 1 + |(c - a - b - 1).re|)
+  obtain ⟨u, hu, hu0, hbd⟩ := exists_bound (c := c) ha hb (x₁ := m₀)
+    (by linarith [abs_nonneg a.re, abs_nonneg b.re])
+  refine ⟨(∑' n : ℤ, u n) * (C₁ * C₂ * C₃) + ‖κ‖, K₁ + K₂ + K₃, fun w hw0 hw1 => ?_⟩
+  set d : ℂ := (m₀ : ℂ) + w with hd
+  have hdre0 : (m₀ : ℝ) ≤ d.re := by simp [hd]; linarith
+  have hdre1 : d.re ≤ m₀ + 1 := by simp [hd]; linarith
+  have hdim : d.im = w.im := by simp [hd]
+  set y := w.im
+  have hLb : ‖∑' n : ℤ, term a b c d n‖ ≤ Real.exp (π * |y|) * ∑' n : ℤ, u n := by
+    rw [← hdim]
+    exact tsum_of_norm_bounded (hu.hasSum.mul_left _) fun n => hbd n d hdre0 hdre1
+  have h1 : ‖Gamma (d - a)‖ ≤ C₁ * (1 + |y|) ^ K₁ * Real.exp (-(π * |y|) / 2) := by
+    rw [← hdim, sub_eq_add_neg]
+    exact hb₁ d (by simp; linarith) (by simp; linarith)
+  have h2 : ‖Gamma (d - b)‖ ≤ C₂ * (1 + |y|) ^ K₂ * Real.exp (-(π * |y|) / 2) := by
+    rw [← hdim, sub_eq_add_neg]
+    exact hb₂ d (by simp; linarith) (by simp; linarith)
+  have h3 : ‖(Gamma (c + d - a - b - 1))⁻¹‖ ≤
+      C₃ * (1 + |y|) ^ K₃ * Real.exp (π * |y| / 2) := by
+    rw [← hdim, show c + d - a - b - 1 = d + (c - a - b - 1) by ring]
+    refine hb₃ d ?_
+    rw [abs_le]
+    constructor
+    · simp only [Complex.add_re]; linarith [neg_abs_le (c - a - b - 1).re]
+    · simp only [Complex.add_re]; linarith [le_abs_self (c - a - b - 1).re]
+  exact norm_mul_sub_le_of_bounds (tsum_nonneg hu0)
+    (one_le_pow₀ (by linarith [abs_nonneg y])) hLb (norm_mul_mul_le_of_bounds hC₁ hC₂ h1 h2 h3)
+
+/-- The right side `K Γ(c+z-a-b-1)/(Γ(z-a)Γ(z-b))` of Dougall's sum is holomorphic on the
+half-plane of convergence. -/
+private theorem differentiableOn_gammaRatio_rhs (K : ℂ) :
+    DifferentiableOn ℂ
+      (fun z => K * Gamma (c + z - a - b - 1) * (Gamma (z - a))⁻¹ * (Gamma (z - b))⁻¹)
+      {z : ℂ | 1 + (a + b - c).re < z.re} := by
+  intro z hz
+  simp only [Set.mem_ofPred_eq] at hz
+  have hre : 0 < (c + z - a - b - 1).re := by
+    simp only [Complex.sub_re, Complex.add_re, Complex.one_re] at hz ⊢; linarith
+  apply DifferentiableAt.differentiableWithinAt
+  have hG : DifferentiableAt ℂ (fun z => Gamma (c + z - a - b - 1)) z :=
+    (Complex.differentiableAt_Gamma _ fun m hm => by
+      rw [hm] at hre; simp at hre; linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]).comp z
+      (by fun_prop)
+  have hi1 : DifferentiableAt ℂ (fun z => (Gamma (z - a))⁻¹) z :=
+    (Complex.differentiable_one_div_Gamma _).comp z (by fun_prop)
+  have hi2 : DifferentiableAt ℂ (fun z => (Gamma (z - b))⁻¹) z :=
+    (Complex.differentiable_one_div_Gamma _).comp z (by fun_prop)
+  exact ((hG.const_mul K).mul hi1).mul hi2
+
+/-- To the right of `m₀ - 1/2`, for `m₀` large, the Gamma arguments of Dougall's proof have
+positive real part. -/
+private theorem re_pos_of_lt_re {m₀ : ℕ}
+    (hm₀ : (4 : ℝ) + |(a + b - c).re| + |a.re| + |b.re| ≤ m₀) {d : ℂ}
+    (hd : (m₀ : ℝ) - 1 / 2 < d.re) :
+    2 + (a + b - c).re < d.re ∧ 0 < (d - a).re ∧ 0 < (d - b).re ∧
+      0 < (c + d - a - b - 1).re := by
+  set s : ℝ := (a + b - c).re with hs
+  have hsre : s = a.re + b.re - c.re := by simp [hs]
+  have hsa := le_abs_self s
+  have hna := neg_abs_le a.re
+  have hnb := neg_abs_le b.re
+  have hpa := le_abs_self a.re
+  have hpb := le_abs_self b.re
+  have hns := neg_abs_le s
+  refine ⟨by linarith [abs_nonneg a.re, abs_nonneg b.re], ?_, ?_, ?_⟩
+  · simp only [Complex.sub_re]; linarith [abs_nonneg s, abs_nonneg b.re]
+  · simp only [Complex.sub_re]; linarith [abs_nonneg s, abs_nonneg a.re]
+  · simp only [Complex.sub_re, Complex.add_re, Complex.one_re]
+    linarith [abs_nonneg a.re, abs_nonneg b.re]
+
+/-- To the right of `m₀ - 1/2`, for `m₀` large, the Gamma factors of Dougall's proof and their
+arguments do not vanish. -/
+private theorem gamma_ne_zero_of_lt_re {m₀ : ℕ}
+    (hm₀ : (4 : ℝ) + |(a + b - c).re| + |a.re| + |b.re| ≤ m₀) {d : ℂ}
+    (hd : (m₀ : ℝ) - 1 / 2 < d.re) :
+    Gamma (d - a) ≠ 0 ∧ Gamma (d - b) ≠ 0 ∧ Gamma (c + d - a - b - 1) ≠ 0 ∧
+      d - a ≠ 0 ∧ d - b ≠ 0 ∧ c + d - a - b - 1 ≠ 0 := by
+  obtain ⟨-, h1, h2, h3⟩ := re_pos_of_lt_re hm₀ hd
+  exact ⟨Complex.Gamma_ne_zero_of_re_pos h1, Complex.Gamma_ne_zero_of_re_pos h2,
+    Complex.Gamma_ne_zero_of_re_pos h3, fun h => by rw [h] at h1; simp at h1,
+    fun h => by rw [h] at h2; simp at h2, fun h => by rw [h] at h3; simp at h3⟩
+
 /-- **Dougall's bilateral sum** for non-integral `c`, by Carlson's theorem in `d`: the sum times
 `Γ(d-a)Γ(d-b)/Γ(c+d-a-b-1)` is `1`-periodic in `d`, of exponential type `π/2` on vertical lines,
 and takes the right value at the integers by Gauss's summation. -/
@@ -385,11 +586,10 @@ theorem tsum_eq_of_not_int (ha : ∀ k : ℤ, a ≠ k) (hb : ∀ k : ℤ, b ≠ 
     (Complex.sin (π * a) * Complex.sin (π * b) * Gamma (c - a) * Gamma (c - b)) with hK
   set R : ℂ → ℂ := fun d =>
     K * Gamma (c + d - a - b - 1) * (Gamma (d - a))⁻¹ * (Gamma (d - b))⁻¹ with hR
-  have hRform : ∀ d : ℂ, π ^ 2 * Gamma (c + d - a - b - 1) /
+  rw [show π ^ 2 * Gamma (c + d - a - b - 1) /
       (Complex.sin (π * a) * Complex.sin (π * b) * Gamma (c - a) * Gamma (d - a) *
-        Gamma (c - b) * Gamma (d - b)) = R d := by
-    intro d; simp only [hR, hK, div_eq_mul_inv, mul_inv]; ring
-  rw [hRform]
+        Gamma (c - b) * Gamma (d - b)) = R d by
+    simp only [hR, hK, div_eq_mul_inv, mul_inv]; ring]
   set N : ℂ → ℂ := fun d =>
     Gamma (d - a) * Gamma (d - b) * (Gamma (c + d - a - b - 1))⁻¹ with hN
   set s : ℝ := (a + b - c).re with hs
@@ -397,27 +597,8 @@ theorem tsum_eq_of_not_int (ha : ∀ k : ℤ, a ≠ k) (hb : ∀ k : ℤ, b ≠ 
   obtain ⟨m₀, hm₀⟩ := exists_nat_ge (4 + |s| + |a.re| + |b.re|)
   have hm₀' : (4 : ℝ) + |s| + |a.re| + |b.re| ≤ m₀ := hm₀
   have hsa := le_abs_self s
-  have hna := neg_abs_le a.re
-  have hnb := neg_abs_le b.re
-  have hpa := le_abs_self a.re
-  have hpb := le_abs_self b.re
-  have hns := neg_abs_le s
-  have hreg : ∀ d : ℂ, (m₀ : ℝ) - 1 / 2 < d.re →
-      2 + s < d.re ∧ 0 < (d - a).re ∧ 0 < (d - b).re ∧ 0 < (c + d - a - b - 1).re := by
-    intro d hd
-    refine ⟨by linarith [abs_nonneg a.re, abs_nonneg b.re], ?_, ?_, ?_⟩
-    · simp only [Complex.sub_re]; linarith [abs_nonneg s, abs_nonneg b.re]
-    · simp only [Complex.sub_re]; linarith [abs_nonneg s, abs_nonneg a.re]
-    · simp only [Complex.sub_re, Complex.add_re, Complex.one_re]
-      linarith [abs_nonneg a.re, abs_nonneg b.re]
-  have hne : ∀ d : ℂ, (m₀ : ℝ) - 1 / 2 < d.re →
-      Gamma (d - a) ≠ 0 ∧ Gamma (d - b) ≠ 0 ∧ Gamma (c + d - a - b - 1) ≠ 0 ∧
-        d - a ≠ 0 ∧ d - b ≠ 0 ∧ c + d - a - b - 1 ≠ 0 := by
-    intro d hd
-    obtain ⟨-, h1, h2, h3⟩ := hreg d hd
-    exact ⟨Complex.Gamma_ne_zero_of_re_pos h1, Complex.Gamma_ne_zero_of_re_pos h2,
-      Complex.Gamma_ne_zero_of_re_pos h3, fun h => by rw [h] at h1; simp at h1,
-      fun h => by rw [h] at h2; simp at h2, fun h => by rw [h] at h3; simp at h3⟩
+  have hreg := fun (d : ℂ) (hd : (m₀ : ℝ) - 1 / 2 < d.re) => re_pos_of_lt_re (c := c) hm₀' hd
+  have hne := fun (d : ℂ) (hd : (m₀ : ℝ) - 1 / 2 < d.re) => gamma_ne_zero_of_lt_re (c := c) hm₀' hd
   set F : ℂ → ℂ := fun w => L (m₀ + w) * N (m₀ + w) - K with hF
   -- holomorphy
   have hLd : DifferentiableOn ℂ L {d : ℂ | 1 + s < d.re} := differentiableOn_tsum ha hb
@@ -425,24 +606,15 @@ theorem tsum_eq_of_not_int (ha : ∀ k : ℤ, a ≠ k) (hb : ∀ k : ℤ, b ≠ 
     intro w hw
     simp only [Set.mem_ofPred_eq] at hw
     have hd : (m₀ : ℝ) - 1 / 2 < ((m₀ : ℂ) + w).re := by simp; linarith
-    obtain ⟨hd2, h1, h2, h3⟩ := hreg _ hd
+    obtain ⟨hd2, h1, h2, -⟩ := hreg _ hd
     apply DifferentiableAt.differentiableWithinAt
     have hLw : DifferentiableAt ℂ (fun w => L (m₀ + w)) w := by
       have hU : {d : ℂ | 1 + s < d.re} ∈ 𝓝 ((m₀ : ℂ) + w) :=
         (isOpen_lt continuous_const Complex.continuous_re).mem_nhds (by
           simp only [Set.mem_ofPred_eq]; linarith)
       exact (hLd.differentiableAt hU).comp w (differentiableAt_id.const_add _)
-    have hG1 : DifferentiableAt ℂ (fun w => Gamma ((m₀ : ℂ) + w - a)) w :=
-      (Complex.differentiableAt_Gamma _ fun m hm => by
-        rw [hm] at h1; simp at h1; linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]).comp w
-        ((differentiableAt_id.const_add _).sub_const _)
-    have hG2 : DifferentiableAt ℂ (fun w => Gamma ((m₀ : ℂ) + w - b)) w :=
-      (Complex.differentiableAt_Gamma _ fun m hm => by
-        rw [hm] at h2; simp at h2; linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]).comp w
-        ((differentiableAt_id.const_add _).sub_const _)
-    have hG3 : DifferentiableAt ℂ (fun w => (Gamma (c + ((m₀ : ℂ) + w) - a - b - 1))⁻¹) w :=
-      (Complex.differentiable_one_div_Gamma _).comp w (by fun_prop)
-    exact ((hLw.mul ((hG1.mul hG2).mul hG3)).sub_const K)
+    exact (hLw.mul ((differentiableAt_gammaRatio h1 h2).comp w
+      (differentiableAt_id.const_add _))).sub_const K
   -- periodicity
   have hper : ∀ w : ℂ, 0 ≤ w.re → F (w + 1) = F w := by
     intro w hw
@@ -450,109 +622,21 @@ theorem tsum_eq_of_not_int (ha : ∀ k : ℤ, a ≠ k) (hb : ∀ k : ℤ, b ≠ 
     have hdre : (m₀ : ℝ) - 1 / 2 < d.re := by simp [hd]; linarith
     obtain ⟨hd2, -, -, -⟩ := hreg d hdre
     obtain ⟨-, -, hG3, hda, hdb, he⟩ := hne d hdre
-    have hrec := tsum_recurrence (c := c) ha hb (d := d) hd2
-    have e1 : (m₀ : ℂ) + (w + 1) = d + 1 := by rw [hd]; ring
     simp only [hF]
-    rw [e1, ← hd]
+    rw [show (m₀ : ℂ) + (w + 1) = d + 1 by rw [hd]; ring, ← hd]
     congr 1
-    simp only [hN, hL]
-    have g1 : Gamma (d + 1 - a) = (d - a) * Gamma (d - a) := by
-      rw [show d + 1 - a = (d - a) + 1 by ring, Complex.Gamma_add_one _ hda]
-    have g2 : Gamma (d + 1 - b) = (d - b) * Gamma (d - b) := by
-      rw [show d + 1 - b = (d - b) + 1 by ring, Complex.Gamma_add_one _ hdb]
-    have g3 : Gamma (c + (d + 1) - a - b - 1) =
-        (c + d - a - b - 1) * Gamma (c + d - a - b - 1) := by
-      rw [show c + (d + 1) - a - b - 1 = (c + d - a - b - 1) + 1 by ring,
-        Complex.Gamma_add_one _ he]
-    rw [g1, g2, g3, mul_inv]
-    field_simp
-    linear_combination (Gamma (d - a) * Gamma (d - b)) * hrec
+    exact tsum_mul_gammaRatio_add_one ha hb hd2 hda hdb he hG3
   -- the value at `0`, from Gauss's summation at `d = m₀`
   have hF0 : F 0 = 0 := by
-    have hγ : ∀ k : ℕ, c + 1 - ((m₀ : ℤ) : ℂ) ≠ -k := fun k h =>
-      hc (m₀ - 1 - k) (by push_cast at h ⊢; linear_combination h)
-    have hcv : 1 + (a + b).re < (c + ((m₀ : ℤ) : ℂ)).re := by
-      simp only [Complex.add_re, Int.cast_natCast, Complex.natCast_re]
-      linarith [abs_nonneg a.re, abs_nonneg b.re, abs_nonneg s, hsre]
-    have h := tsum_at_int (c := c) ha hb (m₀ : ℤ) hγ hcv
-    simp only [Int.cast_natCast] at h
-    have hdre : (m₀ : ℝ) - 1 / 2 < ((m₀ : ℂ)).re := by simp
-    obtain ⟨hGa, hGb, hG3, -, -, -⟩ := hne _ hdre
-    simp only [hF, add_zero, hL, hN]
-    rw [h, hRform, sub_eq_zero]
-    simp only [hR]
-    field_simp
-  -- the strip bound
-  obtain ⟨C₁, K₁, hC₁, hb₁⟩ := exists_norm_Gamma_add_le_strip (-a)
-    (X₁ := m₀ - a.re) (X₂ := m₀ + 1 - a.re) (by linarith [abs_nonneg s, abs_nonneg b.re])
-  obtain ⟨C₂, K₂, hC₂, hb₂⟩ := exists_norm_Gamma_add_le_strip (-b)
-    (X₁ := m₀ - b.re) (X₂ := m₀ + 1 - b.re) (by linarith [abs_nonneg s, abs_nonneg a.re])
-  obtain ⟨C₃, K₃, hC₃, hb₃⟩ := exists_norm_recip_Gamma_add_le_strip (c - a - b - 1)
-    (m₀ + 1 + |(c - a - b - 1).re|)
-  obtain ⟨u, hu, hu0, hbd⟩ := exists_bound (c := c) ha hb (x₁ := m₀)
-    (by linarith [abs_nonneg a.re, abs_nonneg b.re])
-  set S := ∑' n : ℤ, u n with hS
-  have hS0 : 0 ≤ S := tsum_nonneg hu0
-  have hstrip : ∀ w : ℂ, 0 ≤ w.re → w.re ≤ 1 →
-      ‖F w‖ ≤ (S * (C₁ * C₂ * C₃) + ‖K‖) * (1 + |w.im|) ^ (K₁ + K₂ + K₃) *
-        Real.exp (π / 2 * |w.im|) := by
-    intro w hw0 hw1
-    set d : ℂ := (m₀ : ℂ) + w with hd
-    have hdre0 : (m₀ : ℝ) ≤ d.re := by simp [hd]; linarith
-    have hdre1 : d.re ≤ m₀ + 1 := by simp [hd]; linarith
-    have hdim : d.im = w.im := by simp [hd]
-    set y := w.im
-    have hLb : ‖L d‖ ≤ Real.exp (π * |y|) * S := by
-      rw [← hdim]
-      exact tsum_of_norm_bounded (hu.hasSum.mul_left _) fun n => hbd n d hdre0 hdre1
-    have h1 : ‖Gamma (d - a)‖ ≤ C₁ * (1 + |y|) ^ K₁ * Real.exp (-(π * |y|) / 2) := by
-      rw [← hdim, sub_eq_add_neg]
-      exact hb₁ d (by simp; linarith) (by simp; linarith)
-    have h2 : ‖Gamma (d - b)‖ ≤ C₂ * (1 + |y|) ^ K₂ * Real.exp (-(π * |y|) / 2) := by
-      rw [← hdim, sub_eq_add_neg]
-      exact hb₂ d (by simp; linarith) (by simp; linarith)
-    have h3 : ‖(Gamma (c + d - a - b - 1))⁻¹‖ ≤
-        C₃ * (1 + |y|) ^ K₃ * Real.exp (π * |y| / 2) := by
-      rw [← hdim, show c + d - a - b - 1 = d + (c - a - b - 1) by ring]
-      refine hb₃ d ?_
-      rw [abs_le]
-      have := abs_le.mp (le_refl |(c - a - b - 1).re|)
-      constructor
-      · simp only [Complex.add_re]; linarith [neg_abs_le (c - a - b - 1).re]
-      · simp only [Complex.add_re]; linarith [le_abs_self (c - a - b - 1).re]
-    have hNb : ‖N d‖ ≤ (C₁ * C₂ * C₃) * (1 + |y|) ^ (K₁ + K₂ + K₃) *
-        Real.exp (-(π * |y|) / 2) := by
-      simp only [hN, norm_mul]
-      calc ‖Gamma (d - a)‖ * ‖Gamma (d - b)‖ * ‖(Gamma (c + d - a - b - 1))⁻¹‖
-          ≤ (C₁ * (1 + |y|) ^ K₁ * Real.exp (-(π * |y|) / 2)) *
-              (C₂ * (1 + |y|) ^ K₂ * Real.exp (-(π * |y|) / 2)) *
-              (C₃ * (1 + |y|) ^ K₃ * Real.exp (π * |y| / 2)) := by
-            gcongr
-        _ = (C₁ * C₂ * C₃) * (1 + |y|) ^ (K₁ + K₂ + K₃) * Real.exp (-(π * |y|) / 2) := by
-            have hEE : Real.exp (-(π * |y|) / 2) * Real.exp (π * |y| / 2) = 1 := by
-              rw [← Real.exp_add]; ring_nf; exact Real.exp_zero
-            rw [pow_add, pow_add]
-            linear_combination (C₁ * C₂ * C₃ * (1 + |y|) ^ K₁ * (1 + |y|) ^ K₂ *
-              (1 + |y|) ^ K₃ * Real.exp (-(π * |y|) / 2)) * hEE
-    have hpos : 1 ≤ (1 + |y|) ^ (K₁ + K₂ + K₃) * Real.exp (π / 2 * |y|) :=
-      one_le_mul_of_one_le_of_one_le (one_le_pow₀ (by linarith [abs_nonneg y]))
-        (Real.one_le_exp (by positivity))
-    calc ‖F w‖ = ‖L d * N d - K‖ := rfl
-      _ ≤ ‖L d‖ * ‖N d‖ + ‖K‖ := by
-          refine (norm_sub_le _ _).trans ?_; rw [norm_mul]
-      _ ≤ (Real.exp (π * |y|) * S) *
-            ((C₁ * C₂ * C₃) * (1 + |y|) ^ (K₁ + K₂ + K₃) * Real.exp (-(π * |y|) / 2)) +
-            ‖K‖ * ((1 + |y|) ^ (K₁ + K₂ + K₃) * Real.exp (π / 2 * |y|)) := by
-          gcongr
-          · exact le_mul_of_one_le_right (norm_nonneg _) hpos
-      _ = (S * (C₁ * C₂ * C₃) + ‖K‖) * (1 + |y|) ^ (K₁ + K₂ + K₃) *
-            Real.exp (π / 2 * |y|) := by
-          have : Real.exp (π * |y|) * Real.exp (-(π * |y|) / 2) = Real.exp (π / 2 * |y|) := by
-            rw [← Real.exp_add]; ring_nf
-          linear_combination (S * (C₁ * C₂ * C₃) * (1 + |y|) ^ (K₁ + K₂ + K₃)) * this
-  -- Carlson
-  have hzero := CarlsonTheorem.eq_zero_of_periodic_of_bound (by norm_num : (0 : ℝ) < 1 / 2) hFd hper
-    (σ := π / 2) (by linarith [Real.pi_pos]) hstrip hF0
+    obtain ⟨hGa, hGb, hG3, -, -, -⟩ := hne (m₀ : ℂ) (by simp)
+    simp only [hF, add_zero, hL, hN, sub_eq_zero]
+    exact tsum_mul_gammaRatio_natCast ha hb hc (by
+      simp only [Complex.add_re, Complex.natCast_re]
+      linarith [abs_nonneg a.re, abs_nonneg b.re, abs_nonneg s, hsre]) hGa hGb hG3
+  -- Carlson's theorem
+  obtain ⟨M, k, hstrip⟩ := exists_bound_strip ha hb hm₀' K
+  have hzero := CarlsonTheorem.eq_zero_of_periodic_of_bound (by norm_num : (0 : ℝ) < 1 / 2)
+    hFd hper (σ := π / 2) (by linarith [Real.pi_pos]) hstrip hF0
   -- hence `L = R` on `Re d ≥ m₀`
   have hLR : ∀ d : ℂ, (m₀ : ℝ) ≤ d.re → L d = R d := by
     intro d hd
@@ -570,21 +654,6 @@ theorem tsum_eq_of_not_int (ha : ∀ k : ℤ, a ≠ k) (hb : ∀ k : ℤ, b ≠ 
     simp only [hU, Set.mem_ofPred_eq, hsre]
     simp only [Complex.add_re] at hconv
     linarith
-  have hRd : DifferentiableOn ℂ R U := by
-    intro z hz
-    simp only [hU, Set.mem_ofPred_eq, hsre] at hz
-    have hre : 0 < (c + z - a - b - 1).re := by
-      simp only [Complex.sub_re, Complex.add_re, Complex.one_re]; linarith
-    apply DifferentiableAt.differentiableWithinAt
-    have hG : DifferentiableAt ℂ (fun z => Gamma (c + z - a - b - 1)) z :=
-      (Complex.differentiableAt_Gamma _ fun m hm => by
-        rw [hm] at hre; simp at hre; linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]).comp z
-        (by fun_prop)
-    have hi1 : DifferentiableAt ℂ (fun z => (Gamma (z - a))⁻¹) z :=
-      (Complex.differentiable_one_div_Gamma _).comp z (by fun_prop)
-    have hi2 : DifferentiableAt ℂ (fun z => (Gamma (z - b))⁻¹) z :=
-      (Complex.differentiable_one_div_Gamma _).comp z (by fun_prop)
-    exact ((hG.const_mul K).mul hi1).mul hi2
   have hz₀ : (m₀ : ℂ) + 1 ∈ U := by
     simp only [hU, Set.mem_ofPred_eq]; simp
     linarith [abs_nonneg a.re, abs_nonneg b.re]
@@ -593,7 +662,8 @@ theorem tsum_eq_of_not_int (ha : ∀ k : ℤ, a ≠ k) (hb : ∀ k : ℤ, b ≠ 
       (isOpen_lt continuous_const Complex.continuous_re).mem_nhds (by simp)
     filter_upwards [hopen] with z hz
     exact hLR z (le_of_lt hz)
-  exact ((hLd.analyticOnNhd hUo).eqOn_of_preconnected_of_eventuallyEq (hRd.analyticOnNhd hUo)
+  exact ((hLd.analyticOnNhd hUo).eqOn_of_preconnected_of_eventuallyEq
+    ((differentiableOn_gammaRatio_rhs K).analyticOnNhd hUo)
     (convex_halfSpace_re_gt (1 + s)).isPreconnected hz₀ hev) hdU
 
 /-- Dougall's terms are symmetric in the denominator parameters `c` and `d`. -/

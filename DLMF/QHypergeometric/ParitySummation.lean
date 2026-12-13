@@ -283,7 +283,6 @@ lemma seriesTerm_root_mul {a q : ℂ} (ha : ‖a‖ < 1) (hq : ‖q‖ < 1)
   rw [show (a * q) * (q ^ k) ^ 2 = a * q * (q ^ 2) ^ k by
     rw [← pow_mul, ← pow_mul, Nat.mul_comm k 2],
     show x * q ^ k = q ^ k * interpolationPoint a q t by dsimp [x]; ring]
-  change seriesTerm a x q n k * _ = _
   calc
     _ = FiniteDifferencePolynomial.coefficient q n k *
         (qPochhammer (a * q ^ n) q k * qPochhammer x (q ^ 2) k *

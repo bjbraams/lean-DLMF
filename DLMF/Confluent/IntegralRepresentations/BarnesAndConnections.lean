@@ -273,7 +273,6 @@ theorem whittakerM_parameter_integral {κ μ lam z : ℂ}
           (1 - (t : ℂ)) ^ (2 * lam - 1) := by ring
       _ = _ := by rw [he, hpow]; ring
   rw [hi, whittakerM, kummerM_eq_mul_regularizedHGFun (Complex.ne_neg_natCast_of_re_pos hb)]
-  change exp (-z / 2) * z ^ (μ + 1 / 2) * (Gamma b * regularizedHGFun {a} {b} z) = _
   rw [hM]
   have hp : z ^ lam * z ^ r = z ^ (μ + 1 / 2) := by
     rw [← cpow_add _ _ (slitPlane_ne_zero hz)]

@@ -283,7 +283,6 @@ private theorem gaussOperator_gauge_fraction {a b c A B C r s z m₀₀ m₀₁ 
   have hg₁' : deriv H t = G t * (deriv F t + L * F t) := hg₁
   have hg₂' : deriv (deriv H) t =
       G t * (deriv (deriv F) t + 2 * L * deriv F t + (L ^ 2 + L') * F t) := hg₂
-  change gaussOperator a b c (fun u => H (T u)) z = 0
   rw [gaussOperator, iteratedDeriv_succ, iteratedDeriv_one, hd₁, hd₂, hg₁', hg₂']
   dsimp only at hcoeff
   obtain ⟨hp, hq, hr⟩ := hcoeff

@@ -93,15 +93,12 @@ private theorem tendsto_sum_traceEigenvalue_sub_diagonal (sine odd : Bool) (q : 
       hasSum_traceOverlap_row_sq sine odd q, hasSum_traceOverlap_column_mul sine odd q,
       traceOverlap_recurrence sine odd q⟩
   have hd (j : ℕ) : |d j - D j| ≤ |q| := by
-    change |D j + q * traceBias sine odd j - D j| ≤ |q|
     rw [add_sub_cancel_left, abs_mul]
     exact mul_le_of_le_one_right (abs_nonneg _) (abs_traceBias_le sine odd j)
   have hb (j : ℕ) : |b j| ≤ 2 * |q| := by
-    change |q * traceLink sine odd j| ≤ 2 * |q|
     rw [abs_mul, mul_comm 2]
     exact mul_le_mul_of_nonneg_left (abs_traceLink_le sine odd j) (abs_nonneg _)
   have hg : Tendsto g atTop atTop := traceGap_tendsto_atTop sine odd q
-  change Tendsto (fun N => ∑ j ∈ range (N + 1), (d j - a j)) atTop (𝓝 0)
   simp_rw [sum_sub_distrib]
   have hZ : Tendsto (fun n => (2 * |q|) ^ 2 / g n) atTop (𝓝 0) :=
     tendsto_const_nhds.div_atTop hg

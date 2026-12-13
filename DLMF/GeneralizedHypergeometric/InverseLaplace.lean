@@ -93,7 +93,6 @@ private theorem hasDerivAt_hgBromwichKernel {c : ℝ} (hc : 0 < c) (β : ℂ) (y
   · rfl
   · simp only [one_mul, id_eq, smul_eq_mul, hgBromwichKernel]
     rw [show -(β + 1) = -β - 1 by ring]
-    change I * (exp s * s^(-β) - β * (exp s * s^(-β - 1))) = _
     ring
 
 /-- The inverse kernel is continuous along the line. -/
@@ -190,7 +189,6 @@ private theorem hasIntegralWholeLine_hgBromwichKernel {β : ℂ} {c : ℝ}
     have h := intervalIntegral.integral_eq_sub_of_hasDerivAt
       (fun y _ => hasDerivAt_hgBromwichKernel hc β y)
       ((continuous_const.mul (h0.sub (continuous_const.mul hp))).intervalIntegrable a b)
-    change (∫ y in a..b, I * (K y - β * K' y)) = K b - K a at h
     have h₀ : IntervalIntegrable K volume a b := h0.intervalIntegrable a b
     have h₁ : IntervalIntegrable (fun y => β * K' y) volume a b :=
       hp.intervalIntegrable a b |>.const_mul β
@@ -221,7 +219,6 @@ private theorem hasIntegralWholeLine_hgBromwichKernel {β : ℂ} {c : ℝ}
         rw [intervalIntegral.integral_Iic_add_Ioi hi.integrableOn hi.integrableOn]
       _ = _ := by
         have hne : β ≠ 0 := Complex.ne_zero_of_re_pos hβ
-        change β * (∫ y : ℝ, hgBromwichKernel c (β + 1) y) = _
         rw [integral_hgBromwichKernel hc hβ', Gamma_add_one _ hne]
         field_simp [hne, Gamma_ne_zero (Complex.ne_neg_natCast_of_re_pos hβ)]
 
@@ -239,7 +236,6 @@ private theorem hgInverseRemainder_eq (f : ℂ → ℂ) {c : ℝ} (hc : 0 < c)
   simp only [sub_zero, smul_eq_mul] at h
   rw [← h]
   simp only [hgInverseRemainder, hgBromwichKernel]
-  change exp s * s^(-(β + 1)) * (w * dslope f 0 (w / s)) = _
   rw [show -(β + 1) = -β - 1 by ring, cpow_sub _ _ (hgVerticalLine_ne_zero hc y), cpow_one]
   ring
 

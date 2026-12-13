@@ -62,7 +62,6 @@ theorem eqOn_of_recessive_ratio {a b : ℝ} (hab : a < b) {A ξ q u u' v v' : �
     have h₂ : u x < A x := by simpa using (div_lt_iff₀ ha).1 hxs.2
     nlinarith [sq_nonneg (A x - u x), sq_nonneg (A x + u x)]
   obtain ⟨c, hcb, hc⟩ := mem_nhdsLT_iff_exists_Ioo_subset.1 he
-  change c < b at hcb
   let d := (max a c + b) / 2
   have hdb : d < b := by dsimp [d]; have := max_lt hab hcb; linarith
   have had : a < d := by dsimp [d]; have := le_max_left a c; linarith

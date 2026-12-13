@@ -904,7 +904,6 @@ private theorem coshIntegral_prefactor (τ : ℝ) :
         ((Real.sqrt Real.pi : ℂ) * Gamma (degree τ + 1) * Gamma (-degree τ)) =
       (Real.sqrt 2 : ℂ) * Real.cosh (τ * Real.pi) / Real.pi := by
   let ν := degree τ
-  change _ / ((_ : ℂ) * Gamma (ν + 1) * Gamma (-ν)) = _
   have hp : Gamma (ν + 1) * Gamma (-ν) = ((Real.pi / Real.cosh (τ * Real.pi) : ℝ) : ℂ) := by
     rw [show ν + 1 = 1 / 2 + I * τ by unfold ν degree; ring,
       show -ν = 1 / 2 - I * τ by unfold ν degree; ring]
@@ -1176,7 +1175,6 @@ private theorem hasDerivAt_abelPrimitive {x y t : ℝ} (hx : 1 < x) (hy : 1 < y)
       norm_num
     rw [he, Real.sqrt_div hu.le, Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2), hpower]
     field_simp [ha.ne', hv.ne', hs, hsu, hsv]
-    change Real.sinh t * a * Real.sqrt u = Real.sqrt u * _
     ring
 
 /-- Continuity of the Abel primitive up to the lower endpoint. -/

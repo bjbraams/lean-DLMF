@@ -212,7 +212,6 @@ theorem inner_fderiv_toroidalCoordinateChart (c : ℝ)
     linear_combination c ^ 2 * hD₂
   have htrig : B ^ 2 + b ^ 2 = 1 := Real.cos_sq_add_sin_sq (q 2)
   have hR₂ : R ^ 2 = (c * S) ^ 2 / D ^ 2 := div_pow _ _ _
-  change _ = if i = j then (if i = 2 then c * S else c) ^ 2 / D ^ 2 else 0
   rw [hcolumn i, hcolumn j, PiLp.inner_apply, Fin.sum_univ_three]
   simp only [Real.inner_apply]
   fin_cases i <;> fin_cases j <;> simp
@@ -429,7 +428,6 @@ theorem laplace_toroidal_product (X Y Z : ℝ → ℂ) (m n : ℤ)
   have hH (j : Fin 3) : DifferentiableAt ℝ (H j) q := differentiableAt_toroidalScaleFactor c heta j
   have hHne (j : Fin 3) : H j q ≠ 0 := toroidalScaleFactor_ne_zero hc heta j
   have hU : ContDiffAt ℝ 2 U q := contDiffAt_toroidal_product heta hX hY hZ
-  change orthogonalLaplacian H U q = 0
   rw [orthogonalLaplacian_eq_sum_deriv_coordinateLine H U q hH hHne hU]
   refine smul_eq_zero_of_right _ ?_
   let D (j : Fin 3) (t : ℝ) := ds (coordinateLine q j t)
@@ -466,15 +464,12 @@ theorem laplace_toroidal_product (X Y Z : ℝ → ℂ) (m n : ℤ)
   have hF2 : F 2 = fun t => x * y * Z t := by ext t; simp [F, x, y]
   simp only [B, b, dd, D', hF0, hF1, hF2, coordinateLine_self, C, k]
   norm_num
-  change _ = (0 : ℂ)
   simp only [iteratedDeriv_succ, iteratedDeriv_zero] at hXode hYode hZode
   have hY' : deriv (deriv Y) (q 0) + (C : ℂ) / (S : ℂ) * deriv Y (q 0) -
       ((n : ℂ) ^ 2 - 1 / 4 + (m : ℂ) ^ 2 / (S : ℂ) ^ 2) * y = 0 := by
     simpa only [Complex.ofReal_div] using hYode
   simp only [← Complex.ofReal_sinh, ← Complex.ofReal_cosh, ← Complex.ofReal_sin,
     ← Complex.ofReal_cos]
-  change deriv (deriv X) (q 1) + (n : ℂ) ^ 2 * x = 0 at hXode
-  change deriv (deriv Z) (q 2) + (m : ℂ) ^ 2 * z = 0 at hZode
   exact toroidal_scalar_identity (c := c) (S := S) (C := C) (s := s) (k := k) (r := r)
     (x := x) (y := y) (z := z) (Y₁ := deriv Y (q 0)) (Y₂ := deriv (deriv Y) (q 0))
     (X₂ := deriv (deriv X) (q 1)) (Z₂ := deriv (deriv Z) (q 2)) hS.ne' hr.ne'

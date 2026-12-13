@@ -232,7 +232,6 @@ private lemma toLp_indicator_closedBall_add_compl {f : ℝ → ℂ} (hf : MemLp 
   let P := (memLp_indicator_closedBall hf x ε).toLp (S.indicator f)
   let Q := (memLp_indicator_compl_closedBall hf x ε).toLp (Sᶜ.indicator f)
   apply Lp.ext
-  change ⇑(P + Q) =ᵐ[volume] ⇑(hf.toLp f)
   filter_upwards [Lp.coeFn_add P Q, (memLp_indicator_closedBall hf x ε).coeFn_toLp
       (f := S.indicator f), (memLp_indicator_compl_closedBall hf x ε).coeFn_toLp
       (f := Sᶜ.indicator f), hf.coeFn_toLp] with t h htP htQ ht

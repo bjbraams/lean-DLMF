@@ -374,7 +374,6 @@ private theorem betaUniformOffCenterChart {s x : ℝ} (hs : 0 < s) (hs1 : s < 1)
       simpa only [Function.comp_def, Complex.reCLM_apply, ofReal_re] using hΦ
     have hD' := (h1.congr_of_eventuallyEq hSq.symm).unique h2
     intro h0
-    change d.re = 0 at h0
     rw [h0, mul_zero] at hD'
     exact (div_ne_zero (sub_ne_zero.mpr hxs) (mul_ne_zero hx.ne' (sub_pos.mpr hx1).ne')) hD'.symm
   have hReal : ∀ᶠ p : ℝ × ℝ in 𝓝 (s, x), F ((p.1 : ℂ), (p.2 : ℂ)) =

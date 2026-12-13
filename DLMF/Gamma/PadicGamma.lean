@@ -164,7 +164,6 @@ private theorem toZModPow_eq_iff_norm_sub_le (p : ℕ) [Fact p.Prime]
 private theorem padicGamma_appr_mod (p : ℕ) [Fact p.Prime] (x : ℤ_[p]) {r n : ℕ} (h : r ≤ n) :
     x.appr n % p ^ r = x.appr r := by
   have he := ((Nat.modEq_iff_dvd' (appr_mono x h)).2 (dvd_appr_sub_appr x r n h)).symm
-  change x.appr n % p ^ r = x.appr r % p ^ r at he
   rw [he, Nat.mod_eq_of_lt (appr_lt x r)]
 
 /-- Compatibility of integer Gamma values on successive approximations for odd primes. -/

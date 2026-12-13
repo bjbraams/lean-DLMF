@@ -302,7 +302,6 @@ theorem hermite_fourier_eigenfunction (n : ℕ) (y : ℝ) :
       (exp (I * x * ↑(y / r)) * (TauCeti.hermiteFunction n x : ℂ)) := by
     dsimp [F]
     rw [hermite_envelope]
-    change (c : ℂ) * (TauCeti.hermiteFunction n (r * x / r) : ℂ) * exp (I * ↑(r * x) * y / 2) = _
     rw [mul_div_cancel_left₀ x hr0]
     have he : I * ↑(r * x) * y / 2 = I * x * ↑(y / r) := by
       push_cast
@@ -318,7 +317,6 @@ theorem hermite_fourier_eigenfunction (n : ℕ) (y : ℝ) :
   have hrs : (r : ℂ) * (Real.sqrt (2 * Real.pi) : ℂ) = 2 * (Real.sqrt Real.pi : ℂ) := by
     norm_cast
     rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
-    change r * (r * Real.sqrt Real.pi) = _
     rw [← mul_assoc, ← pow_two, hr2]
   rw [show I ^ n * exp (-(y : ℂ) ^ 2 / 4) * aeval (y : ℂ) (hermite n) =
     I ^ n * (exp (-(y : ℂ) ^ 2 / 4) * aeval (y : ℂ) (hermite n)) by ring, hermite_envelope]

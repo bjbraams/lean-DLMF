@@ -871,7 +871,6 @@ theorem stieltjes_card {N : ℕ} {a γ : Fin (N + 1) → ℝ} (hN : 1 ≤ N) (ha
       apply congrArg Finset.card
       ext i
       simp only [Finset.mem_filter, Finset.mem_univ, true_and, (hzI i).1]
-      change (z i).re ∈ Ioo (a k.castSucc) (a k.succ) ↔ j i = k
       constructor
       · intro hi
         rcases lt_trichotomy (j i) k with h | h | h
@@ -892,7 +891,6 @@ theorem stieltjes_card {N : ℕ} {a γ : Fin (N + 1) → ℝ} (hN : 1 ≤ N) (ha
       rwa [hsum]
     refine ⟨m', Subtype.ext ?_⟩
     exact (existsUnique_stieltjesOfIndex ha hγ m).unique (hpoly m') hS
-  change L.encard = _
   rw [Set.encard_congr (Equiv.ofBijective f ⟨hfi, hfs⟩).symm, Set.encard_coe_eq_coe_finsetCard]
   have hcardM : M.card = (n + N - 1).choose (N - 1) := by
     dsimp only [M]
@@ -1011,7 +1009,6 @@ theorem stieltjesProduct_orthogonal {N : ℕ} {a γ : Fin (N + 1) → ℝ} (ha :
         (continuous_ofReal.pow _)
     simpa only [ρ, μ, IntegrableOn, mul_assoc] using
       integrableOn_stieltjesWeight_factor_mul ha hγ j hC
-  change stieltjesInner a γ (stieltjesProduct a γ m) (stieltjesProduct a γ l) = _
   calc
     _ = ∫ z : Fin N → ℝ, (∏ j, ρ (z j)) * (Matrix.vandermonde (fun j => (z j : ℂ))).det
         ∂Measure.pi μ := by
@@ -1086,7 +1083,6 @@ theorem stieltjesProduct_norm_pos {N : ℕ} {a γ : Fin (N + 1) → ℝ} (ha : S
   have hcast : (∫ z in stieltjesBox a, (G z : ℂ)) = (I : ℂ) :=
     integral_ofReal (𝕜 := ℂ) (f := G)
   rw [hcast, ofReal_re]
-  change 0 < ∫ z in stieltjesBox a, G z
   have hnonneg : 0 ≤ᵐ[MeasureTheory.volume.restrict (stieltjesBox a)] G := by
     filter_upwards [MeasureTheory.ae_restrict_mem ho.measurableSet] with z hz
     exact mul_nonneg (sq_nonneg _) (stieltjesWeight_pos ha hz).le

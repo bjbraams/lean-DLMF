@@ -307,7 +307,6 @@ private lemma integral_mathieuCe_even_phase (n m : ℕ) (hm : 0 < m) (q : ℝ) :
     (hg'.intervalIntegrable 0 (2 * π))
   simp_rw [he, intervalIntegral.integral_const_mul, hI] at H
   rw [mathieuFourierA_def, ite_eq_right (by omega)]
-  change (∫ x in (0 : ℝ)..2 * π, g x) = _
   have hp := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
   rw [← mul_assoc, mul_one_div_cancel hp, one_mul]
   linear_combination -(1 / 2 : ℂ) * H
@@ -344,7 +343,6 @@ private lemma norm_normalizedProduct_sub_one_le (h : ℂ) (m : ℕ) (t : ℝ) :
   have hb : 0 ≤ b := by dsimp only [b, C]; positivity
   have hC : b ≤ C := div_le_self (by dsimp only [C]; positivity)
     (by linarith only [Nat.cast_nonneg (α := ℝ) m])
-  change ‖u * v - 1‖ ≤ _
   rw [show u * v - 1 = ((u - 1) + (v - 1)) + (u - 1) * (v - 1) by ring]
   refine ((norm_add_le _ _).trans (add_le_add_left (norm_add_le _ _) _)).trans ?_
   rw [norm_mul]
@@ -392,7 +390,6 @@ private lemma norm_normalizedIntegral_sub_one_le (h : ℂ) {f : ℝ → ℂ} (hf
       ((hc.mul hf).intervalIntegrable _ _)
       (hf.intervalIntegrable _ _)]
     simp_rw [hh]
-  change ‖((∫ t in (0 : ℝ)..(π / 2), G t * f t) / F) - 1‖ ≤ _
   rw [div_sub_one hF0, hsub, norm_div]
   have H := intervalIntegral.norm_integral_le_of_norm_le_const
     (C := ((2 * D + D ^ 2) / ((m : ℝ) + 1)) * C) (f := fun t => (G t - 1) * f t)
@@ -495,7 +492,6 @@ theorem exists_even_coefficient_error (n : ℕ) {q : ℝ} (hq : q ≠ 0)
     rw [show (∫ t in (0 : ℝ)..(π / 2), normalizedBesselJ m (leftArgument h t) *
       normalizedBesselJ m (rightArgument h t) * f t) = N m * F by dsimp only [N]; field_simp]
       at H
-    change W * mathieuFourierA (2 * n) (2 * m) q = _ at H
     rw [H]
     dsimp only [F]
     ring

@@ -117,7 +117,6 @@ theorem norm_zetaTerm_le {s : ℂ} (hs : s ≠ 1) (hre : -3 ≤ s.re) {n : ℕ} 
   have hg3 : ∀ v ∈ Set.Icc (0 : ℝ) 1, ‖g3 v‖ ≤ M := by
     intro v hv
     have hNv : 0 < N + v := by linarith [hv.1]
-    show ‖-(s * (s + 1) * (s + 2)) * ((N + v : ℝ) : ℂ) ^ (-s - 3)‖ ≤ M
     rw [norm_mul, norm_neg, Complex.norm_cpow_eq_rpow_re_of_pos hNv, hM,
       show (-s - 3).re = -s.re - 3 by simp]
     gcongr ?_ * ?_

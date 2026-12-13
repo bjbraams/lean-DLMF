@@ -183,7 +183,6 @@ theorem pollaczek_argument_angle (phi : ℝ) :
     rw [Complex.two_cos]
     congr 1 <;> congr 1 <;> ring
   have hphase : PollaczekMoments.phase θ ≠ 0 := Complex.exp_ne_zero _
-  change 1-exp (-2*I*(phi:ℂ)) = PollaczekMoments.scale θ/PollaczekMoments.phase θ
   apply (eq_div_iff hphase).mpr
   rw [hscale]
   dsimp only [PollaczekMoments.phase]
@@ -240,7 +239,6 @@ theorem meixnerPollaczek_orthogonality {lam phi : ℝ} (hlam : 0 < lam) (hphi : 
   by_cases hmn : m = n
   · subst m
     rw [ite_eq_left rfl, ← pow_two]
-    change (pochhammer (2*(lam:ℂ)) n/n.factorial*(I*PollaczekMoments.phase (2*phi-π))^n)^2 * _ = _
     rw [PollaczekMoments.normalized_square hlam hθ, pollaczek_scale_angle, add_comm (n:ℂ)]
   · rw [ite_eq_right hmn, PollaczekMoments.poly_orthogonal hlam hθ hmn, mul_zero]
 

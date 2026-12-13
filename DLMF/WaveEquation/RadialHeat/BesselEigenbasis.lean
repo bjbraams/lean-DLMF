@@ -168,7 +168,6 @@ private theorem radialBesselHilbertBasis_repr_smul (j : ℕ → ℝ)
   simp only [normalizedRadialBesselMode, inner_smul_left, map_inv₀, conj_ofReal,
     inner_radialBesselMode_toLp (hj.pos n), smul_smul, fourierBesselCoefficient_def,
     ofReal_zero, zero_add, ofReal_mul]
-  change (M⁻¹ * A * M⁻¹) • v = (2 * A / besselJ 1 a ^ 2) • v
   congr 1
   calc
     M⁻¹ * A * M⁻¹ = A / M ^ 2 := by field_simp

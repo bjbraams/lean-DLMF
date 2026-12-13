@@ -93,7 +93,6 @@ theorem hermitePolynomialHEval_two (z : ℂ) : hermitePolynomialHEval 2 z = 4 * 
 theorem hermitePolynomialHEval_succ_succ (k : ℕ) (z : ℂ) :
     hermitePolynomialHEval (k + 2) z =
       2 * z * hermitePolynomialHEval (k + 1) z - 2 * (k + 1) * hermitePolynomialHEval k z := by
-  show hermitePolynomialHEval (k + 1 + 1) z = _
   unfold hermitePolynomialHEval
   rw [hermitePolynomialH_succ (k + 1), hermitePolynomialH_derivative]
   simp only [Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_ofNat, Polynomial.map_X,

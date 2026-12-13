@@ -86,7 +86,6 @@ theorem integral_Ioi_integral_cexp_add_mul {f : ℝ → ℂ} {s : ℂ}
     · refine hint.norm.congr ?_
       filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
       exact (integral_Ioi_norm_cexp_add_mul ht (f t)).symm
-  change (∫ v, ∫ t, Φ (t, v) ∂μ ∂μ) = _
   rw [← integral_integral_swap hi]
   apply integral_congr_ae
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht

@@ -682,7 +682,6 @@ theorem struveL_barnes_loop (ν : ℂ) {z : ℂ} (hz : z ≠ 0) {c h : ℝ} (hc 
     Tendsto (fun R => positiveBarnesLoop
         (fun s : ℂ => π/sin (π*s)/(Gamma (3/2+s)*Gamma (3/2+ν+s))*(-z^2/4)^s) c h R) atTop
         (𝓝 (2 * π * I * (z / 2) ^ (-ν - 1) * struveL ν z)) := by
-  change Tendsto (fun R => positiveBarnesLoop (BarnesLoop.integrand ν z) c h R) atTop _
   set F := BarnesLoop.integrand ν z with hFdef
   have hcont : ∀ t : ℝ, (t = -h ∨ t = h) → Continuous fun x : ℝ => F (x + t * I) := by
     intro t ht

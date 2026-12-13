@@ -236,7 +236,6 @@ private theorem eq_picardSum_of_isMathieuSolution {a q : ℂ} {W : ℂ → ℂ}
       (hY.comp (continuous_ofReal.mul_const w))).intervalIntegrable (μ := volume) 0 1
     have h := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ => he s) (hi.smul w)
     simp only [intervalIntegral.integral_smul, ofReal_one, ofReal_zero, one_mul, zero_mul] at h
-    change w • _ = Y w - Y 0 at h
     rw [show Y 0 = u from hu] at h
     exact (sub_eq_iff_eq_add.mp h.symm).trans (add_comm _ _)
   let R (n : ℕ) (w : ℂ) := Y w - ∑ k ∈ Finset.range n, picardIncrement u k (p, w)
@@ -280,7 +279,6 @@ private theorem eq_picardSum_of_isMathieuSolution {a q : ℂ} {W : ℂ → ℂ}
       rw [← sub_eq_iff_eq_add.mpr ((hE w).trans (add_comm _ _))]
     dsimp only [R]
     rw [Finset.sum_range_succ']
-    change Y w - (_ + u) = Y w - u - _
     abel
   obtain ⟨M, hM⟩ := (isCompact_closedBall (0 : ℂ) ‖z‖).exists_bound_of_continuousOn hY.continuousOn
   have hbound (w : ℂ) (hw : ‖w‖ ≤ ‖z‖) : ‖R 0 w‖ ≤ M := by

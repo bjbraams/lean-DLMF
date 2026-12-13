@@ -121,7 +121,6 @@ theorem integrable_and_hasDerivAt_integral_mul_exp
     linarith [Real.add_one_le_exp (r * ‖ξ‖)]
   calc
     ‖F' z t‖ = ‖ξ‖ * (‖c t‖ * Real.exp ((ξ * z).re)) := by
-      change ‖ξ * F z t‖ = _
       rw [norm_mul, hn z]
     _ ≤ (r⁻¹ * Real.exp (r * ‖ξ‖)) * (‖c t‖ * Real.exp ((ξ * z).re)) :=
       mul_le_mul_of_nonneg_right hExp (by positivity)

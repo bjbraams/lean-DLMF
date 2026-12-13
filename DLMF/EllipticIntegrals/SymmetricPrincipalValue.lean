@@ -144,8 +144,6 @@ lemma integrableOn_regularizedParameterKernel_and_integral {x y z A p : ℝ} (hx
     let K : ℝ → ℂ := fun t => ((t : ℂ) + p)⁻¹ - ((t : ℂ) + 1)⁻¹ -
       (Icc (-p / 2) (3 * -p / 2)).indicator (fun t : ℝ => ((t : ℂ) + p)⁻¹) t
     obtain ⟨hiJ, hV⟩ := symmetricEllipticRJ_of_neg_eq_integral_sub_of_nonneg hx hy hz hyz hp
-    change IntegrableOn J (Ioi 0) at hiJ
-    change symmetricEllipticRJ x y z p = (3 / 2) * ∫ t in Ioi (0 : ℝ), J t at hV
     have hiK : IntegrableOn K (Ioi 0) := by
       simpa only [ofReal_neg, sub_neg_eq_add] using
         integrableOn_complex_inv_sub_inv_add_sub_indicator (neg_pos.mpr hp)
@@ -235,7 +233,6 @@ lemma tendsto_logarithmicPrimitive {x y z A : ℝ} (hx : 0 < x) (hy : 0 ≤ y)
   have htz : 0 < t + z := by positivity
   have hut : 0 < u t := substitution_pos hx hy hz ht
   have hsq := substitution_sq hx hy hz ht.le
-  change (u t) ^ 2 = (t + y) * (t + z) / (t + x) at hsq
   have hLogSq : 2 * Real.log (u t) =
       Real.log (t + y) + Real.log (t + z) - Real.log (t + x) := by
     have hlogpow := Real.log_pow (u t) 2
@@ -246,9 +243,7 @@ lemma tendsto_logarithmicPrimitive {x y z A : ℝ} (hx : 0 < x) (hy : 0 ≤ y)
     rw [← Real.log_mul hut.ne' (by positivity : (1 + A / u t : ℝ) ≠ 0)]
     congr 1
     field_simp
-  change _ = logarithmicPrimitive x y z A t
   dsimp only [logarithmicPrimitive]
-  change _ = (2 * Real.log (t + 1) - Real.log (t + x) - 2 * Real.log (u t + A)) / A
   rw [hLogAdd]
   congr 1
   linear_combination hLogSq
@@ -473,7 +468,6 @@ theorem symmetricEllipticRJ_change_parameter_of_neg_difference {x y z p q : ℝ}
     have hroot := (SymmetricParameterChange.carlsonRootProduct_at_neg_parameter
       hx hy hz hr hrel).2
     rw [hrs] at hroot
-    change carlsonRootProduct x y z (-r) = (((x - r) * A : ℝ) : ℂ) at hroot
     rw [hroot]
     have hxr : (x : ℂ) - r ≠ 0 := by
       exact_mod_cast (show x - r ≠ 0 by linarith)

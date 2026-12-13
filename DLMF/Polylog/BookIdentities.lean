@@ -48,7 +48,6 @@ private lemma hasDerivAt_polylog_exponential (c : ℂ) (n : ℕ) {x : ℝ}
   rw [add_sub_cancel_right] at hpoly
   have h := (hpoly.comp (x : ℂ) hexp).comp_ofReal
   apply h.congr_deriv
-  change DLMF.Zeta.polylog n z / z * (z * c) = c * DLMF.Zeta.polylog n z
   rw [← mul_assoc, div_mul_cancel₀ _ hz0, mul_comm]
 
 /-- Polynomial weight in the iterated primitive of the exponential polylogarithm. -/

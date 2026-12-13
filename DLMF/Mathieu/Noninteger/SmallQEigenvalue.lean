@@ -99,7 +99,6 @@ private theorem mathieuModeRatio_two_sub_resolvent_isBigO_zero {ν : ℂ}
     refine (isBigO_mul_pow_at_zero hB (hLR.add (hT.trans
       (isBigO_pow_at_zero_of_le (by norm_num : 2 ≤ 4))))).congr' ?_ (EventuallyEq.refl _ _)
     filter_upwards [eventually_mathieuModeRatio_two_eq hν] with q hq
-    change B q * (L q * R 2 q + T q) = R 2 q - B q * Z 1 q
     calc
       _ = B q * (Z 1 q + L q * R 2 q + T q) - B q * Z 1 q := by ring
       _ = _ := by
@@ -109,7 +108,6 @@ private theorem mathieuModeRatio_two_sub_resolvent_isBigO_zero {ν : ℂ}
     simpa only [zero_add] using isBigO_mul_pow_at_zero hL hE
   refine (isBigO_mul_pow_at_zero hB (hLE.add hT)).congr' ?_ (EventuallyEq.refl _ _)
   filter_upwards [eventually_mathieuModeRatio_two_eq hν] with q hq
-  change B q * (L q * E q + T q) = _
   calc
     _ = B q * (Z 1 q + L q * R 2 q + T q) -
         (B q * Z 1 q + (B q) ^ 2 * L q * Z 1 q) := by

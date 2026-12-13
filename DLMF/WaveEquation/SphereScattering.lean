@@ -267,7 +267,6 @@ private theorem sphericalH1_recurrence (n : ℕ) {z : ℂ} (hz : z ∈ slitPlane
   rw [h₃, h₀, h₂] at h
   rw [h₁] at h
   simp only [sphericalH1_def]
-  change _ = _ / z * (p * _) - p * _
   linear_combination -p * h
 
 /-- Lower growth estimate comparing consecutive outgoing Hankel norms. -/
@@ -392,7 +391,6 @@ private theorem differentiableOn_normalizedRadialHankel {k : ℝ} (hk : 0 < k) (
       {z : ℂ | 0 < z.re} := by
   intro z hz
   have hz' : 0 < ((k : ℂ) * z).re := by
-    change 0 < z.re at hz
     simpa only [mul_re, ofReal_re, ofReal_im, zero_mul, sub_zero] using mul_pos hk hz
   have h := (hasDerivAt_sphericalH1_pos_re n hz').differentiableAt
   have hz'' : DifferentiableAt ℂ (fun w : ℂ => k * w) z := by fun_prop
@@ -521,7 +519,6 @@ private theorem norm_sphericalH1_succ_le {x : ℝ} (hx : 0 < x) (n : ℕ) :
   have hpos : (0 : ℝ) ≤ 2 * n + 1 := by positivity
   have hcast : ((2 * n + 1 : ℂ) / z) = (((2 * n + 1 : ℝ) / x : ℝ) : ℂ) := by
     simp only [ofReal_div, ofReal_add, ofReal_mul, ofReal_natCast, ofReal_ofNat, ofReal_one, z]
-  change ‖sphericalH1 (n + 1) z‖ ≤ _
   rw [hdiff]
   calc
     _ ≤ ‖(2 * n + 1 : ℂ) / z * sphericalH1 n z‖ + ‖F * hankelH1 (ν - 1) z‖ := norm_sub_le _ _
@@ -587,7 +584,6 @@ private theorem tendsto_scaled_sphericalH1 (n : ℕ) :
               (exp (-I * x) * exp ((x - ν * Real.pi / 2 - Real.pi / 4) * I)) := by ring
           _ = A := by rw [hscaleC, hphase, one_mul]
     · filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
-      change x * x ^ (-(3 / 2) : ℝ) = x ^ (-(1 / 2) : ℝ)
       calc
         _ = x ^ (1 : ℝ) * x ^ (-(3 / 2) : ℝ) := by rw [Real.rpow_one]
         _ = _ := by rw [← Real.rpow_add hx]; norm_num
@@ -664,7 +660,6 @@ private theorem scaled_norm_sphericalH1_radialSlope_le {k r : ℝ} (hk : 0 < k) 
     have hcast : ((n : ℂ) / (r : ℂ)) = (((n : ℝ) / r : ℝ) : ℂ) := by simp
     rw [norm_mul, norm_mul, hcast, norm_real, norm_real,
       Real.norm_of_nonneg (div_nonneg (Nat.cast_nonneg n) hr₀.le), Real.norm_of_nonneg hk.le]
-    change (n : ℝ) / r * H n + k * H (n + 1) ≤ _
     have h := norm_sphericalH1_succ_le hkr n
     rw [ofReal_mul] at h
     have h2 := add_le_add (le_rfl (a := (n : ℝ) / r * H n)) (mul_le_mul_of_nonneg_left h hk.le)
@@ -942,7 +937,6 @@ private theorem iteratedFDeriv_sphereScatteredField_eq_tsum {k : ℝ} (hk : 0 < 
         (fun q : SpherePoint => sphereScatteringTerm k ‖q‖ (spherePolarCosine q) n) p := by
   let f := fun (n : ℕ) (q : SpherePoint) => sphereScatteringTerm k ‖q‖ (spherePolarCosine q) n
   let w := fun q : SpherePoint => ∑' n, f n q
-  change iteratedFDeriv ℝ j w p = ∑' n, iteratedFDeriv ℝ j (f n) p
   obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp isOpen_sphereExterior p hp
   let U := Metric.ball p (r / 2)
   let K := Metric.closedBall p (r / 2)
@@ -1048,7 +1042,6 @@ private theorem spherePolarCosine_geometry {p : SpherePoint} (hp : p ≠ 0) :
       rw [show (-1 : ℝ) - 2 = -(3 : ℝ) by norm_num, Real.rpow_neg (norm_nonneg p)]
       exact congrArg Inv.inv (Real.rpow_natCast ‖p‖ 3)
     rw [hpow]
-    change r⁻¹ * v 2 - (p 2 / r ^ 3) * ⟪p, v⟫_ℝ = _
     ring
   refine ⟨?_, ?_, ?_⟩
   · rw [hg.gradient, norm_sub_sq_real, norm_smul, norm_smul]
@@ -1070,7 +1063,6 @@ private theorem spherePolarCosine_geometry {p : SpherePoint} (hp : p ≠ 0) :
   · have hpe : ⟪p, e⟫_ℝ = p 2 := (real_inner_comm _ _).trans (he p)
     rw [hg.gradient, inner_sub_right, real_inner_smul_right, real_inner_smul_right,
       hpe, real_inner_self_eq_norm_sq]
-    change r⁻¹ * p 2 - (p 2 / r ^ 3) * r ^ 2 = 0
     field_simp [hr.ne']
     ring
 

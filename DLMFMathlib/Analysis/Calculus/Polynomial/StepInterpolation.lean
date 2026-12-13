@@ -50,7 +50,6 @@ private theorem sum_multiplicity {n : ℕ} (j : Fin (n + 1)) :
       _ = _ := by
         simp [Finset.card_erase_of_mem (Finset.mem_univ j), Nat.mul_comm]
   have hsum := Finset.sum_erase_add (s := Finset.univ) m (Finset.mem_univ j)
-  change ∑ i, m i = _
   rw [← hsum, h]
   simp [m]
 
@@ -440,7 +439,6 @@ theorem exists_step_minorant {n : ℕ} {x : Fin (n + 1) → ℝ} (hx : StrictMon
   obtain ⟨q, hdeg, hnodes, hpoint⟩ := exists_step_majorant hy (Fin.rev j)
   let p := 1 - q.comp (-X)
   have hpdeg : p.natDegree ≤ 2 * n := by
-    change (1 - q.comp (-X)).natDegree ≤ 2 * n
     apply (natDegree_sub_le (1 : ℝ[X]) (q.comp (-X))).trans
     rw [natDegree_one, max_eq_right (Nat.zero_le _)]
     exact natDegree_comp_le.trans (by simpa only [natDegree_neg, natDegree_X, mul_one] using hdeg)

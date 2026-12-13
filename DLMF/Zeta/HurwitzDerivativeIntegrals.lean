@@ -241,7 +241,6 @@ theorem integral_deriv_hurwitzZetaComplex {n : ℕ} (hn : 1 ≤ n) {a : ℂ} (ha
     hD ((hG.const_mul (n : ℂ)).sub hH) hzero hone
   rw [integral_sub (hG.const_mul (n : ℂ)) hH, intervalIntegral.integral_const_mul] at hInt
   have hHval := integral_hurwitzZetaComplex_one_sub_nat hn a
-  change ∫ t in (0 : ℝ)..1, H t = _ at hHval
   rw [hHval] at hInt
   dsimp only [G] at hInt
   linear_combination hInt

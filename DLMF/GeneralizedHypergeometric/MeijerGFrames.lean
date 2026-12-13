@@ -307,7 +307,6 @@ private theorem exp_frameOffset (P : MeijerGParameters) (hP : P.Valid) :
   let n : ℤ := ((P.p - P.n : ℕ) : ℤ) - P.m - 1
   have h : exp (frameOffset P) = (-1 : ℂ) ^ n := by
     rw [frameOffset, he]
-    change exp ((n : ℂ) * π * I) = _
     rw [mul_assoc, exp_int_mul, exp_pi_mul_I]
   have hn : 1 + n = (P.p : ℤ) - P.m - P.n := by dsimp only [n]; omega
   calc

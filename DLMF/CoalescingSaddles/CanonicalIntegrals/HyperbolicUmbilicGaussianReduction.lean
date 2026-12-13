@@ -280,7 +280,6 @@ private lemma integrable_exp_cubic_add_mul_I (c : ℂ) {δ : ℝ} (hδ : 0 < δ)
       exp (I * (((s : ℂ) + δ * I) ^ 3 + c * ((s : ℂ) + δ * I)))) := by
   let d : ℂ := δ
   have hb : (-(3 : ℂ) * d).re < 0 := by
-    change (-(3 : ℂ) * (δ : ℂ)).re < 0
     rw [← ofReal_ofNat, ← ofReal_neg, ← ofReal_mul, ofReal_re]
     linarith
   have hg := integrable_cexp_quadratic' hb (I * (c - 3 * d ^ 2)) (d ^ 3 - c * d)
@@ -290,7 +289,6 @@ private lemma integrable_exp_cubic_add_mul_I (c : ℂ) {δ : ℝ} (hδ : 0 < δ)
         (d ^ 3 - c * d)) := by
     linear_combination (3 * d * (s : ℂ) ^ 2 + 3 * I * d ^ 2 * s +
       d ^ 3 * (I ^ 2 - 1) + c * d) * I_sq
-  change ‖exp (I * (((s : ℂ) + d * I) ^ 3 + c * ((s : ℂ) + d * I)))‖ ≤ _
   rw [h, exp_add, norm_mul, ← ofReal_pow, mul_comm I, norm_exp_ofReal_mul_I, one_mul]
 
 /-- A unit upward shift makes the cubic exponential integrable. -/

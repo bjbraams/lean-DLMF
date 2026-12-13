@@ -533,7 +533,6 @@ private lemma bounded_of_pseudoperiodic_norm_eq_one {w : ℂ → ℂ} (hw : Cont
   obtain ⟨y, hy, hxy⟩ := hper.exists_mem_Ico₀ Real.pi_pos x
   have := hC y (Ico_subset_Icc_self hy)
   simp only [g, Real.norm_eq_abs, abs_norm] at this hxy
-  show ‖w x‖ ≤ C
   rw [hxy]; exact this
 
 /-- Linear growth: if `p(z + π) = s p(z)`, `u(z + π) = s u(z) + B p(z)` with `s² = 1`, `B ≠ 0`

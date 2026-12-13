@@ -7,7 +7,8 @@ module
 
 public import DLMF.SphericalHarmonics.Basic
 public import DLMF.OrthogonalPolynomials.Basic.Definitions
-public import DLMF.SphericalHarmonics.ZonalTools
+public import DLMF.SphericalHarmonics.ZonalBasics
+public import DLMFMathlib.Analysis.InnerProductSpace.MvPolynomialEuclidean
 import Mathlib.Topology.Algebra.MvPolynomial
 import DLMF.Hypergeometric.Basic.Pochhammer
 import DLMF.OrthogonalPolynomials.Basic.Classical
@@ -21,10 +22,28 @@ import DLMF.OrthogonalPolynomials.Series.HermiteGenerating
 /-!
 # The Funk–Hecke formula in dimension at least three
 
-Gegenbauer polynomials reproduce harmonics on the sphere. Polynomial approximation
-extends the resulting identity to continuous kernels in `funk_hecke_dimension`.
--/
+For `n ≥ 3` and `λ = (n-2)/2`, the Poisson kernel of the unit ball of `ℝⁿ` expands in Gegenbauer
+polynomials `C_j^{(λ)}`; together with the Poisson representation of harmonic functions this shows
+that the zonal Gegenbauer kernels reproduce spherical harmonics. Gegenbauer expansion of
+polynomials and Weierstrass approximation then give the Funk–Hecke formula
+(Andrews–Askey–Roy, *Special Functions*, Theorem 9.7.1) for continuous kernels. The
+three-dimensional (Legendre) forms in `DLMF.SphericalHarmonics.ZonalTools` are the case `n = 3`.
 
+## Main results
+
+* `ZonalDimension.hasSum_mul_ultrasphericalPolynomial_mul_pow`:
+  `(1 - r²)/(1 - 2rt + r²)^{n/2} = ∑ (j+λ)/λ C_j^{(λ)}(t) r^j`.
+* `ZonalDimension.mul_integral_ultrasphericalPolynomial_mul_eval`: the reproducing property
+  `(j+λ)/λ ∫ C_j^{(λ)}(ξ·y) S(y) dσ(y) = |S^{n-1}| δ_{jk} S(ξ)` for harmonic homogeneous `S` of
+  degree `k`.
+* `funk_hecke_dimension`: the Funk–Hecke formula for the unnormalized surface measure.
+
+## Implementation notes
+
+The analytic helpers that do not involve Gegenbauer polynomials (uniqueness of power-series
+coefficients, the Poisson representation, Weierstrass approximation) are in
+`DLMF.SphericalHarmonics.ZonalBasics`.
+-/
 public section
 
 open MvPolynomial MeasureTheory
@@ -63,7 +82,8 @@ theorem ultraspherical_kernel_coeff {lam : ℂ} (hlam : 0 < lam.re) (j : ℕ) (x
 
 /-- The Poisson kernel of the unit ball of `ℝⁿ` in Gegenbauer polynomials:
 `(1 - r²)/(1 - 2rt + r²)^{n/2} = ∑ (j+λ)/λ C_j^{(λ)}(t) r^j` with `λ = (n-2)/2`. -/
-theorem kernel_hasSum {n : ℕ} (hn : 3 ≤ n) {t : ℝ} (ht : |t| ≤ 1) {r : ℝ} (hr : |r| < 1) :
+theorem hasSum_mul_ultrasphericalPolynomial_mul_pow {n : ℕ} (hn : 3 ≤ n) {t : ℝ} (ht : |t| ≤ 1)
+    {r : ℝ} (hr : |r| < 1) :
     HasSum (fun j : ℕ => ((j + ((n : ℂ) - 2) / 2) / (((n : ℂ) - 2) / 2)) *
         ultrasphericalPolynomial (((n : ℂ) - 2) / 2) j t * (r : ℂ) ^ j)
       (((1 - r ^ 2) / (1 - 2 * r * t + r ^ 2) ^ ((n : ℝ) / 2) : ℝ) : ℂ) := by
@@ -106,8 +126,8 @@ theorem kernel_hasSum {n : ℕ} (hn : 3 ≤ n) {t : ℝ} (ht : |t| ≤ 1) {r : �
 
 /-- The kernel identity on the sphere of `ℝⁿ`: `(1 - r²)/(1 - 2rt + r²)^{n/2}` is the sphere
 area times the Tau Ceti Poisson kernel at `r ξ`. -/
-theorem kernel_eq {n : ℕ} (hn : 1 ≤ n) (ξ y : sphere (0 : EuclideanSpace ℝ (Fin n)) 1) {r : ℝ}
-    (hr : |r| < 1) :
+theorem one_sub_sq_div_rpow_eq_mul_ballPoissonKernel {n : ℕ} (hn : 1 ≤ n)
+    (ξ y : sphere (0 : EuclideanSpace ℝ (Fin n)) 1) {r : ℝ} (hr : |r| < 1) :
     (1 - r ^ 2) / (1 - 2 * r * (∑ i, ξ.val i * y.val i) + r ^ 2) ^ ((n : ℝ) / 2) =
       (volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere.real univ *
         TauCeti.ballPoissonKernel n (r • ξ.val) y.val := by
@@ -135,7 +155,8 @@ theorem kernel_eq {n : ℕ} (hn : 1 ≤ n) (ξ y : sphere (0 : EuclideanSpace �
 
 /-- Coefficient extraction for power series whose coefficients are dominated by a sequence
 `d` with `‖d j‖ 4^{-j}` bounded. -/
-theorem coeff_eq_ite {c d : ℕ → ℂ} {M B : ℝ} (hM : 0 ≤ M) (hc : ∀ j, ‖c j‖ ≤ M * ‖d j‖)
+theorem eq_ite_of_forall_hasSum_pow_mul {c d : ℕ → ℂ} {M B : ℝ} (hM : 0 ≤ M)
+    (hc : ∀ j, ‖c j‖ ≤ M * ‖d j‖)
     (hdB : ∀ j, ‖d j‖ * (1 / 4) ^ j ≤ B) (e : ℂ) (k : ℕ)
     (key : ∀ r : ℝ, |r| < 1 / 2 → HasSum (fun j => (r : ℂ) ^ j * c j) ((r : ℂ) ^ k * e))
     (j : ℕ) : c j = if j = k then e else 0 := by
@@ -261,7 +282,7 @@ theorem norm_ultrasphericalPolynomial_le {n : ℕ} (hn : 3 ≤ n) (j : ℕ) {t :
 theorem exists_kernelCoeff_bound {n : ℕ} (hn : 3 ≤ n) : ∃ B : ℝ, ∀ j : ℕ,
     ‖((j + ((n : ℂ) - 2) / 2) / (((n : ℂ) - 2) / 2)) *
       ultrasphericalPolynomial (((n : ℂ) - 2) / 2) j 1‖ * (3 / 4) ^ j ≤ B := by
-  have h := (kernel_hasSum hn (t := 1) (by norm_num) (r := 3 / 4)
+  have h := (hasSum_mul_ultrasphericalPolynomial_mul_pow hn (t := 1) (by norm_num) (r := 3 / 4)
     (by rw [abs_of_pos (by norm_num)]; norm_num)).summable
   have ht := h.tendsto_atTop_zero.norm
   rw [norm_zero] at ht
@@ -273,7 +294,8 @@ theorem exists_kernelCoeff_bound {n : ℕ} (hn : 3 ≤ n) : ∃ B : ℝ, ∀ j :
 /-- **Reproducing property of zonal Gegenbauer kernels** in `ℝⁿ`, `n ≥ 3`, with
 `λ = (n-2)/2`: for a harmonic homogeneous `S` of degree `k`,
 `(j+λ)/λ ∫ C_j^{(λ)}(ξ·y) S(y) dσ(y) = |S^{n-1}| δ_{jk} S(ξ)`. -/
-theorem reproduce {n : ℕ} (hn : 3 ≤ n) {k : ℕ} {S : MvPolynomial (Fin n) ℝ}
+theorem mul_integral_ultrasphericalPolynomial_mul_eval {n : ℕ} (hn : 3 ≤ n) {k : ℕ}
+    {S : MvPolynomial (Fin n) ℝ}
     (hS : S ∈ harmonicSubmodule _ ℝ k) (ξ : sphere (0 : EuclideanSpace ℝ (Fin n)) 1) (j : ℕ) :
     ((j + ((n : ℂ) - 2) / 2) / (((n : ℂ) - 2) / 2)) *
       (∫ y : sphere (0 : EuclideanSpace ℝ (Fin n)) 1,
@@ -289,11 +311,7 @@ theorem reproduce {n : ℕ} (hn : 3 ≤ n) {k : ℕ} {S : MvPolynomial (Fin n) �
     with htdef
   set w : ℕ → ℂ := fun j => (j + lam) / lam with hw
   set d : ℕ → ℂ := fun j => w j * ultrasphericalPolynomial lam j 1 with hd
-  have ht : ∀ y, |t y| ≤ 1 := fun y => by
-    simp only [htdef]
-    rw [sum_mul_eq_inner]
-    have := abs_real_inner_le_norm ξ.val y.val
-    rwa [norm_eq_of_mem_sphere ξ, norm_eq_of_mem_sphere y, mul_one] at this
+  have ht : ∀ y, |t y| ≤ 1 := fun y => abs_sum_mul_le_one ξ y
   have hn1 : 1 ≤ n := by omega
   have : Nonempty (Fin n) := ⟨⟨0, hn1⟩⟩
   set G : ℕ → sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℂ :=
@@ -377,7 +395,7 @@ theorem reproduce {n : ℕ} (hn : 3 ≤ n) {k : ℕ} {S : MvPolynomial (Fin n) �
     have hpt : ∀ y, ∑' j, F j y =
         (((1 - r ^ 2) / (1 - 2 * r * t y + r ^ 2) ^ ((n : ℝ) / 2) * ev y : ℝ) : ℂ) := by
       intro y
-      have h := (kernel_hasSum hn (ht y) hr1).mul_right (ev y : ℂ)
+      have h := (hasSum_mul_ultrasphericalPolynomial_mul_pow hn (ht y) hr1).mul_right (ev y : ℂ)
       rw [Complex.ofReal_mul, ← h.tsum_eq]
       congr 1; funext j
       simp only [hF, hGdef, hw]; ring
@@ -387,7 +405,7 @@ theorem reproduce {n : ℕ} (hn : 3 ≤ n) {k : ℕ} {S : MvPolynomial (Fin n) �
         (1 - r ^ 2) / (1 - 2 * r * t y + r ^ 2) ^ ((n : ℝ) / 2) * ev y =
           A * (TauCeti.ballPoissonKernel n (r • ξ.val) y.val * ev y) := by
       intro y
-      rw [kernel_eq hn1 ξ y hr1, mul_assoc]
+      rw [one_sub_sq_div_rpow_eq_mul_ballPoissonKernel hn1 ξ y hr1, mul_assoc]
     simp_rw [hker] at hI
     rw [integral_const_mul, ← TauCeti.ballPoissonIntegral_def] at hI
     have hrx : ‖r • ξ.val‖ < 1 := by
@@ -407,7 +425,7 @@ theorem reproduce {n : ℕ} (hn : 3 ≤ n) {k : ℕ} {S : MvPolynomial (Fin n) �
   have hdB : ∀ j, ‖d j‖ * (1 / 4) ^ j ≤ B := fun j =>
     (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by norm_num) (by norm_num) j)
       (norm_nonneg _)).trans (hB' j)
-  have := coeff_eq_ite (mul_nonneg hM0 hA0) hc hdB (A * ev ξ) k key j
+  have := eq_ite_of_forall_hasSum_pow_mul (mul_nonneg hM0 hA0) hc hdB (A * ev ξ) k key j
   exact this
 
 /-- The normalization identity linking the Funk–Hecke constant, the Gegenbauer norm
@@ -474,7 +492,7 @@ theorem funkHecke_const {n : ℕ} (hn : 3 ≤ n) (k : ℕ) :
 
 /-- Induction principle: a property of complex polynomials that is additive and holds for all
 multiples of the Gegenbauer polynomials `C_j^{(λ)}`, `λ > 0`, holds for all polynomials. -/
-theorem gegenbauer_induction {lam : ℝ} (hlam : 0 < lam) (Φ : Polynomial ℂ → Prop)
+theorem induction_on_gegenbauerPoly {lam : ℝ} (hlam : 0 < lam) (Φ : Polynomial ℂ → Prop)
     (hadd : ∀ p q, Φ p → Φ q → Φ (p + q))
     (hbase : ∀ (a : ℂ) (j : ℕ), Φ (Polynomial.C a * gegenbauerPoly lam j))
     (Q : Polynomial ℂ) : Φ Q := by
@@ -519,50 +537,6 @@ theorem ultraspherical_orthogonality_dim {n : ℕ} (hn : 3 ≤ n) (j k : ℕ) :
   congr 1
   ring
 
-/-- Complex Weierstrass approximation on `[-1,1]`: a continuous `f : ℝ → ℂ` is within `2ε` of a
-complex polynomial, uniformly on `[-1,1]`. -/
-theorem exists_poly_near {f : ℝ → ℂ} (hf : ContinuousOn f (Set.Icc (-1) 1))
-    (ε : ℝ) (hε : 0 < ε) :
-    ∃ Q : Polynomial ℂ, ∀ s ∈ Icc (-1 : ℝ) 1, ‖f s - Q.eval (s : ℂ)‖ ≤ 2 * ε := by
-  obtain ⟨p₁, hp₁⟩ := exists_polynomial_near_of_continuousOn (-1) 1 (fun s => (f s).re)
-    (Complex.continuous_re.comp_continuousOn hf) ε hε
-  obtain ⟨p₂, hp₂⟩ := exists_polynomial_near_of_continuousOn (-1) 1 (fun s => (f s).im)
-    (Complex.continuous_im.comp_continuousOn hf) ε hε
-  set Q : Polynomial ℂ := p₁.map Complex.ofRealHom +
-    Polynomial.C Complex.I * p₂.map Complex.ofRealHom with hQ
-  have hQe : ∀ s : ℝ,
-      Q.eval (s : ℂ) = ((p₁.eval s : ℝ) : ℂ) + Complex.I * ((p₂.eval s : ℝ) : ℂ) := by
-    intro s
-    simp only [hQ, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
-      Polynomial.eval_map]
-    rw [show (s : ℂ) = Complex.ofRealHom s from rfl, Polynomial.eval₂_at_apply,
-      Polynomial.eval₂_at_apply]
-    rfl
-  refine ⟨Q, fun s hs => ?_⟩
-  rw [hQe s]
-  have hre := hp₁ s hs
-  have him := hp₂ s hs
-  have hfs : f s = ((f s).re : ℂ) + Complex.I * ((f s).im : ℂ) := by
-    rw [mul_comm]; exact (Complex.re_add_im (f s)).symm
-  rw [hfs]
-  have : ((f s).re : ℂ) + Complex.I * ((f s).im : ℂ) -
-      (((p₁.eval s : ℝ) : ℂ) + Complex.I * ((p₂.eval s : ℝ) : ℂ)) =
-      (((f s).re - p₁.eval s : ℝ) : ℂ) + Complex.I * (((f s).im - p₂.eval s : ℝ) : ℂ) := by
-    push_cast; ring
-  rw [this]
-  refine (norm_add_le _ _).trans ?_
-  rw [norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Complex.norm_real,
-    Real.norm_eq_abs, Real.norm_eq_abs, abs_sub_comm, abs_sub_comm (f s).im]
-  linarith
-
-/-- A complex number with `‖a‖ ≤ ε C` for every `ε > 0` is zero. -/
-theorem eq_zero_of_norm_le_mul {a : ℂ} (C : ℝ) (h : ∀ ε : ℝ, 0 < ε → ‖a‖ ≤ ε * C) :
-    a = 0 := by
-  refine norm_le_zero_iff.mp (le_of_forall_pos_le_add fun δ hδ => ?_)
-  calc ‖a‖ ≤ δ / (|C| + 1) * C := h _ (by positivity)
-    _ ≤ δ / (|C| + 1) * (|C| + 1) := by gcongr; linarith [le_abs_self C]
-    _ = 0 + δ := by field_simp; ring
-
 end ZonalDimension
 
 open ZonalDimension in
@@ -594,12 +568,7 @@ theorem funk_hecke_dimension {n : ℕ} (hn : 3 ≤ n) (k : ℕ)
   set ev : EuclideanSpace ℝ (Fin n) → ℝ := fun z => eval (fun i => z i) P
   set t : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ := fun y => ∑ i, x.val i * y.val i
     with htdef
-  have ht : ∀ y, t y ∈ Icc (-1 : ℝ) 1 := fun y => by
-    refine abs_le.mp ?_
-    simp only [htdef]
-    rw [sum_mul_eq_inner]
-    have := abs_real_inner_le_norm x.val y.val
-    rwa [norm_eq_of_mem_sphere x, norm_eq_of_mem_sphere y, mul_one] at this
+  have ht : ∀ y, t y ∈ Icc (-1 : ℝ) 1 := fun y => abs_le.mp (abs_sum_mul_le_one x y)
   have hev_cont : Continuous ev := (MvPolynomial.contDiff_eval_euclidean P).continuous
   have ht_cont : Continuous t := by simp only [htdef]; fun_prop
   have hevc : Continuous fun y : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 => (ev y : ℂ) :=
@@ -681,7 +650,7 @@ theorem funk_hecke_dimension {n : ℕ} (hn : 3 ≤ n) (k : ℕ)
   -- `D` vanishes on polynomials
   have hDpoly : ∀ Q : Polynomial ℂ, D (fun s => Q.eval (s : ℂ)) = 0 := by
     intro Q
-    refine gegenbauer_induction (lam := (n - 2) / 2) (by linarith)
+    refine induction_on_gegenbauerPoly (lam := (n - 2) / 2) (by linarith)
       (fun Q => D (fun s => Q.eval (s : ℂ)) = 0) ?_ ?_ Q
     · intro p q hp hq
       simp only [Polynomial.eval_add]
@@ -691,7 +660,7 @@ theorem funk_hecke_dimension {n : ℕ} (hn : 3 ≤ n) (k : ℕ)
     · intro a j
       have hcast : (((n - 2) / 2 : ℝ) : ℂ) = lam := by rw [hlam]; push_cast; ring
       simp only [Polynomial.eval_mul, Polynomial.eval_C, hcast, eval_gegenbauerPoly hl]
-      have hrep := reproduce hn hP x j
+      have hrep := mul_integral_ultrasphericalPolynomial_mul_eval hn hP x j
       have horth := ultraspherical_orthogonality_dim hn j k
       have hconst := funkHecke_const hn k
       rw [← toSphere_real_univ_euclidean hn1] at hconst
@@ -722,7 +691,7 @@ theorem funk_hecke_dimension {n : ℕ} (hn : 3 ≤ n) (k : ℕ)
   have hKε : ∀ ε : ℝ, 0 < ε →
       ‖D f‖ ≤ ε * (2 * M * σ.real univ + ‖K‖ * (4 * c1) * ‖(ev x : ℂ)‖) := by
     intro ε hε
-    obtain ⟨Q, hQ⟩ := exists_poly_near hf ε hε
+    obtain ⟨Q, hQ⟩ := exists_polynomial_norm_sub_le hf ε hε
     have hQc : ContinuousOn (fun s : ℝ => Q.eval (s : ℂ)) (Icc (-1) 1) :=
       ((Polynomial.continuous Q).comp continuous_ofReal).continuousOn
     have hfQ := hDsub f (fun s => Q.eval (s : ℂ)) hf hQc
@@ -730,7 +699,7 @@ theorem funk_hecke_dimension {n : ℕ} (hn : 3 ≤ n) (k : ℕ)
     rw [← hfQ]
     refine (hDbound (fun s => f s - Q.eval (s : ℂ)) (2 * ε) hQ).trans (le_of_eq ?_)
     ring
-  have hD0 : D f = 0 := eq_zero_of_norm_le_mul _ hKε
+  have hD0 : D f = 0 := eq_zero_of_forall_norm_le_mul _ hKε
   simp only [hD, sub_eq_zero] at hD0
   exact hD0
 

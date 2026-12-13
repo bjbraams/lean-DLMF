@@ -292,7 +292,6 @@ private theorem eventually_mathieuModeRatio_eq_resolvent_mul {ν : ℂ}
   have hne := norm_pos_iff.mp (hB.trans_le (hG m hm))
   have hr := mathieuModeRatio_recurrence hν hq m
   have he := (eq_div_iff hne).2 ((mul_comm _ _).trans hr)
-  change mathieuModeRatio ν m q = _
   rw [he, div_eq_mul_inv, mathieuModeResolvent]
   ring
 

@@ -205,7 +205,6 @@ theorem differentiable_associatedP_order (ν : ℂ) :
 theorem associatedP_real (ν μ : ℝ) {x : ℝ} (hx : 1 < x) :
     (associatedP ν μ x).im=0 := by
   have hw : (1-(x:ℂ))/2 ∈ cutPlane := by
-    show 1-(1-(x:ℂ))/2 ∈ slitPlane
     left; simp; linarith
   have hz : ‖((1-(x:ℂ))/2)/((1-(x:ℂ))/2-1)‖ < 1 := by
     rw [show ((1-(x:ℂ))/2)/((1-(x:ℂ))/2-1) = (((x-1)/(x+1):ℝ):ℂ) by

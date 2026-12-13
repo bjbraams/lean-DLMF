@@ -102,7 +102,6 @@ private theorem exists_hillSobolev_of_periodic_primitive {f v g : ℝ → ℝ}
   let G := hgC.memLp_liftIoc.haarAddCircle
   let a := (toLpₗᵢ hillPeriod).symm G.toLp
   have hG (n : ℤ) : a.coeff n = fourierCoeffOn hillPeriod_pos (fun x => (g x : ℂ)) n := by
-    change ((toLpₗᵢ hillPeriod).symm G.toLp).coeff n = _
     rw [coeff_toLpₗᵢ_symm, fourierCoeff_congr_ae G.coeFn_toLp, fourierCoeff_liftIoc_eq]
     simp only [zero_add]
   have hF (n : ℤ) : fourierCoeff F n = fourierCoeffOn hillPeriod_pos (fun x => (f x : ℂ)) n := by

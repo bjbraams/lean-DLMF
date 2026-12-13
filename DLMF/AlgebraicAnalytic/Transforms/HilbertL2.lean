@@ -94,7 +94,6 @@ private lemma norm_integral_poisson_sub_le {f : ℝ → ℂ} (hf : MemLp f 2) (x
   have hc : Integrable (fun t => (Real.poissonKernelLine x y t : ℂ)) := hm.ofReal
   have hc' : (∫ t, (Real.poissonKernelLine x y t : ℂ) * f x) = f x := by
     rw [integral_mul_const]
-    change (∫ t, (Real.poissonKernelLine x y t : ℂ)) * f x = f x
     rw [integral_complex_ofReal, Real.integral_poissonKernelLine_univ x hy, ofReal_one, one_mul]
   have hi : Integrable (fun t => (Real.poissonKernelLine x y t : ℂ) * f t) :=
     (Real.memLp_ofReal_poissonKernelLine x hy).integrable_mul hf

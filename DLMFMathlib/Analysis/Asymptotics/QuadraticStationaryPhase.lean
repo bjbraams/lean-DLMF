@@ -416,8 +416,7 @@ theorem exists_morse_coordinate {h : ℝ → ℝ} {l r t₀ : ℝ} (hh : ContDif
   set s₂ := s₁ ∩ deriv U ⁻¹' Ioi 0
   have hs₂ : IsOpen s₂ := hUd.isOpen_inter_preimage hs₁ isOpen_Ioi
   have ht₀s₂ : t₀ ∈ s₂ := ⟨ht₀s, by
-    show 0 < deriv U t₀
-    rw [hUd0]; exact Real.sqrt_pos.2 (by linarith)⟩
+    rw [mem_preimage, mem_Ioi, hUd0]; exact Real.sqrt_pos.2 (by linarith)⟩
   obtain ⟨ε, hε, hsub⟩ := exists_Ioo_subset_of_isOpen hs₂ ht₀s₂
   refine ⟨ε, hε, fun t ht => (hsub ht).1.1, U, hUs.mono fun t ht => (hsub ht).1, by simp [hU],
     fun t ht => ?_, fun t ht => (hsub ht).2, by rw [hUd0, hφ₂val]; ring_nf⟩
@@ -491,6 +490,115 @@ theorem isBigO_integral_mul_exp_I_mul_of_derivWithin_ne {α β : ℝ} (hαβ : �
     hp'.continuousOn hG'c hC).trans_eq ?_
   rw [div_eq_mul_inv]
 
+/-- If `h` is `C^∞` near `t₀ ∈ (a, b)` with `h' > 0` on `[a, t₀)` and `h' < 0` on `(t₀, b]`,
+then `h'(t₀) = 0`. -/
+theorem deriv_eq_zero_of_deriv_pos_of_deriv_neg {a b t₀ : ℝ} (ht₀ : t₀ ∈ Ioo a b) {h : ℝ → ℝ}
+    (hho : ContDiffOn ℝ ∞ h (Ioo a b))
+    (hleft : ∀ t ∈ Ico a t₀, 0 < deriv h t) (hright : ∀ t ∈ Ioc t₀ b, deriv h t < 0) :
+    deriv h t₀ = 0 := by
+  have hdcont : ContinuousAt (deriv h) t₀ := by
+    have : ContDiffOn ℝ ∞ (deriv h) (Ioo a b) := hho.deriv_of_isOpen isOpen_Ioo (by simp)
+    exact this.continuousOn.continuousAt (isOpen_Ioo.mem_nhds ht₀)
+  have hl : 0 ≤ deriv h t₀ := ge_of_tendsto (hdcont.tendsto.mono_left nhdsWithin_le_nhds)
+    (by filter_upwards [Ioo_mem_nhdsLT ht₀.1] with t ht using (hleft t ⟨ht.1.le, ht.2⟩).le)
+  have hr : deriv h t₀ ≤ 0 := le_of_tendsto (hdcont.tendsto.mono_left nhdsWithin_le_nhds)
+    (by filter_upwards [Ioo_mem_nhdsGT ht₀.2] with t ht using (hright t ⟨ht.1, ht.2.le⟩).le)
+  linarith
+
+/-- If `τ` inverts on `(-A, A)` a smooth coordinate `U` with `U' > 0` near `t₀`, then
+`U'(τ u) τ'(u) = 1` and `τ'(u) > 0` for `u ∈ (-A, A)`. -/
+theorem deriv_inverse_coordinate {U τ : ℝ → ℝ} {t₀ ε A : ℝ}
+    (hU : ContDiffOn ℝ ∞ U (Ioo (t₀ - ε) (t₀ + ε)))
+    (hτ : ContDiffOn ℝ ∞ τ (Ioo (0 - A) (0 + A)))
+    (hτmem : ∀ u ∈ Ioo (0 - A) (0 + A), τ u ∈ Ioo (t₀ - ε) (t₀ + ε) ∧ U (τ u) = u)
+    (hUpos : ∀ t ∈ Ioo (t₀ - ε) (t₀ + ε), 0 < deriv U t) {u : ℝ}
+    (hu : u ∈ Ioo (0 - A) (0 + A)) :
+    deriv U (τ u) * deriv τ u = 1 ∧ 0 < deriv τ u := by
+  have hτd := ((hτ.contDiffAt (isOpen_Ioo.mem_nhds hu)).differentiableAt (by simp)).hasDerivAt
+  have hUd := ((hU.contDiffAt (isOpen_Ioo.mem_nhds (hτmem u hu).1)).differentiableAt
+    (by simp)).hasDerivAt
+  have h2 : HasDerivAt (U ∘ τ) 1 u := by
+    refine (hasDerivAt_id u).congr_of_eventuallyEq ?_
+    filter_upwards [isOpen_Ioo.mem_nhds hu] with v hv using (hτmem v hv).2
+  have hprod := (hUd.comp u hτd).unique h2
+  refine ⟨hprod, ?_⟩
+  by_contra hneg
+  have : deriv U (τ u) * deriv τ u ≤ 0 :=
+    mul_nonpos_of_nonneg_of_nonpos (hUpos _ (hτmem u hu).1).le (not_lt.1 hneg)
+  linarith
+
+/-- A smooth amplitude and a smooth phase without critical points on `[c, d]` give an
+`O(1 / x)` oscillatory integral. -/
+theorem isBigO_integral_mul_exp_I_mul_of_deriv_ne {c d : ℝ} (hcd : c < d)
+    {g : ℝ → ℂ} {h : ℝ → ℝ} (hg : ContDiffOn ℝ ∞ g (Icc c d))
+    (hh : ContDiffOn ℝ ∞ h (Icc c d)) (hd : ∀ t ∈ Icc c d, deriv h t ≠ 0) :
+    (fun x : ℝ => ∫ t in c..d, g t * exp (I * x * h t)) =O[atTop]
+      (fun x : ℝ => (x : ℂ)⁻¹) := by
+  refine isBigO_integral_mul_exp_I_mul_of_derivWithin_ne hcd hg hh fun t ht => ?_
+  have hdiff : DifferentiableAt ℝ h t := differentiableAt_of_deriv_ne_zero (hd t ht)
+  rw [hdiff.derivWithin (uniqueDiffOn_Icc hcd t ht)]
+  exact hd t ht
+
+/-- The Morse substitution `t = τ(u)` with `h(τ u) = h(t₀) - u ^ 2` turns the oscillatory
+integral over `[τ(-A'), τ(A')]` into `e^{i x h(t₀)}` times two quadratic Fresnel integrals on
+`[0, A']` with amplitudes `k(u)` and `k(-u)`, where `k(u) = g(τ u) τ'(u)`. -/
+theorem integral_mul_exp_I_mul_eq_of_morse {g k : ℝ → ℂ} {h τ : ℝ → ℝ} {t₀ A' x : ℝ}
+    (hA' : 0 < A') (hk : ∀ u, k u = g (τ u) * ((deriv τ u : ℝ) : ℂ))
+    (hτd : ∀ u ∈ Icc (-A') A', HasDerivAt τ (deriv τ u) u)
+    (hτ'c : ContinuousOn (deriv τ) (Icc (-A') A'))
+    (hFc : ContinuousOn (fun t => g t * exp (I * x * h t)) (τ '' Icc (-A') A'))
+    (hkc : ContinuousOn k (Icc (-A') A'))
+    (hhτ : ∀ u ∈ Icc (-A') A', h (τ u) = h t₀ - u ^ 2) :
+    ∫ t in τ (-A')..τ A', g t * exp (I * x * h t) = exp (I * x * h t₀) *
+      ((∫ u in (0 : ℝ)..A', k u * exp (-I * x * u ^ 2)) +
+        ∫ u in (0 : ℝ)..A', k (-u) * exp (-I * x * u ^ 2)) := by
+  have hI : uIcc (-A') A' = Icc (-A') A' := uIcc_of_le (by linarith)
+  rw [← intervalIntegral.integral_deriv_smul_comp' (fun u hu => hτd u (hI ▸ hu))
+    (hI ▸ hτ'c) (hI ▸ hFc)]
+  have hcongr : ∫ u in -A'..A', deriv τ u • ((fun t => g t * exp (I * x * h t)) ∘ τ) u =
+      ∫ u in -A'..A', exp (I * x * h t₀) * (k u * exp (-I * x * u ^ 2)) := by
+    refine intervalIntegral.integral_congr fun u hu => ?_
+    rw [hI] at hu
+    simp only [Function.comp_apply, hk, real_smul]
+    have he : cexp (I * x * ((h t₀ - u ^ 2 : ℝ) : ℂ)) =
+        cexp (I * x * h t₀) * cexp (-I * x * u ^ 2) := by
+      rw [← Complex.exp_add]; congr 1; push_cast; ring
+    rw [hhτ u hu, he]
+    ring
+  rw [hcongr, intervalIntegral.integral_const_mul,
+    ← intervalIntegral.integral_add_adjacent_intervals (b := 0)]
+  · rw [add_comm]
+    congr 2
+    have := intervalIntegral.integral_comp_neg (a := 0) (b := A')
+      (fun u => k u * exp (-I * x * u ^ 2))
+    simp only [neg_zero, ofReal_neg, neg_sq] at this
+    exact this.symm
+  · exact ((hkc.mono (by
+      rw [uIcc_of_le (by linarith)]; exact fun u hu => ⟨hu.1, by linarith [hu.2]⟩)).mul
+      (Continuous.continuousOn (by fun_prop))).intervalIntegrable
+  · exact ((hkc.mono (by
+      rw [uIcc_of_le hA'.le]; exact fun u hu => ⟨by linarith [hu.1], hu.2⟩)).mul
+      (Continuous.continuousOn (by fun_prop))).intervalIntegrable
+
+/-- The stationary-phase leading term `g(t₀) e^{i(x h(t₀) - π/4)} √(-2π / (x H))`, `H < 0`,
+is the sum of the two quadratic Fresnel leading terms of the Morse amplitude `k`, whose value
+at `0` is `g(t₀) / √(-H/2)`. -/
+theorem stationary_leading_eq_fresnel_leading {g₀ k₀ : ℂ} {h₀ H x : ℝ} (hH : H < 0)
+    (hx : 0 < x) (hk0 : k₀ = g₀ * ((1 / Real.sqrt (-H / 2) : ℝ) : ℂ)) :
+    g₀ * exp (I * (x * h₀ - π / 4)) * (Real.sqrt (-2 * π / (x * H)) : ℂ) =
+      exp (I * x * h₀) * (k₀ * exp (-I * π / 4) * (Real.sqrt π / (2 * Real.sqrt x)) +
+        k₀ * exp (-I * π / 4) * (Real.sqrt π / (2 * Real.sqrt x))) := by
+  have hH2 : 0 < -H / 2 := by linarith
+  have hs : Real.sqrt (-2 * π / (x * H)) =
+      2 * (1 / Real.sqrt (-H / 2)) * (Real.sqrt π / (2 * Real.sqrt x)) := by
+    rw [show -2 * π / (x * H) = π / (x * (-H / 2)) by field_simp [hH.ne],
+      Real.sqrt_div' _ (by positivity), Real.sqrt_mul hx.le]
+    field_simp
+  have hexp : exp (I * (x * h₀ - π / 4)) = exp (I * x * h₀) * exp (-I * π / 4) := by
+    rw [← Complex.exp_add]; congr 1; ring
+  rw [hk0, hs, hexp]
+  push_cast
+  ring
 /-- Stationary phase at a single nondegenerate maximum.
 Duverney Chapter 7, Theorem 7.4, equation (7.32). -/
 theorem isBigO_integral_exp_mul_phase_of_maximum {a b t₀ : ℝ} (hab : a < b)
@@ -504,48 +612,18 @@ theorem isBigO_integral_exp_mul_phase_of_maximum {a b t₀ : ℝ} (hab : a < b)
         Real.sqrt (-2 * π / (x * iteratedDeriv 2 h t₀))) =O[atTop]
           (fun x : ℝ => (x : ℂ)⁻¹) := by
   have hho : ContDiffOn ℝ ∞ h (Ioo a b) := hh.mono Ioo_subset_Icc_self
-  -- the derivative vanishes at `t₀`
-  have hdcont : ContinuousAt (deriv h) t₀ := by
-    have : ContDiffOn ℝ ∞ (deriv h) (Ioo a b) := hho.deriv_of_isOpen isOpen_Ioo (by simp)
-    exact this.continuousOn.continuousAt (isOpen_Ioo.mem_nhds ht₀)
-  have h1 : deriv h t₀ = 0 := by
-    have hl : 0 ≤ deriv h t₀ := ge_of_tendsto (hdcont.tendsto.mono_left nhdsWithin_le_nhds)
-      (by filter_upwards [Ioo_mem_nhdsLT ht₀.1] with t ht using (hleft t ⟨ht.1.le, ht.2⟩).le)
-    have hr : deriv h t₀ ≤ 0 := le_of_tendsto (hdcont.tendsto.mono_left nhdsWithin_le_nhds)
-      (by filter_upwards [Ioo_mem_nhdsGT ht₀.2] with t ht using (hright t ⟨ht.1, ht.2.le⟩).le)
-    linarith
-  obtain ⟨ε, hε, hJ, U, hU, hU0, hhU, hUpos, hUd0⟩ := exists_morse_coordinate hho ht₀ h1 hsecond
+  obtain ⟨ε, hε, hJ, U, hU, hU0, hhU, hUpos, hUd0⟩ := exists_morse_coordinate hho ht₀
+    (deriv_eq_zero_of_deriv_pos_of_deriv_neg ht₀ hho hleft hright) hsecond
   obtain ⟨A, hA, τ, hτ, hτ0, hτmem⟩ := exists_smooth_inverse hU hε hU0 hUpos
-  set J := Ioo (t₀ - ε) (t₀ + ε)
   set V := Ioo (0 - A) (0 + A)
   have hτd : ∀ u ∈ V, HasDerivAt τ (deriv τ u) u := fun u hu =>
     ((hτ.contDiffAt (isOpen_Ioo.mem_nhds hu)).differentiableAt (by simp)).hasDerivAt
-  have hUd : ∀ t ∈ J, HasDerivAt U (deriv U t) t := fun t ht =>
-    ((hU.contDiffAt (isOpen_Ioo.mem_nhds ht)).differentiableAt (by simp)).hasDerivAt
-  have hprod : ∀ u ∈ V, deriv U (τ u) * deriv τ u = 1 := by
-    intro u hu
-    have h1 := (hUd _ (hτmem u hu).1).comp u (hτd u hu)
-    have h2 : HasDerivAt (U ∘ τ) 1 u := by
-      refine (hasDerivAt_id u).congr_of_eventuallyEq ?_
-      filter_upwards [isOpen_Ioo.mem_nhds hu] with v hv using (hτmem v hv).2
-    exact h1.unique h2
-  have hτpos : ∀ u ∈ V, 0 < deriv τ u := by
-    intro u hu
-    have := hprod u hu
-    have hp := hUpos _ (hτmem u hu).1
-    by_contra hneg
-    have : deriv U (τ u) * deriv τ u ≤ 0 :=
-      mul_nonpos_of_nonneg_of_nonpos hp.le (not_lt.1 hneg)
-    linarith
   have h0V : (0 : ℝ) ∈ V := ⟨by linarith, by linarith⟩
   have hτ'0 : deriv τ 0 = 1 / Real.sqrt (-iteratedDeriv 2 h t₀ / 2) := by
-    have := hprod 0 h0V
+    have := (deriv_inverse_coordinate hU hτ hτmem hUpos h0V).1
     rw [hτ0, hUd0] at this
     rw [eq_div_iff (Real.sqrt_pos.2 (by linarith)).ne']
     linarith
-  have hhτ : ∀ u ∈ V, h (τ u) = h t₀ - u ^ 2 := by
-    intro u hu
-    rw [hhU _ (hτmem u hu).1, (hτmem u hu).2]
   set A' := A / 2
   have hA' : 0 < A' := half_pos hA
   have hIccV : Icc (-A') A' ⊆ V := fun u hu => ⟨by simp only [A'] at hu; linarith [hu.1],
@@ -553,7 +631,7 @@ theorem isBigO_integral_exp_mul_phase_of_maximum {a b t₀ : ℝ} (hab : a < b)
   have hmono : StrictMonoOn τ (Icc (-A') A') :=
     strictMonoOn_of_deriv_pos (convex_Icc _ _)
       (hτ.continuousOn.mono hIccV) fun u hu =>
-        hτpos u (hIccV (interior_subset hu))
+        (deriv_inverse_coordinate hU hτ hτmem hUpos (hIccV (interior_subset hu))).2
   set α := τ (-A')
   set β := τ A'
   have hαt : α < t₀ := by
@@ -570,72 +648,30 @@ theorem isBigO_integral_exp_mul_phase_of_maximum {a b t₀ : ℝ} (hab : a < b)
   have hFi : ∀ x : ℝ, ∀ c d : ℝ, c ∈ Icc a b → d ∈ Icc a b → IntervalIntegrable (F x) volume c d :=
     fun x c d hc hd => ((hFc x).mono (uIcc_subset_Icc hc hd)).intervalIntegrable
   -- the nonstationary outer pieces
-  have hne : ∀ c d : ℝ, c < d → Icc c d ⊆ Icc a b → (∀ t ∈ Icc c d, deriv h t ≠ 0) →
-      (fun x : ℝ => ∫ t in c..d, F x t) =O[atTop] (fun x : ℝ => (x : ℂ)⁻¹) := by
-    intro c d hcd hsub hd
-    refine isBigO_integral_mul_exp_I_mul_of_derivWithin_ne hcd (hg.mono hsub) (hh.mono hsub)
-      fun t ht => ?_
-    have hdiff : DifferentiableAt ℝ h t := differentiableAt_of_deriv_ne_zero (hd t ht)
-    rw [hdiff.derivWithin (uniqueDiffOn_Icc hcd t ht)]
-    exact hd t ht
-  have hO1 := hne a α hαab.1 (Icc_subset_Icc le_rfl hαab.2.le)
+  have hO1 := isBigO_integral_mul_exp_I_mul_of_deriv_ne hαab.1
+    (hg.mono (Icc_subset_Icc le_rfl hαab.2.le)) (hh.mono (Icc_subset_Icc le_rfl hαab.2.le))
     fun t ht => (hleft t ⟨ht.1, ht.2.trans_lt hαt⟩).ne'
-  have hO2 := hne β b hβab.2 (Icc_subset_Icc hβab.1.le le_rfl)
+  have hO2 := isBigO_integral_mul_exp_I_mul_of_deriv_ne hβab.2
+    (hg.mono (Icc_subset_Icc hβab.1.le le_rfl)) (hh.mono (Icc_subset_Icc hβab.1.le le_rfl))
     fun t ht => (hright t ⟨htβ.trans_le ht.1, ht.2⟩).ne
   -- the middle piece in the Morse coordinate
   have hτV : MapsTo τ V (Icc a b) := fun u hu => Ioo_subset_Icc_self (hJ (hτmem u hu).1)
   set k : ℝ → ℂ := fun u => g (τ u) * ((deriv τ u : ℝ) : ℂ) with hk
-  have hkV : ContDiffOn ℝ ∞ k V := by
-    have hdτ : ContDiffOn ℝ ∞ (deriv τ) V := hτ.deriv_of_isOpen isOpen_Ioo (by simp)
-    exact (hg.comp hτ hτV).mul (ofRealCLM.contDiff.comp_contDiffOn hdτ)
-  have hIcc0 : Icc 0 A' ⊆ V := fun u hu => hIccV ⟨by linarith [hu.1], hu.2⟩
-  have hkR : ContDiffOn ℝ ∞ k (Icc 0 A') := hkV.mono hIcc0
-  have hkL : ContDiffOn ℝ ∞ (fun u => k (-u)) (Icc 0 A') :=
-    hkV.comp (contDiff_neg.contDiffOn) fun u hu =>
-      hIccV ⟨by linarith [hu.2], by linarith [hu.1]⟩
+  have hdτ : ContDiffOn ℝ ∞ (deriv τ) V := hτ.deriv_of_isOpen isOpen_Ioo (by simp)
+  have hkV : ContDiffOn ℝ ∞ k V := (hg.comp hτ hτV).mul (ofRealCLM.contDiff.comp_contDiffOn hdτ)
   have hmid : ∀ x : ℝ, ∫ t in α..β, F x t = exp (I * x * h t₀) *
       ((∫ u in (0 : ℝ)..A', k u * exp (-I * x * u ^ 2)) +
-        ∫ u in (0 : ℝ)..A', k (-u) * exp (-I * x * u ^ 2)) := by
-    intro x
-    have hcv := intervalIntegral.integral_deriv_smul_comp' (a := -A') (b := A') (g := F x)
-      (fun u hu => hτd u (hIccV (by rwa [uIcc_of_le (by linarith)] at hu)))
-      ((hτ.deriv_of_isOpen isOpen_Ioo (m := ∞) (by simp)).continuousOn.mono
-        (by rw [uIcc_of_le (by linarith)]; exact hIccV))
-      ((hFc x).mono (by
-        rw [uIcc_of_le (by linarith)]
-        exact (hτV.mono_left hIccV).image_subset))
-    rw [← hcv]
-    have hcongr : ∫ u in -A'..A', deriv τ u • (F x ∘ τ) u =
-        ∫ u in -A'..A', exp (I * x * h t₀) * (k u * exp (-I * x * u ^ 2)) := by
-      refine intervalIntegral.integral_congr fun u hu => ?_
-      rw [uIcc_of_le (by linarith)] at hu
-      simp only [Function.comp_apply, hF, hk, real_smul]
-      have he : cexp (I * x * ((h t₀ - u ^ 2 : ℝ) : ℂ)) =
-          cexp (I * x * h t₀) * cexp (-I * x * u ^ 2) := by
-        rw [← Complex.exp_add]; congr 1; push_cast; ring
-      rw [hhτ u (hIccV hu), he]
-      ring
-    rw [hcongr, intervalIntegral.integral_const_mul,
-      ← intervalIntegral.integral_add_adjacent_intervals (b := 0)]
-    · rw [add_comm]
-      congr 2
-      have := intervalIntegral.integral_comp_neg (a := 0) (b := A')
-        (fun u => k u * exp (-I * x * u ^ 2))
-      simp only [neg_zero, ofReal_neg, neg_sq] at this
-      exact this.symm
-    · exact ((hkV.continuousOn.mono (by
-        rw [uIcc_of_le (by linarith)]; exact fun u hu => hIccV ⟨hu.1, by linarith [hu.2]⟩)).mul
-        (Continuous.continuousOn (by fun_prop))).intervalIntegrable
-    · exact ((hkV.continuousOn.mono (by
-        rw [uIcc_of_le hA'.le]; exact hIcc0)).mul
-        (Continuous.continuousOn (by fun_prop))).intervalIntegrable
+        ∫ u in (0 : ℝ)..A', k (-u) * exp (-I * x * u ^ 2)) := fun x =>
+    integral_mul_exp_I_mul_eq_of_morse hA' (fun _ => rfl) (fun u hu => hτd u (hIccV hu))
+      (hdτ.continuousOn.mono hIccV) ((hFc x).mono (hτV.mono_left hIccV).image_subset)
+      (hkV.continuousOn.mono hIccV) fun u hu => by rw [hhU _ (hτmem u (hIccV hu)).1,
+        (hτmem u (hIccV hu)).2]
   -- assembly
-  have hR := isBigO_integral_mul_exp_neg_I_mul_sq hA' hkR
-  have hL := isBigO_integral_mul_exp_neg_I_mul_sq hA' hkL
-  set H := iteratedDeriv 2 h t₀
-  have hk0 : k 0 = g t₀ * ((1 / Real.sqrt (-H / 2) : ℝ) : ℂ) := by
-    simp only [hk, hτ0, hτ'0, H]
-  have hunit : ∀ x : ℝ, ‖exp (I * x * h t₀)‖ = 1 := fun x => norm_exp_I_mul_phase x (h t₀)
+  have hR := isBigO_integral_mul_exp_neg_I_mul_sq hA'
+    (hkV.mono fun u hu => hIccV ⟨by linarith [hu.1], hu.2⟩)
+  have hL := isBigO_integral_mul_exp_neg_I_mul_sq hA' (k := fun u => k (-u))
+    (hkV.comp (contDiff_neg.contDiffOn) fun u hu =>
+      hIccV ⟨by linarith [hu.2], by linarith [hu.1]⟩)
   have hE : (fun x : ℝ => exp (I * x * h t₀) *
       (((∫ u in (0 : ℝ)..A', k u * exp (-I * x * u ^ 2)) -
         k 0 * exp (-I * π / 4) * (Real.sqrt π / (2 * Real.sqrt x))) +
@@ -644,7 +680,7 @@ theorem isBigO_integral_exp_mul_phase_of_maximum {a b t₀ : ℝ} (hab : a < b)
       (fun x : ℝ => (x : ℂ)⁻¹) := by
     refine IsBigO.trans ?_ (hR.add hL)
     refine IsBigO.of_bound 1 (Eventually.of_forall fun x => ?_)
-    rw [norm_mul, hunit, one_mul]
+    rw [norm_mul, norm_exp_I_mul_phase x (h t₀), one_mul]
   refine ((hO1.add hO2).add hE).congr' ?_ EventuallyEq.rfl
   filter_upwards [eventually_gt_atTop 0] with x hx
   have hsplit : ∫ t in a..b, F x t =
@@ -655,24 +691,8 @@ theorem isBigO_integral_exp_mul_phase_of_maximum {a b t₀ : ℝ} (hab : a < b)
     have hβ' : β ∈ Icc a b := Ioo_subset_Icc_self hβab
     rw [intervalIntegral.integral_add_adjacent_intervals (hFi x a α ha' hα') (hFi x α β hα' hβ'),
       intervalIntegral.integral_add_adjacent_intervals (hFi x a β ha' hβ') (hFi x β b hβ' hb')]
-  have hlead : g t₀ * exp (I * (x * h t₀ - π / 4)) *
-      (Real.sqrt (-2 * π / (x * H)) : ℂ) = exp (I * x * h t₀) *
-        (k 0 * exp (-I * π / 4) * (Real.sqrt π / (2 * Real.sqrt x)) +
-          k (-0) * exp (-I * π / 4) * (Real.sqrt π / (2 * Real.sqrt x))) := by
-    have hH2 : 0 < -H / 2 := by simp only [H]; linarith
-    have hs : Real.sqrt (-2 * π / (x * H)) =
-        2 * (1 / Real.sqrt (-H / 2)) * (Real.sqrt π / (2 * Real.sqrt x)) := by
-      rw [show -2 * π / (x * H) = π / (x * (-H / 2)) by
-          field_simp [show H ≠ 0 by simp only [H]; linarith],
-        Real.sqrt_div' _ (by positivity), Real.sqrt_mul hx.le]
-      field_simp
-    have hexp : exp (I * (x * h t₀ - π / 4)) = exp (I * x * h t₀) * exp (-I * π / 4) := by
-      rw [← Complex.exp_add]; congr 1; ring
-    rw [neg_zero, hk0, hs, hexp]
-    push_cast
-    ring
-  change _ = (∫ t in a..b, F x t) - _
-  rw [hsplit, hmid x, hlead]
+  have hlead := stationary_leading_eq_fresnel_leading (g₀ := g t₀) (h₀ := h t₀) hsecond hx
+    (k₀ := k 0) (by simp only [hk, hτ0, hτ'0])
+  rw [hsplit, hmid x, neg_zero, hlead]
   ring
-
 end Asymptotics

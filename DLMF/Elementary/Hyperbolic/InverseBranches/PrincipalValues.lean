@@ -324,7 +324,6 @@ private lemma sqrt_sub_one_mul_sqrt_add_one_of_re_pos {z : ℂ} (hz : z ∈ arcc
   set V := {z : ℂ | z ∈ arccoshDomain ∧ 0 < z.re}
   have hVo : IsOpen V := by
     have : IsOpen arccoshDomain := by
-      change IsOpen ({z:ℂ | z.im≠0}∪{z:ℂ | 1<z.re})
       exact (isOpen_ne.preimage Complex.continuous_im).union
         (isOpen_lt continuous_const Complex.continuous_re)
     exact this.inter (isOpen_lt continuous_const Complex.continuous_re)

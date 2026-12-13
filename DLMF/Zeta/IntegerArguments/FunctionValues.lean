@@ -125,7 +125,6 @@ private lemma integral_logInvolution_pow {k : ℕ} (hk : 1 ≤ k) :
   have hval : ∫ t in Ioi (0 : ℝ), g t = k ! * riemannZeta (k + 1) := by
     have hγ : Gamma ((k : ℂ) + 1) = (k ! : ℂ) := Gamma_nat_eq_factorial k
     have h := hker.2
-    change riemannZeta ((k : ℂ) + 1) = _ at h
     simp only [add_sub_cancel_right, cpow_natCast] at h
     rw [h, hγ]
     dsimp [g]
@@ -1259,7 +1258,6 @@ private lemma tendsto_zetaFour_initial_row :
   intro k hk
   rw [zetaFourF_zero_left, zetaFourF_zero_left, show (-1:ℝ)^(2*k)=1 by rw [pow_mul]; norm_num,
     pow_succ (-1:ℝ) (2*k), show (-1:ℝ)^(2*k)=1 by rw [pow_mul]; norm_num]
-  change 5*(a (2*k)+a (2*k+1))-1/16*(12*a k) = _
   have he : (1/16:ℝ)*(12*a k) = 12*a (2*k+1) := by rw [heven]; ring
   rw [he]
   dsimp only [a]
@@ -1290,7 +1288,6 @@ theorem hasSum_riemannZeta_four_central_binom :
   have hsum : HasSum (fun n => (36/17:ℝ) * binomialFourthTerm n) K := by
     convert summable_binomialFourthTerm.hasSum.mul_left (36/17:ℝ) using 1
     have H := tsum_binomialFourthTerm_eq
-    change (9:ℝ)*(∑' n, binomialFourthTerm n) = (17/4)*K at H
     linarith
   have hz : riemannZeta 4 = (K : ℂ) := by
     rw [zeta_eq_tsum_one_div_nat_add_one_cpow (by norm_num), Complex.ofReal_tsum]

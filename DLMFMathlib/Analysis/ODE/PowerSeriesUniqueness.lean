@@ -408,7 +408,6 @@ theorem exists_hasDerivWithinAt_Icc_of_lipschitz_step {v : ℝ → E → E} {M :
       have : ‖x‖ ≤ 2 * ‖y‖ + 1 := by
         have := norm_le_of_mem_closedBall hx
         change ‖x‖ ≤ ‖y‖ + (‖y‖ + 1) at this; linarith
-      change (M:ℝ) * ‖x‖ ≤ M * (2 * ‖y‖ + 1)
       exact mul_le_mul_of_nonneg_left this M.2
     · change (M:ℝ) * (2 * ‖y‖ + 1) * max (s' - s) (s - s) ≤ (‖y‖ + 1) - 0
       rw [sub_self, max_eq_left (by linarith)]

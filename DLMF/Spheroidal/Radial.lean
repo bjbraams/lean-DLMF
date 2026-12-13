@@ -320,7 +320,6 @@ private lemma summable_hankelPolynomialErrorMajorant {n m : ℕ} (hmn : m ≤ n)
     nlinarith [sq_pos_of_pos hγ]
   have hs := summable_abs_spheroidalCoeffNeg_mul hmn hγ2 hM
     (tendsto_hankelPolynomialErrorMajorant_ratio n hR) hsmall
-  change Summable fun k : ℤ => |spheroidalCoeffNeg n m (γ ^ 2) k| * M ((n : ℤ) + 2 * k).toNat
   refine Summable.of_nat_of_neg ?_ ?_
   · convert hs using 1
     funext k
@@ -576,7 +575,6 @@ theorem spheroidalRadial_isBigO_one_two {j n m : ℕ} (hmn : m ≤ n) {γ δ : �
     obtain ⟨h3, h4⟩ := spheroidalRadial_three_four hmn (ofReal_ne_zero.mpr hγ.ne') hγ2
       (by linarith : 1 < ‖z‖) hS
     obtain ⟨h3', h4'⟩ := spheroidalPsi_three_four n hS
-    change (1 / 2 : ℂ) * (E 3 z + E 4 z) = E 1 z
     simp only [E, h3, h4, h3', h4']
     ring
   · refine ((hE 3 (Or.inl rfl)).sub (hE 4 (Or.inr rfl))).const_mul_left (-(I / 2)) |>.congr' ?_
@@ -585,7 +583,6 @@ theorem spheroidalRadial_isBigO_one_two {j n m : ℕ} (hmn : m ≤ n) {γ δ : �
     obtain ⟨h3, h4⟩ := spheroidalRadial_three_four hmn (ofReal_ne_zero.mpr hγ.ne') hγ2
       (by linarith : 1 < ‖z‖) hS
     obtain ⟨h3', h4'⟩ := spheroidalPsi_three_four n hS
-    change -(I / 2) * (E 3 z - E 4 z) = E 2 z
     simp only [E, h3, h4, h3', h4']
     ring_nf
     rw [I_sq]
@@ -703,7 +700,6 @@ private lemma spheroidalPsi_one_eq_integral_ofReal {degree : ℕ} (z : ℝ) (hz 
       exp (I * (z : ℂ) * t)) = ∫ t in (-1 : ℝ)..1,
         exp (-(I * (z : ℂ) * t)) * ((1 - t ^ 2) ^ degree : ℝ) := by
     let f : ℝ → ℂ := fun t => exp (-(I * (z : ℂ) * t)) * ((1 - t ^ 2) ^ degree : ℝ)
-    change _ = (∫ t in (-1 : ℝ)..1, f t)
     have hflip : (∫ t in (-1 : ℝ)..1, f (-t)) = (∫ t in (-1 : ℝ)..1, f t) := by
       simpa only [neg_neg] using
         (intervalIntegral.integral_comp_neg (f := f) (a := (-1 : ℝ)) (b := 1))
@@ -719,7 +715,6 @@ private lemma spheroidalPsi_one_eq_integral_ofReal {degree : ℕ} (z : ℝ) (hz 
     rw [show (degree : ℂ) + 1 / 2 + 1 / 2 = (degree : ℂ) + 1 by ring,
       Complex.Gamma_nat_eq_factorial]
   rw [spheroidalPsi_one_eq degree hs, besselJ_eq_poisson_integral hν, hG, hint, ← mul_assoc]
-  change _ = _ / _ * _
   congr 1
   have hC : (π : ℂ) / (2 * (z : ℂ)) = ((π / (2 * z) : ℝ) : ℂ) := by push_cast; rfl
   have hD : (z : ℂ) / 2 = ((z / 2 : ℝ) : ℂ) := by push_cast; rfl
@@ -819,7 +814,6 @@ private lemma mul_integral_cexp_mul_weight_jet (w : ℂ) {degree m : ℕ} (hm : 
     rw [← intervalIntegral.integral_const_mul]
     refine intervalIntegral.integral_congr_Ioo_of_le (by norm_num) fun x hx => ?_
     rw [weight_mul_jet_eq hm hx]
-    change exp (-(I * w * x)) * (C * _) = _
     ring
   rw [he, integral_cexp_mul_iteratedDeriv_spheroidalWeight w degree (show r ≤ degree by omega),
     spheroidalPsi_one_eq_integral]

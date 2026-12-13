@@ -485,7 +485,6 @@ lemma exists_analyticAt_eq_div_sub_div_of_residue_eq {a b c₁ c₂ : ℂ} {N₁
   rw [eq_mul_dslope_zero h0₁ t, eq_mul_dslope_zero h0₂ t]
   have := eq_mul_dslope_zero hφ0 t
   have hφt : φ t = a * N₁ t * g₂ t - b * N₂ t * g₁ t := rfl
-  change a * N₁ t / (t * g₁ t) - b * N₂ t / (t * g₂ t) = dslope φ 0 t / (g₁ t * g₂ t)
   rw [div_sub_div _ _ (mul_ne_zero ht0' ht1) (mul_ne_zero ht0' ht2),
     div_eq_div_iff (mul_ne_zero (mul_ne_zero ht0' ht1) (mul_ne_zero ht0' ht2))
       (mul_ne_zero ht1 ht2)]

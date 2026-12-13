@@ -7,7 +7,7 @@ module
 
 public import DLMF.AsymptoticApproximations.Distributional.Basic
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
-import DLMF.AsymptoticApproximations.Distributional.Regularization
+import DLMF.AsymptoticApproximations.Distributional.StieltjesRemainderMellin
 import DLMF.AsymptoticApproximations.Distributional.StieltjesKernels
 import DLMF.AsymptoticApproximations.Distributional.StieltjesTail
 import Mathlib.Analysis.Calculus.Taylor
@@ -150,14 +150,14 @@ private lemma integral_tail_stieltjesPower {α t : ℝ} (hα : 0 < α) (ht : 0 <
     simpa [F, Pi.div_def, id] using h.hasDerivWithinAt
   have hinj : InjOn F (Ioo 0 1) := by
     intro x hx y hy he
-    change t / x = t / y at he
+    dsimp only [F] at he
     field_simp [ne_of_gt hx.1, ne_of_gt hy.1] at he
     nlinarith
   have himage : F '' (Ioo 0 1) = Ioi t := by
     ext τ
     constructor
     · rintro ⟨y, hy, rfl⟩
-      change t < t / y
+      simp only [F, Set.mem_Ioi]
       exact (lt_div_iff₀ hy.1).2 (by nlinarith [hy.2])
     · intro hτ
       have hτ' : t < τ := hτ
@@ -165,6 +165,7 @@ private lemma integral_tail_stieltjesPower {α t : ℝ} (hα : 0 < α) (ht : 0 <
       exact ⟨t / τ, ⟨div_pos ht hτ₀, (div_lt_one hτ₀).2 hτ'⟩, by
         dsimp [F]
         field_simp⟩
+  -- fold the integrand into the local name `G`
   change (∫ τ in Ioi t, G τ) = _
   rw [← himage, integral_image_eq_integral_abs_deriv_smul measurableSet_Ioo hderiv hinj]
   have hcalc : EqOn (fun y : ℝ => |(-t / y ^ 2)| • G (F y))
@@ -255,6 +256,7 @@ private lemma powPairing_eq_integral_taylorSubtraction {α : ℝ} (hα : 0 < α)
     rw [Nat.cast_succ]
     have hpair := remainderPairing_eq_integral_taylorSubtraction hmeas hg u
     refine ⟨?_, hpair.2⟩
+    -- restate the goal in the form of `hpair.1`
     change powPairing α (N + 1) u = ∫ t in Ioi (0 : ℝ), g t *
       stieltjesTaylorSubtraction u (N + 1) t
     rw [← hpair.1]
@@ -623,162 +625,175 @@ private lemma tendsto_stieltjesLogTaylorPrimitive_atTop (u : SchwartzMap ℝ ℂ
       rw [pow_succ t n]
       field_simp
 
+/-- Fundamental theorem of calculus on `(0, 1]`: if `F` has derivative `D` on `(0, ∞)`, tends to
+`0` at `0+` and `D` is integrable on `(0, 1]`, then `∫_{(0,1]} D = F(1)`. -/
+private lemma integral_Ioc_zero_one_eq_of_hasDerivAt {F D : ℝ → ℂ}
+    (hF : Tendsto F (𝓝[>] (0 : ℝ)) (𝓝 0)) (hD : ∀ t : ℝ, 0 < t → HasDerivAt F (D t) t)
+    (hInt : IntegrableOn D (Ioc 0 1)) : (∫ t in Ioc (0 : ℝ) 1, D t) = F 1 := by
+  rw [← intervalIntegral.integral_of_le zero_le_one,
+    intervalIntegral.integral_eq_sub_of_hasDerivAt_of_tendsto zero_lt_one
+      (fun t ht => hD t ht.1)
+      ((intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).2 hInt) hF
+      ((hD 1 one_pos).continuousAt.tendsto.mono_left nhdsWithin_le_nhds), sub_zero]
+
+/-- For a Schwartz function `u`, `t ↦ log t · u'(t)` is integrable on `(0, ∞)`. -/
+private lemma integrableOn_log_mul_deriv (u : SchwartzMap ℝ ℂ) :
+    IntegrableOn (fun t : ℝ => (Real.log t : ℂ) * deriv (u : ℝ → ℂ) t) (Ioi 0) := by
+  obtain ⟨C, _, hCu⟩ := exists_norm_iteratedDeriv_le_div_one_add_sq u 1
+  have hc : Continuous (deriv (u : ℝ → ℂ)) := (u.smooth 1).continuous_deriv (by norm_num)
+  have hmeas : Measurable (fun t : ℝ => (Real.log t : ℂ)) := by fun_prop
+  have hmaj : IntegrableOn (fun t : ℝ => |Real.log t| / (1 + t) ^ 2) (Ioi 0) := by
+    refine IntegrableOn.congr_fun
+      (integrableOn_log_mul_inv_add_pow Complex.one_mem_slitPlane le_rfl).norm
+      (fun t (ht : 0 < t) => ?_) measurableSet_Ioi
+    have hcast : (t : ℂ) + 1 = ((t + 1 : ℝ) : ℂ) := by simp
+    rw [hcast, norm_mul, norm_inv, norm_pow, norm_real, Real.norm_eq_abs, norm_real,
+      Real.norm_of_nonneg (by linarith : 0 ≤ t + 1), add_comm t, div_eq_mul_inv]
+  refine (hmaj.const_mul C).mono'
+    (hmeas.mul hc.measurable).aestronglyMeasurable
+    ((ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun t (ht : 0 < t) => ?_))
+  rw [norm_mul, norm_real, Real.norm_eq_abs]
+  calc
+    _ ≤ |Real.log t| * (C / (1 + t) ^ 2) :=
+      mul_le_mul_of_nonneg_left (by simpa only [iteratedDeriv_one] using hCu t ht)
+        (abs_nonneg _)
+    _ = _ := by ring
+
+/-- The first Taylor subtraction of a Schwartz function times `log t` tends to `0` at `0+`. -/
+private lemma tendsto_stieltjesTaylorSubtraction_one_mul_log (u : SchwartzMap ℝ ℂ) :
+    Tendsto (fun t : ℝ => stieltjesTaylorSubtraction u 1 t * (Real.log t : ℂ))
+      (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+  obtain ⟨C, _, h⟩ := exists_norm_stieltjesTaylorSubtraction_le_pow_succ u 0
+  have hp : Tendsto (fun t : ℝ => C * |t * Real.log t|) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+    have hc : Continuous (fun t : ℝ => C * |t * Real.log t|) :=
+      continuous_const.mul (continuous_abs.comp Real.continuous_mul_log)
+    simpa using (hc.tendsto 0).mono_left nhdsWithin_le_nhds
+  refine squeeze_zero_norm' ?_ hp
+  filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t)
+  rw [norm_mul, norm_real, Real.norm_eq_abs, abs_mul, abs_of_pos ht]
+  calc
+    _ ≤ (C * t) * |Real.log t| := mul_le_mul_of_nonneg_right
+      (by simpa using h t ht) (abs_nonneg _)
+    _ = _ := by ring
+
+/-- A Schwartz function times `log t` tends to `0` at infinity. -/
+private lemma tendsto_mul_log_atTop (u : SchwartzMap ℝ ℂ) :
+    Tendsto (fun t : ℝ => u t * (Real.log t : ℂ)) atTop (𝓝 0) := by
+  obtain ⟨C, hC, h⟩ := exists_norm_iteratedDeriv_le_div_one_add_sq u 0
+  have hp : Tendsto (fun t : ℝ => C * (Real.log t / t)) atTop (𝓝 0) := by
+    have ht := Real.tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero
+    simpa using tendsto_const_nhds.mul ht
+  refine squeeze_zero_norm' ?_ hp
+  filter_upwards [eventually_gt_atTop (1 : ℝ)] with t ht
+  have ht₀ := zero_lt_one.trans ht
+  have hlt : 0 ≤ Real.log t := Real.log_nonneg ht.le
+  have hden : t ≤ (1 + t) ^ 2 := by nlinarith
+  rw [norm_mul, norm_real, Real.norm_eq_abs, abs_of_nonneg hlt]
+  calc
+    _ ≤ (C / (1 + t) ^ 2) * Real.log t :=
+      mul_le_mul_of_nonneg_right (by simpa using h t ht₀) hlt
+    _ ≤ (C / t) * Real.log t :=
+      mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_left hC.le ht₀ hden) hlt
+    _ = _ := by ring
+
+/-- The case `n = 0` of `integral_stieltjesLogTaylorKernel_eq`, by integration by parts against
+`log t` on `(0, 1]` and on `(1, ∞)`. -/
+private lemma integral_stieltjesLogTaylorKernel_zero (u : SchwartzMap ℝ ℂ) :
+    (∫ t in Ioi (0 : ℝ), stieltjesLogTaylorKernel u 0 t) =
+      logPowPairing 0 u + (harmonic 0 : ℂ) * (iteratedDeriv 0 u 0 / (0 ! : ℂ)) := by
+  let L : ℝ → ℂ := fun t => stieltjesTaylorSubtraction u 1 t * (Real.log t : ℂ)
+  let H : ℝ → ℂ := fun t => u t * (Real.log t : ℂ)
+  let D : ℝ → ℂ := fun t => (Real.log t : ℂ) * deriv (u : ℝ → ℂ) t
+  have hlo := integrableOn_stieltjesTaylorSubtraction_succ_div_pow_Ioc u 0
+  have hhi := integrableOn_stieltjesTaylorSubtraction_div_pow_Ioi u 0
+  have hD : IntegrableOn D (Ioi 0) := integrableOn_log_mul_deriv u
+  have hLD (t : ℝ) (ht : 0 < t) :
+      HasDerivAt L (stieltjesTaylorSubtraction u 1 t / (t : ℂ) + D t) t := by
+    have h := (hasDerivAt_stieltjesTaylorSubtraction_succ u 0 t).mul
+      (Real.hasDerivAt_log ht.ne').ofReal_comp
+    refine h.congr_deriv ?_
+    simp [stieltjesTaylorSubtraction, D, SchwartzMap.derivCLM_apply, div_eq_mul_inv]
+    ring
+  have hHD (t : ℝ) (ht : 0 < t) : HasDerivAt H (u t / (t : ℂ) + D t) t := by
+    have hu := ((u.smooth 1).differentiable (by norm_num) t).hasDerivAt
+    have h := hu.mul (Real.hasDerivAt_log ht.ne').ofReal_comp
+    refine h.congr_deriv ?_
+    simp only [D, ofReal_inv, div_eq_mul_inv]
+    ring
+  have iLo : IntegrableOn (fun t : ℝ => stieltjesTaylorSubtraction u 1 t / (t : ℂ)) (Ioc 0 1) :=
+    by simpa using hlo
+  have iHi : IntegrableOn (fun t : ℝ => u t / (t : ℂ)) (Ioi 1) :=
+    by simpa [stieltjesTaylorSubtraction] using hhi
+  have dLo : IntegrableOn D (Ioc 0 1) := hD.mono_set Ioc_subset_Ioi_self
+  have dHi : IntegrableOn D (Ioi 1) := hD.mono_set (Ioi_subset_Ioi zero_le_one)
+  have hL' := integral_Ioc_zero_one_eq_of_hasDerivAt (F := L)
+    (tendsto_stieltjesTaylorSubtraction_one_mul_log u) hLD (iLo.add dLo)
+  have hH' := integral_Ioi_of_hasDerivAt_of_tendsto'
+    (a := 1) (fun t (ht : t ∈ Ici (1 : ℝ)) => hHD t (zero_lt_one.trans_le ht))
+    (iHi.add dHi) (tendsto_mul_log_atTop u)
+  rw [integral_add iLo dLo, show L 1 = 0 by simp [L]] at hL'
+  rw [integral_add iHi dHi, show H 1 = 0 by simp [H], sub_zero] at hH'
+  rw [integral_stieltjesLogTaylorKernel_split, logPowPairing_def]
+  simp only [zero_add, pow_one, Nat.factorial_zero, Nat.cast_one, inv_one, one_mul,
+    harmonic_zero, Rat.cast_zero, zero_mul, add_zero, iteratedDeriv_one]
+  rw [← show D = (fun t : ℝ => (Real.log t : ℂ) * deriv (u : ℝ → ℂ) t) from rfl,
+    ← Ioc_union_Ioi_eq_Ioi zero_le_one,
+    setIntegral_union (Ioc_disjoint_Ioi le_rfl) measurableSet_Ioi dLo dHi]
+  have hT₀ : stieltjesTaylorSubtraction u 0 = (u : ℝ → ℂ) := by
+    ext t
+    simp [stieltjesTaylorSubtraction]
+  rw [hT₀]
+  linear_combination hL' + hH'
+
+/-- Integration by parts step for the subtracted logarithmic kernel: the integral at order
+`n + 1` is the integral at order `n` for `u'`, divided by `n + 1`, plus the boundary term
+`u^{(n+1)}(0) / ((n + 1)! (n + 1))`. -/
+private lemma integral_stieltjesLogTaylorKernel_succ (u : SchwartzMap ℝ ℂ) (n : ℕ) :
+    (∫ t in Ioi (0 : ℝ), stieltjesLogTaylorKernel u (n + 1) t) =
+      (∫ t in Ioi (0 : ℝ), stieltjesLogTaylorKernel (SchwartzMap.derivCLM ℝ ℂ u) n t) /
+          ((n : ℂ) + 1) +
+        iteratedDeriv (n + 1) u 0 / ((n + 1)! : ℂ) / ((n : ℂ) + 1) := by
+  let v := SchwartzMap.derivCLM ℝ ℂ u
+  let A : ℂ := (n : ℂ) + 1
+  have iLo := integrableOn_stieltjesTaylorSubtraction_succ_div_pow_Ioc u (n + 1)
+  have iHi := integrableOn_stieltjesTaylorSubtraction_div_pow_Ioi u (n + 1)
+  have ivLo := integrableOn_stieltjesTaylorSubtraction_succ_div_pow_Ioc v n
+  have ivHi := integrableOn_stieltjesTaylorSubtraction_div_pow_Ioi v n
+  have hL := integral_Ioc_zero_one_eq_of_hasDerivAt
+    (F := stieltjesLogTaylorPrimitive u n (n + 1))
+    (tendsto_stieltjesLogTaylorPrimitive_right u n)
+    (fun t ht => hasDerivAt_stieltjesLogTaylorPrimitive u n (n + 1) ht)
+    (iLo.sub (ivLo.div_const A))
+  have hH := integral_Ioi_of_hasDerivAt_of_tendsto' (a := 1)
+    (fun t (ht : t ∈ Ici (1 : ℝ)) => hasDerivAt_stieltjesLogTaylorPrimitive u n n
+      (zero_lt_one.trans_le ht))
+    (iHi.sub (ivHi.div_const A)) (tendsto_stieltjesLogTaylorPrimitive_atTop u n)
+  rw [integral_sub iLo (ivLo.div_const A), integral_div] at hL
+  rw [integral_sub iHi (ivHi.div_const A), integral_div, zero_sub] at hH
+  have hbd : stieltjesLogTaylorPrimitive u n (n + 1) 1 -
+      stieltjesLogTaylorPrimitive u n n 1 =
+      iteratedDeriv (n + 1) u 0 / ((n + 1)! : ℂ) / A := by
+    simp only [stieltjesLogTaylorPrimitive, ofReal_one, one_pow, mul_one]
+    rw [stieltjesTaylorSubtraction_succ u (n + 1) 1]
+    simp only [ofReal_one, one_pow, one_mul]
+    ring
+  rw [integral_stieltjesLogTaylorKernel_split, integral_stieltjesLogTaylorKernel_split]
+  linear_combination hL + hH + hbd
+
 /-- The subtracted logarithmic power pairing differs from the distributional normalization by
 the harmonic-number term at the origin. -/
 private lemma integral_stieltjesLogTaylorKernel_eq (u : SchwartzMap ℝ ℂ) (n : ℕ) :
     (∫ t in Ioi (0 : ℝ), stieltjesLogTaylorKernel u n t) =
       logPowPairing n u + (harmonic n : ℂ) * (iteratedDeriv n u 0 / (n ! : ℂ)) := by
-  have hFTC {F D : ℝ → ℂ} (hF₀ : F 0 = 0)
-      (hF : Tendsto F (𝓝[>] (0 : ℝ)) (𝓝 0))
-      (hD : ∀ t : ℝ, 0 < t → HasDerivAt F (D t) t)
-      (hInt : IntegrableOn D (Ioc 0 1)) :
-      (∫ t in Ioc (0 : ℝ) 1, D t) = F 1 := by
-    have hc₀ : ContinuousWithinAt F (Ici 0) 0 := by
-      rw [← Set.insert_Ioi, continuousWithinAt_insert, ContinuousWithinAt, hF₀]
-      exact hF
-    have hc : ContinuousOn F (Set.Icc (0 : ℝ) 1) := by
-      intro t ht
-      rcases ht.1.eq_or_lt with h | h
-      · subst t
-        exact hc₀.mono Icc_subset_Ici_self
-      · exact (hD t h).continuousAt.continuousWithinAt
-    have hi : IntervalIntegrable D volume 0 1 :=
-      (intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).2 hInt
-    rw [← intervalIntegral.integral_of_le zero_le_one,
-      intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le zero_le_one hc
-        (fun t ht => hD t ht.1) hi, hF₀, sub_zero]
   induction n generalizing u with
-  | zero =>
-    let L : ℝ → ℂ := fun t => stieltjesTaylorSubtraction u 1 t * (Real.log t : ℂ)
-    let H : ℝ → ℂ := fun t => u t * (Real.log t : ℂ)
-    let D : ℝ → ℂ := fun t => (Real.log t : ℂ) * deriv (u : ℝ → ℂ) t
-    have hlo := integrableOn_stieltjesTaylorSubtraction_succ_div_pow_Ioc u 0
-    have hhi := integrableOn_stieltjesTaylorSubtraction_div_pow_Ioi u 0
-    have hD : IntegrableOn D (Ioi 0) := by
-      obtain ⟨C, _, hCu⟩ := exists_norm_iteratedDeriv_le_div_one_add_sq u 1
-      have hc : Continuous (deriv (u : ℝ → ℂ)) := (u.smooth 1).continuous_deriv (by norm_num)
-      have hmeas : Measurable (fun t : ℝ => (Real.log t : ℂ)) := by fun_prop
-      have hmaj : IntegrableOn (fun t : ℝ => |Real.log t| / (1 + t) ^ 2) (Ioi 0) := by
-        refine IntegrableOn.congr_fun
-          (integrableOn_log_mul_inv_add_pow Complex.one_mem_slitPlane le_rfl).norm
-          (fun t (ht : 0 < t) => ?_) measurableSet_Ioi
-        have hcast : (t : ℂ) + 1 = ((t + 1 : ℝ) : ℂ) := by simp
-        rw [hcast, norm_mul, norm_inv, norm_pow, norm_real, Real.norm_eq_abs, norm_real,
-          Real.norm_of_nonneg (by linarith : 0 ≤ t + 1), add_comm t, div_eq_mul_inv]
-      refine (hmaj.const_mul C).mono'
-        (hmeas.mul hc.measurable).aestronglyMeasurable
-        ((ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun t (ht : 0 < t) => ?_))
-      dsimp [D]
-      rw [norm_mul, norm_real, Real.norm_eq_abs]
-      calc
-        _ ≤ |Real.log t| * (C / (1 + t) ^ 2) :=
-          mul_le_mul_of_nonneg_left (by simpa only [iteratedDeriv_one] using hCu t ht)
-            (abs_nonneg _)
-        _ = _ := by ring
-    have hLD (t : ℝ) (ht : 0 < t) :
-        HasDerivAt L (stieltjesTaylorSubtraction u 1 t / (t : ℂ) + D t) t := by
-      have h := (hasDerivAt_stieltjesTaylorSubtraction_succ u 0 t).mul
-        (Real.hasDerivAt_log ht.ne').ofReal_comp
-      refine h.congr_deriv ?_
-      simp [stieltjesTaylorSubtraction, D, SchwartzMap.derivCLM_apply, div_eq_mul_inv]
-      ring
-    have hHD (t : ℝ) (ht : 0 < t) : HasDerivAt H (u t / (t : ℂ) + D t) t := by
-      have hu := ((u.smooth 1).differentiable (by norm_num) t).hasDerivAt
-      have h := hu.mul (Real.hasDerivAt_log ht.ne').ofReal_comp
-      refine h.congr_deriv ?_
-      simp only [D, ofReal_inv, div_eq_mul_inv]
-      ring
-    have hL : Tendsto L (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-      obtain ⟨C, _, h⟩ := exists_norm_stieltjesTaylorSubtraction_le_pow_succ u 0
-      have hp : Tendsto (fun t : ℝ => C * |t * Real.log t|) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-        have hc : Continuous (fun t : ℝ => C * |t * Real.log t|) :=
-          continuous_const.mul (continuous_abs.comp Real.continuous_mul_log)
-        simpa using (hc.tendsto 0).mono_left nhdsWithin_le_nhds
-      refine squeeze_zero_norm' ?_ hp
-      filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t)
-      dsimp only [L]
-      rw [norm_mul, norm_real, Real.norm_eq_abs, abs_mul, abs_of_pos ht]
-      calc
-        _ ≤ (C * t) * |Real.log t| := mul_le_mul_of_nonneg_right
-          (by simpa using h t ht) (abs_nonneg _)
-        _ = _ := by ring
-    have hH : Tendsto H atTop (𝓝 0) := by
-      obtain ⟨C, hC, h⟩ := exists_norm_iteratedDeriv_le_div_one_add_sq u 0
-      have hp : Tendsto (fun t : ℝ => C * (Real.log t / t)) atTop (𝓝 0) := by
-        have ht := Real.tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero
-        simpa using tendsto_const_nhds.mul ht
-      refine squeeze_zero_norm' ?_ hp
-      filter_upwards [eventually_gt_atTop (1 : ℝ)] with t ht
-      have ht₀ := zero_lt_one.trans ht
-      have hlt : 0 ≤ Real.log t := Real.log_nonneg ht.le
-      have hden : t ≤ (1 + t) ^ 2 := by nlinarith
-      dsimp only [H]
-      rw [norm_mul, norm_real, Real.norm_eq_abs, abs_of_nonneg hlt]
-      calc
-        _ ≤ (C / (1 + t) ^ 2) * Real.log t :=
-          mul_le_mul_of_nonneg_right (by simpa using h t ht₀) hlt
-        _ ≤ (C / t) * Real.log t :=
-          mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_left hC.le ht₀ hden) hlt
-        _ = _ := by ring
-    have iLo : IntegrableOn (fun t : ℝ => stieltjesTaylorSubtraction u 1 t / (t : ℂ)) (Ioc 0 1) :=
-      by simpa using hlo
-    have iHi : IntegrableOn (fun t : ℝ => u t / (t : ℂ)) (Ioi 1) :=
-      by simpa [stieltjesTaylorSubtraction] using hhi
-    have dLo : IntegrableOn D (Ioc 0 1) := hD.mono_set Ioc_subset_Ioi_self
-    have dHi : IntegrableOn D (Ioi 1) := hD.mono_set (Ioi_subset_Ioi zero_le_one)
-    have hL' := hFTC (F := L) (by simp [L]) hL hLD (iLo.add dLo)
-    have hH' := integral_Ioi_of_hasDerivAt_of_tendsto'
-      (a := 1) (fun t (ht : t ∈ Ici (1 : ℝ)) => hHD t (zero_lt_one.trans_le ht))
-      (iHi.add dHi) hH
-    rw [integral_add iLo dLo, show L 1 = 0 by simp [L]] at hL'
-    rw [integral_add iHi dHi, show H 1 = 0 by simp [H], sub_zero] at hH'
-    rw [integral_stieltjesLogTaylorKernel_split, logPowPairing_def]
-    simp only [zero_add, pow_one, Nat.factorial_zero, Nat.cast_one, inv_one, one_mul,
-      harmonic_zero, Rat.cast_zero, zero_mul, add_zero, iteratedDeriv_one]
-    rw [← show D = (fun t : ℝ => (Real.log t : ℂ) * deriv (u : ℝ → ℂ) t) from rfl,
-      ← Ioc_union_Ioi_eq_Ioi zero_le_one,
-      setIntegral_union (Ioc_disjoint_Ioi le_rfl) measurableSet_Ioi dLo dHi]
-    have hT₀ : stieltjesTaylorSubtraction u 0 = (u : ℝ → ℂ) := by
-      ext t
-      simp [stieltjesTaylorSubtraction]
-    rw [hT₀]
-    linear_combination hL' + hH'
+  | zero => exact integral_stieltjesLogTaylorKernel_zero u
   | succ n ih =>
-    let v := SchwartzMap.derivCLM ℝ ℂ u
-    let A : ℂ := (n : ℂ) + 1
-    have hA : A ≠ 0 := by dsimp [A]; exact_mod_cast Nat.succ_ne_zero n
-    have iLo := integrableOn_stieltjesTaylorSubtraction_succ_div_pow_Ioc u (n + 1)
-    have iHi := integrableOn_stieltjesTaylorSubtraction_div_pow_Ioi u (n + 1)
-    have ivLo := integrableOn_stieltjesTaylorSubtraction_succ_div_pow_Ioc v n
-    have ivHi := integrableOn_stieltjesTaylorSubtraction_div_pow_Ioi v n
-    have hL := hFTC (F := stieltjesLogTaylorPrimitive u n (n + 1))
-      (by simp [stieltjesLogTaylorPrimitive, zero_pow (Nat.succ_ne_zero n)])
-      (tendsto_stieltjesLogTaylorPrimitive_right u n)
-      (fun t ht => hasDerivAt_stieltjesLogTaylorPrimitive u n (n + 1) ht)
-      (iLo.sub (ivLo.div_const A))
-    have hH := integral_Ioi_of_hasDerivAt_of_tendsto' (a := 1)
-      (fun t (ht : t ∈ Ici (1 : ℝ)) => hasDerivAt_stieltjesLogTaylorPrimitive u n n
-        (zero_lt_one.trans_le ht))
-      (iHi.sub (ivHi.div_const A)) (tendsto_stieltjesLogTaylorPrimitive_atTop u n)
-    rw [integral_sub iLo (ivLo.div_const A), integral_div] at hL
-    rw [integral_sub iHi (ivHi.div_const A), integral_div, zero_sub] at hH
-    have hbd : stieltjesLogTaylorPrimitive u n (n + 1) 1 -
-        stieltjesLogTaylorPrimitive u n n 1 =
-        iteratedDeriv (n + 1) u 0 / ((n + 1)! : ℂ) / A := by
-      simp only [stieltjesLogTaylorPrimitive, ofReal_one, one_pow, mul_one]
-      rw [stieltjesTaylorSubtraction_succ u (n + 1) 1]
-      simp only [ofReal_one, one_pow, one_mul]
-      ring
-    have hstep : (∫ t in Ioi (0 : ℝ), stieltjesLogTaylorKernel u (n + 1) t) =
-        (∫ t in Ioi (0 : ℝ), stieltjesLogTaylorKernel v n t) / A +
-          iteratedDeriv (n + 1) u 0 / ((n + 1)! : ℂ) / A := by
-      rw [integral_stieltjesLogTaylorKernel_split, integral_stieltjesLogTaylorKernel_split]
-      linear_combination hL + hH + hbd
-    have hv : (v : ℝ → ℂ) = deriv u := by ext x; exact SchwartzMap.derivCLM_apply ℝ u x
-    rw [hstep, ih v, logPowPairing_def, logPowPairing_def, hv, ← iteratedDeriv_succ',
-      ← iteratedDeriv_succ', harmonic_succ, Nat.factorial_succ]
+    have hA : (n : ℂ) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
+    have hv : (SchwartzMap.derivCLM ℝ ℂ u : ℝ → ℂ) = deriv u := by
+      ext x; exact SchwartzMap.derivCLM_apply ℝ u x
+    rw [integral_stieltjesLogTaylorKernel_succ, ih, logPowPairing_def, logPowPairing_def, hv,
+      ← iteratedDeriv_succ', ← iteratedDeriv_succ', harmonic_succ, Nat.factorial_succ]
     push_cast
-    dsimp [A] at hA ⊢
     field_simp
     ring
 

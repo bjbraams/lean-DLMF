@@ -213,8 +213,6 @@ theorem angular_homogeneous {β : ℝ} (hβ : -1 / 2 < β) (n : ℕ) {x y : ℝ}
   let J : ℂ := ∫ phi : ℝ in (0 : ℝ)..Real.pi,
     (Real.cos q.arg + I * Real.sin q.arg * Real.cos phi : ℂ) ^ n *
       ((Real.sin phi ^ (2 * (β + 1 / 2) - 1) : ℝ) : ℂ)
-  change _ = _ * J at hL
-  change (x ^ 2 + y ^ 2 : ℂ) ^ n * J = _
   rw [div_div_eq_mul_div, div_mul_eq_mul_div] at hL
   have hLcross := (div_eq_div_iff hP (mul_ne_zero hπ hG1)).mp hL
   rw [div_mul_eq_mul_div]
@@ -311,7 +309,6 @@ theorem beta_radial_moment {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le zero_le_one]
     have hgab : Gamma (a + b : ℂ) ≠ 0 := Gamma_ne_zero_of_re_pos (by simp; linarith)
     apply (eq_div_iff hgab).mpr
-    change betaIntegral (a : ℂ) (b : ℂ) * Gamma (a + b : ℂ) = _
     rw [mul_comm]
     exact (Gamma_mul_Gamma_eq_betaIntegral (s := (a : ℂ)) (t := (b : ℂ)) (by simpa using ha)
         (by simpa using hb)).symm

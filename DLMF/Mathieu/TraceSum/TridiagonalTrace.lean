@@ -149,7 +149,6 @@ private theorem tridiagonalTrace_difference_nonneg {D d b lam : ℕ → ℝ} {x 
   apply sub_nonneg.mpr
   let U := tridiagonalHighMass x N
   let L (j : ℕ) := tridiagonalLowMass x N (j + (N + 1))
-  change (∑ j ∈ range (N + 1), lam j * U j) ≤ ∑' j, lam (j + (N + 1)) * L j
   have h₁ : (∑ j ∈ range (N + 1), lam j * U j) ≤ lam N * ∑ j ∈ range (N + 1), U j := by
     rw [mul_sum]
     exact sum_le_sum (fun j hj => mul_le_mul_of_nonneg_right

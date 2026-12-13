@@ -172,7 +172,6 @@ theorem hahnBernstein_eq_hahn (α β N n x : ℕ) (hn : n ≤ N) (hx : x ≤ N) 
     let C' : ℂ := (N.choose n : ℂ) / (((α + 1).factorial : ℂ) * (β + 1 + n).factorial)
     have hC : C * (((n : ℂ) + 1) / (((α : ℂ) + 1) * ((N : ℂ) + 1))) = C' :=
       hahnBernstein_scale α β N n
-    change hahnBernstein α β (N + 1) (n + 1) x = C * hahn α β (N + 1) (n + 1) (x : ℂ)
     induction x with
     | zero => rw [Nat.cast_zero, hahn_at_zero, mul_one, hahnBernstein_at_zero]
     | succ x hprev =>

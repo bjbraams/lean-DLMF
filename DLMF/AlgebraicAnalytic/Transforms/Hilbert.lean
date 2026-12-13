@@ -131,7 +131,6 @@ private lemma exists_tendsto_hilbertTruncated_of_local_agreement {f g : ℝ → 
   filter_upwards [Ioo_mem_nhdsGT hδ] with ε hε
   have he : hilbertTruncated f x ε - hilbertTruncated g x ε = c :=
     hilbertTruncated_sub_eq_const_of_agree hp hpt hf hg x hε.1 hε.2 hfg
-  change hilbertTruncated g x ε + c = hilbertTruncated f x ε
   linear_combination -he
 
 /-- DLMF §1.14(v), 1.14.41: for `f ∈ L^p`, `1 ≤ p < ∞`, the principal value 1.14.41 exists for

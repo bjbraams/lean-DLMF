@@ -69,7 +69,6 @@ private theorem continuedPathIntegral_affine_relation {p₁ p₂ ζ c₀ c₁ : 
   rw [hclose, sub_self] at H
   refine Eq.trans (intervalIntegral.integral_congr fun t ht => ?_) H
   rw [uIcc_of_le zero_le_one] at ht
-  change _ = deriv (W t) (γ t) * deriv γ t
   rw [hd t ht]
   dsimp only [G, γ]
   ring

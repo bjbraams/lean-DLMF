@@ -590,7 +590,6 @@ private theorem tendsto_integral_mixed_real_edge {x : ℝ} (hx : 1 < x) (r : ℂ
     refine intervalIntegral.integral_congr fun t ht => mixed_real_edge_after hx ?_ r
     rw [uIcc_of_le hT] at ht
     exact ht.1
-  change _ = _ + ∫ t in η..T, f t
   rw [he]
   simp only [id_eq, neg_mul, sub_eq_add_neg]
 

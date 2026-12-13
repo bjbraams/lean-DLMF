@@ -582,7 +582,6 @@ private lemma re_chord_coefficient_pos {a b : ℂ}
       eq_div_iff (pow_ne_zero _ (ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr ha0)))]
     push_cast at H'
     linear_combination H'
-  change 0 < (d ^ 2 * (a + (t : ℂ) * d)).re
   rw [hd2, show a + (t : ℂ) * d = ((1 - t : ℝ) : ℂ) * a + (t : ℂ) * b by
       dsimp only [d]; push_cast; ring]
   have hleft : (a * b * a).re < 0 := re_triple_mul_neg ha hb ha

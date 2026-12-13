@@ -210,7 +210,6 @@ theorem Gamma_mul_exp_negativeCentral {a : ℝ} (ha : 0 < a) (x : ℝ) :
     rfl
   have hΓ : Gamma a = gammaScaled a * (S * exp E) := by
     rw [gammaScaled, hs, ← Complex.ofReal_log ha.le]
-    change Gamma a = Gamma a / (S * exp E) * (S * exp E)
     rw [div_mul_cancel₀ _ (mul_ne_zero hS (exp_ne_zero _))]
   rw [hΓ, sqrt_as_exp_half_log ha, div_eq_mul_inv, ← Complex.exp_neg]
   calc

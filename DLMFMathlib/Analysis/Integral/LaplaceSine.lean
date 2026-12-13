@@ -66,7 +66,6 @@ theorem integral_cpow_mul_cexp_neg_mul_mul_sin_Ioi {a s : ℂ}
     IntegrableOn.congr_fun ((hQ.sub hP).div_const (2 * I)) (fun t _ => (hF t).symm)
       measurableSet_Ioi
   refine ⟨hFi, ?_⟩
-  change (∫ t in Ioi (0 : ℝ), F t) = _
   rw [setIntegral_congr_fun measurableSet_Ioi (fun t _ => hF t), integral_div,
     integral_sub hQ hP]
   rw [show (∫ t in Ioi (0 : ℝ), Q t) = Gamma s * (a - x * I) ^ (-s) from
@@ -111,7 +110,6 @@ theorem integral_cpow_mul_cexp_neg_mul_mul_cos_Ioi {a s : ℂ}
     IntegrableOn.congr_fun ((hQ.add hP).div_const 2) (fun t _ => (hF t).symm)
       measurableSet_Ioi
   refine ⟨hFi, ?_⟩
-  change (∫ t in Ioi (0 : ℝ), F t) = _
   rw [setIntegral_congr_fun measurableSet_Ioi (fun t _ => hF t), integral_div,
     integral_add hQ hP]
   rw [show (∫ t in Ioi (0 : ℝ), Q t) = Gamma s * (a - x * I) ^ (-s) from

@@ -125,8 +125,6 @@ private theorem eventually_regular_wellPoised_affine (x v : ℂ) (hv : v ≠ 0) 
     · have hcont : ContinuousAt (fun t : ℂ => x + v * t) 0 := by fun_prop
       simpa only [mul_zero, add_zero] using hcont.tendsto.mono_left nhdsWithin_le_nhds
     · filter_upwards [self_mem_nhdsWithin] with t ht
-      change t ≠ 0 at ht
-      change x + v * t ≠ x
       exact fun he => mul_ne_zero hv ht (add_right_inj x |>.mp (by simpa using he))
   refine h.eventually (p := fun z => ∀ n : ℕ, z ≠ -(n : ℂ)) ?_
   by_cases hx : ∀ n : ℕ, x ≠ -(n : ℂ)
@@ -428,7 +426,6 @@ theorem sum_veryWellPoised_whipple (m : ℕ) (a b c d e : ℂ)
       · convert he using 2; ring
       · convert hm using 2; ring
       · convert hY using 2; ring
-    change L t = R t
     dsimp only [L]
     rw [wellPoised_sum_eq_truncated (m := m) h₀']
     have h := whipple_7F6 (a := a + t) (b := b) (c := c) (d := d) (e := e) m hreg

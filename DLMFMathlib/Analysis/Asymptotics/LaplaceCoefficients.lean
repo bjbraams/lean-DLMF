@@ -177,7 +177,6 @@ theorem coeff_weightedDensity_subst_inverse {P Q T : ℂ⟦X⟧} {L lam μ : ℂ
   let J := 1 - X * derivative Φ * Φ⁻¹
   let G := Q * (C μ * P + X * derivative P)⁻¹ * logarithmicPower P L (1 - lam / μ)
   have hΦ : constantCoeff Φ ≠ 0 := by
-    change constantCoeff (logarithmicPower P L (-μ⁻¹)) ≠ 0
     rw [constantCoeff_logarithmicPower hP]
     exact Complex.exp_ne_zero _
   have hGJ : G * J = C μ⁻¹ * Q * logarithmicPower P L (-lam / μ) :=

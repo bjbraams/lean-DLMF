@@ -257,8 +257,6 @@ private theorem abs_bleisteinCoefficient_le {f : ℝ → ℝ → ℝ} {φ : ℕ 
   have hd : 0 < d := sub_pos.mpr ((ha α hα).trans_lt ha₂)
   have hmκ := hm α hα κ ⟨hκ, le_rfl⟩
   have hpκ := hp α hα κ ⟨hκ, le_rfl⟩
-  change |f α κ - ∑ s ∈ range n, φ s α * d ^ s| ≤ Cm * |d| ^ n at hmκ
-  change |f α κ - ∑ s ∈ range (n + 1), φ s α * d ^ s| ≤ Cp * |d| ^ (n + 1) at hpκ
   rw [abs_of_pos hd] at hmκ hpκ
   rw [sum_range_succ, ← sub_sub, pow_succ] at hpκ
   have he : |φ n α| * d ^ n ≤ (Cm + Cp * d) * d ^ n := by

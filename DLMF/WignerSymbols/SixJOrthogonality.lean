@@ -505,7 +505,6 @@ private theorem saturationCoeff_eq_ratios (n m p q r : ℕ) :
   simp only [saturationCoeff, generalizedHypergeometricCoeff, pochhammerProduct_def,
     Multiset.insert_eq_cons, Multiset.map_cons, Multiset.map_singleton, Multiset.prod_cons,
     Multiset.prod_singleton]
-  change pochhammer A r * (pochhammer (A / 2 + 1) r * _) / (pochhammer (A / 2) r * _ * _) = _
   rw [hs]
   calc
     _ = pochhammer (A / 2) r * (((A + 2 * (r : ℂ)) / A) *

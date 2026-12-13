@@ -158,6 +158,75 @@ theorem gsSph_cos_part {a : ℂ} (ha : ∀ n : ℕ, a ≠ -(2*n : ℂ)) :
     push_cast at hp ⊢
     linear_combination (2*((k:ℂ)+1)) * hp
 
+/-- `(β)ₖ ≠ 0` when no `β + k` vanishes. -/
+private theorem pochhammer_ne_zero_of_add_ne_zero {β : ℂ} (hQ : ∀ k : ℕ, β + k ≠ 0) (k : ℕ) :
+    pochhammer β k ≠ 0 :=
+  pochhammer_ne_zero_of_not_neg_nat (fun j h => hQ j (by rw [h]; ring)) k
+
+/-- The Pochhammer ratios `e k = (α)ₖ / (β)ₖ` grow at most geometrically:
+eventually `‖e (k + 1)‖ ≤ 2 ‖e k‖`, when no `β + k` vanishes. -/
+private theorem eventually_norm_pochhammer_div_succ_le {α β : ℂ} {e : ℕ → ℂ}
+    (he : ∀ k, e k = pochhammer α k / pochhammer β k) (hQ : ∀ k : ℕ, β + k ≠ 0) :
+    ∀ᶠ k in atTop, ‖e (k + 1)‖ ≤ 2 * ‖e k‖ := by
+  filter_upwards [Bessel.SphericalSeries.eventually_norm_add_le α β] with k hk
+  rw [he, he, pochhammer_succ, pochhammer_succ, mul_div_mul_comm, norm_mul, norm_div (α + k),
+    mul_comm 2]
+  exact mul_le_mul_of_nonneg_left ((div_le_iff₀ (norm_pos_iff.mpr (hQ k))).2 hk) (norm_nonneg _)
+
+/-- The spherical-series coefficients `c k = (2k + s) (α)ₖ / (β)ₖ₊₁`, with `s > 0`, grow at
+most geometrically: eventually `‖c (k + 1)‖ ≤ 2 (1 + 2/s) ‖c k‖`. -/
+private theorem eventually_norm_sphericalCoefficient_succ_le {α β : ℂ} {s : ℝ} (hs : 0 < s)
+    {c : ℕ → ℂ} (hc : ∀ k, c k = (2 * k + s) * pochhammer α k / pochhammer β (k + 1))
+    (hQ : ∀ k : ℕ, β + k ≠ 0) :
+    ∀ᶠ k in atTop, ‖c (k + 1)‖ ≤ (2 * (1 + 2 / s)) * ‖c k‖ := by
+  filter_upwards [Bessel.SphericalSeries.eventually_norm_add_le α (β + 1)] with k hk
+  have hk0 : (0 : ℝ) < 2 * k + s := by positivity
+  have hsk : (2 * (k : ℂ) + s) ≠ 0 := by exact_mod_cast hk0.ne'
+  have hQ1 : β + ((k : ℂ) + 1) ≠ 0 := by simpa using hQ (k + 1)
+  have hQ0 := hQ k
+  have hP := pochhammer_ne_zero_of_add_ne_zero hQ k
+  have e1 : c (k + 1) = c k * (((2 * k + s + 2 : ℝ) : ℂ) / ((2 * k + s : ℝ) : ℂ)) *
+      ((α + k) / (β + (k + 1))) := by
+    rw [hc, hc, pochhammer_succ, pochhammer_succ β (k + 1), pochhammer_succ β k]
+    push_cast
+    field_simp
+    ring
+  have h1 : (2 * k + s + 2) / (2 * k + s) ≤ 1 + 2 / s := by
+    rw [div_le_iff₀ hk0, add_mul, one_mul, div_mul_eq_mul_div, add_le_add_iff_left,
+      le_div_iff₀ hs]
+    nlinarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
+  have h2 : ‖α + k‖ / ‖β + (k + 1)‖ ≤ 2 := by
+    rw [div_le_iff₀ (norm_pos_iff.mpr hQ1), show β + ((k : ℂ) + 1) = β + 1 + k by ring]
+    exact hk
+  rw [e1, norm_mul, norm_mul, norm_div, norm_div, norm_real, norm_real,
+    Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg hk0.le]
+  calc ‖c k‖ * ((2 * k + s + 2) / (2 * k + s)) * (‖α + k‖ / ‖β + (k + 1)‖)
+      ≤ ‖c k‖ * (1 + 2 / s) * 2 := by gcongr
+    _ = _ := by ring
+
+/-- The even-order spherical Bessel functions `j_{2k}` are differentiable, with derivative
+`deriv j_{2k}`. -/
+private theorem hasDerivAt_sphericalJ_two_mul (k : ℕ) (w : ℂ) :
+    HasDerivAt (Bessel.sphericalJ (2 * k)) (deriv (Bessel.sphericalJ (2 * k)) w) w := by
+  rcases k with _ | k
+  · exact (Bessel.SphericalSeries.hasDerivAt_sphericalJ_zero w).differentiableAt.hasDerivAt
+  · rw [show 2 * (k + 1) = (2 * k + 1) + 1 by ring]
+    exact (Bessel.SphericalSeries.hasDerivAt_sphericalJ_succ (2 * k + 1)
+      w).differentiableAt.hasDerivAt
+
+/-- If the coefficients `e k` grow at most geometrically, the telescoping terms
+`w e_k j_{2k-1}(w)` (with `cos w` at `k = 0`) of the cosine-integral series tend to `0`. -/
+private theorem tendsto_cos_ite_mul_sphericalJ {e : ℕ → ℂ}
+    (he_r : ∀ᶠ k in atTop, ‖e (k + 1)‖ ≤ 2 * ‖e k‖) (w : ℂ) :
+    Tendsto (fun k => if k = 0 then cos w else w * (e k * Bessel.sphericalJ (2 * k - 1) w))
+      atTop (𝓝 0) := by
+  rw [← tendsto_add_atTop_iff_nat 1]
+  have := (Bessel.SphericalSeries.tendsto_coeff_mul_sphericalJ (fun k => e (k + 1))
+    ((tendsto_add_atTop_nat 1).eventually he_r) 1 w).const_mul w
+  simp only [mul_zero] at this
+  refine this.congr fun k => ?_
+  simp [show 2 * (k + 1) - 1 = 2 * k + 1 by omega]
+
 /-- The series with terms `(fun k : ℕ => z^a*(2*k+3/2 : ℂ)*pochhammer (1-a/2) k/pochhammer (1/2+a/2)
 (k+1)*Bessel.sphericalJ (2*k+1) z)` converges to `(genSinInt a z)`. -/
 @[dlmf 8.21.E16]
@@ -169,63 +238,13 @@ theorem genSinInt_spherical_series {a : ℂ} (ha : ∀ n : ℕ, a ≠ -(2*n+1)) 
   obtain ⟨hHd, hHL⟩ := gsSph_sin_part ha
   set H : ℂ → ℂ := fun w => ∑' k : ℕ, (-1 : ℂ)^k*w^(2*k+1)/((2*k+a+1)*(2*k+1).factorial) with hH
   have hQ : ∀ k : ℕ, (1/2+a/2+k : ℂ) ≠ 0 := fun k e => ha k (by linear_combination 2*e)
-  have hQk : ∀ k : ℕ, pochhammer (1/2+a/2) k ≠ 0 := by
-    intro k; induction k with
-    | zero => simp
-    | succ k ih => rw [pochhammer_succ]; exact mul_ne_zero ih (hQ k)
+  have hQk := pochhammer_ne_zero_of_add_ne_zero hQ
   set c : ℕ → ℂ := fun k => (2*k+3/2 : ℂ)*pochhammer (1-a/2) k/pochhammer (1/2+a/2) (k+1) with hc
   set e : ℕ → ℂ := fun k => pochhammer (1-a/2) k/pochhammer (1/2+a/2) k with he
+  have he_r := eventually_norm_pochhammer_div_succ_le (e := e) (fun k => rfl) hQ
+  have hc_r := eventually_norm_sphericalCoefficient_succ_le (s := 3/2) (by norm_num) (c := c)
+    (fun k => by rw [hc]; push_cast; ring) hQ
   clear_value c e
-  have hratio := Bessel.SphericalSeries.eventually_norm_add_le (1-a/2) (1/2+a/2)
-  have hratio2 := Bessel.SphericalSeries.eventually_norm_add_le (1-a/2) (1/2+a/2+1)
-  have he_r : ∀ᶠ k in atTop, ‖e (k+1)‖ ≤ 2 * ‖e k‖ := by
-    filter_upwards [hratio] with k hk
-    simp only [he, pochhammer_succ]
-    rw [mul_div_mul_comm, norm_mul, norm_div]
-    have hq := norm_pos_iff.mpr (hQ k)
-    rw [mul_comm, show (1/2+a/2+k : ℂ) = 1/2+a/2+(k:ℂ) from rfl]
-    have hb : ‖(1-a/2+k : ℂ)‖/‖(1/2+a/2+k : ℂ)‖ ≤ 2 := by rw [div_le_iff₀ hq]; linarith
-    exact mul_le_mul_of_nonneg_right (by rw [norm_div]; exact hb) (by positivity)
-  have hc_r : ∀ᶠ k in atTop, ‖c (k+1)‖ ≤ 6 * ‖c k‖ := by
-    filter_upwards [hratio2] with k hk
-    have hq := norm_pos_iff.mpr (hQ (k+1))
-    have e1 : c (k+1) = c k * ((2*k+7/2)/(2*k+3/2)) * ((1-a/2+k)/(1/2+a/2+(k+1:ℕ))) := by
-      have h32 : (2*(k:ℂ)+3/2) ≠ 0 := by
-        have : (0:ℝ) < 2*k+3/2 := by positivity
-        have h' : ((2*k+3/2 : ℝ) : ℂ) ≠ 0 := by exact_mod_cast this.ne'
-        push_cast at h'; exact h'
-      have hQ1 : (1/2+a/2+((k:ℂ)+1)) ≠ 0 := by have := hQ (k+1); push_cast at this; exact this
-      have hQ0 := hQ k
-      simp only [hc, pochhammer_succ]
-      push_cast
-      generalize pochhammer (1-a/2) k = P
-      have hQk' := hQk k
-      generalize pochhammer (1/2+a/2) k = Q at hQk' ⊢
-      generalize (1/2+a/2+(k:ℂ)) = u at hQ0 ⊢
-      generalize (1/2+a/2+((k:ℂ)+1)) = v at hQ1 ⊢
-      generalize (2*(k:ℂ)+3/2) = t at h32 ⊢
-      field_simp
-      ring
-    rw [e1, norm_mul, norm_mul, norm_div, norm_div]
-    have h1 : ‖(2*k+7/2 : ℂ)‖ ≤ 3 * ‖(2*k+3/2 : ℂ)‖ := by
-      rw [show (2*k+7/2 : ℂ) = ((2*k+7/2 : ℝ) : ℂ) by push_cast; ring,
-        show (2*k+3/2 : ℂ) = ((2*k+3/2 : ℝ) : ℂ) by push_cast; ring,
-        Complex.norm_real, Complex.norm_real, Real.norm_of_nonneg (by positivity),
-        Real.norm_of_nonneg (by positivity)]
-      linarith
-    have h2 : ‖(1-a/2+k : ℂ)‖ ≤ 2 * ‖(1/2+a/2+(k+1:ℕ) : ℂ)‖ := by
-      push_cast; rw [show (1/2+a/2+((k:ℂ)+1)) = 1/2+a/2+1+(k:ℂ) by ring]; exact hk
-    have hp1 : 0 < ‖(2*k+3/2 : ℂ)‖ := by
-      rw [show (2*k+3/2 : ℂ) = ((2*k+3/2 : ℝ) : ℂ) by push_cast; ring, Complex.norm_real,
-        Real.norm_of_nonneg (by positivity)]
-      positivity
-    have hq' : 0 < ‖(1/2+a/2+(k+1:ℕ) : ℂ)‖ := by push_cast at hq ⊢; exact hq
-    calc ‖c k‖ * (‖(2*k+7/2 : ℂ)‖/‖(2*k+3/2 : ℂ)‖) *
-          (‖(1-a/2+k : ℂ)‖/‖(1/2+a/2+(k+1:ℕ) : ℂ)‖) ≤ ‖c k‖ * 3 * 2 := by
-          gcongr
-          · rw [div_le_iff₀ hp1]; linarith
-          · rw [div_le_iff₀ hq']; linarith
-      _ = 6 * ‖c k‖ := by ring
   have hL : ∀ k w, w * (c k * (((((2*k:ℕ):ℂ)+1) * Bessel.sphericalJ (2*k) w - (((2*k:ℕ):ℂ)+2) *
       Bessel.sphericalJ (2*k+2) w) / (2*((2*k:ℕ):ℂ)+3))) + a * (c k * Bessel.sphericalJ (2*k+1) w) =
       w * (e k * Bessel.sphericalJ (2*k) w) - w * (e (k+1) * Bessel.sphericalJ (2*(k+1)) w) := by
@@ -267,11 +286,7 @@ theorem genSinInt_spherical_series {a : ℂ} (ha : ∀ n : ℕ, a ≠ -(2*n+1)) 
     have hp := Bessel.SphericalSeries.iteratedDeriv_parity
       (D := fun w => ∑' n, c n * Bessel.sphericalJ (2*n+1) w - H w) hodd m
     rcases Nat.even_or_odd m with ⟨r, hr⟩ | ⟨r, hr⟩
-    · subst hr
-      rw [← two_mul, pow_mul, neg_one_sq, one_pow] at hp
-      rw [← two_mul]
-      have : (1 - (-1) : ℂ) ≠ 0 := by norm_num
-      exact (mul_eq_zero.mp hp).resolve_left this
+    · exact (mul_eq_zero.mp hp).resolve_left (by rw [hr, ← two_mul, pow_mul]; norm_num)
     · exact absurd (by rw [hr] at hm; push_cast at hm; linear_combination hm) (ha r)
   have key := Bessel.SphericalSeries.hasSum_of_euler
       (f := fun k w => c k * Bessel.sphericalJ (2*k+1) w)
@@ -306,72 +321,15 @@ theorem genCosInt_spherical_series {a : ℂ} (ha : ∀ n : ℕ, a ≠ -(2*n : �
   obtain ⟨hHd, hHL⟩ := gsSph_cos_part ha
   set H : ℂ → ℂ := fun w => ∑' k : ℕ, (-1 : ℂ)^k*w^(2*k)/((2*k+a)*(2*k).factorial) with hH
   have hQ : ∀ k : ℕ, (a/2+k : ℂ) ≠ 0 := fun k e => ha k (by linear_combination 2*e)
-  have hQk : ∀ k : ℕ, pochhammer (a/2) k ≠ 0 := by
-    intro k; induction k with
-    | zero => simp
-    | succ k ih => rw [pochhammer_succ]; exact mul_ne_zero ih (hQ k)
+  have hQk := pochhammer_ne_zero_of_add_ne_zero hQ
   set c : ℕ → ℂ := fun k => (2*k+1/2 : ℂ)*pochhammer (1/2-a/2) k/pochhammer (a/2) (k+1) with hc
   set e : ℕ → ℂ := fun k => pochhammer (1/2-a/2) k/pochhammer (a/2) k with he
+  have he_r := eventually_norm_pochhammer_div_succ_le (e := e) (fun k => rfl) hQ
+  have hc_r := eventually_norm_sphericalCoefficient_succ_le (s := 1/2) (by norm_num) (c := c)
+    (fun k => by rw [hc]; push_cast; ring) hQ
   clear_value c e
-  have hratio := Bessel.SphericalSeries.eventually_norm_add_le (1/2-a/2) (a/2)
-  have hratio2 := Bessel.SphericalSeries.eventually_norm_add_le (1/2-a/2) (a/2+1)
-  have he_r : ∀ᶠ k in atTop, ‖e (k+1)‖ ≤ 2 * ‖e k‖ := by
-    filter_upwards [hratio] with k hk
-    simp only [he, pochhammer_succ]
-    rw [mul_div_mul_comm, norm_mul, norm_div]
-    have hq := norm_pos_iff.mpr (hQ k)
-    rw [mul_comm]
-    have hb : ‖(1/2-a/2+k : ℂ)‖/‖(a/2+k : ℂ)‖ ≤ 2 := by rw [div_le_iff₀ hq]; linarith
-    exact mul_le_mul_of_nonneg_right (by rw [norm_div]; exact hb) (by positivity)
-  have hc_r : ∀ᶠ k in atTop, ‖c (k+1)‖ ≤ 10 * ‖c k‖ := by
-    filter_upwards [hratio2] with k hk
-    have hq := norm_pos_iff.mpr (hQ (k+1))
-    have e1 : c (k+1) = c k * ((2*k+5/2)/(2*k+1/2)) * ((1/2-a/2+k)/(a/2+(k+1:ℕ))) := by
-      have h32 : (2*(k:ℂ)+1/2) ≠ 0 := by
-        have : (0:ℝ) < 2*k+1/2 := by positivity
-        have h' : ((2*k+1/2 : ℝ) : ℂ) ≠ 0 := by exact_mod_cast this.ne'
-        push_cast at h'; exact h'
-      have hQ1 : (a/2+((k:ℂ)+1)) ≠ 0 := by have := hQ (k+1); push_cast at this; exact this
-      have hQ0 := hQ k
-      simp only [hc, pochhammer_succ]
-      push_cast
-      generalize pochhammer (1/2-a/2) k = P
-      have hQk' := hQk k
-      generalize pochhammer (a/2) k = Q at hQk' ⊢
-      generalize (a/2+(k:ℂ)) = u at hQ0 ⊢
-      generalize (a/2+((k:ℂ)+1)) = v at hQ1 ⊢
-      generalize (2*(k:ℂ)+1/2) = t at h32 ⊢
-      field_simp
-      ring
-    rw [e1, norm_mul, norm_mul, norm_div, norm_div]
-    have h1 : ‖(2*k+5/2 : ℂ)‖ ≤ 5 * ‖(2*k+1/2 : ℂ)‖ := by
-      rw [show (2*k+5/2 : ℂ) = ((2*k+5/2 : ℝ) : ℂ) by push_cast; ring,
-        show (2*k+1/2 : ℂ) = ((2*k+1/2 : ℝ) : ℂ) by push_cast; ring,
-        Complex.norm_real, Complex.norm_real, Real.norm_of_nonneg (by positivity),
-        Real.norm_of_nonneg (by positivity)]
-      linarith
-    have h2 : ‖(1/2-a/2+k : ℂ)‖ ≤ 2 * ‖(a/2+(k+1:ℕ) : ℂ)‖ := by
-      push_cast; rw [show (a/2+((k:ℂ)+1)) = a/2+1+(k:ℂ) by ring]; exact hk
-    have hp1 : 0 < ‖(2*k+1/2 : ℂ)‖ := by
-      rw [show (2*k+1/2 : ℂ) = ((2*k+1/2 : ℝ) : ℂ) by push_cast; ring, Complex.norm_real,
-        Real.norm_of_nonneg (by positivity)]
-      positivity
-    have hq' : 0 < ‖(a/2+(k+1:ℕ) : ℂ)‖ := by push_cast at hq ⊢; exact hq
-    calc ‖c k‖ * (‖(2*k+5/2 : ℂ)‖/‖(2*k+1/2 : ℂ)‖) *
-          (‖(1/2-a/2+k : ℂ)‖/‖(a/2+(k+1:ℕ) : ℂ)‖) ≤ ‖c k‖ * 5 * 2 := by
-          gcongr
-          · rw [div_le_iff₀ hp1]; linarith
-          · rw [div_le_iff₀ hq']; linarith
-      _ = 10 * ‖c k‖ := by ring
   set f' : ℕ → ℂ → ℂ := fun k w => c k * deriv (Bessel.sphericalJ (2*k)) w with hf'
   have hdj0 := Bessel.SphericalSeries.hasDerivAt_sphericalJ_zero
-  have hdj : ∀ k w, HasDerivAt (Bessel.sphericalJ (2*k)) (deriv (Bessel.sphericalJ (2*k)) w) w := by
-    intro k w
-    rcases k with _ | k
-    · exact (hdj0 w).differentiableAt.hasDerivAt
-    · rw [show 2*(k+1) = (2*k+1)+1 by ring]
-      exact (Bessel.SphericalSeries.hasDerivAt_sphericalJ_succ (2*k+1)
-          w).differentiableAt.hasDerivAt
   have hL : ∀ k w, w * f' k w + a * (c k * Bessel.sphericalJ (2*k) w) =
       (if k = 0 then cos w else w * (e k * Bessel.sphericalJ (2*k-1) w)) -
       (if k+1 = 0 then cos w else w * (e (k+1) * Bessel.sphericalJ (2*(k+1)-1) w)) := by
@@ -434,25 +392,12 @@ theorem genCosInt_spherical_series {a : ℂ} (ha : ∀ n : ℕ, a ≠ -(2*n : �
       (D := fun w => ∑' n, c n * Bessel.sphericalJ (2*n) w - H w) hev m
     rcases Nat.even_or_odd m with ⟨r, hr⟩ | ⟨r, hr⟩
     · exact absurd (by rw [hr] at hm; push_cast at hm; linear_combination hm) (ha r)
-    · subst hr
-      rw [pow_succ, pow_mul, neg_one_sq, one_pow] at hp
-      have : ((1:ℂ) * (-1) - 1) ≠ 0 := by norm_num
-      exact (mul_eq_zero.mp hp).resolve_left this
-  have hg : ∀ w, Tendsto (fun k => if k = 0 then cos w else
-      w * (e k * Bessel.sphericalJ (2*k-1) w)) atTop (𝓝 0) := by
-    intro w
-    rw [← tendsto_add_atTop_iff_nat 1]
-    have he_r' : ∀ᶠ k in atTop, ‖e (k+1+1)‖ ≤ 2 * ‖e (k+1)‖ :=
-      (tendsto_add_atTop_nat 1).eventually he_r
-    have := (Bessel.SphericalSeries.tendsto_coeff_mul_sphericalJ (fun k => e (k+1)) he_r'
-        1 w).const_mul w
-    simp only [mul_zero] at this
-    refine this.congr fun k => ?_
-    simp [show 2*(k+1)-1 = 2*k+1 by omega]
+    · exact (mul_eq_zero.mp hp).resolve_left (by rw [hr, pow_succ, pow_mul]; norm_num)
   have key := Bessel.SphericalSeries.hasSum_of_euler
       (f := fun k w => c k * Bessel.sphericalJ (2*k) w)
     (f' := f') (F := H) a
-    (fun k w => (hdj k w).const_mul (c k)) hL hg
+    (fun k w => (hasDerivAt_sphericalJ_two_mul k w).const_mul (c k)) hL
+    (tendsto_cos_ite_mul_sphericalJ he_r)
     (Bessel.SphericalSeries.bound_coeff_mul_sphericalJ c hc_r 0)
     hHd (fun w => by rw [hHL w]; simp)
     hpar z

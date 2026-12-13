@@ -514,7 +514,6 @@ private theorem re_kummerM_le_cosh_moment {b z q : ℝ} (hb : 0 < b) (hz : 0 < z
     have h := sq_nonneg (s - Real.sqrt t)
     have h' : 2 * s * Real.sqrt t ≤ s ^ 2 + t := by
       nlinarith [h, hT]
-    change 2 * (m * Real.sqrt t) ≤ m * s + (m / s) * t
     have he : m * s + (m / s) * t = m * (s ^ 2 + t) / s := by
       field_simp
     rw [he, le_div_iff₀ hs]
@@ -669,7 +668,6 @@ theorem tendsto_log_re_kummerM_atTop {b z : ℝ} (hb : 0 < b) (hz : 0 < z) :
       linarith only [h, mul_le_mul_of_nonneg_left hlog ha.le]
     refine lt_of_le_of_lt (div_le_div_of_nonneg_right hbound hs.le) ?_
     rw [he]
-    change (Real.log C + m * s + (m * s + 2 * m ^ 2)) / s < t
     have hn : (Real.log C + m * s + (m * s + 2 * m ^ 2)) / s =
         2 * m + (Real.log C + 2 * m ^ 2) / s := by
       field_simp [hs.ne']

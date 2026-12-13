@@ -439,7 +439,6 @@ private theorem exists_radialHeatMixedSummand_dom (j : ℕ → ℝ)
       · exact hbound n
       · exact norm_iteratedDeriv_besselJ_zero_mul k ha.le p.1
     _ = _ := by
-      change _ = (C * k.factorial) * (a ^ (2 * l + 1) * Real.exp (a - δ * a ^ 2))
       rw [show Real.exp (a - δ * a ^ 2) = Real.exp (-(a ^ 2) * δ) * Real.exp a by
         rw [← Real.exp_add]; congr 1; ring]
       rw [show a ^ (2 * l + 1) = a * (a ^ 2) ^ l by rw [pow_succ, pow_mul]; ring]

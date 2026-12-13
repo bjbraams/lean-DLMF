@@ -79,7 +79,6 @@ theorem integral_poissonKernelLine_univ (x : ℝ) {y : ℝ} (hy : 0 < y) :
   simp_rw [poissonKernelLine_eq_dilate x _ hy]
   rw [integral_const_mul]
   let g : ℝ → ℝ := fun t => (1 + (t / y)^2)⁻¹
-  change (π * y)⁻¹ * (∫ t, g (t - x)) = 1
   have he := (measurePreserving_add_right volume (-x)).integral_comp
     (MeasurableEquiv.addRight (-x)).measurableEmbedding g
   rw [show (∫ t, g (t - x)) = ∫ t, g t by

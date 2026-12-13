@@ -310,7 +310,6 @@ lemma norm_div_recessive_sub_one_le {ν μ : ℝ} (hν : 0 ≤ ν) (hμ : 0 < μ
     (by simpa using (tendsto_recessiveDerivative_zero ν hμ).add hη'0)
     hf0 hf'0 hyne hr
   rw [heq hx]
-  change ‖(recessive ν μ x + η x) / recessive ν μ x - 1‖ ≤ E x
   have hR := (norm_recessive_pos (ν := ν) hμ hx).ne'
   have hR' : recessive ν μ x ≠ 0 := norm_ne_zero_iff.mp hR
   rw [show (recessive ν μ x + η x) / recessive ν μ x - 1 = η x / recessive ν μ x by

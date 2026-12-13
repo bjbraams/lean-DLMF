@@ -292,9 +292,7 @@ private theorem tendsto_oddGaussianIntegral {A : ℝ → ℝ} {b r M : ℝ}
     rw [ha', div_pow, Real.sq_sqrt ht.le,
       show -t * b * (u ^ 2 / t) = -b * u ^ 2 by field_simp [ht.ne']]
     field_simp [hs.ne']
-  change -(∫ u in Ioi (0 : ℝ), G t u) = t * ∫ v in (0 : ℝ)..r, f v
   rw [show G t = (U t).indicator (H t) from rfl, setIntegral_indicator measurableSet_Ioc, hU]
-  change -(∫ u in Ioc (0 : ℝ) (r * Real.sqrt t), H t u) = _
   rw [← intervalIntegral.integral_of_le (mul_nonneg hr.le hs.le), funext he,
     intervalIntegral.integral_const_mul, intervalIntegral.integral_comp_div _ hs.ne',
     zero_div, mul_div_cancel_right₀ _ hs.ne', smul_eq_mul, neg_mul, neg_neg, ← mul_assoc,

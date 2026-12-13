@@ -293,7 +293,6 @@ private theorem endpoint_denominator :
         rw [← cpow_add _ _ h₂, ← cpow_add _ _ h₂]
         congr 1
         norm_num
-      change _ = (3 / 16 : ℂ) * r ^ 4 * (2 : ℂ) ^ (-(1 / 2) : ℂ)
       rw [← hP]
       ring
 
@@ -837,7 +836,6 @@ private theorem half_fifth_value :
   have hG : Gamma (3 / 4 : ℂ) ≠ 0 := Gamma_ne_zero_of_re_pos (by norm_num)
   have hπ : (π : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
   have hs : ((√π : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne'
-  change _ * generalizedHypergeometric {1 / 2, 1 / 2, 1 / 2} {1, 1} 1 = _
   rw [h, hA, hB, Gamma_half]
   calc
     _ = Gamma (1 / 4 : ℂ) ^ 2 / ((π : ℂ) ^ 2 * Gamma (3 / 4 : ℂ) ^ 2) := by
@@ -862,7 +860,6 @@ theorem evaluation_fifth :
   have h := (hA.mul hB).congr (fun N => (whipple_at_half N).symm)
   rw [half_fifth_value] at h
   have he := tendsto_nhds_unique tendsto_leftWhipple h
-  change HasSum fifthTerm _
   rw [← he]
   exact summable_norm_fifthTerm.of_norm.hasSum
 

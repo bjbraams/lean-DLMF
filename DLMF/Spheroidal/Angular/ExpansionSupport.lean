@@ -122,7 +122,6 @@ private theorem norm_sq_positiveInnerSign_smul_sub_le (b : HilbertBasis ℕ ℝ 
     ring
   rw [norm_sub_sq_real, norm_smul, Real.norm_eq_abs, abs_positiveInnerSign, hv, hbn,
     real_inner_smul_left, real_inner_comm (b i) v]
-  change (1 * 1) ^ 2 - 2 * (positiveInnerSign c * c) + 1 ^ 2 ≤ _
   rw [positiveInnerSign_mul]
   rw [← sq_abs c] at hz
   nlinarith only [hc, abs_nonneg c, hz, hzn, mul_nonneg (abs_nonneg c) (sub_nonneg.mpr hc)]

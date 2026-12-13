@@ -87,7 +87,6 @@ lemma associatedP_boundary_value (ν μ : ℂ) (s : ℝ) (hs : s = 1 ∨ s = -1)
           (𝓝[{w : ℂ | 0 ≤ w.im}] ((x:ℂ) - 1)) := by
         refine tendsto_nhdsWithin_iff.2 ⟨hw, ?_⟩
         filter_upwards [self_mem_nhdsWithin] with ε hε
-        show 0 ≤ ((x:ℂ)+((1:ℝ):ℂ)*I*ε - 1).im
         simp; exact le_of_lt hε
       have := (tendsto_log_nhdsWithin_im_nonneg_of_re_neg_of_im_zero hre him).comp hw'
       rw [hnorm] at this
@@ -98,7 +97,6 @@ lemma associatedP_boundary_value (ν μ : ℂ) (s : ℝ) (hs : s = 1 ∨ s = -1)
           (𝓝[{w : ℂ | w.im < 0}] ((x:ℂ) - 1)) := by
         refine tendsto_nhdsWithin_iff.2 ⟨hw, ?_⟩
         filter_upwards [self_mem_nhdsWithin] with ε hε
-        show ((x:ℂ)+((-1:ℝ):ℂ)*I*ε - 1).im < 0
         simp; exact hε
       have := (tendsto_log_nhdsWithin_im_neg_of_re_neg_of_im_zero hre him).comp hw'
       rw [hnorm] at this
@@ -388,7 +386,6 @@ theorem olverQ_eq_olverQSide {s : ℝ} (hs : s = 1 ∨ s = -1) {ν μ : ℂ} (h 
     (countable_range (Int.cast : ℤ → ℂ)) ?_
   filter_upwards [hreg] with μ' hμ' hnS
   have hnint : ∀ n : ℤ, μ' ≠ n := fun n hn => hnS ⟨n, hn.symm⟩
-  show olverQ ν μ' z = olverQSide s ν μ' z
   rw [olverQSide_eq_nonint hs hμ' hnint hz, olverQ_eq_nonint ν μ' hnint hz1,
     associatedP_eq_ferrersPCont hs ν μ' him, associatedP_eq_ferrersPCont hs ν (-μ') him]
   ring_nf

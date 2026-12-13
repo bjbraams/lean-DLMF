@@ -247,7 +247,6 @@ theorem tendsto_normalizedGamma_diagonal :
     · have he : S * exp (w / 2) * (exp (-(1 / 2 : ℂ) * w) / S) = 1 := by
         rw [← mul_div_assoc, mul_assoc, ← Complex.exp_add,
           show w / 2 + -(1 / 2 : ℂ) * w = 0 by ring, exp_zero, mul_one, div_self hS]
-      change S * exp (w / 2) * (_ - exp (-(1 / 2 : ℂ) * w) / S * (-1 / 3)) = _
       rw [mul_sub, ← mul_assoc (S * exp (w / 2)), he, one_mul]
     · change S * exp (w / 2) * (exp (-((1 : ℂ) + 1 / 2) * w) / S) = exp (-w)
       rw [← mul_div_assoc, mul_assoc, ← Complex.exp_add,

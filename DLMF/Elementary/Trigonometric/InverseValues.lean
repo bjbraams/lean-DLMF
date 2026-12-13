@@ -511,7 +511,6 @@ private lemma arccos_half_positive_cut {x : ℝ} (hx : 1<x) (hx3 : x≤3) :
     tendsto_nhdsWithin_iff.mpr ⟨hseq,Eventually.of_forall hi⟩
   have hL := (arccos_right_cut_limit hx.le false).comp hseqT
   rw [← arcsin_real_cut hx.le] at hL
-  change Tendsto (arccosPrincipal ∘ z) atTop (𝓝 (arccosPrincipal x)) at hL
   have hn : ‖1-(x:ℂ)‖≤2 := by
     rw [show 1-(x:ℂ)=((1-x:ℝ):ℂ) by push_cast; ring, Complex.norm_real, Real.norm_eq_abs,
       abs_of_neg (by linarith)]

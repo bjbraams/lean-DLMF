@@ -85,7 +85,6 @@ theorem one_add_mem_slitPlane_of_norm_le_one {z : ℂ} (hz : ‖z‖≤1) (hne :
     have him : z.im=0 := by nlinarith [sq_nonneg z.im]
     apply hne
     exact Complex.ext (by simpa using he) (by simpa using him)
-  change 0<(1+z).re ∨ (1+z).im≠0
   left
   simpa using (show 0<1+z.re by linarith)
 

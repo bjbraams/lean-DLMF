@@ -183,7 +183,6 @@ theorem bessel_inhomogeneous_general_solution (ν : ℂ) {p f : ℂ → ℂ}
       ((hp z hz).add (analyticAt_const.mul (hJ z hz))) (hY z hz)
     have hl' := besselResidual_linear ν (-1) 1 A (hp z hz) (hJ z hz)
     simp only [one_mul] at hl hl'
-    change besselResidual ν (-1) (fun w => (p w + A * besselJ ν w) + B * besselY ν w) z=_
     rw [hl, hl', hJo z hz, hYo z hz]
     ring
 
@@ -480,7 +479,6 @@ theorem iterated_weighted_struveQuadratic (ν σ : ℂ) (m : ℕ) {z : ℂ} (hz 
         (fun w => w ^ (ν - m) * struveQuadratic (ν - m) σ w) := by
       filter_upwards [isOpen_slitPlane.mem_nhds hz] with w hw
       exact ih hw
-    change deriv _ z / z=_
     rw [he.deriv_eq,(hasDerivAt_weighted_struveQuadratic (ν - m) σ hz).deriv]
     push_cast
     rw [show ν - (m + 1)=ν - m - 1 by ring,cpow_sub (ν - m) 1 (slitPlane_ne_zero hz),cpow_one]
@@ -551,7 +549,6 @@ theorem struveK_ode (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
   have ho := besselY_ode_all ν hz
   have he := struveH_ode ν hz
   simp only [one_mul, neg_one_mul, ← sub_eq_add_neg] at hl
-  change besselResidual ν (-1) (fun w => struveH ν w - besselY ν w) z=_ at hl
   unfold besselResidual at hl
   unfold StruveEquation at he ⊢
   simp only [Bool.false_eq_true, ↓reduceIte] at he ⊢
@@ -587,7 +584,6 @@ theorem struveM_ode (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
   have ho := besselI_ode (ν:=ν) hz
   have he := struveL_ode ν hz
   simp only [one_mul, neg_one_mul, ← sub_eq_add_neg] at hl
-  change besselResidual ν (1) (fun w => struveL ν w - besselI ν w) z=_ at hl
   unfold besselResidual at hl
   unfold StruveEquation at he ⊢
   simp only [↓reduceIte] at he ⊢
@@ -789,7 +785,6 @@ theorem modified_bessel_inhomogeneous_general_solution (ν : ℂ) {p f : ℂ →
       ((hp z hz).add (analyticAt_const.mul (hK z hz))) (hI z hz)
     have hl' := besselResidual_linear ν 1 1 A (hp z hz) (hK z hz)
     simp only [one_mul] at hl hl'
-    change besselResidual ν 1 (fun w=>(p w + A * besselK ν w) + B * besselI ν w) z=_
     rw [hl,hl',hKo z hz,hIo z hz]
     ring
 

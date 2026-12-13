@@ -381,7 +381,6 @@ theorem exp_realHankelPhase_mul_I (ν : ℝ) {x : ℝ} (hx : 0 < x) :
       congr 1
       push_cast
       ring
-    change _ * (F t / (‖F t‖ : ℂ)) = V t
     rw [hOf, ofReal_mul]
     dsimp only [F, normalizedRealHankel, V]
     change _ * ((a : ℂ) * exp (-I * (realHankelLeadingPhase ν t : ℂ)) * hankelH1 ν t /
@@ -434,7 +433,6 @@ theorem tendsto_realHankelPhase_atTop (ν : ℝ) : Tendsto (realHankelPhase ν) 
   have h := (tendsto_realHankelPhase_sub_leading ν).eventually
     (Ioi_mem_nhds (show (-1 : ℝ) < 0 by norm_num))
   filter_upwards [h, eventually_ge_atTop (b + ν * π / 2 + π / 4 + 1)] with x hx hx'
-  change -1 < realHankelPhase ν x - realHankelLeadingPhase ν x at hx
   unfold realHankelLeadingPhase at hx
   linarith
 

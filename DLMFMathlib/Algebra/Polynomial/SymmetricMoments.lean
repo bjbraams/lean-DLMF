@@ -68,7 +68,6 @@ private theorem polynomial_degree_monic (n : ℕ) :
           rw [zero_add]
           exact_mod_cast (show n < n + 2 by omega)
     rw [polynomial_succ_succ]
-    change (X * polynomial L (n + 1) - C c * polynomial L n).degree = ((n + 2 : ℕ) : WithBot ℕ) ∧ _
     rw [← hd] at hl
     rw [degree_sub_eq_left_of_degree_lt hl, hd]
     refine ⟨rfl, ?_⟩
@@ -206,7 +205,6 @@ theorem det_hankel_eq_prod_apply_sq (n : ℕ) :
     exact coeff_eq_zero_of_degree_lt (by
       rw [degree_polynomial]; exact_mod_cast hij)
   have hU₁ (i : Fin n) : U i i = 1 := by
-    change (polynomial L i).coeff i = 1
     have h := (monic_polynomial L i).coeff_natDegree
     rwa [natDegree_eq_of_degree_eq_some (degree_polynomial L i)] at h
   have hU : U.det = 1 := by rw [Matrix.det_of_isUpperTriangular hU₀]; simp [hU₁]

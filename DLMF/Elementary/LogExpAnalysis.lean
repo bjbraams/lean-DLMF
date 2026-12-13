@@ -112,7 +112,6 @@ theorem log_hasSum_halfplane {z : ℂ} (hz : 1 / 2 ≤ z.re) :
   have h := logBoundary_one_sub hn hne
   have he : 1 - (z - 1) / z = z⁻¹ := by field_simp; ring
   have harg : z.arg ≠ Real.pi := Complex.slitPlane_arg_ne_pi (by
-    change 0 < z.re ∨ z.im ≠ 0
     left
     linarith)
   rw [he, Complex.log_inv z harg, neg_neg] at h
@@ -269,7 +268,6 @@ theorem binomial_nat_hasSum (m : ℕ) (z : ℂ) :
 @[dlmf 4.7.E2]
 theorem hasDerivAt_logSheet (k : ℤ) {z : ℂ} (hz : z ∈ Complex.slitPlane) :
     HasDerivAt (logSheet k) z⁻¹ z := by
-  change HasDerivAt (fun z => Complex.log z + k * (2 * Real.pi * I)) z⁻¹ z
   exact (Complex.hasDerivAt_log hz).add_const _
 
 /-- Every logarithm sheet has the displayed derivatives of all positive orders. -/
@@ -412,7 +410,6 @@ theorem second_order_ode_solution {s : Set ℂ} (hs : IsOpen s) (hc : IsPreconne
     obtain ⟨B,hB⟩ := (linear_ode_solution hs hc (fun _ => -r) (fun z => -r*z)
       (fun z => deriv w z-r*w z) hFm).mp hm
     refine ⟨A/(2*r),-B/(2*r),fun z hz => ?_⟩
-    change w z=A/(2*r)*Complex.exp (r*z)+ -B/(2*r)*Complex.exp (-r*z)
     have he : (2*r)*w z=A*Complex.exp (r*z)-B*Complex.exp (-r*z) := by
       linear_combination hA z hz-hB z hz
     simp only [neg_mul] at he ⊢
@@ -484,7 +481,6 @@ theorem generalLogValues_zpow {z : ℂ} (hz : z ≠ 0) (n : ℤ) :
   have he : Complex.exp ((n:ℂ)*Complex.log z)=z^n := by
     rw [Complex.exp_int_mul, Complex.exp_log hz]
   ext w
-  change Complex.exp w=z^n ↔ _
   rw [← he]
   exact Complex.exp_eq_exp_iff_exists_int
 

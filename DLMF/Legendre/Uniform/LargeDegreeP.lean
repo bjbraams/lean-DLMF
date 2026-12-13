@@ -113,15 +113,11 @@ private theorem quadratic_realEuler (a b : ℝ) (hb : 0 < b) {z : ℝ} (hz : z �
   let X := (((1 - z / 2 : ℝ) : ℂ) ^ (-(a : ℂ)))
   let H := regularizedGaussHypergeometric ((a : ℂ) / 2) (((a : ℂ) + 1) / 2)
     ((b : ℂ) + 1 / 2) (((z / (2 - z)) ^ 2 : ℝ) : ℂ)
-  change Complex.ofReal (U / V * J) = X * ((G : ℂ) * H) at hquad
-  change X * H = Complex.ofReal (U / (V * G) * J)
   apply (mul_left_cancel₀ (Complex.ofReal_ne_zero.mpr hgb.ne'))
-  change (G : ℂ) * (X * H) = _
   calc
     _ = X * ((G : ℂ) * H) := by ring
     _ = _ := by
       rw [← hquad, ← Complex.ofReal_mul, Complex.ofReal_inj]
-      change U / V * J = G * (U / (V * G) * J)
       rw [div_mul_eq_div_div]
       field_simp [show G ≠ 0 from hgb.ne']
 
@@ -239,7 +235,6 @@ private theorem associatedP_eq_exteriorKernel {ν μ ξ : ℝ} (hμ : 0 ≤ μ) 
   have hz : (x : ℂ) - 1 ∈ Complex.slitPlane := Or.inl (by simp; linarith)
   have h := associatedP_neg_order_eq_hypergeometric_one_sub_inv_sq (ν : ℂ) (μ : ℂ) (z := (x : ℂ))
     hz (by simpa only [Complex.ofReal_re] using hx0)
-  change associatedP (ν : ℂ) (-(μ : ℂ)) (x : ℂ) = _
   rw [h, hp, hv,
     show (μ : ℂ) - ν = (a : ℂ) by unfold a; push_cast; ring,
     show (μ : ℂ) + 1 = (b : ℂ) + 1 / 2 by unfold b; push_cast; ring,
@@ -457,19 +452,16 @@ private theorem foldedKernel_scale (b k : ℝ) {ξ t : ℝ} (hξ : 0 < ξ) (ht :
   have hg := Real.cosh_sub_cosh_div_sinh_eq_mul_exp hξ hv
   have he : Real.cosh ξ - Real.cosh (ξ * t) = (ξ * s / 2) * ((1 - t ^ 2) * Real.exp L) := by
     have hh := (div_eq_iff hs.ne').mp hg
-    change _ = _ at hh
     rw [hh]
     have he₁ : (ξ ^ 2 - (ξ * t) ^ 2) / (2 * ξ) = (ξ / 2) * (1 - t^2) := by
       field_simp [hξ.ne']
     rw [he₁]
-    change (ξ / 2 * (1 - t^2) * Real.exp L) * s = _
     ring
   have hw : 0 ≤ 1 - t ^ 2 := by nlinarith [ht.1, ht.2]
   rw [foldedKernel, he, Real.mul_rpow (by positivity) (mul_nonneg hw (Real.exp_pos _).le),
     Real.mul_rpow hw (Real.exp_pos _).le, ← Real.exp_mul,
     show k * (ξ * t) = k * ξ * t by ring]
   unfold poissonKernel distortion
-  change (ξ * s / 2) ^ a * ((1 - t ^ 2) ^ a * Real.exp (L * a)) * Real.cosh (k * ξ * t) = _
   rw [mul_comm L a]
   ring
 
@@ -637,7 +629,6 @@ private theorem besselI_comparison_eq {μ ν ξ : ℝ} (hμ : 0 ≤ μ) (hν : 0
       Real.div_rpow hk.le hν.le, Real.rpow_neg hν.le]
     ring
   rw [commonFactor]
-  change _ = _ * (k / ν) ^ μ * ∫ t in (0 : ℝ)..1, poissonKernel (μ - 1 / 2) (k * ξ) t
   calc
     _ = (ν ^ (-μ) * (k * ξ / 2) ^ μ) *
         (2 * Real.sqrt (ξ / Real.sinh ξ) / (Real.sqrt π * Real.Gamma (μ + 1 / 2))) *
@@ -653,7 +644,6 @@ private theorem neg_rpow_degree_shift_bound {μ ν : ℝ} (hμ : 0 ≤ μ) (hν 
   have hxp : 0 < x := zero_lt_one.trans_le hx
   have hb : x ^ (-μ) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hx (neg_nonpos.mpr hμ)
   refine ⟨Real.rpow_nonneg hxp.le _, hb, ?_⟩
-  change |x ^ (-μ) - 1| ≤ _
   rw [abs_of_nonpos (sub_nonpos.mpr hb), Real.rpow_def_of_pos hxp]
   have h := Real.add_one_le_exp (Real.log x * (-μ))
   have hlog := Real.log_le_sub_one_of_pos hxp

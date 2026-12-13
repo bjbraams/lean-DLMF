@@ -155,7 +155,6 @@ theorem ferrers_gauge_shifts (μ : ℂ) {x : ℝ} (hx : x∈Ioo (-1:ℝ) 1) :
     calc
       (r:ℂ)^((μ+2)/2)=(r:ℂ)^(1+μ/2) := by congr 1; ring
       _ = _ := by rw [cpow_add _ _ hr0,cpow_one]
-  change _ ∧ _ ∧ _
   constructor
   · rw [h1]
     linear_combination (r:ℂ)^(μ/2)*hpow

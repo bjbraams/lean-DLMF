@@ -514,7 +514,6 @@ private theorem coeff_zero_of_emod_ne {f : ℂ → ℂ}
   simp_rw [hshift, intervalIntegral.integral_neg] at htr
   have hz : (∫ x in (0 : ℝ)..2 * π, g x) = 0 := by linear_combination -(1 / 2 : ℂ) * htr
   simp only [coeff]
-  change (1 / (2 * π) : ℂ) * (∫ x in (0 : ℝ)..2 * π, g x) = 0
   rw [hz, mul_zero]
 
 /-- Absolute summability of the Fourier coefficients. -/
@@ -620,7 +619,6 @@ private theorem coeff_supported_of_terminating {f : ℂ → ℂ} {ξ η : ℂ} {
   by_cases hpar : n % 2 = s
   · have hn' : (n : ℤ) = 2 * ((n / 2 : ℕ) : ℤ) + s := by omega
     rw [hn']
-    change b (n / 2) = 0
     by_contra hbne
     have hlt : n / 2 < N := by
       by_contra! h
@@ -672,7 +670,6 @@ private theorem eta_eq_ofReal_re {f : ℂ → ℂ} {ξ : ℝ} {η : ℂ} {p : �
     ring
   have h := inceInner_inceOp ξ (p : ℝ) hper' hper'
   rw [Complex.ofReal_natCast, he] at h
-  change inceInner ξ (fun z => η * f z) f = inceInner ξ f (fun z => η * f z) at h
   have hleft : inceInner ξ (fun z => η * f z) f = starRingEnd ℂ η * inceInner ξ f f := by
     simp only [inceInner]
     rw [← intervalIntegral.integral_const_mul]

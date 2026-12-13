@@ -238,7 +238,6 @@ private theorem finite_right_closure (C : BarnesContour left ![(0 : ℂ)])
       simp only [natCast_re, hcl, true_and, r, natCast_lt_halfInteger_iff, Nat.cast_inj]
       by_cases h : k ≤ N <;> simp [h, Finset.mem_range]
   have hInt := Cycle.homologyCauchyTheorem (isOpen_poleAvoidanceDomain left) hIn hF hW
-  change Cycle.integral H (C.correctionCycle - Q + S) = 0 at hInt
   rw [map_add, map_sub] at hInt
   have hSi : Cycle.integral H S =
       ∑ k ∈ Finset.range (N + 1), -(2 * (π : ℂ) * I) * coeff k := by

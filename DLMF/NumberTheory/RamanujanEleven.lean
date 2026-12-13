@@ -907,10 +907,8 @@ private lemma hasSum_nomePower_tenth {τ : ℂ} (hτ : 0 < τ.im) :
   have hraw : HasSum pTerm H := hUV.sub hVU
   have hs : Function.support pTerm ⊆ {p : ℤ × ℤ | p.1 % 2 ≠ p.2 % 2} := by
     intro p hp
-    change p.1 % 2 ≠ p.2 % 2
     by_cases h : p.1 % 2 = p.2 % 2
     · exfalso
-      change pTerm p ≠ 0 at hp
       apply hp
       have hsign' := sameParity_negOnePow h
       have hsign : c p.1 = c p.2 := by simp only [c, hsign']
@@ -989,8 +987,6 @@ private lemma twelve_mul_coeff_pentagonalSeries_pow_ten (n : ℕ) :
     simpa only [mul_assoc] using huc.mul_left (12 : ℂ)
   have he := eq_of_hasSum_mul_pow_punctured hq (fun q hq0 hq => hasSum_tenthPowerCoefficient hq0 hq)
   have hn := congrFun he n
-  change 12 * ((PowerSeries.coeff n P : ℤ) : ℂ) = (tenthPowerCoefficient n : ℂ) at hn
-  change 12 * PowerSeries.coeff n P = _
   exact_mod_cast hn
 
 /-- Divisibility by eleven of the tenth power coefficients in degree 6 modulo 11. -/

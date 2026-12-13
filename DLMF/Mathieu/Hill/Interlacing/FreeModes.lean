@@ -60,7 +60,6 @@ private theorem hasDerivAt_hillFreeSin (s : ℂ) (x : ℝ) :
     have he : hillFreeSin (0 : ℂ) = fun t : ℝ => (t : ℂ) := by ext t; simp [hillFreeSin]
     rw [he, zero_mul, Complex.cos_zero]
     have hd := Complex.ofRealCLM.hasDerivAt (x := x)
-    change HasDerivAt (fun t : ℝ => (t : ℂ)) 1 x at hd
     exact hd
   · rw [show hillFreeSin s = fun t : ℝ => Complex.sin (s * t) / s by
       funext t; simp [hillFreeSin, hs]]

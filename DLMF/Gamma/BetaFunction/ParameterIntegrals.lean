@@ -240,7 +240,6 @@ theorem beta_shifted {a b z : ℂ} (ha : 0 < a.re) (hb : 0 < b.re)
   rw [intervalIntegral.integral_of_le zero_le_one, integral_Ioc_eq_integral_Ioo]
   let I : ℂ → ℂ := fun w => ∫ t : ℝ in Set.Ioo 0 1,
     (t : ℂ) ^ (a - 1) * (1 - (t : ℂ)) ^ (b - 1) * ((t : ℂ) + w) ^ (-(a + b))
-  change I z = _
   have hAint : IntegrableOn (fun t : ℝ => (t : ℂ) ^ (a - 1) * (1 - (t : ℂ)) ^ (b - 1))
       (Set.Ioo 0 1) := by
     have := betaIntegral_convergent ha hb

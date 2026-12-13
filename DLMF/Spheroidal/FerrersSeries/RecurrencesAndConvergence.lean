@@ -126,7 +126,6 @@ private lemma integral_factor_mul_jet_eq_zero_of_parity {n m : ℕ} (hmn : m ≤
       (OrthogonalPolynomials.LegendreAddition.jet μ m x).re) * hs
   have h := intervalIntegral.integral_comp_neg (a := (-1 : ℝ)) (b := 1) f
   simp only [neg_neg, hneg, intervalIntegral.integral_neg] at h
-  change ∫ x in (-1 : ℝ)..1, f x = 0
   linarith
 
 /-- A crude bound for the coefficient `∫ (1-x²)^m G P_ν^{(m)}` of a bounded continuous `G`. -/
@@ -685,7 +684,6 @@ private lemma spheroidalPsFactor_re_one_eq_mul_spheroidalANeg {n m : ℕ} (hmn :
     rw [spheroidalCoeffNeg_of_le γ2 (by dsimp [e]; omega), h1, h2,
       re_jet_one (hν j), show e j = (j : ℤ) - ((n - m) / 2 : ℕ) from rfl,
       spheroidalCoeff_eq_integral_factor_mul_jet hmn γ2 j]
-    change C * ((-1 : ℝ) ^ e j * (_ * ((-1 : ℝ) ^ e j * (-1) ^ m * _))) = _
     dsimp only [C, ν, R]
     field_simp
     ring_nf

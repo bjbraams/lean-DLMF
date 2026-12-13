@@ -108,7 +108,6 @@ theorem character_pos_eq_cpow (g : ℝ → ℂ)
       rw [← hs]
       simp_rw [hfa]
       rw [intervalIntegral.integral_mul_const]
-    change P x + _ = P (x + a) at h
     rw [ht] at h
     linear_combination -h
   have he' : f = fun x => (P (x + a) - P x) / P a := by

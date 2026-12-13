@@ -367,7 +367,6 @@ theorem monic_offdiagonal_moment_determinant {μ : Measure ℝ} {p : ℕ → ℝ
   have h0 := (hankelDeterminant_pos h n).ne'
   have h1 := (hankelDeterminant_pos h (n + 1)).ne'
   have hs := (h.2.2.1 n).ne'
-  change squaredNorm μ p n ≠ 0 at hs
   rw [show n + 1 + 1 = n + 2 by omega] at hn1
   rw [hn1, hn]
   field_simp

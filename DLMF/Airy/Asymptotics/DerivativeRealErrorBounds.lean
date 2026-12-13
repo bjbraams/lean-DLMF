@@ -225,7 +225,6 @@ private lemma DerivativeRemainders.normalizedU_re_eq {r : ℝ} (hr : 0 < r) :
         exact (hnorm s hs).symm
       · filter_upwards [ae_restrict_mem measurableSet_Ioi] with s (hs : 0 < s)
         rw [Real.norm_of_nonneg (integral_nonneg fun v => norm_nonneg _), hnorm s hs]
-        show _ ≤ DerivativeRemainders.density s / r
         exact div_le_div_of_nonneg_left (DerivativeRemainders.density_nonneg hs) hr (by linarith)
   have hswap := integral_integral_swap hint
   rw [setIntegral_congr_fun measurableSet_Ioi hinner] at hswap

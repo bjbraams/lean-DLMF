@@ -304,7 +304,6 @@ private theorem integral_wilson_mul_shiftPolynomial_eq {a b c d : ℂ}
       mul_sum, sum_mul, sum_mul]
     refine Finset.sum_congr rfl fun k _ => ?_
     have he := verticalWeight_shift_eq ![c, d] ha hb k m y
-    change verticalWeight ![a + k, b + m, c, d] y = _ at he
     rw [eval_mul, eval_C, he]
     dsimp [A, C₀, P]
     ring
@@ -526,9 +525,7 @@ theorem integral_Ioi_wilson_mul_verticalWeight {a b c d : ℂ}
   have he (y : ℝ) : f (-y) = f y := by
     simp only [f, ofReal_neg, neg_sq, verticalWeight_even]
   have h := integral_wilson_mul_verticalWeight ha hb hc hd m n
-  change (∫ y : ℝ, f y) = _ at h
   rw [integral_eq_two_mul_integral_pos hI he] at h
-  change (∫ y : ℝ in Set.Ioi 0, f y) = _
   split_ifs at h ⊢ with hx
   · unfold diagonalGammaFactors at h
     linear_combination h / 2
@@ -595,7 +592,6 @@ private theorem integral_continuousDualHahn_mul_shiftPolynomial_eq {a b c : ℂ}
       eval_finsetSum, mul_sum, sum_mul, sum_mul]
     refine Finset.sum_congr rfl fun k _ => ?_
     have he := verticalWeight_shift_eq ![c] ha hb k m y
-    change verticalWeight ![a + k, b + m, c] y = _ at he
     rw [eval_mul, eval_C, he]
     dsimp [A, C₀]
     ring
@@ -721,9 +717,7 @@ theorem integral_Ioi_continuousDualHahn_mul_verticalWeight {a b c : ℂ}
   have he (y : ℝ) : f (-y) = f y := by
     simp only [f, ofReal_neg, neg_sq, verticalWeight_even]
   have h := integral_continuousDualHahn_mul_verticalWeight ha hb hc m n
-  change (∫ y : ℝ, f y) = _ at h
   rw [integral_eq_two_mul_integral_pos hI he] at h
-  change (∫ y : ℝ in Set.Ioi 0, f y) = _
   split_ifs at h ⊢ with hx
   · unfold dualHahnDiagonal at h
     linear_combination h / 2
@@ -793,7 +787,6 @@ theorem wilson_parameter_permutation_of_re_pos (u : Fin 4 → ℂ) (σ : Equiv.P
         dsimp only
         rw [hWeight, mul_comm ((P k).eval _)]
     have hLR : L r = 0 := by
-      change L (P n - Q n) = 0
       rw [map_sub, hL₁, hL₂, sub_self]
     have hLt : L (shiftPolynomial (u 1) k) ≠ 0 := by
       simp only [L, P, momentFunctional_apply, eval_wilsonPolynomial]

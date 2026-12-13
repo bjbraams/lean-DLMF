@@ -78,7 +78,6 @@ theorem HasAsymptoticPowerSeries.exists_analytic_prod_comp {α : Type*} {l : Fil
   let p (n : ℕ) : Polynomial ℝ := trunc (n + 1) P
   let G (n : ℕ) (v : ℝ) := F (v, (p n).eval v)
   have hp0 (n : ℕ) : (p n).eval 0 = constantCoeff P := by
-    change (trunc (n + 1) P).eval 0 = constantCoeff P
     rw [← Polynomial.coeff_zero_eq_eval_zero, coeff_trunc]
     simp [coeff_zero_eq_constantCoeff_apply]
   have hA (n : ℕ) : AnalyticAt ℝ (G n) 0 := by

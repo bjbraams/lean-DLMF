@@ -185,7 +185,6 @@ private theorem sum_diagonalHookList (μ : YoungDiagram) (hμ : μ.transpose = �
       (μ.cells.filter (fun c => min c.1 c.2 = i)).card := by
     apply card_eq_sum_card_fiberwise
     rintro ⟨a, b⟩ hab
-    change min a b ∈ range (diagLength μ)
     exact mem_range.mpr ((mem_iff_diagonal_row μ hμ a b).mp hab).1
   unfold diagonalHookList
   rw [List.sum_ofFn, Fin.sum_univ_eq_sum_range, hcount]
@@ -268,7 +267,6 @@ private def diagramOfHookList (L : List ℕ) (hS : L.Pairwise (· > ·))
   cells := hookDiagramCells L
   isLowerSet := by
     rintro ⟨c, d⟩ ⟨a, b⟩ hcd h
-    change a ≤ c ∧ b ≤ d at hcd
     obtain ⟨hi, hM⟩ := mem_hookDiagramCells.mp h
     have hmin : min a b ≤ min c d := min_le_min hcd.1 hcd.2
     have hmax : max a b ≤ max c d := max_le_max hcd.1 hcd.2

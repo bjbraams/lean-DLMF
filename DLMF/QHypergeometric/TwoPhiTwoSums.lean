@@ -213,173 +213,191 @@ theorem two_phi_two_sum {a b q : ℂ} (ha : a≠0) (hq : ‖q‖<1) (hd : QDenom
   simp only [G, qPochhammerListInf, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
     mul_one]
 
-/-- The `2φ2` summation at argument `-q` with lower parameters `±ab√q` (DLMF 17.7.E2). -/
-@[dlmf 17.7.E2]
-theorem two_phi_two_square_sum {a b q : ℂ} (hq : ‖q‖<1)
-    (hd : QDenominatorRegular [a*b*Complex.sqrt q,-a*b*Complex.sqrt q] q) :
-    qPhi [a^2,b^2] [a*b*Complex.sqrt q,-a*b*Complex.sqrt q] q (-q)=
-      qPochhammerListInf [a^2*q,b^2*q] (q^2)/qPochhammerListInf [q,a^2*b^2*q] (q^2) := by
-  have hQ : ‖q^2‖<1 := by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq two_ne_zero
-  by_cases hq0 : q = 0
-  · subst hq0
-    rw [qPhi]
-    rw [tsum_eq_single 0 (fun n hn => by simp [qPhiTerm, zero_pow hn])]
-    simp [qPhiTerm, qPochhammerListInf, qPochhammerList, qPochhammer_zero,
-      DLMF.QSeries.TripleProduct.tri]
-  set s := Complex.sqrt q with hsdef
-  have hs : s^2 = q := by rw [hsdef, Complex.sqrt]; exact Complex.cpow_ofNat_inv_pow q 2
-  have hs0 : s ≠ 0 := by rintro h; rw [h] at hs; exact hq0 (by rw [← hs]; ring)
-  have hsn : ‖s‖^2 = ‖q‖ := by rw [← norm_pow, hs]
+/-- The series of 17.7.2 cleared of its lower-parameter products, with `s² = q`:
+`∑ₙ (x²;q)ₙ (y²;q)ₙ/(q;q)ₙ q^{n(n-1)/2} qⁿ (xysqⁿ;q)_∞ (-xysqⁿ;q)_∞`. -/
+private def squareSumCleared (q s x y : ℂ) : ℂ :=
+  ∑' n, qPochhammer (x^2) q n*qPochhammer (y^2) q n/qPochhammer q q n*(q^(n.choose 2)*q^n)*
+    (qPochhammerInf (x*y*s*q^n) q*qPochhammerInf (-(x*y*s)*q^n) q)
+
+/-- The right side of 17.7.2 cleared of its denominators:
+`(-q;q)_∞ (x²q;q²)_∞ (y²q;q²)_∞`. -/
+private def squareSumProduct (q x y : ℂ) : ℂ :=
+  qPochhammerInf (-q) q*(qPochhammerInf (x^2*q) (q^2)*qPochhammerInf (y^2*q) (q^2))
+
+/-- `squareSumCleared` is symmetric in `x` and `y`. -/
+private lemma squareSumCleared_symm (q s x y : ℂ) :
+    squareSumCleared q s x y = squareSumCleared q s y x := by
+  unfold squareSumCleared
+  exact tsum_congr fun n => by rw [mul_comm x y]; ring
+
+/-- `squareSumCleared` is the `₂φ₂` series of 17.7.2 times the products
+`(xys;q)_∞ (-xys;q)_∞`. -/
+private lemma squareSumCleared_eq_qPhi {q s x y : ℂ} (hq : ‖q‖<1)
+    (hxy : QDenominatorRegular [x*y*s,-x*y*s] q) :
+    squareSumCleared q s x y = qPochhammerInf (x*y*s) q*qPochhammerInf (-x*y*s) q*
+      qPhi [x^2,y^2] [x*y*s,-x*y*s] q (-q) := by
   have hqn := qPochhammer_self_ne_zero hq
   have htri (k : ℕ) : DLMF.QSeries.TripleProduct.tri (k:ℤ) = ((k.choose 2 : ℕ) : ℤ) := by
     simpa using (DLMF.QSeries.TripleProduct.tri_sub_cast k 0).symm
-  -- the cleared series
-  set K : ℂ → ℂ → ℂ := fun x y => ∑' n, qPochhammer (x^2) q n*qPochhammer (y^2) q n/
-    qPochhammer q q n*(q^(n.choose 2)*q^n)*
-    (qPochhammerInf (x*y*s*q^n) q*qPochhammerInf (-(x*y*s)*q^n) q)
-  set G : ℂ → ℂ → ℂ := fun x y =>
-    qPochhammerInf (-q) q*(qPochhammerInf (x^2*q) (q^2)*qPochhammerInf (y^2*q) (q^2))
-  have hKsymm : ∀ x y, K x y = K y x := fun x y => tsum_congr fun n => by
-    rw [mul_comm x y]; ring
-  have hKphi : ∀ x y : ℂ, QDenominatorRegular [x*y*s,-x*y*s] q →
-      K x y = qPochhammerInf (x*y*s) q*qPochhammerInf (-x*y*s) q*
-        qPhi [x^2,y^2] [x*y*s,-x*y*s] q (-q) := by
-    intro x y hxy
-    rw [qPhi, ← tsum_mul_left]
-    refine tsum_congr fun n => ?_
-    have h1 := qPochhammer_ne_zero_of_factors hq
-      (fun j h => hxy (x*y*s) (by simp) j (sub_eq_zero.mp h).symm) n
-    have h2 := qPochhammer_ne_zero_of_factors hq
-      (fun j h => hxy (-x*y*s) (by simp) j (sub_eq_zero.mp h).symm) n
-    rw [show -x*y*s = -(x*y*s) by ring] at h2 ⊢
-    simp only [qPhiTerm, qPhiExponent, qPochhammerList, List.map_cons, List.map_nil,
-      List.prod_cons, List.prod_nil, mul_one, List.length_cons, List.length_nil, htri]
-    rw [qPochhammerInf_mul_qPochhammer (a := x*y*s) hq n,
-      qPochhammerInf_mul_qPochhammer (a := -(x*y*s)) hq n]
-    norm_num
-    have hph : ((-1:ℂ)^n*q^(n.choose 2))*(-q)^n = q^(n.choose 2)*q^n := by
-      have e : (-1:ℂ)^n*(-1)^n = 1 := by rw [← mul_pow]; norm_num
-      rw [neg_pow q n]
-      linear_combination (q^(n.choose 2)*q^n)*e
-    rw [mul_assoc _ _ ((-q)^n), hph]
-    have := hqn n
-    field_simp
-  -- `K · y` is entire in the first variable
+  rw [squareSumCleared, qPhi, ← tsum_mul_left]
+  refine tsum_congr fun n => ?_
+  have h1 := qPochhammer_ne_zero_of_factors hq
+    (fun j h => hxy (x*y*s) (by simp) j (sub_eq_zero.mp h).symm) n
+  have h2 := qPochhammer_ne_zero_of_factors hq
+    (fun j h => hxy (-x*y*s) (by simp) j (sub_eq_zero.mp h).symm) n
+  rw [show -x*y*s = -(x*y*s) by ring] at h2 ⊢
+  simp only [qPhiTerm, qPhiExponent, qPochhammerList, List.map_cons, List.map_nil,
+    List.prod_cons, List.prod_nil, mul_one, List.length_cons, List.length_nil, htri]
+  rw [qPochhammerInf_mul_qPochhammer (a := x*y*s) hq n,
+    qPochhammerInf_mul_qPochhammer (a := -(x*y*s)) hq n]
+  norm_num
+  have hph : ((-1:ℂ)^n*q^(n.choose 2))*(-q)^n = q^(n.choose 2)*q^n := by
+    have e : (-1:ℂ)^n*(-1)^n = 1 := by rw [← mul_pow]; norm_num
+    rw [neg_pow q n]
+    linear_combination (q^(n.choose 2)*q^n)*e
+  rw [mul_assoc _ _ ((-q)^n), hph]
+  have := hqn n
+  field_simp
+
+/-- `squareSumCleared` is entire in its first variable. -/
+private lemma differentiable_squareSumCleared_left {q : ℂ} (hq : ‖q‖<1) (s y : ℂ) :
+    Differentiable ℂ fun x => squareSumCleared q s x y := by
   obtain ⟨C2,hC2⟩ := RamanujanPsi.exists_norm_inv_qPochhammer_le hq
     (qPochhammerInf_ne_zero hq fun n => by
       simpa [pow_succ, mul_comm] using qPochhammerInf_pow_succ_ne_zero hq n)
   have hC2' : 0 ≤ C2 := (norm_nonneg _).trans (hC2 0)
-  have hKd : ∀ y, Differentiable ℂ fun x => K x y := by
-    intro y x0
-    set R := ‖x0‖+1
-    set E1 := Real.exp (R^2/(1-‖q‖))
-    set E2 := Real.exp (‖y^2‖/(1-‖q‖))
-    set E3 := Real.exp (R*‖y*s‖/(1-‖q‖))
-    have hd' : DifferentiableOn ℂ (fun x => K x y) (Metric.ball 0 R) := by
-      refine differentiableOn_tsum_of_summable_norm (u := fun n => E1*E2*C2*‖q‖^n*(E3*E3))
-        ((((summable_geometric_of_lt_one (norm_nonneg q) hq).mul_left (E1*E2*C2))).mul_right
-          (E3*E3)) ?_ Metric.isOpen_ball ?_
-      · intro n
-        refine (((differentiable_qPochhammer_comp (differentiable_id.pow 2) n).mul_const
-          _).div_const _ |>.mul_const _ |>.mul ?_).differentiableOn
-        exact ((differentiable_qPochhammerInf_left hq).comp (by fun_prop)).mul
-          ((differentiable_qPochhammerInf_left hq).comp (by fun_prop))
-      · intro n x hx
-        have hxR : ‖x‖ ≤ R := by simpa using (Metric.mem_ball.mp hx).le
-        have hden : 0 < 1-‖q‖ := by linarith
-        have h1 : ‖qPochhammer (x^2) q n‖ ≤ E1 := (norm_qPochhammer_le_exp hq n).trans
-          (Real.exp_le_exp.mpr (div_le_div_of_nonneg_right (by
-            rw [norm_pow]; exact pow_le_pow_left₀ (norm_nonneg _) hxR 2) hden.le))
-        have h2 : ‖qPochhammer (y^2) q n‖ ≤ E2 := norm_qPochhammer_le_exp hq n
-        have hP : ∀ w : ℂ, ‖w‖ ≤ R*‖y*s‖ → ‖qPochhammerInf (w*q^n) q‖ ≤ E3 := by
-          intro w hw
-          refine (norm_qPochhammerInf_le_exp hq).trans (Real.exp_le_exp.mpr
-            (div_le_div_of_nonneg_right ?_ hden.le))
-          rw [norm_mul, norm_pow]
-          exact (mul_le_of_le_one_right (norm_nonneg _)
-            (pow_le_one₀ (norm_nonneg _) hq.le)).trans hw
-        have hw1 : ‖x*y*s‖ ≤ R*‖y*s‖ := by
-          rw [mul_assoc, norm_mul]; exact mul_le_mul_of_nonneg_right hxR (norm_nonneg _)
-        have h3 := hP _ hw1
-        have h4 := hP (-(x*y*s)) (by rw [norm_neg]; exact hw1)
-        have h5 := hC2 n
-        have h6 : ‖q^(n.choose 2)*q^n‖ ≤ ‖q‖^n := by
-          rw [norm_mul, norm_pow, norm_pow]
-          exact mul_le_of_le_one_left (by positivity) (pow_le_one₀ (norm_nonneg _) hq.le)
-        rw [div_eq_mul_inv]
-        simp only [norm_mul]
-        rw [norm_mul] at h6
-        calc _ = ‖qPochhammer (x^2) q n‖*‖qPochhammer (y^2) q n‖*‖(qPochhammer q q n)⁻¹‖*
-              (‖q^n.choose 2‖*‖q^n‖)*(‖qPochhammerInf (x*y*s*q^n) q‖*
-              ‖qPochhammerInf (-(x*y*s)*q^n) q‖) := by ring
-          _ ≤ E1*E2*C2*‖q‖^n*(E3*E3) := by gcongr
-    exact hd'.differentiableAt (Metric.isOpen_ball.mem_nhds (by simp [R]))
-  have hGd : ∀ y, Differentiable ℂ fun x => G x y := fun y =>
-    (((differentiable_qPochhammerInf_left hQ).comp (by fun_prop)).mul_const _).const_mul _
-  -- the identity for `x ≠ 0` and small nonzero `y`
-  have key : ∀ x y : ℂ, x ≠ 0 → y ≠ 0 → ‖y‖ < ‖x‖/‖s‖ → ‖y‖ < 1/(‖x‖*‖s‖) → K x y = G x y := by
-    intro x y hx hy h1 h2
-    have hxs : 0 < ‖x‖*‖s‖ := by positivity
-    have hxys : ‖x*y*s‖ < 1 := by
-      rw [norm_mul, norm_mul]
-      calc ‖x‖*‖y‖*‖s‖ = ‖y‖*(‖x‖*‖s‖) := by ring
-        _ < 1/(‖x‖*‖s‖)*(‖x‖*‖s‖) := by gcongr
-        _ = 1 := by field_simp
-    have hysx : ‖-y*s/x‖ < 1 := by
-      rw [norm_div, norm_mul, norm_neg, div_lt_one (norm_pos_iff.mpr hx)]
-      calc ‖y‖*‖s‖ < ‖x‖/‖s‖*‖s‖ := by gcongr
-        _ = ‖x‖ := by field_simp
-    have hreg : ∀ {w : ℂ}, ‖w‖<1 → ∀ n : ℕ, w*q^n≠1 := fun hw n h =>
-      one_sub_mul_pow_ne_zero_of_norm hw hq n (by rw [h]; ring)
-    have hB : ‖q‖ < ‖x*s/y‖ := by
-      rw [norm_div, norm_mul, lt_div_iff₀ (norm_pos_iff.mpr hy), ← hsn]
-      calc ‖s‖^2*‖y‖ < ‖s‖^2*(‖x‖/‖s‖) := by gcongr
-        _ = ‖x‖*‖s‖ := by field_simp
-    have hxysr : QDenominatorRegular [x*y*s,-x*y*s] q := by
+  intro x0
+  set R := ‖x0‖+1
+  set E1 := Real.exp (R^2/(1-‖q‖))
+  set E2 := Real.exp (‖y^2‖/(1-‖q‖))
+  set E3 := Real.exp (R*‖y*s‖/(1-‖q‖))
+  have hd' : DifferentiableOn ℂ (fun x => squareSumCleared q s x y) (Metric.ball 0 R) := by
+    unfold squareSumCleared
+    refine differentiableOn_tsum_of_summable_norm (u := fun n => E1*E2*C2*‖q‖^n*(E3*E3))
+      ((((summable_geometric_of_lt_one (norm_nonneg q) hq).mul_left (E1*E2*C2))).mul_right
+        (E3*E3)) ?_ Metric.isOpen_ball ?_
+    · intro n
+      refine (((differentiable_qPochhammer_comp (differentiable_id.pow 2) n).mul_const
+        _).div_const _ |>.mul_const _ |>.mul ?_).differentiableOn
+      exact ((differentiable_qPochhammerInf_left hq).comp (by fun_prop)).mul
+        ((differentiable_qPochhammerInf_left hq).comp (by fun_prop))
+    · intro n x hx
+      have hxR : ‖x‖ ≤ R := by simpa using (Metric.mem_ball.mp hx).le
+      have hden : 0 < 1-‖q‖ := by linarith
+      have h1 : ‖qPochhammer (x^2) q n‖ ≤ E1 := (norm_qPochhammer_le_exp hq n).trans
+        (Real.exp_le_exp.mpr (div_le_div_of_nonneg_right (by
+          rw [norm_pow]; exact pow_le_pow_left₀ (norm_nonneg _) hxR 2) hden.le))
+      have h2 : ‖qPochhammer (y^2) q n‖ ≤ E2 := norm_qPochhammer_le_exp hq n
+      have hP : ∀ w : ℂ, ‖w‖ ≤ R*‖y*s‖ → ‖qPochhammerInf (w*q^n) q‖ ≤ E3 := by
+        intro w hw
+        refine (norm_qPochhammerInf_le_exp hq).trans (Real.exp_le_exp.mpr
+          (div_le_div_of_nonneg_right ?_ hden.le))
+        rw [norm_mul, norm_pow]
+        exact (mul_le_of_le_one_right (norm_nonneg _)
+          (pow_le_one₀ (norm_nonneg _) hq.le)).trans hw
+      have hw1 : ‖x*y*s‖ ≤ R*‖y*s‖ := by
+        rw [mul_assoc, norm_mul]; exact mul_le_mul_of_nonneg_right hxR (norm_nonneg _)
+      have h3 := hP _ hw1
+      have h4 := hP (-(x*y*s)) (by rw [norm_neg]; exact hw1)
+      have h5 := hC2 n
+      have h6 : ‖q^(n.choose 2)*q^n‖ ≤ ‖q‖^n := by
+        rw [norm_mul, norm_pow, norm_pow]
+        exact mul_le_of_le_one_left (by positivity) (pow_le_one₀ (norm_nonneg _) hq.le)
+      rw [div_eq_mul_inv]
+      simp only [norm_mul]
+      rw [norm_mul] at h6
+      calc _ = ‖qPochhammer (x^2) q n‖*‖qPochhammer (y^2) q n‖*‖(qPochhammer q q n)⁻¹‖*
+            (‖q^n.choose 2‖*‖q^n‖)*(‖qPochhammerInf (x*y*s*q^n) q‖*
+            ‖qPochhammerInf (-(x*y*s)*q^n) q‖) := by ring
+        _ ≤ E1*E2*C2*‖q‖^n*(E3*E3) := by gcongr
+  exact hd'.differentiableAt (Metric.isOpen_ball.mem_nhds (by simp [R]))
+
+/-- `squareSumProduct` is entire in its first variable. -/
+private lemma differentiable_squareSumProduct_left {q : ℂ} (hq : ‖q‖<1) (y : ℂ) :
+    Differentiable ℂ fun x => squareSumProduct q x y := by
+  have hQ : ‖q^2‖<1 := by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq two_ne_zero
+  unfold squareSumProduct
+  exact (((differentiable_qPochhammerInf_left hQ).comp (by fun_prop)).mul_const _).const_mul _
+
+/-- `squareSumProduct` is entire in its second variable. -/
+private lemma differentiable_squareSumProduct_right {q : ℂ} (hq : ‖q‖<1) (x : ℂ) :
+    Differentiable ℂ fun y => squareSumProduct q x y := by
+  have hQ : ‖q^2‖<1 := by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq two_ne_zero
+  unfold squareSumProduct
+  exact ((differentiable_qPochhammerInf_left hQ).comp (by fun_prop)).const_mul _ |>.const_mul _
+
+/-- The cleared identity 17.7.2 for `x ≠ 0` and small nonzero `y`, from Jackson's
+transformation and the Bailey–Daum sum. -/
+private lemma squareSumCleared_eq_of_small {q s x y : ℂ} (hq : ‖q‖<1) (hs : s^2 = q)
+    (hs0 : s ≠ 0) (hx : x ≠ 0) (hy : y ≠ 0) (h1 : ‖y‖ < ‖x‖/‖s‖) (h2 : ‖y‖ < 1/(‖x‖*‖s‖)) :
+    squareSumCleared q s x y = squareSumProduct q x y := by
+  have hsn : ‖s‖^2 = ‖q‖ := by rw [← norm_pow, hs]
+  have hxs : 0 < ‖x‖*‖s‖ := by positivity
+  have hxys : ‖x*y*s‖ < 1 := by
+    rw [norm_mul, norm_mul]
+    calc ‖x‖*‖y‖*‖s‖ = ‖y‖*(‖x‖*‖s‖) := by ring
+      _ < 1/(‖x‖*‖s‖)*(‖x‖*‖s‖) := by gcongr
+      _ = 1 := by field_simp
+  have hysx : ‖-y*s/x‖ < 1 := by
+    rw [norm_div, norm_mul, norm_neg, div_lt_one (norm_pos_iff.mpr hx)]
+    calc ‖y‖*‖s‖ < ‖x‖/‖s‖*‖s‖ := by gcongr
+      _ = ‖x‖ := by field_simp
+  have hreg : ∀ {w : ℂ}, ‖w‖<1 → ∀ n : ℕ, w*q^n≠1 := fun hw n h =>
+    one_sub_mul_pow_ne_zero_of_norm hw hq n (by rw [h]; ring)
+  have hB : ‖q‖ < ‖x*s/y‖ := by
+    rw [norm_div, norm_mul, lt_div_iff₀ (norm_pos_iff.mpr hy), ← hsn]
+    calc ‖s‖^2*‖y‖ < ‖s‖^2*(‖x‖/‖s‖) := by gcongr
+      _ = ‖x‖*‖s‖ := by field_simp
+  have hxysr : QDenominatorRegular [x*y*s,-x*y*s] q := by
+    intro w hw n
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+    rcases hw with rfl | rfl
+    · exact hreg hxys n
+    · exact hreg (by rw [show -x*y*s = -(x*y*s) by ring, norm_neg]; exact hxys) n
+  have hJ := two_phi_one_eq_two_phi_two' (x^2) (x*s/y) (x*y*s) q (-y*s/x) hq
+    (by simp [hx, hy, hs0]) (by
       intro w hw n
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-      rcases hw with rfl | rfl
+      rcases hw with rfl | rfl | rfl
       · exact hreg hxys n
-      · exact hreg (by rw [show -x*y*s = -(x*y*s) by ring, norm_neg]; exact hxys) n
-    have hJ := two_phi_one_eq_two_phi_two' (x^2) (x*s/y) (x*y*s) q (-y*s/x) hq
-      (by simp [hx, hy, hs0]) (by
-        intro w hw n
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-        rcases hw with rfl | rfl | rfl
-        · exact hreg hxys n
-        · rw [show x^2*(-y*s/x) = -(x*y*s) by field_simp]
-          exact hreg (by rw [norm_neg]; exact hxys) n
-        · exact hreg hysx n) hysx
-    have hBD := q_bailey_daum (a := x^2) (b := x*s/y) hq hB (by
-      rw [show x^2*q/(x*s/y) = x*y*s by rw [← hs]; field_simp]
-      intro w hw n
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-      subst hw; exact hreg hxys n)
-    rw [show x^2*q/(x*s/y) = x*y*s by rw [← hs]; field_simp,
-      show -q/(x*s/y) = -y*s/x by rw [← hs]; field_simp,
-      show x^2*q^2/(x*s/y)^2 = y^2*q by rw [← hs]; field_simp] at hBD
-    rw [show x*y*s/(x*s/y) = y^2 by field_simp, show x^2*(-y*s/x) = -x*y*s by field_simp,
-      show x*s/y*(-y*s/x) = -q by rw [← hs]; field_simp, hBD] at hJ
-    rw [hKphi x y hxysr]
-    simp only [qProductRatioInf, qPochhammerListInf, List.map_cons, List.map_nil,
-      List.prod_cons, List.prod_nil, mul_one, show -y*s/x*x^2 = -x*y*s by field_simp] at hJ
-    have hz1 : qPochhammerInf (-y*s/x) q ≠ 0 := qPochhammerInf_ne_zero_of_norm_lt_one hysx hq
-    have hz2 : qPochhammerInf (x*y*s) q ≠ 0 := qPochhammerInf_ne_zero_of_norm_lt_one hxys hq
-    have hz3 : qPochhammerInf (-x*y*s) q ≠ 0 := qPochhammerInf_ne_zero_of_norm_lt_one
-      (by rw [show -x*y*s = -(x*y*s) by ring, norm_neg]; exact hxys) hq
-    simp only [G]
-    field_simp at hJ
-    have hz1' : qPochhammerInf (-(y*s/x)) q ≠ 0 := by rwa [show -(y*s/x) = -y*s/x by ring]
-    have hJ' := (div_left_inj₀ hz1').mp hJ
-    rw [show -x*y*s = -(x*y*s) by ring, show x^2*q = q*x^2 by ring,
-      show y^2*q = q*y^2 by ring, ← hJ']
-    ring
-  -- continuation in the second variable, then in the first
-  have hA : ∀ x : ℂ, x ≠ 0 → ∀ y, K x y = G x y := by
+      · rw [show x^2*(-y*s/x) = -(x*y*s) by field_simp]
+        exact hreg (by rw [norm_neg]; exact hxys) n
+      · exact hreg hysx n) hysx
+  have hBD := q_bailey_daum (a := x^2) (b := x*s/y) hq hB (by
+    rw [show x^2*q/(x*s/y) = x*y*s by rw [← hs]; field_simp]
+    intro w hw n
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+    subst hw; exact hreg hxys n)
+  rw [show x^2*q/(x*s/y) = x*y*s by rw [← hs]; field_simp,
+    show -q/(x*s/y) = -y*s/x by rw [← hs]; field_simp,
+    show x^2*q^2/(x*s/y)^2 = y^2*q by rw [← hs]; field_simp] at hBD
+  rw [show x*y*s/(x*s/y) = y^2 by field_simp, show x^2*(-y*s/x) = -x*y*s by field_simp,
+    show x*s/y*(-y*s/x) = -q by rw [← hs]; field_simp, hBD] at hJ
+  rw [squareSumCleared_eq_qPhi hq hxysr]
+  simp only [qProductRatioInf, qPochhammerListInf, List.map_cons, List.map_nil,
+    List.prod_cons, List.prod_nil, mul_one, show -y*s/x*x^2 = -x*y*s by field_simp] at hJ
+  have hz1 : qPochhammerInf (-y*s/x) q ≠ 0 := qPochhammerInf_ne_zero_of_norm_lt_one hysx hq
+  have hz2 : qPochhammerInf (x*y*s) q ≠ 0 := qPochhammerInf_ne_zero_of_norm_lt_one hxys hq
+  have hz3 : qPochhammerInf (-x*y*s) q ≠ 0 := qPochhammerInf_ne_zero_of_norm_lt_one
+    (by rw [show -x*y*s = -(x*y*s) by ring, norm_neg]; exact hxys) hq
+  unfold squareSumProduct
+  field_simp at hJ
+  have hz1' : qPochhammerInf (-(y*s/x)) q ≠ 0 := by rwa [show -(y*s/x) = -y*s/x by ring]
+  have hJ' := (div_left_inj₀ hz1').mp hJ
+  rw [show -x*y*s = -(x*y*s) by ring, show x^2*q = q*x^2 by ring,
+    show y^2*q = q*y^2 by ring, ← hJ']
+  ring
+
+/-- The cleared identity 17.7.2 for all `x` and `y`, by analytic continuation from
+`squareSumCleared_eq_of_small`, first in `y` and then in `x`. -/
+private lemma squareSumCleared_eq {q s : ℂ} (hq : ‖q‖<1) (hs : s^2 = q) (hs0 : s ≠ 0)
+    (x y : ℂ) : squareSumCleared q s x y = squareSumProduct q x y := by
+  have hA : ∀ x : ℂ, x ≠ 0 → ∀ y, squareSumCleared q s x y = squareSumProduct q x y := by
     intro x hx
     set r := min (‖x‖/‖s‖) (1/(‖x‖*‖s‖)) with hr
     have hr0 : 0 < r := lt_min (by positivity) (by positivity)
-    have hev : (fun y => K x y) =ᶠ[𝓝 ((r/2:ℝ):ℂ)] (fun y => G x y) := by
+    have hev : (fun y => squareSumCleared q s x y) =ᶠ[𝓝 ((r/2:ℝ):ℂ)]
+        (fun y => squareSumProduct q x y) := by
       filter_upwards [Metric.isOpen_ball.mem_nhds
         (Metric.mem_ball_self (by linarith : (0:ℝ) < r/2))] with y hy
       have h' : ‖((r/2:ℝ):ℂ)‖ = r/2 := by simp [abs_of_pos hr0]
@@ -391,25 +409,39 @@ theorem two_phi_two_square_sum {a b q : ℂ} (hq : ‖q‖<1)
         have := norm_sub_norm_le y ((r/2:ℝ):ℂ)
         rw [Metric.mem_ball, dist_eq_norm] at hy
         linarith
-      exact key x y hx hy0 (hyr.trans_le (min_le_left _ _)) (hyr.trans_le (min_le_right _ _))
-    have dK : Differentiable ℂ fun y => K x y := by
-      have h := hKd x
-      rwa [show (fun y => K y x) = fun y => K x y from funext fun y => hKsymm y x] at h
-    have dG : Differentiable ℂ fun y => G x y :=
-      ((differentiable_qPochhammerInf_left hQ).comp (by fun_prop)).const_mul _ |>.const_mul _
+      exact squareSumCleared_eq_of_small hq hs hs0 hx hy0 (hyr.trans_le (min_le_left _ _))
+        (hyr.trans_le (min_le_right _ _))
+    have dK : Differentiable ℂ fun y => squareSumCleared q s x y := by
+      have h := differentiable_squareSumCleared_left hq s x
+      rwa [show (fun y => squareSumCleared q s y x) = fun y => squareSumCleared q s x y from
+        funext fun y => squareSumCleared_symm q s y x] at h
     intro y
     exact congrFun (AnalyticOnNhd.eq_of_eventuallyEq (fun z _ => dK.analyticAt z)
-      (fun z _ => dG.analyticAt z) hev) y
-  have hall : ∀ x y, K x y = G x y := by
-    intro x y
-    by_cases hx : x = 0
-    · subst hx
-      exact congrFun (Continuous.ext_on (dense_compl_singleton 0) (hKd y).continuous
-        (hGd y).continuous fun x hx => hA x hx y) 0
-    · exact hA x hx y
-  -- conclusion at the given parameters
-  have hK := hKphi a b hd
-  rw [hall] at hK
+      (fun z _ => (differentiable_squareSumProduct_right hq x).analyticAt z) hev) y
+  by_cases hx : x = 0
+  · subst hx
+    exact congrFun (Continuous.ext_on (dense_compl_singleton 0)
+      (differentiable_squareSumCleared_left hq s y).continuous
+      (differentiable_squareSumProduct_left hq y).continuous fun x hx => hA x hx y) 0
+  · exact hA x hx y
+
+/-- The `2φ2` summation at argument `-q` with lower parameters `±ab√q` (DLMF 17.7.E2). -/
+@[dlmf 17.7.E2]
+theorem two_phi_two_square_sum {a b q : ℂ} (hq : ‖q‖<1)
+    (hd : QDenominatorRegular [a*b*Complex.sqrt q,-a*b*Complex.sqrt q] q) :
+    qPhi [a^2,b^2] [a*b*Complex.sqrt q,-a*b*Complex.sqrt q] q (-q)=
+      qPochhammerListInf [a^2*q,b^2*q] (q^2)/qPochhammerListInf [q,a^2*b^2*q] (q^2) := by
+  by_cases hq0 : q = 0
+  · subst hq0
+    rw [qPhi]
+    rw [tsum_eq_single 0 (fun n hn => by simp [qPhiTerm, zero_pow hn])]
+    simp [qPhiTerm, qPochhammerListInf, qPochhammerList, qPochhammer_zero,
+      DLMF.QSeries.TripleProduct.tri]
+  set s := Complex.sqrt q with hsdef
+  have hs : s^2 = q := by rw [hsdef, Complex.sqrt]; exact Complex.cpow_ofNat_inv_pow q 2
+  have hs0 : s ≠ 0 := by rintro h; rw [h] at hs; exact hq0 (by rw [← hs]; ring)
+  have hK := squareSumCleared_eq_qPhi hq hd
+  rw [squareSumCleared_eq hq hs hs0] at hK
   have hD : qPochhammerInf (a*b*s) q*qPochhammerInf (-a*b*s) q =
       qPochhammerInf (a^2*b^2*q) (q^2) := by
     rw [show -a*b*s = -(a*b*s) by ring, qPochhammerInf_mul_qPochhammerInf_neg hq,
@@ -423,7 +455,7 @@ theorem two_phi_two_square_sum {a b q : ℂ} (hq : ‖q‖<1)
   have hqI : qPochhammerInf q (q^2) ≠ 0 := by
     intro h; rw [h, mul_zero] at hE; exact zero_ne_one hE
   rw [hD] at hK
-  simp only [G] at hK
+  simp only [squareSumProduct] at hK
   simp only [qPochhammerListInf, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
     mul_one]
   rw [eq_div_iff (mul_ne_zero hqI hDne)]

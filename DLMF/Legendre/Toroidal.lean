@@ -114,7 +114,6 @@ theorem ToroidalIntegral.halfAngle_changeOfVariables {g : ℝ → ℂ} (hg : Int
     ext u; constructor
     · rintro ⟨θ, hθ, rfl⟩
       obtain ⟨h1, h2, -⟩ := ToroidalIntegral.cos_bounds hθ
-      show 0 < (1 - Real.cos θ)/(1 + Real.cos θ)
       exact div_pos (by linarith) (by linarith)
     · intro hu
       have hu0 : 0 < u := hu

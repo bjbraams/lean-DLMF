@@ -386,7 +386,6 @@ private theorem isPathConnected_appellInfinityDomain : IsPathConnected appellInf
     have H : ‖((t : ℝ) : ℂ) * p.1 / p.2‖ ≤ ‖p.1 / p.2‖ := by
       rw [mul_div_assoc, norm_mul, norm_real, Real.norm_eq_abs, abs_of_nonneg ht]
       exact mul_le_of_le_one_left (norm_nonneg _) t.2.2
-    change Real.sqrt ‖((t : ℝ) : ℂ) * p.1 / p.2‖ + Real.sqrt ‖1 / p.2‖ < 1
     exact (add_le_add_left (Real.sqrt_le_sqrt H) _).trans_lt hp.1
   exact hp0.trans hx
 
@@ -428,7 +427,6 @@ private theorem isAppellBranchAt_of_agreement_on_two_domains (seed f g : ℂ × 
   · intro t ht
     apply hA
     rw [γ.extend_apply ht]
-    change (γ₀.trans γ₁) ⟨t, ht⟩ ∈ _
     rw [Path.trans_apply]
     split_ifs
     · exact Or.inl (h₀ _)

@@ -567,6 +567,93 @@ theorem cubic_map_mem_cutPlane {z : ℂ} (hr : z.re < 8 / 9) :
   · left; simp; positivity
   · right; simp; exact h
 
+/-- The cubic map `φ(w) = 27w²(w - 1)/(9w - 8)²` maps the disk `‖w‖ < 1/4` into the unit
+disk. -/
+private lemma norm_cubicMap_lt_one {w : ℂ} (hw : ‖w‖ < 1 / 4) :
+    ‖27 * w ^ 2 * (w - 1) / (9 * w - 8) ^ 2‖ < 1 := by
+  have h1 : 23 / 4 ≤ ‖9 * w - 8‖ := by
+    have := norm_sub_norm_le (8 : ℂ) (9 * w)
+    rw [norm_sub_rev] at this
+    rw [show ‖(8 : ℂ)‖ = 8 by norm_num, norm_mul, show ‖(9 : ℂ)‖ = 9 by norm_num] at this
+    linarith
+  have h2 : ‖w - 1‖ ≤ 5 / 4 := by
+    have := norm_sub_le w 1; rw [norm_one] at this; linarith
+  simp only [norm_div, norm_mul, norm_pow, show ‖(27 : ℂ)‖ = 27 by norm_num]
+  rw [div_lt_one (by positivity)]
+  have hw0 := norm_nonneg w
+  have : ‖w‖ ^ 2 ≤ 1 / 16 := by nlinarith
+  calc 27 * ‖w‖ ^ 2 * ‖w - 1‖ ≤ 27 * (1 / 16) * (5 / 4) := by gcongr
+    _ < (23 / 4) ^ 2 := by norm_num
+    _ ≤ ‖9 * w - 8‖ ^ 2 := by gcongr
+
+/-- The derivative of the cubic map `φ(w) = 27w²(w - 1)/(9w - 8)²`. -/
+private lemma hasDerivAt_cubicMap {w : ℂ} (h9 : 9 * w - 8 ≠ 0) :
+    HasDerivAt (fun w : ℂ => 27 * w ^ 2 * (w - 1) / (9 * w - 8) ^ 2)
+      (27 * w * (3 * w - 4) ^ 2 / (9 * w - 8) ^ 3) w := by
+  have h := ((((hasDerivAt_id w).pow 2).const_mul 27).mul ((hasDerivAt_id w).sub_const 1)).div
+    ((((hasDerivAt_id w).const_mul 9).sub_const 8).pow 2) (pow_ne_zero 2 h9)
+  refine h.congr_deriv ?_
+  simp only [id, Pi.pow_apply, Pi.mul_apply, Nat.cast_ofNat, show (2 : ℕ) - 1 =
+      1 from rfl, pow_one]
+  rw [div_eq_div_iff (pow_ne_zero _ (pow_ne_zero _ h9)) (pow_ne_zero _ h9)]
+  ring
+
+/-- The second derivative of the cubic map `φ(w) = 27w²(w - 1)/(9w - 8)²` for `Re w < 8/9`. -/
+private lemma deriv_deriv_cubicMap {w : ℂ} (hw : w.re < 8 / 9) :
+    deriv (deriv fun w : ℂ => 27 * w ^ 2 * (w - 1) / (9 * w - 8) ^ 2) w =
+      864 * (3 * w - 4) / (9 * w - 8) ^ 4 := by
+  have h98 : ∀ w : ℂ, w.re < 8 / 9 → 9 * w - 8 ≠ 0 := by
+    intro w hw h
+    have := congrArg re h
+    simp at this; linarith
+  have hev : (deriv fun w : ℂ => 27 * w ^ 2 * (w - 1) / (9 * w - 8) ^ 2) =ᶠ[𝓝 w]
+      fun v => 27 * v * (3 * v - 4) ^ 2 / (9 * v - 8) ^ 3 := by
+    have hopen : IsOpen {v : ℂ | v.re < 8 / 9} := isOpen_lt continuous_re continuous_const
+    filter_upwards [hopen.mem_nhds hw] with v hv
+    exact (hasDerivAt_cubicMap (h98 v hv)).deriv
+  rw [hev.deriv_eq]
+  have h := (((hasDerivAt_id w).const_mul 27).mul ((((hasDerivAt_id w).const_mul 3).sub_const
+    4).pow 2)).div ((((hasDerivAt_id w).const_mul 9).sub_const 8).pow 3)
+    (pow_ne_zero 3 (h98 w hw))
+  have h' : HasDerivAt (fun v => 27 * v * (3 * v - 4) ^ 2 / (9 * v - 8) ^ 3) _ w := h
+  rw [h'.deriv]
+  have := h98 w hw
+  simp only [id, Pi.pow_apply, Pi.mul_apply, Nat.cast_ofNat, show (2 : ℕ) - 1 = 1 from rfl,
+    show (3 : ℕ) - 1 = 2 from rfl, pow_one]
+  rw [div_eq_div_iff (pow_ne_zero _ (pow_ne_zero _ this)) (pow_ne_zero _ this)]
+  ring
+
+/-- The algebraic identity behind the cubic transformation 15.8.31: for
+`P(w) = (1 - 9w/8)^(-2a)` and the cubic map `φ`, the Gauss operator with parameters
+`(3a, 3a + 1/2; 4a + 2/3)` applied to `P · (H ∘ φ)` is `P φ'/(...)` times the Gauss operator
+with parameters `(a, a + 1/2; 2a + 5/6)` applied to `H` at `φ(w)`; here `h₀, h₁, h₂` stand for
+`H, H', H''` at `φ(w)`. -/
+private lemma cubic_transformation_gaussOperator_identity (a h₀ h₁ h₂ : ℂ) {w : ℂ}
+    (h9 : 9 * w - 8 ≠ 0) :
+    w * (1 - w) * (-2 * a * (-2 * a - 1) * (-9 / 8) ^ 2 * (1 + -9 / 8 * w) ^ (-2 * a) /
+          (1 + -9 / 8 * w) ^ 2 * h₀ +
+        2 * (-2 * a * (-9 / 8) * (1 + -9 / 8 * w) ^ (-2 * a) / (1 + -9 / 8 * w)) *
+          (h₁ * (27 * w * (3 * w - 4) ^ 2 / (9 * w - 8) ^ 3)) +
+        (1 + -9 / 8 * w) ^ (-2 * a) * (h₂ * (27 * w * (3 * w - 4) ^ 2 / (9 * w - 8) ^ 3) ^ 2 +
+          h₁ * (864 * (3 * w - 4) / (9 * w - 8) ^ 4))) +
+        (4 * a + 2 / 3 - (3 * a + (3 * a + 1 / 2) + 1) * w) *
+          (-2 * a * (-9 / 8) * (1 + -9 / 8 * w) ^ (-2 * a) / (1 + -9 / 8 * w) * h₀ +
+            (1 + -9 / 8 * w) ^ (-2 * a) * (h₁ * (27 * w * (3 * w - 4) ^ 2 / (9 * w - 8) ^ 3))) -
+        3 * a * (3 * a + 1 / 2) * ((1 + -9 / 8 * w) ^ (-2 * a) * h₀) =
+      (1 + -9 / 8 * w) ^ (-2 * a) * 27 * w * (3 * w - 4) / (9 * w - 8) ^ 2 *
+        (27 * w ^ 2 * (w - 1) / (9 * w - 8) ^ 2 * (1 - 27 * w ^ 2 * (w - 1) / (9 * w - 8) ^ 2) *
+            h₂ +
+          (2 * a + 5 / 6 - (a + (a + 1 / 2) + 1) * (27 * w ^ 2 * (w - 1) / (9 * w - 8) ^ 2)) *
+            h₁ - a * (a + 1 / 2) * h₀) := by
+  generalize (1 + -9 / 8 * w) ^ (-2 * a) = pw
+  obtain ⟨u, hu⟩ : ∃ u, u = 9 * w - 8 := ⟨_, rfl⟩
+  have hwu : w = (u + 8) / 9 := by rw [hu]; ring
+  have hu0 : u ≠ 0 := by rw [hu]; exact h9
+  rw [show (1 : ℂ) + -9 / 8 * w = -u / 8 by rw [hu]; ring, ← hu]
+  subst hwu
+  field_simp
+  ring
+
 /-- Cubic transformation DLMF 15.8.31: for `4a + 2/3` and `2a + 5/6` not non-positive integers,
 `‖z‖ < 1`, `re z < 8/9` and `ζ = 27z²(z - 1)/(9z - 8)²` in the unit disk,
 `₂F₁(3a, 3a + 1/2; 4a + 2/3; z) = (1 - 9z/8)^(-2a) ₂F₁(a, a + 1/2; 2a + 5/6; ζ)`. -/
@@ -598,55 +685,17 @@ theorem cubic_transformation
     simp; linarith
   have hre : ∀ w : ℂ, ‖w‖ < 1 / 4 → w.re < 8 / 9 := fun w hw => by
     have := re_le_norm w; linarith
-  have hφn : ∀ w : ℂ, ‖w‖ < 1 / 4 → ‖φ w‖ < 1 := by
-    intro w hw
-    have h1 : 23 / 4 ≤ ‖9 * w - 8‖ := by
-      have := norm_sub_norm_le (8 : ℂ) (9 * w)
-      rw [norm_sub_rev] at this
-      rw [show ‖(8 : ℂ)‖ = 8 by norm_num, norm_mul, show ‖(9 : ℂ)‖ = 9 by norm_num] at this
-      linarith
-    have h2 : ‖w - 1‖ ≤ 5 / 4 := by
-      have := norm_sub_le w 1; rw [norm_one] at this; linarith
-    simp only [hφdef, norm_div, norm_mul, norm_pow, show ‖(27 : ℂ)‖ = 27 by norm_num]
-    rw [div_lt_one (by positivity)]
-    have hw0 := norm_nonneg w
-    have : ‖w‖ ^ 2 ≤ 1 / 16 := by nlinarith
-    calc 27 * ‖w‖ ^ 2 * ‖w - 1‖ ≤ 27 * (1 / 16) * (5 / 4) := by gcongr
-      _ < (23 / 4) ^ 2 := by norm_num
-      _ ≤ ‖9 * w - 8‖ ^ 2 := by gcongr
+  have hφn : ∀ w : ℂ, ‖w‖ < 1 / 4 → ‖φ w‖ < 1 := fun w hw => norm_cubicMap_lt_one hw
   have hPa : ∀ w : ℂ, w.re < 8 / 9 → AnalyticAt ℂ P w := fun w hw =>
     (analyticAt_const.add (analyticAt_const.mul analyticAt_id)).cpow analyticAt_const (hslit w hw)
   have hφa : ∀ w : ℂ, w.re < 8 / 9 → AnalyticAt ℂ φ w := fun w hw =>
     ((analyticAt_const.mul (analyticAt_id.pow 2)).mul (analyticAt_id.sub analyticAt_const)).div
       (((analyticAt_const.mul analyticAt_id).sub analyticAt_const).pow 2) (pow_ne_zero 2 (h98 w hw))
   have hφd : ∀ w : ℂ, w.re < 8 / 9 →
-      HasDerivAt φ (27 * w * (3 * w - 4) ^ 2 / (9 * w - 8) ^ 3) w := by
-    intro w hw
-    have h := ((((hasDerivAt_id w).pow 2).const_mul 27).mul ((hasDerivAt_id w).sub_const 1)).div
-      ((((hasDerivAt_id w).const_mul 9).sub_const 8).pow 2) (pow_ne_zero 2 (h98 w hw))
-    refine h.congr_deriv ?_
-    have := h98 w hw
-    simp only [id, Pi.pow_apply, Pi.mul_apply, Nat.cast_ofNat, show (2 : ℕ) - 1 =
-        1 from rfl, pow_one]
-    rw [div_eq_div_iff (pow_ne_zero _ (pow_ne_zero _ this)) (pow_ne_zero _ this)]
-    ring
-  have hφdd : ∀ w : ℂ, w.re < 8 / 9 → deriv (deriv φ) w = 864 * (3 * w - 4) / (9 * w - 8) ^ 4 := by
-    intro w hw
-    have hev : deriv φ =ᶠ[𝓝 w] fun v => 27 * v * (3 * v - 4) ^ 2 / (9 * v - 8) ^ 3 := by
-      have hopen : IsOpen {v : ℂ | v.re < 8 / 9} := isOpen_lt continuous_re continuous_const
-      filter_upwards [hopen.mem_nhds hw] with v hv
-      exact (hφd v hv).deriv
-    rw [hev.deriv_eq]
-    have h := (((hasDerivAt_id w).const_mul 27).mul ((((hasDerivAt_id w).const_mul 3).sub_const
-      4).pow 2)).div ((((hasDerivAt_id w).const_mul 9).sub_const 8).pow 3)
-      (pow_ne_zero 3 (h98 w hw))
-    have h' : HasDerivAt (fun v => 27 * v * (3 * v - 4) ^ 2 / (9 * v - 8) ^ 3) _ w := h
-    rw [h'.deriv]
-    have := h98 w hw
-    simp only [id, Pi.pow_apply, Pi.mul_apply, Nat.cast_ofNat, show (2 : ℕ) - 1 = 1 from rfl,
-      show (3 : ℕ) - 1 = 2 from rfl, pow_one]
-    rw [div_eq_div_iff (pow_ne_zero _ (pow_ne_zero _ this)) (pow_ne_zero _ this)]
-    ring
+      HasDerivAt φ (27 * w * (3 * w - 4) ^ 2 / (9 * w - 8) ^ 3) w := fun w hw =>
+    hasDerivAt_cubicMap (h98 w hw)
+  have hφdd : ∀ w : ℂ, w.re < 8 / 9 → deriv (deriv φ) w = 864 * (3 * w - 4) / (9 * w - 8) ^ 4 :=
+    fun w hw => deriv_deriv_cubicMap hw
   have hG : ∀ w ∈ Metric.ball (0 : ℂ) (1 / 4), (fun v => P v * H (φ v)) w =
       ₂F₁ (3 * a) (3 * a + 1 / 2) (4 * a + 2 / 3) w := by
     refine eq_ordinaryHypergeometric_of_gaussOperator hc (by norm_num) (by norm_num) ?_ ?_ ?_
@@ -666,33 +715,8 @@ theorem cubic_transformation
       simp only [gaussOperator] at hode
       have h9 := h98 w hwr
       have h1 : 1 + (-9 / 8) * w ≠ 0 := slitPlane_ne_zero (hslit w hwr)
-      have key : w * (1 - w) * (-2 * a * (-2 * a - 1) * (-9 / 8) ^ 2 * (1 + -9 / 8 * w) ^ (-2 * a) /
-            (1 + -9 / 8 * w) ^ 2 * H (φ w) +
-          2 * (-2 * a * (-9 / 8) * (1 + -9 / 8 * w) ^ (-2 * a) / (1 + -9 / 8 * w)) *
-            (deriv H (φ w) * (27 * w * (3 * w - 4) ^ 2 / (9 * w - 8) ^ 3)) +
-          P w * (iteratedDeriv 2 H (φ w) * (27 * w * (3 * w - 4) ^ 2 / (9 * w - 8) ^ 3) ^ 2 +
-            deriv H (φ w) * (864 * (3 * w - 4) / (9 * w - 8) ^ 4))) +
-          (4 * a + 2 / 3 - (3 * a + (3 * a + 1 / 2) + 1) * w) *
-            (-2 * a * (-9 / 8) * (1 + -9 / 8 * w) ^ (-2 * a) / (1 + -9 / 8 * w) * H (φ w) +
-              P w * (deriv H (φ w) * (27 * w * (3 * w - 4) ^ 2 / (9 * w - 8) ^ 3))) -
-          3 * a * (3 * a + 1 / 2) * (P w * H (φ w)) =
-          P w * 27 * w * (3 * w - 4) / (9 * w - 8) ^ 2 *
-            (φ w * (1 - φ w) * iteratedDeriv 2 H (φ w) +
-              (2 * a + 5 / 6 - (a + (a + 1 / 2) + 1) * φ w) * deriv H (φ w) -
-              a * (a + 1 / 2) * H (φ w)) := by
-        simp only [hP]
-        generalize H (φ w) = h0
-        generalize deriv H (φ w) = h1
-        generalize iteratedDeriv 2 H (φ w) = h2
-        generalize (1 + -9 / 8 * w) ^ (-2 * a) = pw
-        simp only [hφdef]
-        obtain ⟨u, hu⟩ : ∃ u, u = 9 * w - 8 := ⟨_, rfl⟩
-        have hwu : w = (u + 8) / 9 := by rw [hu]; ring
-        have hu0 : u ≠ 0 := by rw [hu]; exact h9
-        rw [show (1 : ℂ) + -9 / 8 * w = -u / 8 by rw [hu]; ring, ← hu]
-        subst hwu
-        field_simp
-        ring
+      have key := cubic_transformation_gaussOperator_identity a (H (φ w)) (deriv H (φ w))
+        (iteratedDeriv 2 H (φ w)) h9
       rw [key, hode, mul_zero]
     · simp [hP, hφdef, hH, ordinaryHypergeometric_zero]
   -- extension to `‖w‖ < 1, Re w < 8/9` through the cut-plane continuation
@@ -765,6 +789,124 @@ theorem norm_one_sub_lt_norm_one_add_two_mul {t : ℂ} (ht : 0 < t.re) : ‖1 - 
   simp only [sub_re, one_re, sub_im, one_im, add_re, add_im, mul_re, mul_im, re_ofNat, im_ofNat]
   nlinarith [sq_nonneg t.im, sq_nonneg t.re]
 
+/-- The derivative of the principal cube root `S(w) = (1 - w)^{1/3}` in the unit disk. -/
+private lemma hasDerivAt_one_sub_cpow_third {w : ℂ} (hw : ‖w‖ < 1) :
+    HasDerivAt (fun v : ℂ => (1 - v) ^ (1 / 3 : ℂ)) (-1 / (3 * ((1 - w) ^ (1 / 3 : ℂ)) ^ 2)) w := by
+  have h1v : 1 - w ∈ slitPlane := by
+    refine mem_slitPlane_iff.mpr (Or.inl ?_)
+    have := (re_le_norm w).trans_lt hw
+    simp only [sub_re, one_re]; linarith
+  have h0 : (1 - w) ^ (1 / 3 : ℂ) ≠ 0 := fun h => by
+    have := re_cpow_third_pos (slitPlane_ne_zero h1v); rw [h] at this; simp at this
+  have h := ((hasDerivAt_const w (1 : ℂ)).sub (hasDerivAt_id w)).cpow_const (c := 1 / 3) h1v
+  refine h.congr_deriv ?_
+  have h1 : (1 - w) ≠ 0 := slitPlane_ne_zero h1v
+  simp only [id, Pi.sub_apply]
+  rw [cpow_sub _ _ h1, cpow_one]
+  have e : (1 - w) = ((1 - w) ^ (1 / 3 : ℂ)) ^ 3 := (cpow_third_cube _).symm
+  generalize (1 - w) ^ (1 / 3 : ℂ) = s at h0 e ⊢
+  rw [e]
+  field_simp
+  ring
+
+/-- The second derivative of the principal cube root `S(w) = (1 - w)^{1/3}` in the unit
+disk. -/
+private lemma deriv_deriv_one_sub_cpow_third {w : ℂ} (hw : ‖w‖ < 1) :
+    deriv (deriv fun v : ℂ => (1 - v) ^ (1 / 3 : ℂ)) w =
+      -2 / (9 * ((1 - w) ^ (1 / 3 : ℂ)) ^ 5) := by
+  have hopen : IsOpen {w : ℂ | ‖w‖ < 1} := isOpen_lt continuous_norm continuous_const
+  have hev : (deriv fun v : ℂ => (1 - v) ^ (1 / 3 : ℂ)) =ᶠ[𝓝 w]
+      fun v => -1 / (3 * ((1 - v) ^ (1 / 3 : ℂ)) ^ 2) := by
+    filter_upwards [hopen.mem_nhds hw] with v hv
+    exact (hasDerivAt_one_sub_cpow_third hv).deriv
+  rw [hev.deriv_eq]
+  have h1v : 1 - w ∈ slitPlane := by
+    refine mem_slitPlane_iff.mpr (Or.inl ?_)
+    have := (re_le_norm w).trans_lt hw
+    simp only [sub_re, one_re]; linarith
+  have h0 : (1 - w) ^ (1 / 3 : ℂ) ≠ 0 := by
+    intro h
+    have := re_cpow_third_pos (slitPlane_ne_zero h1v); rw [h] at this; simp at this
+  have h := ((hasDerivAt_one_sub_cpow_third hw).pow 2).const_mul 3 |>.inv
+    (by simpa using slitPlane_ne_zero h1v) |>.const_mul (-1)
+  have h' : HasDerivAt (fun v => -1 / (3 * ((1 - v) ^ (1 / 3 : ℂ)) ^ 2))
+      (-2 / (9 * ((1 - w) ^ (1 / 3 : ℂ)) ^ 5)) w := by
+    have h2 := h.congr_of_eventuallyEq (f₁ := fun v => -1 / (3 * ((1 - v) ^ (1 / 3 : ℂ)) ^ 2))
+      (Eventually.of_forall fun v => by simp [div_eq_mul_inv])
+    refine h2.congr_deriv ?_
+    simp only [Pi.pow_apply, Nat.cast_ofNat, show (2 : ℕ) - 1 = 1 from rfl, pow_one]
+    generalize (1 - w) ^ (1 / 3 : ℂ) = s at h0 ⊢
+    field_simp
+    ring
+  rw [h'.deriv]
+
+/-- The derivative of `p(t) = 3/(1 + 2t)`. -/
+private lemma hasDerivAt_three_div_one_add_two_mul {t : ℂ} (ht : 1 + 2 * t ≠ 0) :
+    HasDerivAt (fun t : ℂ => 3 / (1 + 2 * t)) (-6 / (1 + 2 * t) ^ 2) t := by
+  have h := (hasDerivAt_const t (3 : ℂ)).div (((hasDerivAt_id t).const_mul 2).const_add 1) ht
+  refine h.congr_deriv ?_
+  simp only [id]; field_simp; ring
+
+/-- The derivative of Borwein's map `ψ(t) = ((1 - t)/(1 + 2t))³`. -/
+private lemma hasDerivAt_borweinMap {t : ℂ} (ht : 1 + 2 * t ≠ 0) :
+    HasDerivAt (fun t : ℂ => ((1 - t) / (1 + 2 * t)) ^ 3)
+      (-9 * (1 - t) ^ 2 / (1 + 2 * t) ^ 4) t := by
+  have h := (((hasDerivAt_const t (1 : ℂ)).sub (hasDerivAt_id t)).div
+    (((hasDerivAt_id t).const_mul 2).const_add 1) ht).pow 3
+  refine h.congr_deriv ?_
+  simp only [id, Pi.div_apply, Pi.sub_apply, Nat.cast_ofNat, show (3 : ℕ) - 1 = 2 from rfl]
+  field_simp
+  ring
+
+/-- The second derivative of `p(t) = 3/(1 + 2t)`. -/
+private lemma deriv_deriv_three_div_one_add_two_mul {t : ℂ} (ht : 1 + 2 * t ≠ 0) :
+    deriv (deriv fun t : ℂ => 3 / (1 + 2 * t)) t = 24 / (1 + 2 * t) ^ 3 := by
+  have hopen12 : IsOpen {t : ℂ | 1 + 2 * t ≠ 0} := isOpen_ne_fun (by fun_prop) continuous_const
+  have hev : (deriv fun t : ℂ => 3 / (1 + 2 * t)) =ᶠ[𝓝 t] fun u => -6 / (1 + 2 * u) ^ 2 := by
+    filter_upwards [hopen12.mem_nhds ht] with u hu
+    exact (hasDerivAt_three_div_one_add_two_mul hu).deriv
+  rw [hev.deriv_eq]
+  have h := (hasDerivAt_const t (-6 : ℂ)).div
+      ((((hasDerivAt_id t).const_mul 2).const_add 1).pow 2)
+    (pow_ne_zero 2 ht)
+  have h' : HasDerivAt (fun u => -6 / (1 + 2 * u) ^ 2) _ t := h
+  rw [h'.deriv]
+  simp only [id, Pi.pow_apply, Nat.cast_ofNat, show (2 : ℕ) - 1 = 1 from rfl, pow_one]
+  field_simp
+  ring
+
+/-- The second derivative of Borwein's map `ψ(t) = ((1 - t)/(1 + 2t))³`. -/
+private lemma deriv_deriv_borweinMap {t : ℂ} (ht : 1 + 2 * t ≠ 0) :
+    deriv (deriv fun t : ℂ => ((1 - t) / (1 + 2 * t)) ^ 3) t =
+      18 * (1 - t) * (5 - 2 * t) / (1 + 2 * t) ^ 5 := by
+  have hopen12 : IsOpen {t : ℂ | 1 + 2 * t ≠ 0} := isOpen_ne_fun (by fun_prop) continuous_const
+  have hev : (deriv fun t : ℂ => ((1 - t) / (1 + 2 * t)) ^ 3) =ᶠ[𝓝 t]
+      fun u => -9 * (1 - u) ^ 2 / (1 + 2 * u) ^ 4 := by
+    filter_upwards [hopen12.mem_nhds ht] with u hu
+    exact (hasDerivAt_borweinMap hu).deriv
+  rw [hev.deriv_eq]
+  have h := ((((hasDerivAt_const t (1 : ℂ)).sub (hasDerivAt_id t)).pow 2).const_mul (-9)).div
+    ((((hasDerivAt_id t).const_mul 2).const_add 1).pow 4) (pow_ne_zero 4 ht)
+  have h' : HasDerivAt (fun u => -9 * (1 - u) ^ 2 / (1 + 2 * u) ^ 4) _ t := h
+  rw [h'.deriv]
+  simp only [id, Pi.pow_apply, Pi.sub_apply, Nat.cast_ofNat, show (2 : ℕ) - 1 = 1 from rfl,
+    show (4 : ℕ) - 1 = 3 from rfl, pow_one]
+  field_simp
+  ring
+
+/-- Borwein's map `ψ(t) = ((1 - t)/(1 + 2t))³` maps the right half-plane into the unit disk. -/
+private lemma norm_borweinMap_lt_one {t : ℂ} (ht : 0 < t.re) :
+    ‖((1 - t) / (1 + 2 * t)) ^ 3‖ < 1 := by
+  simp only [norm_pow, norm_div]
+  have h1 := norm_one_sub_lt_norm_one_add_two_mul ht
+  have h2 : 0 < ‖1 + 2 * t‖ := norm_pos_iff.mpr fun h => by
+    have := congrArg re h
+    simp at this; linarith
+  have h3 : ‖1 - t‖ / ‖1 + 2 * t‖ < 1 := by rw [div_lt_one h2]; exact h1
+  have h4 : 0 ≤ ‖1 - t‖ / ‖1 + 2 * t‖ := by positivity
+  calc (‖1 - t‖ / ‖1 + 2 * t‖) ^ 3 < 1 ^ 3 := by gcongr
+    _ = 1 := one_pow 3
+
 /-- The cubic transformation of the Borweins for `₂F₁(1/3,2/3;1;·)`. -/
 theorem borwein_cubic {v : ℂ} (hv : ‖v‖ < 1) :
     ₂F₁ (1 / 3 : ℂ) (2 / 3) 1 v = 3 / (1 + 2 * (1 - v) ^ (1 / 3 : ℂ)) *
@@ -788,95 +930,23 @@ theorem borwein_cubic {v : ℂ} (hv : ‖v‖ < 1) :
     simp at this; linarith
   have hS0 : ∀ w : ℂ, ‖w‖ < 1 → S w ≠ 0 := fun w hw h => by
     have := hSre w hw; rw [h] at this; simp at this
-  have hψn : ∀ t : ℂ, 0 < t.re → ‖ψ t‖ < 1 := by
-    intro t ht
-    simp only [hψ, norm_pow, norm_div]
-    have h1 := norm_one_sub_lt_norm_one_add_two_mul ht
-    have h2 : 0 < ‖1 + 2 * t‖ := norm_pos_iff.mpr (h12 t ht)
-    have h3 : ‖1 - t‖ / ‖1 + 2 * t‖ < 1 := by rw [div_lt_one h2]; exact h1
-    have h4 : 0 ≤ ‖1 - t‖ / ‖1 + 2 * t‖ := by positivity
-    calc (‖1 - t‖ / ‖1 + 2 * t‖) ^ 3 < 1 ^ 3 := by gcongr
-      _ = 1 := one_pow 3
+  have hψn : ∀ t : ℂ, 0 < t.re → ‖ψ t‖ < 1 := fun t ht => norm_borweinMap_lt_one ht
   have hS3 : ∀ w : ℂ, S w ^ 3 = 1 - w := fun w => cpow_third_cube _
-  -- derivatives of `S`
-  have hSd : ∀ w : ℂ, ‖w‖ < 1 → HasDerivAt S (-1 / (3 * S w ^ 2)) w := by
-    intro w hw
-    have h := ((hasDerivAt_const w (1 : ℂ)).sub (hasDerivAt_id w)).cpow_const
-        (c := 1 / 3) (h1v w hw)
-    refine h.congr_deriv ?_
-    have h0 := hS0 w hw
-    have h1 : (1 - w) ≠ 0 := slitPlane_ne_zero (h1v w hw)
-    simp only [id, Pi.sub_apply]
-    rw [cpow_sub _ _ h1, cpow_one]
-    have e : (1 - w) = S w ^ 3 := (hS3 w).symm
-    simp only [hS] at h0 e ⊢
-    generalize (1 - w) ^ (1 / 3 : ℂ) = s at h0 e ⊢
-    rw [e]
-    field_simp
-    ring
+  have hSd : ∀ w : ℂ, ‖w‖ < 1 → HasDerivAt S (-1 / (3 * S w ^ 2)) w := fun w hw =>
+    hasDerivAt_one_sub_cpow_third hw
   have hSa : ∀ w : ℂ, ‖w‖ < 1 → AnalyticAt ℂ S w := fun w hw =>
     (analyticAt_const.sub analyticAt_id).cpow analyticAt_const (h1v w hw)
-  have hSdd : ∀ w : ℂ, ‖w‖ < 1 → deriv (deriv S) w = -2 / (9 * S w ^ 5) := by
-    intro w hw
-    have hopen : IsOpen {w : ℂ | ‖w‖ < 1} := isOpen_lt continuous_norm continuous_const
-    have hev : deriv S =ᶠ[𝓝 w] fun v => -1 / (3 * S v ^ 2) := by
-      filter_upwards [hopen.mem_nhds hw] with v hv
-      exact (hSd v hv).deriv
-    rw [hev.deriv_eq]
-    have h0 := hS0 w hw
-    have h := ((hSd w hw).pow 2).const_mul 3 |>.inv (by simpa using h0) |>.const_mul (-1)
-    have h' : HasDerivAt (fun v => -1 / (3 * S v ^ 2)) (-2 / (9 * S w ^ 5)) w := by
-      have h2 := h.congr_of_eventuallyEq (f₁ := fun v => -1 / (3 * S v ^ 2))
-        (Eventually.of_forall fun v => by simp [div_eq_mul_inv])
-      refine h2.congr_deriv ?_
-      simp only [Pi.pow_apply, Nat.cast_ofNat, show (2 : ℕ) - 1 = 1 from rfl, pow_one]
-      field_simp
-      ring
-    rw [h'.deriv]
-  -- derivatives of `p` and `ψ`
-  have hpd : ∀ t : ℂ, 1 + 2 * t ≠ 0 → HasDerivAt p (-6 / (1 + 2 * t) ^ 2) t := by
-    intro t ht
-    have h := (hasDerivAt_const t (3 : ℂ)).div (((hasDerivAt_id t).const_mul 2).const_add 1) ht
-    refine h.congr_deriv ?_
-    simp only [id]; field_simp; ring
-  have hψd : ∀ t : ℂ, 1 + 2 * t ≠ 0 → HasDerivAt ψ (-9 * (1 - t) ^ 2 / (1 + 2 * t) ^ 4) t := by
-    intro t ht
-    have h := (((hasDerivAt_const t (1 : ℂ)).sub (hasDerivAt_id t)).div
-      (((hasDerivAt_id t).const_mul 2).const_add 1) ht).pow 3
-    refine h.congr_deriv ?_
-    simp only [id, Pi.div_apply, Pi.sub_apply, Nat.cast_ofNat, show (3 : ℕ) - 1 = 2 from rfl]
-    field_simp
-    ring
-  have hopen12 : IsOpen {t : ℂ | 1 + 2 * t ≠ 0} := isOpen_ne_fun (by fun_prop) continuous_const
-  have hpdd : ∀ t : ℂ, 1 + 2 * t ≠ 0 → deriv (deriv p) t = 24 / (1 + 2 * t) ^ 3 := by
-    intro t ht
-    have hev : deriv p =ᶠ[𝓝 t] fun u => -6 / (1 + 2 * u) ^ 2 := by
-      filter_upwards [hopen12.mem_nhds ht] with u hu
-      exact (hpd u hu).deriv
-    rw [hev.deriv_eq]
-    have h := (hasDerivAt_const t (-6 : ℂ)).div
-        ((((hasDerivAt_id t).const_mul 2).const_add 1).pow 2)
-      (pow_ne_zero 2 ht)
-    have h' : HasDerivAt (fun u => -6 / (1 + 2 * u) ^ 2) _ t := h
-    rw [h'.deriv]
-    simp only [id, Pi.pow_apply, Nat.cast_ofNat, show (2 : ℕ) - 1 = 1 from rfl, pow_one]
-    field_simp
-    ring
+  have hSdd : ∀ w : ℂ, ‖w‖ < 1 → deriv (deriv S) w = -2 / (9 * S w ^ 5) := fun w hw =>
+    deriv_deriv_one_sub_cpow_third hw
+  have hpd : ∀ t : ℂ, 1 + 2 * t ≠ 0 → HasDerivAt p (-6 / (1 + 2 * t) ^ 2) t := fun t ht =>
+    hasDerivAt_three_div_one_add_two_mul ht
+  have hψd : ∀ t : ℂ, 1 + 2 * t ≠ 0 → HasDerivAt ψ (-9 * (1 - t) ^ 2 / (1 + 2 * t) ^ 4) t :=
+    fun t ht => hasDerivAt_borweinMap ht
+  have hpdd : ∀ t : ℂ, 1 + 2 * t ≠ 0 → deriv (deriv p) t = 24 / (1 + 2 * t) ^ 3 := fun t ht =>
+    deriv_deriv_three_div_one_add_two_mul ht
   have hψdd : ∀ t : ℂ, 1 + 2 * t ≠ 0 →
-      deriv (deriv ψ) t = 18 * (1 - t) * (5 - 2 * t) / (1 + 2 * t) ^ 5 := by
-    intro t ht
-    have hev : deriv ψ =ᶠ[𝓝 t] fun u => -9 * (1 - u) ^ 2 / (1 + 2 * u) ^ 4 := by
-      filter_upwards [hopen12.mem_nhds ht] with u hu
-      exact (hψd u hu).deriv
-    rw [hev.deriv_eq]
-    have h := ((((hasDerivAt_const t (1 : ℂ)).sub (hasDerivAt_id t)).pow 2).const_mul (-9)).div
-      ((((hasDerivAt_id t).const_mul 2).const_add 1).pow 4) (pow_ne_zero 4 ht)
-    have h' : HasDerivAt (fun u => -9 * (1 - u) ^ 2 / (1 + 2 * u) ^ 4) _ t := h
-    rw [h'.deriv]
-    simp only [id, Pi.pow_apply, Pi.sub_apply, Nat.cast_ofNat, show (2 : ℕ) - 1 = 1 from rfl,
-      show (4 : ℕ) - 1 = 3 from rfl, pow_one]
-    field_simp
-    ring
+      deriv (deriv ψ) t = 18 * (1 - t) * (5 - 2 * t) / (1 + 2 * t) ^ 5 := fun t ht =>
+    deriv_deriv_borweinMap ht
   have hpa : ∀ t : ℂ, 1 + 2 * t ≠ 0 → AnalyticAt ℂ p t := fun t ht =>
     analyticAt_const.div (analyticAt_const.add (analyticAt_const.mul analyticAt_id)) ht
   have hψa : ∀ t : ℂ, 1 + 2 * t ≠ 0 → AnalyticAt ℂ ψ t := fun t ht =>
@@ -931,8 +1001,7 @@ theorem borwein_cubic {v : ℂ} (hv : ‖v‖ < 1) :
     generalize iteratedDeriv 2 H (ψ t) = h2 at hode ⊢
     simp only [hp, hψ] at hode ⊢
     rw [hwt]
-    have hu : (1 + 2 * t) ≠ 0 := ht12
-    obtain ⟨u, hu', rfl⟩ : ∃ u : ℂ, u ≠ 0 ∧ t = (u - 1) / 2 := ⟨1 + 2 * t, hu, by ring⟩
+    obtain ⟨u, hu', rfl⟩ : ∃ u : ℂ, u ≠ 0 ∧ t = (u - 1) / 2 := ⟨1 + 2 * t, ht12, by ring⟩
     have hu1 : u - 1 ≠ 0 := by intro h; apply ht0'; rw [h]; ring
     rw [show 1 + 2 * ((u - 1) / 2) = u by ring] at hode ⊢
     linear_combination (norm := skip)

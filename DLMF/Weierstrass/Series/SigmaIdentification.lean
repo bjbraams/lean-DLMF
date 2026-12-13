@@ -309,7 +309,6 @@ private theorem eq_of_ordinaryEuler_eq_mul {P Q C : PowerSeries ℂ} (hC : coeff
     | ind n ih =>
       by_cases hn : n = 0
       · rw [hn]
-        change coeff 0 (P - Q) = 0
         rw [map_sub, hzero, sub_self]
       have hkey := congrArg (coeff n) h
       rw [coeff_ordinaryEuler, coeff_mul_eq_first_of_lower_zero ih, hC, zero_mul] at hkey

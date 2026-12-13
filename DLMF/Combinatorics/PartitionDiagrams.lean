@@ -82,7 +82,6 @@ private lemma pentagonalSeries_inv_eq_partitionSeries :
     simp [atMostDenominator]
   have hc : constantCoeff P ≠ 0 :=
     (tendsto_nhds_unique (hcT.congr hc1) tendsto_const_nhds).trans_ne one_ne_zero
-  change P⁻¹ = G
   rw [← one_mul (P⁻¹), ← hmul, mul_assoc, PowerSeries.mul_inv_cancel _ hc, mul_one]
 
 /-- Partition count associated with one Durfee square size. -/

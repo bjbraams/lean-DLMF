@@ -71,9 +71,7 @@ private lemma integral_mul_cos_evenKernel {q : ℝ} (hq : q ≠ 0) {h : ℂ}
     (hG.intervalIntegrable 0 (2 * π)) (hG'.intervalIntegrable 0 (2 * π))
   simp_rw [he, intervalIntegral.integral_const_mul, hI] at H
   have hF := integral_mul_phase_evenKernel hq hQ hf (m : ℤ)
-  change (∫ x in (0 : ℝ)..2 * π, G x) = _ at hF
   rw [hF, zpow_natCast] at H
-  change (∫ x in (0 : ℝ)..2 * π, F x * cos ((2 * m : ℕ) * x)) = _
   apply mul_left_cancel₀ (a := (2 : ℂ)) two_ne_zero
   rw [H]
   ring
@@ -118,7 +116,6 @@ private lemma mathieuFourierB_even_eq_integral {q : ℝ} (hq : q ≠ 0) {h : ℂ
   simp_rw [s', mul_assoc ((2 * m : ℕ) : ℂ), mul_comm
     (cos (((2 * m : ℕ) : ℂ) * (_ : ℝ))) (P _), intervalIntegral.integral_const_mul] at H
   have hPcoeff := integral_mul_cos_evenKernel hq hQ hc' m
-  change (∫ x in (0 : ℝ)..2 * π, P x * cos (((2 * m : ℕ) : ℂ) * x)) = _ at hPcoeff
   rw [hPcoeff] at H
   have H₁ : (∫ x in (0 : ℝ)..2 * π, s x * (W * f x)) =
       W * (∫ x in (0 : ℝ)..2 * π, f x * s x) := by
@@ -126,7 +123,6 @@ private lemma mathieuFourierB_even_eq_integral {q : ℝ} (hq : q ≠ 0) {h : ℂ
     exact intervalIntegral.integral_congr fun _ _ => by ring
   rw [H₁] at H
   rw [mathieuFourierB_def]
-  change W * (1 / π * (∫ x in (0 : ℝ)..2 * π, f x * s x)) = _
   have hp := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
   have hC : (π : ℂ) * (W * (1 / π * ∫ x in (0 : ℝ)..2 * π, f x * s x)) =
       W * ∫ x in (0 : ℝ)..2 * π, f x * s x := by field_simp

@@ -87,7 +87,6 @@ private theorem meijerResidueExpansionLog_meijerHypergeomData (A B : List ℂ) (
       regularizedGeneralizedHypergeometric (A : Multiset ℂ) (B : Multiset ℂ) (-exp w) := by
   let P := meijerHypergeomData A B
   obtain ⟨hA, hB, hC, hSign⟩ := meijerHypergeomData_residue_factors A B w
-  change meijerResidueExpansionLog P w = _
   rw [meijerResidueExpansionLog, show P.m = 1 from rfl, Finset.sum_range_one,
     hC, hA, hB, hSign, neg_one_mul]
 

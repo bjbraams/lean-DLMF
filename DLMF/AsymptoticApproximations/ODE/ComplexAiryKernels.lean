@@ -165,7 +165,6 @@ theorem antitone_weight_of_antitone_real_phase (j : ℤ) {z : ℝ → ℂ} {s : 
     (h : AntitoneOn (fun t => ((rotation j * z t) ^ (3 / 2 : ℂ)).re) s) :
     AntitoneOn (fun t => weight j (z t)) s := by
   intro a ha b hb hab
-  change weight j (z b) ≤ weight j (z a)
   have he : (2 / 3 : ℂ) = ((2 / 3 : ℝ) : ℂ) := by norm_num
   simp only [weight, he, re_ofReal_mul, Real.exp_le_exp]
   exact mul_le_mul_of_nonneg_left (h ha hb hab) (by norm_num)
@@ -346,7 +345,6 @@ private theorem weight_mul_weight_adjacent {j σ : ℤ} (hσ : σ = 1 ∨ σ = -
   have h1 : weight (-σ) Z = weight (j - σ) z := by
     simpa only [sub_eq_add_neg, add_comm] using weight_rotation_mul (-σ) j z
   have hmem : Z ∈ sector 0 ∪ sector (-σ) := by
-    change rotation j * z ∈ _
     rw [mem_union, mem_sector_rotation_mul, mem_sector_rotation_mul, zero_add,
       show -σ + j = j - σ by ring]
     exact hz

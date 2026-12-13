@@ -114,7 +114,6 @@ private theorem tendsto_gammaArgument {z q : ℂ} (hz : 0 < z.re) (hq : q.re = 0
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
   have h₁ := (abs_arg_lt_pi_div_two_iff.mpr (Or.inl (re_add_ofReal_pos hz ht))).le
   have h₂ : |q.arg| ≤ π / 2 := abs_arg_le_pi_div_two_iff.mpr (by rw [hq])
-  show |(gammaArgument z q t).im| ≤ π
   simp only [gammaArgument, add_im, log_im]
   exact (abs_add_le ..).trans (by linarith)
 
@@ -277,7 +276,6 @@ private theorem integral_fourier_power_by_parts {a z : ℂ} {n : ℤ}
   dsimp only [q] at H
   let B := exp (frequency n * z) / (frequency n) ^ a
   let G := upperIncompleteGammaOnLog a (log z + log (frequency n))
-  change _ = z ^ a / frequency n + a / frequency n * B * G
   rw [div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div, eq_div_iff hq₀]
   simp only [neg_mul] at H ⊢
   linear_combination -H
@@ -419,7 +417,6 @@ private theorem integral_fourier_affine (c d : ℂ) {n : ℤ} (hn : n ≠ 0) :
   have hOne : exp (-q) = 1 := by
     simpa only [Int.cast_one, mul_one] using exp_neg_frequency_intCast n 1
   simp only [F, ofReal_one, mul_one, hOne, ofReal_zero, mul_zero, exp_zero]
-  change _ = -d / q
   ring
 
 /-- Candidate Fourier coefficient expressed by the incomplete gamma function. -/

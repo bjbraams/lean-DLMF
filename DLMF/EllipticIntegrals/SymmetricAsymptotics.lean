@@ -616,6 +616,87 @@ theorem symmetricEllipticRG_zero_asymp {z : ℝ} (hz : 0 < z) :
 
 /-! ### §19.27(iv) `R_D` -/
 
+/-- The value at the boundary point of the duplication argument for DLMF 19.27.8: with
+`r = √x √y` and `k = √x + √y` (`x, y > 0`),
+`2 R_D(x + r, y + r, r) - 3k / r² = -(6/(xy)) R_G(x, y, 0)`. -/
+private lemma two_mul_symmetricEllipticRD_sub_eq {x y : ℝ} (hx : 0 < x) (hy : 0 < y) {r k : ℝ}
+    (hr : r = √x * √y) (hk : k = √x + √y) :
+    2 * symmetricEllipticRD (x + r : ℝ) (y + r : ℝ) r - 3 * (k : ℂ) / ((r : ℂ) * r) =
+      -6 / (x * y : ℝ) * symmetricEllipticRG x y 0 := by
+  have hr0 : 0 < r := by rw [hr]; positivity
+  have hxr : 0 < x + r := by positivity
+  have hyr : 0 < y + r := by positivity
+  have hdup : 2 * symmetricEllipticRG 0 x y =
+      4 * symmetricEllipticRG r (x + r : ℝ) (y + r : ℝ) -
+        (r : ℂ) * symmetricEllipticRF 0 x y - k := by
+    have H := symmetricEllipticRG_duplication_of_nonneg (x := 0) le_rfl hx hy
+    simp only [Real.sqrt_zero, zero_mul, mul_zero, zero_add, add_zero, ofReal_zero] at H
+    subst hr hk
+    push_cast at H ⊢
+    linear_combination H
+  have hrf : symmetricEllipticRF 0 x y =
+      2 * symmetricEllipticRF r (x + r : ℝ) (y + r : ℝ) := by
+    have H := symmetricEllipticRF_duplication_sqrt (x := 0) le_rfl hx hy
+    simp only [Real.sqrt_zero, mul_zero, zero_add, add_zero, ofReal_zero] at H
+    rw [symmetricEllipticRF_eq_carlsonRF (ofReal_mem_slitPlane.mpr hr0)
+      (ofReal_mem_slitPlane.mpr hxr) (ofReal_mem_slitPlane.mpr hyr), hr]
+    exact H
+  have htwo := two_mul_symmetricEllipticRG
+    (Or.inl (ofReal_mem_slitPlane.mpr hxr)) (ofReal_mem_slitPlane.mpr hyr)
+    (ofReal_mem_slitPlane.mpr hr0)
+  rw [Carlson.ofReal_cpow_half hxr.le, Carlson.ofReal_cpow_half hyr.le,
+    show (-1 / 2 : ℂ) = -(1 / 2) by ring, cpow_neg, Carlson.ofReal_cpow_half hr0.le] at htwo
+  have hs : √(x + r) * √(y + r) / √r = k := by
+    have H := sqrt_product_duplication_boundary hx.le hy.le
+    rw [← hr, ← hk] at H
+    apply (div_eq_iff (Real.sqrt_pos.mpr hr0).ne').mpr
+    apply mul_left_cancel₀ (Real.sqrt_pos.mpr hr0).ne'
+    rw [← mul_assoc, H]
+    linear_combination -(k : ℝ) * Real.sq_sqrt hr0.le
+  have hsC := congrArg (fun v : ℝ => (v : ℂ)) hs
+  push_cast at hsC
+  rw [show (√(x + r) : ℂ) * √(y + r) * (√r : ℂ)⁻¹ = (k : ℂ) by
+    exact hsC] at htwo
+  rw [symmetricEllipticRG_comm_right, symmetricEllipticRG_comm_left,
+    symmetricEllipticRF_comm_right, symmetricEllipticRF_comm_left] at htwo
+  have hr2 : r ^ 2 = x * y := by
+    rw [hr, mul_pow, Real.sq_sqrt hx.le, Real.sq_sqrt hy.le]
+  rw [symmetricEllipticRG_comm_right, symmetricEllipticRG_comm_left, ← hr2]
+  push_cast at hdup hrf htwo ⊢
+  have hr2C : (r : ℂ) ^ 2 = (x : ℂ) * y := by exact_mod_cast hr2
+  field_simp [ofReal_ne_zero.mpr hr0.ne']
+  linear_combination 3 * hdup - 3 * (r : ℂ) * hrf + 6 * htwo +
+    2 * symmetricEllipticRD ((x : ℂ) + r) ((y : ℂ) + r) r * hr2C
+
+/-- `R_G(x, y, 0) ≠ 0` for `x, y > 0`. -/
+private lemma symmetricEllipticRG_zero_ne_zero {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
+    symmetricEllipticRG x y 0 ≠ 0 := by
+  have hpos : 0 < (symmetricEllipticRG 0 x y).re := by
+    rcases le_total x y with hxy | hxy
+    · have H := (symmetricEllipticRG_zero_bounds hx.le hxy hy).1
+      have hs := Real.sqrt_pos.mpr hy
+      nlinarith [inv_pos.mpr hs]
+    · have H := (symmetricEllipticRG_zero_bounds hy.le hxy hx).1
+      rw [symmetricEllipticRG_comm_right] at H
+      have hs := Real.sqrt_pos.mpr hx
+      nlinarith [inv_pos.mpr hs]
+  intro H
+  rw [symmetricEllipticRG_comm_right, symmetricEllipticRG_comm_left] at H
+  rw [H, zero_re] at hpos
+  exact lt_irrefl _ hpos
+
+/-- `√z = O(C √(z/g))` as `z → 0+`, for constants `C ≠ 0` and `g > 0`. -/
+private lemma isBigO_ofReal_sqrt_const_mul_sqrt_div {C : ℂ} (hC : C ≠ 0) {g : ℝ} (hg : 0 < g) :
+    (fun z : ℝ => ((√z : ℝ) : ℂ)) =O[𝓝[>] 0] fun z : ℝ => C * ((√(z / g) : ℝ) : ℂ) := by
+  apply IsBigO.of_bound (√g * ‖C‖⁻¹)
+  filter_upwards [self_mem_nhdsWithin] with z hz
+  simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _)]
+  rw [Real.sqrt_div hz.le]
+  have hnorm := norm_pos_iff.mpr hC
+  have hs := Real.sqrt_pos.mpr hg
+  apply le_of_eq
+  field_simp
+
 /-- DLMF 19.27.8, **corrected** (see the module docstring: DLMF prints `O(z/g)`; the correct
 order is `O(√(z/g))`): `R_D(x, y, z) = 3/√(xyz) - (6/(xy)) R_G(x, y, 0)(1 + O(√(z/g)))` as
 `z/g → 0`: for fixed `x, y > 0`, as `z → 0+`. -/
@@ -693,54 +774,13 @@ theorem symmetricEllipticRD_asymp_small_z {x y : ℝ} (hx : 0 < x) (hy : 0 < y) 
     push_cast at hd hc ⊢
     linear_combination hc - hd
   have hF0 : F 0 = -6 / (x * y : ℝ) * symmetricEllipticRG x y 0 := by
-    have hdup : 2 * symmetricEllipticRG 0 x y =
-        4 * symmetricEllipticRG r (x + r : ℝ) (y + r : ℝ) -
-          (r : ℂ) * symmetricEllipticRF 0 x y - k := by
-      have H := symmetricEllipticRG_duplication_of_nonneg (x := 0) le_rfl hx hy
-      simp only [Real.sqrt_zero, zero_mul, mul_zero, zero_add, add_zero, ofReal_zero] at H
-      dsimp only [r, k]
-      push_cast at H ⊢
-      linear_combination H
-    have hrf : symmetricEllipticRF 0 x y =
-        2 * symmetricEllipticRF r (x + r : ℝ) (y + r : ℝ) := by
-      have H := symmetricEllipticRF_duplication_sqrt (x := 0) le_rfl hx hy
-      simp only [Real.sqrt_zero, mul_zero, zero_add, add_zero, ofReal_zero] at H
-      rw [symmetricEllipticRF_eq_carlsonRF (ofReal_mem_slitPlane.mpr hr)
-        (ofReal_mem_slitPlane.mpr hxr) (ofReal_mem_slitPlane.mpr hyr)]
-      exact H
-    have htwo := two_mul_symmetricEllipticRG
-      (Or.inl (ofReal_mem_slitPlane.mpr hxr)) (ofReal_mem_slitPlane.mpr hyr)
-      (ofReal_mem_slitPlane.mpr hr)
-    rw [Carlson.ofReal_cpow_half hxr.le, Carlson.ofReal_cpow_half hyr.le,
-      show (-1 / 2 : ℂ) = -(1 / 2) by ring, cpow_neg, Carlson.ofReal_cpow_half hr.le] at htwo
-    have hs : √(x + r) * √(y + r) / √r = k := by
-      have H := sqrt_product_duplication_boundary hx.le hy.le
-      change √r * √(x + r) * √(y + r) = r * k at H
-      apply (div_eq_iff (Real.sqrt_pos.mpr hr).ne').mpr
-      apply mul_left_cancel₀ (Real.sqrt_pos.mpr hr).ne'
-      rw [← mul_assoc, H]
-      linear_combination -(k : ℝ) * Real.sq_sqrt hr.le
-    have hsC := congrArg (fun v : ℝ => (v : ℂ)) hs
-    push_cast at hsC
-    rw [show (√(x + r) : ℂ) * √(y + r) * (√r : ℂ)⁻¹ = (k : ℂ) by
-      exact hsC] at htwo
-    rw [symmetricEllipticRG_comm_right, symmetricEllipticRG_comm_left,
-      symmetricEllipticRF_comm_right, symmetricEllipticRF_comm_left] at htwo
-    have hr2 : r ^ 2 = x * y := by
-      dsimp [r]
-      rw [mul_pow, Real.sq_sqrt hx.le, Real.sq_sqrt hy.le]
     have hg0 : G 0 = symmetricEllipticRD (x + r : ℝ) (y + r : ℝ) r := by
       simpa only [ofReal_zero, mul_zero, zero_pow two_ne_zero, zero_add, add_zero] using
         hGval 0 le_rfl
     dsimp only [F, l]
     rw [hg0]
     simp only [zero_pow two_ne_zero, mul_zero, zero_add, add_zero]
-    rw [symmetricEllipticRG_comm_right, symmetricEllipticRG_comm_left, ← hr2]
-    push_cast at hdup hrf htwo ⊢
-    have hr2C : (r : ℂ) ^ 2 = (x : ℂ) * y := by exact_mod_cast hr2
-    field_simp [ofReal_ne_zero.mpr hr.ne']
-    linear_combination 3 * hdup - 3 * (r : ℂ) * hrf + 6 * htwo +
-      2 * symmetricEllipticRD ((x : ℂ) + r) ((y : ℂ) + r) r * hr2C
+    exact two_mul_symmetricEllipticRD_sub_eq hx hy rfl rfl
   have hlim : Tendsto (fun z : ℝ => (√z : ℂ)) (𝓝[>] 0) (𝓝 0) := by
     simpa only [Function.comp_def, Real.sqrt_zero, ofReal_zero] using
       ((continuous_ofReal.comp Real.continuous_sqrt).tendsto (0 : ℝ)).mono_left
@@ -753,33 +793,11 @@ theorem symmetricEllipticRD_asymp_small_z {x y : ℝ} (hx : 0 < x) (hy : 0 < y) 
     rw [hF z hz, hF0]
     ring
   refine (H.congr' he Filter.EventuallyEq.rfl).trans ?_
-  have hg : symmetricEllipticRG x y 0 ≠ 0 := by
-    have hpos : 0 < (symmetricEllipticRG 0 x y).re := by
-      rcases le_total x y with hxy | hxy
-      · have H := (symmetricEllipticRG_zero_bounds hx.le hxy hy).1
-        have hs := Real.sqrt_pos.mpr hy
-        nlinarith [inv_pos.mpr hs]
-      · have H := (symmetricEllipticRG_zero_bounds hy.le hxy hx).1
-        rw [symmetricEllipticRG_comm_right] at H
-        have hs := Real.sqrt_pos.mpr hx
-        nlinarith [inv_pos.mpr hs]
-    intro H
-    rw [symmetricEllipticRG_comm_right, symmetricEllipticRG_comm_left] at H
-    rw [H, zero_re] at hpos
-    exact lt_irrefl _ hpos
   have hc : (6 : ℂ) / (x * y : ℝ) * symmetricEllipticRG x y 0 ≠ 0 :=
-    mul_ne_zero (div_ne_zero (by norm_num) (ofReal_ne_zero.mpr (mul_pos hx hy).ne')) hg
+    mul_ne_zero (div_ne_zero (by norm_num) (ofReal_ne_zero.mpr (mul_pos hx hy).ne'))
+      (symmetricEllipticRG_zero_ne_zero hx hy)
   have hG : 0 < geometricMeanXY x y := by dsimp [geometricMeanXY]; positivity
-  apply IsBigO.of_bound
-    ((√(geometricMeanXY x y)) * ‖(6 : ℂ) / (x * y : ℝ) * symmetricEllipticRG x y 0‖⁻¹)
-  filter_upwards [self_mem_nhdsWithin] with z hz
-  simp only [Function.comp_def, sub_zero, norm_mul, Complex.norm_real, Real.norm_eq_abs,
-    abs_of_nonneg (Real.sqrt_nonneg _)]
-  rw [Real.sqrt_div hz.le]
-  have hnorm := norm_pos_iff.mpr hc
-  have hs := Real.sqrt_pos.mpr hG
-  apply le_of_eq
-  field_simp
+  simpa only [Function.comp_def, sub_zero] using isBigO_ofReal_sqrt_const_mul_sqrt_div hc hG
 
 /-- DLMF 19.27.10: `R_D(x, y, z) = R_D(0, y, z) - (3√x/(hz))(1 + O(√(x/h)))` as `x/h → 0`: for
 fixed `y, z > 0`, as `x → 0+`. -/

@@ -175,8 +175,6 @@ theorem qPochhammer_negative_modular {t : ℝ} (ht : 0<t) :
   rw [hqt] at h2
   have hneg := qModular_negative_split (qModular_norm_exp_neg ht)
   have hpos := qModular_positive_split (qModular_norm_exp_neg hr)
-  change qPochhammerInf (-q) q*qPochhammerInf q q = qPochhammerInf (q^2) (q^2) at hneg
-  change qPochhammerInf p p = qPochhammerInf p (p^2)*qPochhammerInf (p^2) (p^2) at hpos
   rw [←hneg,hpos] at h2
   have he1 : Complex.exp (-((2*r:ℝ):ℂ)/24) = Complex.exp (-(r:ℂ)/24)^2 := by
     rw [← exp_nat_mul]; congr 1; push_cast; ring
@@ -202,7 +200,6 @@ theorem qPochhammer_negative_modular {t : ℝ} (ht : 0<t) :
   have hp2 : Complex.exp (-4*(π:ℂ)^2/t) = p^2 := by
     rw [←hpr]; dsimp [p,r]; congr 1; push_cast; ring
   rw [hp1,hp2,hex]
-  change qPochhammerInf (-q) q = _
   apply mul_left_cancel₀
     (mul_ne_zero (mul_ne_zero hs2 (exp_ne_zero (-(r:ℂ)/24))) (exp_ne_zero (-(t:ℂ)/24)))
   rw [H]

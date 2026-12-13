@@ -52,11 +52,9 @@ theorem generalizedHypergeometricTruncated_karlsson_minton {p : ℕ}
       (by simp)
   have hP : P.Monic := monic_prod_of_monic _ _ fun i _ => hQ i
   have hdeg : P.natDegree = M := by
-    change (∏ i, Q i).natDegree = _
     rw [natDegree_prod_of_monic Finset.univ Q (fun i _ => hQ i)]
     simp [Q, natDegree_comp, ascPochhammer_natDegree, M]
   have hPeval (k : ℕ) : P.eval (k : ℂ) = ∏ i, pochhammer (b i + (k : ℂ)) (m i) := by
-    change (∏ i, Q i).eval (k : ℂ) = _
     rw [eval_prod]
     simp [Q, eval_comp, pochhammer, add_comm]
   have hprod (v : Fin p → ℂ) (k : ℕ) :

@@ -141,7 +141,6 @@ theorem odd_sum_eq_zero (b q : ℂ) (n : ℕ) :
         dsimp [f]
         rw [weight_reflect q n k hk', show 2 * n + 1 - (2 * n + 1 - k) = k by omega]
         ring
-  change (∑ k ∈ range (2 * n + 2), f k) = 0
   linear_combination h / 2
 
 /-- The exponent increases by `n-k` at the next index. -/

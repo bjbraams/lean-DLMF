@@ -486,7 +486,6 @@ theorem AdditionTheorem.ferrersP_nat_eq (ν : ℂ) (m : ℕ) {x : ℝ} (hx : x �
     refine (AdditionTheorem.differentiable_ferrersP _ hx.1).sub
         (((differentiable_const _).mul ?_).mul
       (AdditionTheorem.differentiable_ferrersP _ hx.1))
-    show Differentiable ℂ (fun ν : ℂ => (ascPochhammer ℂ (2 * m)).eval (ν - m + 1))
     exact ((ascPochhammer ℂ (2 * m)).differentiable).comp (by fun_prop)
   have hgen : ∀ ν : ℂ, (m:ℝ) < ν.re → D ν = 0 := by
     intro ν hν

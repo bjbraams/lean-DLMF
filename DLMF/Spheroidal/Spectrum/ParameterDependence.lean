@@ -678,7 +678,6 @@ private lemma exists_strictMono_zeros_frobeniusReal (m : ℕ) (γr lam : ℝ) {J
       have hρx := clampedWeight_mul_eq_one (m := m) (t := x)
           ⟨by linarith [hx'.1], by linarith [hx'.2]⟩
       have hPpos : 0 < (1 - x ^ 2) ^ (m + 1) := by positivity
-      show w0 ^ 2 * ρ x < _
       have hρ' : ρ x = 1 / (1 - x ^ 2) ^ (m + 1) := by
         rw [eq_div_iff hPpos.ne']; exact hρx
       rw [hρ', ← sub_pos]

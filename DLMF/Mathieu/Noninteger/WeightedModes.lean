@@ -86,7 +86,6 @@ private theorem mathieuWeightedMode_ne_zero {ν q : ℂ} (hν : ∀ k : ℤ, (k 
   intro h
   have hc (j : ℤ) : mathieuMeCoeff (ν + 2 * n) q j = 0 := by
     have e := congrArg (fun x : ModeL1 => x (j + n)) h
-    change mathieuWeightedMode hν l u n hq (j + n) = 0 at e
     rw [mathieuWeightedMode_apply, mathieuShiftedCoeff, add_sub_cancel_right] at e
     exact (mul_eq_zero.mp e).resolve_left (div_ne_zero
       (ofReal_ne_zero.mpr (stripWeight_pos _ _ _).ne')
@@ -233,7 +232,6 @@ private theorem tendsto_mathieuNormalizedWeightedMode_sub_norm {ν q : ℂ}
     exact mathieuWeightedMode_ne_zero hν l u n (hq n) (norm_le_zero_iff.mp hv)
   have hsc : mathieuModeScale ν q n = c := by simp [mathieuModeScale, c, hc]
   rw [dist_zero_right, Real.norm_of_nonneg (norm_nonneg _), mathieuNormalizedWeightedMode, hsc]
-  change ‖c⁻¹ • v - modeUnit n‖ < ε
   rw [show c⁻¹ • v - modeUnit n = c⁻¹ • (v - c • modeUnit n) by
     rw [smul_sub, inv_smul_smul₀ hc], norm_smul, norm_inv]
   calc

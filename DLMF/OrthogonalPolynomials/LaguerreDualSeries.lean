@@ -377,8 +377,6 @@ theorem tendsto_mixed_laguerre_expansion {alpha lam c : ℝ}
       ((volume.restrict (Ioi 0)).withDensity
         (fun x => ENNReal.ofReal (x ^ beta * _root_.Real.exp (-x))))) atTop (𝓝 0) := by
   intro beta a b d
-  change MemLp f 2 (laguerreMeasure lam) at hfLam
-  change MemLp f 2 (laguerreMeasure beta) at hfBeta
   have hpow : -1 < 2 * beta - lam := by dsimp only [beta]; linarith
   have hbeta : -1 < beta := by linarith
   have hsum (n : ℕ) : HasSum (fun r : ℕ =>

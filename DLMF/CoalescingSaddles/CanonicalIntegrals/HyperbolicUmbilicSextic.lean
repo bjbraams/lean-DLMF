@@ -429,7 +429,6 @@ private lemma hyperbolicSextic_ray_eq_sub (x y z : ℝ) {G : ℂ → ℂ}
   have hQ {θ r : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) (π / 2)) (hr : 0 < r) :
       0 < (((r : ℂ) * v θ).re) ∧ 0 < (((r : ℂ) * v θ).im) :=
     re_pos_and_im_pos_ofReal_mul_exp hθ hr
-  show k * (∫ r in 1..R, v θ * j ((r : ℂ) * v θ)) = G (((R : ℂ) * v θ) ^ 2) - G (v θ ^ 2)
   let w (r : ℝ) := (r : ℂ) * v θ
   have hD (r : ℝ) (hr : r ∈ uIcc 1 R) :
       HasDerivAt (fun t => G (w t ^ 2)) (k * (v θ * j (w r))) r := by
@@ -470,7 +469,6 @@ private lemma hyperbolicSextic_arc_eq_sub (x y z : ℝ) {G : ℂ → ℂ}
   have hQ {θ r : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) (π / 2)) (hr : 0 < r) :
       0 < (((r : ℂ) * v θ).re) ∧ 0 < (((r : ℂ) * v θ).im) :=
     re_pos_and_im_pos_ofReal_mul_exp hθ hr
-  show k * DLMF.Airy.arcIntegral j α β = G (v β ^ 2) - G (v α ^ 2)
   have hd (θ : ℝ) (hθ : θ ∈ uIcc α β) :
       HasDerivAt (fun t => G (v t ^ 2)) (k * (I * v θ * j (v θ))) θ := by
     have hθ' : θ ∈ Ioo (0 : ℝ) (π / 2) := by

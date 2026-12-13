@@ -341,7 +341,6 @@ The conjugate-Poisson kernel is absolutely integrable against `L^p` data for fin
 theorem integrable_conjugatePoissonMul_of_memLp {f : ℝ → ℂ} {p : ℝ≥0∞}
     (hp : 1 ≤ p) (hpt : p ≠ ∞) (hf : MemLp f p) {y : ℝ} (hy : 0 < y) :
     Integrable (fun t : ℝ => ((t / (t ^ 2 + y ^ 2) : ℝ) : ℂ) * f t) := by
-  change Integrable (conjugatePoissonMul f y)
   have hpos := integrableOn_Ioi_conjugatePoissonMul hp hpt hf hy
   have hnegLp : MemLp (fun t : ℝ => f (-t)) p :=
     hf.comp_measurePreserving (Measure.measurePreserving_neg volume)
@@ -767,7 +766,6 @@ theorem integral_poissonKernelLine_mul_le_of_ball_bound {g : ℝ → ℝ} (hgm :
     rw [Real.norm_of_nonneg (mul_nonneg (hKn r hr') (ballAverage_nonneg hg0 x (mul_pos hy hr').le))]
     exact hr
   rw [integral_poissonBallProduct_eq hgm hg0 hloc x hy hb]
-  change (∫ r in Ioi (0 : ℝ), K r * ballAverage g x (y * r)) ≤ M
   calc
     _ ≤ ∫ r in Ioi (0 : ℝ), K r * M := integral_mono_ae hi hKiM hle
     _ = M := by rw [integral_mul_const, integral_centeredBallPoissonWeight, one_mul]

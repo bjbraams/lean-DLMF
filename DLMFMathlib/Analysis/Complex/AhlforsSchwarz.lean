@@ -78,7 +78,6 @@ private lemma isLocalMax_log_ball_weight {u : ℂ → ℝ} {f : ℂ → ℂ} {c 
     rw [Real.log_mul (pos_ball_cutoff hw).ne' (mul_pos (Real.exp_pos _) hwp).ne',
       Real.log_mul (Real.exp_pos _).ne' hwp.ne', Real.log_exp]
     ring
-  change ∀ᶠ w in 𝓝 z, _ ≤ _
   filter_upwards [isOpen_ball.mem_nhds hz, hv] with w hw hwp
   rw [← he w hw hwp, ← he z hz hpos]
   exact Real.log_le_log (mul_pos (pos_ball_cutoff hw) (mul_pos (Real.exp_pos _) hwp))
@@ -158,7 +157,6 @@ theorem exp_mul_norm_deriv_le_of_laplacian {f : ℂ → ℂ} {u : ℂ → ℝ} {
     ball_weight_le_of_maximum hR hC hz' hn (hf z hz) (hu z hz) (hcurv z hz') hzmax
   have hQboundc := (hzmax hc).trans hQbound
   rw [hcenter] at hQboundc
-  change P c ≤ _
   rw [le_div_iff₀ hR]
   apply le_of_mul_le_mul_left _ hR
   nlinarith only [hQboundc]

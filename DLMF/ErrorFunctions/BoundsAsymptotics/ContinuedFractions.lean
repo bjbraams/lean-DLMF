@@ -645,8 +645,6 @@ theorem Real.dawsonF_integral_bounds {x : ℝ} (hx : 0 < x) :
       (fun y hy => MillsRatioBounds.pos_of_hasDerivAt hH (by simp [hI0])
           (fun z hz => by positivity) hy) hx
     rw [lt_div_iff₀ hx, one_mul] at *
-    change 0 < Real.exp (x^2) - 1 - x * I x at hp
-    change I x * x < _
     linarith [mul_comm x (I x)]
 
 /-- Secant bound for `ph(u) = e^{-ku} - 1 + mu`: `ph(t) < (t/s) ph(s)` for `0 < t < s`. -/

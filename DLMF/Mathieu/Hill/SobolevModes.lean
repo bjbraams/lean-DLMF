@@ -83,7 +83,6 @@ private theorem exists_hillSobolev_of_fourier (F : C(AddCircle hillPeriod, ℂ))
     ∃ a : HillSobolev 2, hillSobolevToLoop a = F ∧ hillSobolevSecondDerivative a = g := by
   let a := hillFreeInverse (M := 1) le_rfl (ofContinuousMap hillPeriod F - g)
   have hc (n : ℤ) : a.coeff n = fourierCoeff F n := by
-    change (hillFreeInverse (M := 1) le_rfl _).coeff n = _
     rw [coeff_hillFreeInverse, coeff_sub, Pi.sub_apply, coeff_ofContinuousMap, hg]
     have he : fourierCoeff F n - (-(n : ℝ) ^ 2) • fourierCoeff F n =
         (1 + (n : ℝ) ^ 2) • fourierCoeff F n := by
@@ -150,7 +149,6 @@ private theorem isHillSolution_of_shiftedOperator_apply {Q : ℝ → ℝ}
   refine ⟨fun x => (hd x).differentiableAt, fun x => ?_⟩
   have hderiv : deriv (fun x : ℝ => F x) = fun x : ℝ => hillSobolevDerivativeToLoop a x :=
     funext fun x => (hd x).deriv
-  change HasDerivAt (deriv fun x : ℝ => F x) _ x
   rw [hderiv]
   simpa only [G, P, hillSourceLoop_coe] using hasDerivAt_hillSobolev_derivativeToLoop a G hD x
 

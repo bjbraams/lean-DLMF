@@ -61,7 +61,6 @@ private theorem HasAsymptoticPowerSeries.cpow_of_positive {α : Type*} {l : Filt
   have hnorm : (1 + u x : ℂ) = (((p₀)⁻¹ * g x : ℝ) : ℂ) := by
     simp only [u, hp₀, Complex.ofReal_mul, Complex.ofReal_inv]
     ring
-  change Complex.exp (β * (Real.log p₀ : ℂ)) * (1 + u x) ^ β = (g x : ℂ) ^ β
   rw [← hlog, mul_comm β, ← Complex.cpow_def_of_ne_zero hp₀n, hnorm,
     ← Complex.mul_cpow_ofReal_nonneg hP.le (mul_nonneg (inv_nonneg.mpr hP.le) hx.le),
     ← Complex.ofReal_mul, ← mul_assoc, mul_inv_cancel₀ hP.ne', one_mul]
@@ -129,7 +128,6 @@ theorem hasAsymptoticExpansion_ramified_density_cpow {α : Type*} {l : Filter α
     simpa only [G, div_eq_mul_inv] using (hq.mul huc (hd.inv huc hD0)).mul huc hweight
   have hH0 : constantCoeff H = 0 := by simp only [H, map_mul, constantCoeff_X, zero_mul]
   have hH1 : coeff 1 H ≠ 0 := by
-    change coeff 1 (X * Phi⁻¹) ≠ 0
     rw [show (1 : ℕ) = 0 + 1 from rfl, coeff_succ_X_mul,
       coeff_zero_eq_constantCoeff_apply, constantCoeff_inv]
     dsimp only [Phi]
@@ -327,7 +325,6 @@ theorem hasAsymptoticExpansion_ramified_quotient_cpow {α : Type*} {l : Filter �
     simpa only [HasAsymptoticPowerSeries, D, coeff_mk,
       show -(mu - 1) = 1 - mu by ring, smul_eq_mul] using HH
   have hqn : HasAsymptoticPowerSeries l (fun x => (w x : ℂ)) Q qn := by
-    change HasAsymptoticExpansion l (fun n x => (w x : ℂ) ^ n) (fun n => coeff n Q) qn
     have H := hq.smul_left (fun x => (w x : ℂ) ^ (1 - lam))
     refine ((H.congr_scale fun n => ?_).congr' (Eventually.of_forall fun x => ?_))
     · filter_upwards [hwpos] with x hx

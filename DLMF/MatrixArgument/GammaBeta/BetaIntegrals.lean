@@ -357,7 +357,6 @@ private lemma hasIntegralOn_matrixInterval_multivariateBeta_weighted {m : ℕ}
         (((1 - (X : Matrix (Fin m) (Fin m) ℝ)).det : ℂ) ^ (b - P)) * Φ X) := rfl
   refine ⟨(integrable_indicator_iff hmI1).mp (hβ1eq ▸ hβ1), ?_⟩
   rw [← integral_indicator hmI1, ← hβ1eq]
-  change J = _
   have key : J * gab = ga * multivariateGamma m b := by
     rw [← hright, ← hleft, integral_integral_swap hK]
   exact (eq_div_iff hgabne).2 key

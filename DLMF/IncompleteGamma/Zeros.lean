@@ -972,7 +972,6 @@ private theorem exists_parameter_double_zero {n : ℕ} (hn : 1 ≤ n) :
     exact hbi ⟨lt_of_le_of_ne hb.1 (Ne.symm h.1), lt_of_le_of_ne hb.2 h.2⟩
   have hq_cont : ContinuousOn q (Icc L H) := by
     intro b hb
-    change Tendsto q (𝓝[Icc L H] b) (𝓝 (q b))
     refine Metric.tendsto_nhds.mpr fun ε hε => ?_
     have hupper : ∀ᶠ c in 𝓝[Icc L H] b, q c < q b + ε := by
       let x := q b + ε
@@ -1030,7 +1029,6 @@ private theorem exists_parameter_double_zero {n : ℕ} (hn : 1 ≤ n) :
     (nonempty_Icc.mpr L_lt_H.le) hq_cont
   let b₀ := (L + H) / 2
   have hb₀ : b₀ ∈ parameterZeroGap n := by
-    change L < b₀ ∧ b₀ < H
     constructor <;> unfold b₀ <;> linarith
   have hqMax : 0 < q a := (hq_pos hb₀).trans_le (haMax (Ioo_subset_Icc_self hb₀))
   have haI : a ∈ parameterZeroGap n := by
@@ -1041,10 +1039,8 @@ private theorem exists_parameter_double_zero {n : ℕ} (hn : 1 ≤ n) :
   have hzero : tricomiIncompleteGamma a x = 0 :=
     (tricomiIncompleteGamma_two_real_zeros hn haI.1 haI.2).2.2 x |>.mpr (Or.inr hxa)
   have hmin : IsLocalMin (fun b => realParameterValue b x) a := by
-    change ∀ᶠ b in 𝓝 a, realParameterValue a x ≤ realParameterValue b x
     filter_upwards [isOpen_Ioo.mem_nhds haI] with b hb
     have hle : q b ≤ x := haMax (Ioo_subset_Icc_self hb)
-    change realParameterValue a x ≤ realParameterValue b x
     have hza : realParameterValue a x = 0 := by simp [realParameterValue, hzero]
     rw [hza]
     rcases hle.lt_or_eq with hlt | he

@@ -389,7 +389,6 @@ theorem betaSymmetricSaddleCoefficient_eq (n : ℕ) {s x : ℝ}
   dsimp only [P] at h
   rw [PowerSeries.coeff_mk] at h
   rw [betaSymmetricC]
-  change _ = (-1 : ℂ) ^ n * ((-1 : ℂ) ^ n * DLMF.Core.asymptoticCoeff F n)
   rw [h, ← mul_assoc, ← mul_pow]
   simp only [neg_mul_neg, one_mul, one_pow]
 

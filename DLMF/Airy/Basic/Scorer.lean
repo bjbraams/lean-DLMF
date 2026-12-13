@@ -262,8 +262,6 @@ theorem scorerHi_rotated_ode {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
     (by simp)
   have e1 := ((hasDerivAt_scorerHi (z * ω)).comp z hl).const_mul ω
   have e2 := ((hasDerivAt_scorerHiDeriv (z * ω)).comp z hl).const_mul (ω ^ 2)
-  change HasDerivAt (fun z => ω * scorerHi (z * ω)) _ z at e1
-  change HasDerivAt (fun z => ω ^ 2 * scorerHiDeriv (z * ω)) _ z at e2
   refine ⟨e1.congr_deriv (by ring), e2.congr_deriv ?_⟩
   linear_combination (z * ω * scorerHi (z * ω) + 1 / π) * h3
 

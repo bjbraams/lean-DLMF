@@ -172,7 +172,6 @@ theorem regularized_barnes_integral_of_re_sub_pos {a b : ℂ} {x σ : ℝ}
   rw [regularized_euler_integral ha0 hba, intervalIntegral.integral_of_le zero_le_one,
     integral_Ioc_eq_integral_Ioo, setIntegral_congr_fun measurableSet_Ioo hpt,
     MeasureTheory.integral_const_mul]
-  change 1 / (Gamma a * Gamma (b - a)) * (1 / (2 * π) * ∫ t, ∫ y, H t y ∂volume ∂μ) = _
   rw [hswap, integral_congr_ae (ae_of_all _ hinner)]
   have hlast : ∫ y : ℝ, Ψ y * (x : ℂ) ^ ((σ : ℂ) + I * y) *
       (Gamma (a + σ + I * y) * Gamma (b - a) / Gamma (b + σ + I * y)) =

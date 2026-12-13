@@ -111,7 +111,6 @@ theorem gauss_neg_nat_ode (n : ℕ) (b : ℂ) {c : ℂ} (hc : ∀ k : ℕ, c ≠
 theorem deriv_half_shift (f : ℂ → ℂ) :
     deriv (fun z => f ((1 - z) / 2)) = fun z => (-1 / 2 : ℂ) * deriv f ((1 - z) / 2) := by
   funext z
-  change deriv (fun w => (fun t => f (t / 2)) (1 - w)) z = _
   rw [deriv_comp_const_sub (fun t : ℂ => f (t / 2)) 1 z]
   have he : (fun t : ℂ => f (t / 2)) = fun t => f ((1 / 2) * t) := by
     funext t

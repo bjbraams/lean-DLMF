@@ -127,11 +127,6 @@ theorem scorerHi_mellinBarnes {z : ℂ} (hz0 : z ≠ 0) (hz : |arg (-z)| < 2 * �
   have hp1 : p < 1 := by dsimp [p]; linarith
   have hw0 : -z ≠ 0 := neg_ne_zero.mpr hz0
   obtain ⟨hθ, hq, ha, hlogq, hloga⟩ := rotation_parameters hw0 hz
-  change |θ| < π / 6 at hθ
-  change 0 < q.re at hq
-  change 0 < a.re at ha
-  change log q = log (-z) + θ * I at hlogq
-  change log a = (3 * θ : ℝ) * I - log 3 at hloga
   let B : ℝ → ℂ := fun y => Gamma (1 / 3 + ((σ : ℂ) + y * I) / 3) *
     Gamma (-((σ : ℂ) + y * I)) *
       exp (((σ : ℂ) + y * I) * (log (3 : ℂ) / 3 + log (-z)))

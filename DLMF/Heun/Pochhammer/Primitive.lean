@@ -139,7 +139,6 @@ private theorem integral_continued_derivative_pochhammer {p₁ p₂ ζ : ℂ} {F
     convert hp 3 using 1 <;> norm_num [arcStart, arcEnd]
   have hζ : w 1 - w 0 = F 1 ζ - F 0 ζ := by
     simp only [w, γ, pochhammerLoop_one, pochhammerLoop_zero]
-  change (∫ t in (0 : ℝ)..1, f t) = _
   linear_combination -H - I - J + P₀ + P₁ + P₂ + P₃ + hζ
 
 /-- Any continuation agreeing with the initial germ computes the continued path integral. -/

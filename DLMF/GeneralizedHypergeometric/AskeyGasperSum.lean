@@ -269,7 +269,6 @@ private theorem coefficientTerm_eq_wellPoised {ℓ : ℝ} (hℓ : -1 / 2 < ℓ) 
     field_simp [ha]
     dsimp only [a]
     ring
-  change _ = _ * VeryWellPoised.coefficient a {1 / 2, d, -(p : ℂ)} j
   rw [wellPoised_eq a (1 / 2) d ha p j]
   simp only [coefficientTerm, Nat.mul_zero, Nat.sub_zero, pochhammer_zero, Nat.factorial_zero,
     Nat.cast_one, div_one, one_mul, hR₁, hR₂, hFac]
@@ -308,7 +307,6 @@ private theorem reflected_dougall_parameters {ℓ : ℝ} (hℓ : -1 / 2 < ℓ) (
     · exact ha j hj
     · exact hd j hj
     · exact hp j hj)
-  change ∑ j ∈ range (p + 1), VeryWellPoised.coefficient a {1 / 2, d, -(p : ℂ)} j = _
   rw [h]
   have h₁ := pochhammer_reflect ((ℓ : ℂ) + n - p) p
   have h₂ := pochhammer_reflect ((ℓ : ℂ) + k + 1) p
@@ -460,7 +458,6 @@ private theorem weighted_baseCoefficient_eq {ℓ : ℝ} (hℓ : -1 / 2 < ℓ) (h
   have hB : P l k * u = l * P (l + 1) k := by
     rw [mul_comm (P l k)]
     exact (pochhammer_shift l k).symm
-  change commonFactor l k * coefficientTerm l n k 0 * _ = _
   rw [hTarget, hBase, hR]
   calc
     _ = K * ((P (2 * l) M * (u + (N : ℂ) / 2)) / (P l k * u)) := by

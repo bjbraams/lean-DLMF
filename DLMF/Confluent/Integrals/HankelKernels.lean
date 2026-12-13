@@ -285,7 +285,6 @@ theorem KummerIntegrals.bessel_M_euler {a b ν x : ℂ} (hx : 0 < x.re) (hxi : x
     have hbd : ∀ t ∈ Ioi (0:ℝ), ‖G t s‖ ≤
         CK * w s * (t ^ σ * (1 + t) ^ (-p) * Real.exp (-(s * t))) := by
       intro t ht
-      show ‖K t * E t s‖ ≤ _
       rw [norm_mul (K t), hnE s hs t]
       calc ‖K t‖ * (Real.exp (-(t * s)) * w s)
           ≤ (CK * (t ^ σ * (1 + t) ^ (-p))) * (Real.exp (-(t * s)) * w s) := by

@@ -111,7 +111,6 @@ lemma one_mem_boundedHolomorphicOnBall (R : ℝ) : (1 : ℂ →ᵇ ℂ) ∈ boun
 /-- The disc retraction lies in `H_R`: it is the identity, hence holomorphic, on the open ball. -/
 lemma discRetraction_mem_boundedHolomorphicOnBall {R : ℝ} (hR : 0 < R) : discRetraction R hR ∈
     boundedHolomorphicOnBall R := by
-  change DifferentiableOn ℂ (⇑(discRetraction R hR)) _
   exact differentiableOn_id.congr fun z hz =>
     discRetraction_apply_of_mem_closedBall hR (ball_subset_closedBall hz)
 

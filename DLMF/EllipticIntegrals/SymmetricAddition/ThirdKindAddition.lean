@@ -245,7 +245,6 @@ private lemma tendsto_complementaryShift_atTop {x y z : ℝ} (hx : 0 ≤ x) (hy 
     field_simp
   have hq_eq : chordSlope x y z t / t = P * (t⁻¹) ^ 2 + √(v t) := by
     rw [← hQ, chordSlope]
-    change (P + rootProduct x y z t) / t / t = _
     ring
   rw [← hq_eq]
   apply (mul_left_cancel₀ ht.ne')

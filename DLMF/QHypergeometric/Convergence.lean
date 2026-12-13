@@ -503,7 +503,6 @@ private lemma qPhiTerm_classical_limit (a b : List ℂ) (z : ℂ) (n : ℕ)
       qPochhammerList_normalized_eq (l.map fun x => (q : ℂ) ^ x) q (1 - q) n
   have hBn : qPochhammerList (b.map fun x => (q : ℂ) ^ x) q n ≠ 0 := by
     have hb := left_ne_zero_of_mul hden
-    change B q ≠ 0 at hb
     dsimp [B] at hb
     rw [hnorm] at hb
     exact (div_ne_zero_iff.mp hb).1

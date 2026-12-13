@@ -110,7 +110,6 @@ private theorem binomial_eq_taylor_integral (b : ℂ) {t : ℝ} (ht : 0 < t) (m 
     intro v hv
     apply Or.inl
     have hv0 : 0 ≤ v := hv.1
-    change 0 < (1 - (-(t : ℂ)) * (v : ℂ)).re
     rw [← ofReal_neg, ← ofReal_mul, ← ofReal_one, ← ofReal_sub, ofReal_re]
     linarith [mul_nonneg ht.le hv0]
   have hF (v) (hv : v ∈ Icc (0 : ℝ) 1) : ContDiffAt ℝ (m + 1 : ℕ) F v := by
@@ -396,7 +395,6 @@ theorem first_coefficients (a b : ℂ) {q : ℂ} (hq : 1 + q ≠ 0) :
   refine ⟨hzero, ?_⟩
   rw [show (1 : ℕ) = 0 + 1 by rfl, coefficient_succ, ite_eq_left rfl, hzero]
   let R : ℂ[X] := C (v * u) * (X + C (b - a + 1 + v))
-  change _ = R
   have h1 : (1 + q) * (v * u) = u := by
     rw [← mul_assoc, show (1 + q) * v = 1 from mul_inv_cancel₀ hq, one_mul]
   have h2 : q - q * u = u := by dsimp [u] at hqv ⊢; linear_combination hqv

@@ -122,7 +122,6 @@ private theorem leading_turningPoint_euler_eq {D : Set ℂ} (hD : IsOpen D)
     B 0 z + 2 * z * deriv (B 0) z = ψ z := by
   have he : A 0 =ᶠ[𝓝 z] fun _ => 1 := eventually_of_mem (hD.mem_nhds hz) hcoeff.2.2.1
   have hr := hcoeff.2.2.2.1 0 z hz
-  change 2 * z * deriv (B 0) z + B 0 z = ψ z * A 0 z - deriv (deriv (A 0)) z at hr
   rw [hcoeff.2.2.1 z hz, he.deriv.deriv_eq, deriv_const', deriv_const, mul_one, sub_zero] at hr
   linear_combination hr
 
@@ -254,7 +253,6 @@ private theorem norm_airy_remainder_le_of_densities
     (analyticOnNhd_solution_univ (j - σ)).comp harg (mapsTo_univ _ _)
   have hW (z : ℂ) (_ : z ∈ D) : U z * deriv V z - deriv U z * V z ≠ 0 := by
     apply norm_pos_iff.mp
-    change 0 < ‖solution j (v * z) * deriv V z - deriv U z * solution (j - σ) (v * z)‖
     rw [norm_wronskian_scaled_solution hσ]
     positivity
   have hγc : ContinuousOn γ (Icc a b) := uIcc_of_le hab ▸ hγ.continuousOn
@@ -667,7 +665,6 @@ private theorem airy_cut_green_integral
   have hv := (norm_scale_relations hu hscale).1
   have hW (z : ℂ) (_ : z ∈ D) : U z * deriv V z - deriv U z * V z ≠ 0 := by
     apply norm_pos_iff.mp
-    change 0 < ‖solution j (v * z) * deriv V z - deriv U z * solution (j - σ) (v * z)‖
     rw [norm_wronskian_scaled_solution hσ]
     positivity
   exact complexGreen_forcing_integral_sub_at_cut hD hUa hVa hε₀ hε₁

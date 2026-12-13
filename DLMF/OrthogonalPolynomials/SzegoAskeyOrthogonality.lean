@@ -148,7 +148,6 @@ private theorem integral_exp_mul_weight {lam : ℝ} (hlam : -1 / 2 < lam) (l : �
   have hsub := intervalIntegral.integral_comp_mul_add (f := F) (a := -(π / 2)) (b := π / 2)
     (two_ne_zero : (2:ℝ) ≠ 0) π
   rw [show 2 * -(π / 2) + π = 0 by ring, show 2 * (π / 2) + π = 2 * π by ring] at hsub
-  change ∫ θ in (0:ℝ)..(2 * π), F θ = _
   have h2 : ∫ θ in (0:ℝ)..(2 * π), F θ = (2:ℝ) • ∫ x in -(π / 2)..(π / 2), F (2 * x + π) := by
     rw [hsub, smul_inv_smul₀ two_ne_zero]
   rw [h2]

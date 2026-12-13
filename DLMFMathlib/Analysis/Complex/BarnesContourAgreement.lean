@@ -102,7 +102,6 @@ absolute integrability along the entire comparison baseline. -/
 theorem integrable_baseline (C : BarnesContour left right) {f : ℂ → ℂ}
     (hf : ContinuousOn f (poleDomain left right)) (hi : C.IsIntegrable f) :
     Integrable (fun y : ℝ => I * f ((C.baseline : ℂ) + I * (y : ℂ))) := by
-  change Integrable (baselineIntegrand C f)
   have hc := (continuous_baselineIntegrand C hf).intervalIntegrable
     (μ := volume) (-C.height) C.height
   have hmid := hc.1

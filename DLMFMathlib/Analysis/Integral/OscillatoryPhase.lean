@@ -35,13 +35,16 @@ noncomputable section
 
 namespace Real
 
-/-- A phase starting at zero with a nonnegative and strictly increasing derivative on the positive
-half-line has a strictly positive improper sine integral, when that integral converges. -/
-theorem pos_of_tendsto_intervalIntegral_sin_comp_of_strictMonoOn_deriv
-    {q q' : ℝ → ℝ} (hq : ∀ u, HasDerivAt q (q' u) u) (hq' : Continuous q')
-    (hq₀ : q 0 = 0) (hq'₀ : 0 ≤ q' 0) (hm : StrictMonoOn q' (Ici 0)) {v : ℝ}
-    (hlim : Tendsto (fun u : ℝ => ∫ t : ℝ in 0..u, sin (q t)) atTop (𝓝 v)) : 0 < v := by
-  have hπ := Real.pi_pos
+namespace SinePhasePairing
+
+variable {q q' : ℝ → ℝ}
+
+/-- A phase with continuous derivative `q'`, `q 0 = 0`, `q' 0 ≥ 0` and `q'` strictly
+increasing on `[0, ∞)` is nonnegative, strictly increasing on `[0, ∞)` and tends to `∞`. -/
+private theorem phase_properties (hq : ∀ u, HasDerivAt q (q' u) u) (hq₀ : q 0 = 0)
+    (hq'₀ : 0 ≤ q' 0) (hm : StrictMonoOn q' (Ici 0)) :
+    (∀ {u : ℝ}, 0 < u → 0 < q' u) ∧ StrictMonoOn q (Ici 0) ∧ (∀ {u : ℝ}, 0 ≤ u → 0 ≤ q u) ∧
+      Tendsto q atTop atTop := by
   have hqc : Continuous q := continuous_iff_continuousAt.mpr fun u => (hq u).continuousAt
   have hqpos {u : ℝ} (hu : 0 < u) : 0 < q' u :=
     hq'₀.trans_lt (hm (a := (0 : ℝ)) (by simp) hu.le hu)
@@ -51,24 +54,30 @@ theorem pos_of_tendsto_intervalIntegral_sin_comp_of_strictMonoOn_deriv
     rw [interior_Ici] at hu
     rw [(hq u).deriv]
     exact hqpos hu
-  have hqn {u : ℝ} (hu : 0 ≤ u) : 0 ≤ q u := by
-    rw [← hq₀]
+  refine ⟨hqpos, hqmono, fun {u} hu => ?_, ?_⟩
+  · rw [← hq₀]
     exact hqmono.monotoneOn (a := (0 : ℝ)) (by simp) hu hu
-  have hqt : Tendsto q atTop atTop := by
-    have hb (u : ℝ) (hu : 1 ≤ u) : q' 1 * (u - 1) ≤ q u - q 1 := by
-      refine (convex_Ici 1).mul_sub_le_image_sub_of_le_deriv hqc.continuousOn
-        (fun t _ => (hq t).differentiableAt.differentiableWithinAt) ?_ 1 (le_refl 1) u hu hu
-      intro t ht
-      rw [interior_Ici] at ht
-      rw [(hq t).deriv]
-      have ht' : 1 ≤ t := le_of_lt (by exact ht)
-      exact hm.monotoneOn (by norm_num) (zero_le_one.trans ht') ht'
-    have ht := tendsto_atTop_add_const_right atTop (q 1) (((tendsto_atTop_add_const_right atTop
-      (-1 : ℝ) tendsto_id)).const_mul_atTop (hqpos one_pos))
-    refine tendsto_atTop_mono' atTop ?_ ht
-    filter_upwards [eventually_ge_atTop (1 : ℝ)] with u hu
-    change q' 1 * (u + -1) + q 1 ≤ q u
-    nlinarith [hb u hu]
+  have hb (u : ℝ) (hu : 1 ≤ u) : q' 1 * (u - 1) ≤ q u - q 1 := by
+    refine (convex_Ici 1).mul_sub_le_image_sub_of_le_deriv hqc.continuousOn
+      (fun t _ => (hq t).differentiableAt.differentiableWithinAt) ?_ 1 (le_refl 1) u hu hu
+    intro t ht
+    rw [interior_Ici] at ht
+    rw [(hq t).deriv]
+    have ht' : 1 ≤ t := le_of_lt (by exact ht)
+    exact hm.monotoneOn (by norm_num) (zero_le_one.trans ht') ht'
+  have ht := tendsto_atTop_add_const_right atTop (q 1) (((tendsto_atTop_add_const_right atTop
+    (-1 : ℝ) tendsto_id)).const_mul_atTop (hqpos one_pos))
+  refine tendsto_atTop_mono' atTop ?_ ht
+  filter_upwards [eventually_ge_atTop (1 : ℝ)] with u hu
+  dsimp only [Function.comp_apply, id_eq]
+  nlinarith [hb u hu]
+
+/-- A continuous phase with `q 0 = 0`, strictly increasing on `[0, ∞)` and tending to `∞`,
+has a continuous nonnegative right inverse `w` on `[0, ∞)`. -/
+private theorem exists_continuous_rightInverse (hqc : Continuous q) (hq₀ : q 0 = 0)
+    (hqmono : StrictMonoOn q (Ici 0)) (hqn : ∀ {u : ℝ}, 0 ≤ u → 0 ≤ q u)
+    (hqt : Tendsto q atTop atTop) :
+    ∃ w : ℝ → ℝ, Continuous w ∧ (∀ s, 0 ≤ w s) ∧ ∀ {s : ℝ}, 0 ≤ s → q (w s) = s := by
   let Q : Ici (0 : ℝ) → Ici (0 : ℝ) := fun u => ⟨q u, hqn u.property⟩
   have hQ : StrictMono Q := fun u w huw => hqmono u.property w.property huw
   have hQs : Function.Surjective Q := by
@@ -81,15 +90,104 @@ theorem pos_of_tendsto_intervalIntegral_sin_comp_of_strictMonoOn_deriv
     exact ⟨⟨t, ht.1⟩, Subtype.ext h⟩
   let e := StrictMono.orderIsoOfSurjective Q hQ hQs
   let clamp (s : ℝ) : Ici (0 : ℝ) := ⟨max s 0, by exact le_max_right s 0⟩
-  let w (s : ℝ) : ℝ := e.symm (clamp s)
   have hclamp : Continuous clamp :=
     (continuous_id.max continuous_const).subtype_mk (fun s => le_max_right s 0)
-  have hwc : Continuous w := continuous_subtype_val.comp (e.symm.continuous.comp hclamp)
-  have hwn (s : ℝ) : 0 ≤ w s := (e.symm (clamp s)).property
-  have hqw {s : ℝ} (hs : 0 ≤ s) : q (w s) = s := by
-    have h := congrArg Subtype.val (e.apply_symm_apply (clamp s))
-    change q (w s) = max s 0 at h
-    rwa [max_eq_left hs] at h
+  refine ⟨fun s => e.symm (clamp s), continuous_subtype_val.comp
+    (e.symm.continuous.comp hclamp), fun s => (e.symm (clamp s)).property, fun {s} hs => ?_⟩
+  have h := congrArg Subtype.val (e.apply_symm_apply (clamp s))
+  -- `e` is `Q` as an order isomorphism; the coercion of `Q` is `q`.
+  change q (e.symm (clamp s)) = max s 0 at h
+  rwa [max_eq_left hs] at h
+
+/-- Pairing of half-periods. Let `ψ` be the phase shift by `π` (`q (ψ u) = q u + π`) with
+derivative `d < 1` on `[0, ∞)`. If `q l = 2 π n`, then the sine integral over the full
+period `[l, ψ (ψ l)]` equals `∫_l^{ψ l} sin q · (1 - d) > 0`. -/
+private theorem integral_sin_comp_pos_of_shift {ψ d : ℝ → ℝ} (hqc : Continuous q)
+    (hqmono : StrictMonoOn q (Ici 0)) (hψc : Continuous ψ)
+    (hψp : ∀ {u : ℝ}, 0 ≤ u → 0 < ψ u) (hqψ : ∀ {u : ℝ}, 0 ≤ u → q (ψ u) = q u + π)
+    (hψgt : ∀ {u : ℝ}, 0 ≤ u → u < ψ u) (hψd : ∀ {u : ℝ}, 0 ≤ u → HasDerivAt ψ (d u) u)
+    (hdlt : ∀ {u : ℝ}, 0 ≤ u → d u < 1) (hdc : ContinuousOn d (Ici 0))
+    {l : ℝ} (hl : 0 ≤ l) (n : ℕ) (hqL : q l = (n : ℝ) * (2 * π)) :
+    0 < ∫ t : ℝ in l..ψ (ψ l), sin (q t) := by
+  set m := ψ l
+  set u := ψ m
+  have hlm : l < m := hψgt hl
+  have hm' : 0 ≤ m := (hψp hl).le
+  have hqM : q m = (n : ℝ) * (2 * π) + π := (hqψ hl).trans (congrArg (· + π) hqL)
+  have hc : ContinuousOn d (Icc l m) := hdc.mono fun _ h => hl.trans h.1
+  have hsub : (∫ t : ℝ in l..m, sin (q (ψ t)) * d t) = ∫ t : ℝ in m..u, sin (q t) := by
+    apply intervalIntegral.integral_comp_mul_deriv (f := ψ) (f' := d) (g := fun t => sin (q t))
+    · rw [uIcc_of_le hlm.le]
+      exact fun t ht => hψd (hl.trans ht.1)
+    · rwa [uIcc_of_le hlm.le]
+    · exact continuous_sin.comp hqc
+  have hpair : (∫ t : ℝ in l..m, sin (q t) * (1 - d t)) = ∫ t : ℝ in l..u, sin (q t) := by
+    have hI₀ : IntervalIntegrable (fun t => sin (q t)) MeasureTheory.volume l m :=
+      (continuous_sin.comp hqc).intervalIntegrable _ _
+    have hI₁ : IntervalIntegrable (fun t => sin (q (ψ t)) * d t) MeasureTheory.volume l m :=
+      ((continuous_sin.comp (hqc.comp hψc)).continuousOn.mul
+        (by rwa [uIcc_of_le hlm.le])).intervalIntegrable
+    have hI₂ : IntervalIntegrable (fun t => sin (q t)) MeasureTheory.volume m u :=
+      (continuous_sin.comp hqc).intervalIntegrable _ _
+    rw [← intervalIntegral.integral_add_adjacent_intervals hI₀ hI₂, ← hsub,
+      ← intervalIntegral.integral_add hI₀ hI₁]
+    refine intervalIntegral.integral_congr (fun t ht => ?_)
+    rw [uIcc_of_le hlm.le] at ht
+    rw [hqψ (hl.trans ht.1), Real.sin_add_pi]
+    ring
+  have hsin {t : ℝ} (ht : t ∈ Icc l m) : 0 ≤ sin (q t) := by
+    rw [← Real.sin_periodic.sub_nat_mul_eq (x := q t) n]
+    apply sin_nonneg_of_nonneg_of_le_pi
+    · have ht' := hqmono.monotoneOn hl (hl.trans ht.1) ht.1
+      rw [hqL] at ht'
+      linarith
+    · have ht' := hqmono.monotoneOn (hl.trans ht.1) hm' ht.2
+      rw [hqM] at ht'
+      linarith
+  have hspos {t : ℝ} (ht : t ∈ Ioo l m) : 0 < sin (q t) := by
+    rw [← Real.sin_periodic.sub_nat_mul_eq (x := q t) n]
+    apply sin_pos_of_pos_of_lt_pi
+    · have ht' := hqmono hl (hl.trans ht.1.le) ht.1
+      rw [hqL] at ht'
+      linarith
+    · have ht' := hqmono (hl.trans ht.1.le) hm' ht.2
+      rw [hqM] at ht'
+      linarith
+  have hpos : 0 < ∫ t : ℝ in l..m, sin (q t) * (1 - d t) := by
+    refine intervalIntegral.integral_pos hlm
+      ((continuous_sin.comp hqc).continuousOn.mul (continuousOn_const.sub hc)) ?_ ?_
+    · intro t ht
+      exact mul_nonneg (hsin ⟨ht.1.le, ht.2⟩) (sub_nonneg.mpr (hdlt (hl.trans ht.1.le)).le)
+    · have ht : (l + m) / 2 ∈ Ioo l m := ⟨by linarith, by linarith⟩
+      exact ⟨_, ⟨ht.1.le, ht.2.le⟩, mul_pos (hspos ht) (sub_pos.mpr (hdlt (hl.trans ht.1.le)))⟩
+  rwa [hpair] at hpos
+
+/-- If the integrals of a continuous `g` over successive blocks `[a n, a (n + 1)]` are
+positive, the integrals `∫_0^{a (n + 1)} g` increase from `∫_0^{a 1} g`. -/
+private theorem integral_le_integral_of_block_pos {g : ℝ → ℝ} (hg : Continuous g)
+    {a : ℕ → ℝ} (hblock : ∀ n, 0 < ∫ t : ℝ in a n..a (n + 1), g t) (n : ℕ) :
+    (∫ t : ℝ in 0..a 1, g t) ≤ ∫ t : ℝ in 0..a (n + 1), g t := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    have h := intervalIntegral.integral_add_adjacent_intervals (μ := MeasureTheory.volume)
+      (hg.intervalIntegrable 0 (a (n + 1))) (hg.intervalIntegrable (a (n + 1)) (a (n + 2)))
+    rw [← h]
+    linarith [hblock (n + 1)]
+
+end SinePhasePairing
+
+open SinePhasePairing in
+/-- A phase starting at zero with a nonnegative and strictly increasing derivative on the positive
+half-line has a strictly positive improper sine integral, when that integral converges. -/
+theorem pos_of_tendsto_intervalIntegral_sin_comp_of_strictMonoOn_deriv
+    {q q' : ℝ → ℝ} (hq : ∀ u, HasDerivAt q (q' u) u) (hq' : Continuous q')
+    (hq₀ : q 0 = 0) (hq'₀ : 0 ≤ q' 0) (hm : StrictMonoOn q' (Ici 0)) {v : ℝ}
+    (hlim : Tendsto (fun u : ℝ => ∫ t : ℝ in 0..u, sin (q t)) atTop (𝓝 v)) : 0 < v := by
+  have hπ := Real.pi_pos
+  have hqc : Continuous q := continuous_iff_continuousAt.mpr fun u => (hq u).continuousAt
+  obtain ⟨hqpos, hqmono, hqn, hqt⟩ := phase_properties hq hq₀ hq'₀ hm
+  obtain ⟨w, hwc, hwn, hqw⟩ := exists_continuous_rightInverse hqc hq₀ hqmono hqn hqt
   have hw₀ : w 0 = 0 :=
     hqmono.injOn (hwn 0) (show (0 : ℝ) ∈ Ici 0 by simp) ((hqw le_rfl).trans hq₀.symm)
   have hwp {s : ℝ} (hs : 0 < s) : 0 < w s := (hwn s).lt_of_ne' fun h => by
@@ -116,7 +214,7 @@ theorem pos_of_tendsto_intervalIntegral_sin_comp_of_strictMonoOn_deriv
     have hi := HasDerivAt.of_local_left_inverse (f := q) (g := w) (a := q u + π)
       hwc.continuousAt (hq (ψ u)) (hqpos (hψp hu)).ne'
       ((eventually_gt_nhds hv).mono fun _ ht => hqw ht.le)
-    change HasDerivAt ψ (q' u / q' (ψ u)) u
+    dsimp only [d]
     rw [div_eq_mul_inv, mul_comm]
     exact hi.comp u ((hq u).add_const π)
   let a (n : ℕ) := w ((n : ℝ) * (2 * π))
@@ -124,66 +222,14 @@ theorem pos_of_tendsto_intervalIntegral_sin_comp_of_strictMonoOn_deriv
   have hqa (n : ℕ) : q (a n) = (n : ℝ) * (2 * π) := hqw (by positivity)
   have ha₀ : a 0 = 0 := by simpa [a] using hw₀
   have hblock (n : ℕ) : 0 < ∫ t : ℝ in a n..a (n + 1), sin (q t) := by
-    set l := a n
-    set m := ψ l
-    set u := ψ m
-    have hl := han n
-    have hlm : l < m := hψgt hl
-    have hm' : 0 ≤ m := (hψp hl).le
-    have hqL : q l = (n : ℝ) * (2 * π) := hqa n
-    have hqM : q m = (n : ℝ) * (2 * π) + π := (hqψ hl).trans (congrArg (· + π) hqL)
-    have hqU : q u = q (a (n + 1)) := by
-      rw [hqψ hm', hqM, hqa]
+    have hm' : 0 ≤ ψ (a n) := (hψp (han n)).le
+    have hqU : q (ψ (ψ (a n))) = q (a (n + 1)) := by
+      rw [hqψ hm', hqψ (han n), hqa, hqa]
       push_cast
       ring
-    have hu : u = a (n + 1) := hqmono.injOn (hψp hm').le (han (n + 1)) hqU
-    have hc : ContinuousOn d (Icc l m) := hdc.mono fun _ h => hl.trans h.1
-    have hsub : (∫ t : ℝ in l..m, sin (q (ψ t)) * d t) = ∫ t : ℝ in m..u, sin (q t) := by
-      apply intervalIntegral.integral_comp_mul_deriv (f := ψ) (f' := d) (g := fun t => sin (q t))
-      · rw [uIcc_of_le hlm.le]
-        exact fun t ht => hψd (hl.trans ht.1)
-      · rwa [uIcc_of_le hlm.le]
-      · exact continuous_sin.comp hqc
-    have hpair : (∫ t : ℝ in l..m, sin (q t) * (1 - d t)) = ∫ t : ℝ in l..u, sin (q t) := by
-      have hI₀ : IntervalIntegrable (fun t => sin (q t)) MeasureTheory.volume l m :=
-        (continuous_sin.comp hqc).intervalIntegrable _ _
-      have hI₁ : IntervalIntegrable (fun t => sin (q (ψ t)) * d t) MeasureTheory.volume l m :=
-        ((continuous_sin.comp (hqc.comp hψc)).continuousOn.mul
-          (by rwa [uIcc_of_le hlm.le])).intervalIntegrable
-      have hI₂ : IntervalIntegrable (fun t => sin (q t)) MeasureTheory.volume m u :=
-        (continuous_sin.comp hqc).intervalIntegrable _ _
-      rw [← intervalIntegral.integral_add_adjacent_intervals hI₀ hI₂, ← hsub,
-        ← intervalIntegral.integral_add hI₀ hI₁]
-      refine intervalIntegral.integral_congr (fun t ht => ?_)
-      rw [uIcc_of_le hlm.le] at ht
-      rw [hqψ (hl.trans ht.1), Real.sin_add_pi]
-      ring
-    have hsin {t : ℝ} (ht : t ∈ Icc l m) : 0 ≤ sin (q t) := by
-      rw [← Real.sin_periodic.sub_nat_mul_eq (x := q t) n]
-      apply sin_nonneg_of_nonneg_of_le_pi
-      · have ht' := hqmono.monotoneOn hl (hl.trans ht.1) ht.1
-        rw [hqL] at ht'
-        linarith
-      · have ht' := hqmono.monotoneOn (hl.trans ht.1) hm' ht.2
-        rw [hqM] at ht'
-        linarith
-    have hspos {t : ℝ} (ht : t ∈ Ioo l m) : 0 < sin (q t) := by
-      rw [← Real.sin_periodic.sub_nat_mul_eq (x := q t) n]
-      apply sin_pos_of_pos_of_lt_pi
-      · have ht' := hqmono hl (hl.trans ht.1.le) ht.1
-        rw [hqL] at ht'
-        linarith
-      · have ht' := hqmono (hl.trans ht.1.le) hm' ht.2
-        rw [hqM] at ht'
-        linarith
-    have hpos : 0 < ∫ t : ℝ in l..m, sin (q t) * (1 - d t) := by
-      refine intervalIntegral.integral_pos hlm
-        ((continuous_sin.comp hqc).continuousOn.mul (continuousOn_const.sub hc)) ?_ ?_
-      · intro t ht
-        exact mul_nonneg (hsin ⟨ht.1.le, ht.2⟩) (sub_nonneg.mpr (hdlt (hl.trans ht.1.le)).le)
-      · have ht : (l + m) / 2 ∈ Ioo l m := ⟨by linarith, by linarith⟩
-        exact ⟨_, ⟨ht.1.le, ht.2.le⟩, mul_pos (hspos ht) (sub_pos.mpr (hdlt (hl.trans ht.1.le)))⟩
-    rwa [hpair, hu] at hpos
+    rw [← hqmono.injOn (hψp hm').le (han (n + 1)) hqU]
+    exact integral_sin_comp_pos_of_shift hqc hqmono hψc hψp hqψ hψgt hψd hdlt hdc (han n) n
+      (hqa n)
   have ha : Tendsto a atTop atTop := by
     refine tendsto_atTop.mpr fun b => ?_
     have ht := (tendsto_natCast_atTop_atTop (R := ℝ)).atTop_mul_const (by positivity : 0 < 2 * π)
@@ -194,20 +240,11 @@ theorem pos_of_tendsto_intervalIntegral_sin_comp_of_strictMonoOn_deriv
       rw [hqa] at hp
       exact (not_lt_of_ge hn) hp
     exact (le_max_left _ _).trans hmono
-  have hb (n : ℕ) : (∫ t : ℝ in 0..a 1, sin (q t)) ≤ ∫ t : ℝ in 0..a (n + 1), sin (q t) := by
-    induction n with
-    | zero => rfl
-    | succ n ih =>
-      have h := intervalIntegral.integral_add_adjacent_intervals (μ := MeasureTheory.volume)
-        ((continuous_sin.comp hqc).intervalIntegrable 0 (a (n + 1)))
-        ((continuous_sin.comp hqc).intervalIntegrable (a (n + 1)) (a (n + 2)))
-      simp only [Function.comp_apply] at h
-      rw [← h]
-      linarith [hblock (n + 1)]
   have hT := hlim.comp (ha.comp (tendsto_add_atTop_nat 1))
   have hpos := hblock 0
   rw [ha₀] at hpos
-  exact hpos.trans_le (ge_of_tendsto hT (Eventually.of_forall hb))
+  exact hpos.trans_le (ge_of_tendsto hT (Eventually.of_forall
+    (integral_le_integral_of_block_pos (continuous_sin.comp hqc) hblock)))
 
 end Real
 
@@ -223,6 +260,7 @@ theorem norm_intervalIntegral_exp_mul_I_le_of_deriv_pos {a b : ℝ} (hab : a ≤
   have hf'c : ContinuousOn f' (Icc a b) := fun t ht => (hf' t ht).continuousAt.continuousWithinAt
   have hψ (t : ℝ) (ht : t ∈ Icc a b) : HasDerivAt (fun t => (f' t)⁻¹)
       (-(f'' t / f' t ^ 2)) t := by
+    -- restate the function as `f'⁻¹` to apply `HasDerivAt.inv`
     change HasDerivAt (f'⁻¹) (-(f'' t / f' t ^ 2)) t
     rw [← neg_div]
     exact (hf' t ht).inv (hpos t ht).ne'
@@ -299,10 +337,12 @@ private theorem norm_intervalIntegral_exp_cubic_pos_le (x : ℝ) {L : ℝ} (hL :
       rw [intervalIntegral.integral_comp_neg (f := fun t => exp (p t * I)), neg_zero, neg_neg]
     rw [← hsym]
     have hpneg (t : ℝ) : HasDerivAt (fun t => p (-t)) (-d (-t)) t := by
+      -- restate as a composition to apply `HasDerivAt.comp`
       change HasDerivAt (p ∘ Neg.neg) (-d (-t)) t
       rw [← mul_neg_one]
       exact (hp (-t)).comp t (hasDerivAt_id t).neg
     have hdneg (t : ℝ) : HasDerivAt (fun t => -d (-t)) (dd (-t)) t := by
+      -- restate as a negated composition to apply `HasDerivAt.comp`
       change HasDerivAt (-(d ∘ Neg.neg)) (dd (-t)) t
       convert ((hd (-t)).comp t (hasDerivAt_id t).neg).neg using 1
       ring
@@ -351,6 +391,7 @@ private theorem norm_intervalIntegral_exp_cubic_pos_le (x : ℝ) {L : ℝ} (hL :
       (hce.intervalIntegrable (0 : ℝ) a) (hce.intervalIntegrable a b),
       intervalIntegral.integral_add_adjacent_intervals (hce.intervalIntegrable (0 : ℝ) b)
         (hce.intervalIntegrable b L)]
+  -- fold the local phase `p`
   change ‖∫ t in (0 : ℝ)..L, exp (p t * I)‖ ≤ 5
   rw [hsplit]
   exact (norm_add_le _ _).trans
@@ -371,6 +412,7 @@ theorem norm_intervalIntegral_exp_cubic_le (x : ℝ) {L : ℝ} (hL : 0 ≤ L) :
     rw [← neg_zero, ← intervalIntegral.integral_comp_neg (f := f), neg_zero]
     simp_rw [he]
     exact intervalIntegral.intervalIntegral_conj
+  -- fold the local integrand `f`
   change ‖∫ t in -L..L, f t‖ ≤ 10
   rw [← intervalIntegral.integral_add_adjacent_intervals (hf.intervalIntegrable (-L) 0)
     (hf.intervalIntegrable 0 L), hsym]
@@ -391,6 +433,7 @@ theorem norm_intervalIntegral_exp_mul_I_neg_le {p : ℝ → ℝ} (hp : Continuou
     rw [← neg_zero, ← intervalIntegral.integral_comp_neg (f := f), neg_zero]
     simp_rw [he]
     exact intervalIntegral.intervalIntegral_conj
+  -- fold the local integrand `f`
   change ‖∫ t in -L..L, f t‖ ≤ _
   rw [← intervalIntegral.integral_add_adjacent_intervals (hc.intervalIntegrable (-L) 0)
     (hc.intervalIntegrable 0 L), hsym]
@@ -490,6 +533,7 @@ theorem norm_intervalIntegral_exp_quintic_le (a b K : ℝ) {L : ℝ}
         (fun t _ => hasDerivAt_quinticPhaseDerivative a b t)
         (continuous_quinticPhaseSecondDerivative a).continuousOn
         (fun t ht => zero_lt_one.trans_le (hpos t ht)) hsecond
+      -- fold the local integrand `f`
       change ‖∫ t in K..L, f t‖ ≤ _ at htail
       have hkder := hpos K ⟨le_rfl, hLK.le⟩
       have htail' : ‖∫ t in K..L, f t‖ ≤ 2 := htail.trans
@@ -525,6 +569,7 @@ theorem norm_intervalIntegral_exp_mul_I_le_add_of_deriv_pos_tail
       (fun t ht => hr.trans_le (hpos t ht)) hconv
     have htail : ‖∫ t in K..L, g t‖ ≤ 2 / r := hb.trans
       (div_le_div_of_nonneg_left (by norm_num) hr (hpos K ⟨le_rfl, hLK.le⟩))
+    -- fold the local integrand `g`
     change ‖∫ t in (0 : ℝ)..L, g t‖ ≤ _
     rw [← intervalIntegral.integral_add_adjacent_intervals (hg.intervalIntegrable 0 K)
       (hg.intervalIntegrable K L)]
@@ -576,6 +621,7 @@ private theorem norm_symmetric_quartic_le {c a b L B : ℝ}
   have hsym : (∫ t in -L..(0 : ℝ), g b t) = ∫ t in 0..L, g (-b) t := by
     rw [← neg_zero, ← intervalIntegral.integral_comp_neg (f := g b), neg_zero]
     simp_rw [he]
+  -- fold the local integrand `g`
   change ‖∫ t in -L..L, g b t‖ ≤ _
   rw [← intervalIntegral.integral_add_adjacent_intervals ((hg b).intervalIntegrable (-L) 0)
     ((hg b).intervalIntegrable 0 L)]

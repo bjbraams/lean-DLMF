@@ -99,7 +99,6 @@ theorem hasUniformFourierLimit_cpow_neg {s : ℝ} (hs : 0 < s) :
   have hzero : Tendsto q atTop (𝓝 0) := by
     refine squeeze_zero_norm' ?_ (tendsto_rpow_neg_atTop hs)
     filter_upwards [eventually_gt_atTop 0] with t ht
-    change ‖(t : ℂ) ^ (-(s : ℂ))‖ ≤ t ^ (-s)
     rw [norm_cpow_eq_rpow_re_of_pos ht]
     simp
   have hi : IntegrableOn q' (Ioi 1) := by
@@ -116,7 +115,6 @@ theorem hasUniformFourierLimit_exp_mul_cpow_neg {s κ : ℝ} (hs : 0 < s) (hκ :
   obtain ⟨L, hL⟩ := hasUniformFourierLimit_cpow_neg hs
   have hsub : Ici (2 : ℝ) ⊆ (fun x : ℝ => x + κ) ⁻¹' {x : ℝ | 1 ≤ |x|} := by
     intro x hx
-    change 1 ≤ |x + κ|
     have hk := (abs_le.mp hκ).1
     exact (by linarith [show 2 ≤ x from hx] : 1 ≤ x + κ).trans (le_abs_self _)
   have h := (hL.comp (fun x : ℝ => x + κ)).mono hsub

@@ -137,11 +137,9 @@ theorem exists_airy_perturbation_interval (a b : EReal) (c : ℝ)
   intro D H scale E M N lam
   have hscale : 0 < scale := Real.rpow_pos_of_pos hu _
   have hscaleCube : scale ^ 3 = u ^ 2 := by
-    change (u ^ (2 / 3 : ℝ)) ^ 3 = u ^ 2
     rw [← Real.rpow_mul_natCast hu.le]
     norm_num
   have hscaleRoot : scale * Real.sqrt scale = u := by
-    change u ^ (2 / 3 : ℝ) * Real.sqrt (u ^ (2 / 3 : ℝ)) = u
     rw [Real.sqrt_eq_rpow, ← Real.rpow_mul hu.le, ← Real.rpow_add hu,
       show (2 / 3 + 2 / 3 * (1 / 2) : ℝ) = 1 by ring, Real.rpow_one]
   have hD := (isOpen_interval a b).measurableSet

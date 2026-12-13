@@ -234,7 +234,6 @@ private lemma isSpheroidalQs_eqOn {n m : ℕ} (hmn : m ≤ n) {γ2 : ℝ} {f g :
     ((hg.ode.differentiableAt x0 hx0).hasDerivAt.add
       ((hPs.differentiableAt x0 hx0).hasDerivAt.const_mul c)).deriv
   have hW := (hf.wronskian x0 hx0).trans (hg.wronskian x0 hx0).symm
-  change P x0 * deriv f x0 - deriv P x0 * f x0 = P x0 * deriv g x0 - deriv P x0 * g x0 at hW
   have hfG : EqOn f (fun x => g x + c * P x) (Ioo (-1 : ℝ) 1) := by
     refine DLMF.Spheroidal.Real.isSpheroidalSolution_eqOn_of_eq_of_deriv_eq hf.ode hG hx0
         (by show f x0 = g x0 + c * P x0; linarith) ?_

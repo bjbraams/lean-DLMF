@@ -237,6 +237,81 @@ theorem carlsonRootProduct_zero_inv_mul_add_inv {y z p q t : ℝ} (hy : 0 < y)
   rw [← add_mul, show (t : ℂ) * p + t ^ 2 = t * (t + p) by ring, mul_assoc, mul_inv_cancel₀ htp',
     mul_one]
 
+/-- For `K > 0`, `t ↦ K/t` maps `(0, ∞)` onto itself: the preimage of `(0, ∞)` is `(0, ∞)`. -/
+private lemma preimage_const_div_Ioi {K : ℝ} (hK : 0 < K) :
+    (fun t : ℝ => K / t) ⁻¹' Ioi 0 = Ioi 0 := by
+  ext t; simp only [mem_preimage, mem_Ioi]
+  constructor
+  · intro h; by_contra h'; push Not at h'
+    exact absurd h (not_lt.mpr (div_nonpos_of_nonneg_of_nonpos hK.le h'))
+  · intro h; positivity
+
+/-- `cε/(c' + ε) → 0⁺` as `ε → 0⁺`, for `c, c' > 0`. -/
+private lemma tendsto_mul_div_const_add_nhdsGT {c c' : ℝ} (hc : 0 < c) (hc' : 0 < c') :
+    Tendsto (fun ε => c * ε / (c' + ε)) (𝓝[>] 0) (𝓝[>] 0) := by
+  refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
+  · have : Tendsto (fun ε => c * ε / (c' + ε)) (𝓝 0) (𝓝 (c * 0 / (c' + 0))) :=
+      ((continuousAt_const.mul continuousAt_id).div
+        (continuousAt_const.add continuousAt_id) (by simp; linarith)).tendsto
+    simpa using this.mono_left nhdsWithin_le_nhds
+  · filter_upwards [self_mem_nhdsWithin] with ε (h : 0 < ε)
+    simp only [mem_Ioi]; exact div_pos (by nlinarith) (by linarith)
+
+/-- `cε/(c' - ε) → 0⁺` as `ε → 0⁺`, for `c, c' > 0`. -/
+private lemma tendsto_mul_div_const_sub_nhdsGT {c c' : ℝ} (hc : 0 < c) (hc' : 0 < c') :
+    Tendsto (fun ε => c * ε / (c' - ε)) (𝓝[>] 0) (𝓝[>] 0) := by
+  refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
+  · have : Tendsto (fun ε => c * ε / (c' - ε)) (𝓝 0) (𝓝 (c * 0 / (c' - 0))) :=
+      ((continuousAt_const.mul continuousAt_id).div
+        (continuousAt_const.sub continuousAt_id) (by simp; linarith)).tendsto
+    simpa using this.mono_left nhdsWithin_le_nhds
+  · filter_upwards [Ioo_mem_nhdsGT hc'] with ε h
+    simp only [mem_Ioi]; exact div_pos (by nlinarith [h.1]) (by linarith [h.2])
+
+/-- `(cε/(c' + ε))/(cε/(c' - ε)) → 1` as `ε → 0⁺`, for `c, c' > 0`. -/
+private lemma tendsto_mul_div_const_add_div_mul_div_const_sub {c c' : ℝ} (hc : 0 < c)
+    (hc' : 0 < c') :
+    Tendsto (fun ε => c * ε / (c' + ε) / (c * ε / (c' - ε))) (𝓝[>] 0) (𝓝 1) := by
+  have h1 : Tendsto (fun ε : ℝ => (c' - ε) / (c' + ε)) (𝓝 0) (𝓝 ((c' - 0) / (c' + 0))) :=
+    ((continuous_const.sub continuous_id).tendsto 0).div
+      ((continuous_const.add continuous_id).tendsto 0) (by simp; linarith)
+  rw [sub_zero, add_zero, div_self hc'.ne'] at h1
+  refine (h1.mono_left nhdsWithin_le_nhds).congr' ?_
+  filter_upwards [Ioo_mem_nhdsGT hc'] with ε h
+  have h1 : c' + ε ≠ 0 := by linarith [h.1]
+  have h2 : c' - ε ≠ 0 := by linarith [h.2]
+  have h3 : c * ε ≠ 0 := by nlinarith [h.1]
+  have h4 : ε ≠ 0 := h.1.ne'
+  field_simp
+
+/-- For `cc' = K > 0` and `0 < ε < c'`, the map `t ↦ K/t` pulls the truncation
+`(0, ∞) \ [c' - ε, c' + ε]` back to `(0, ∞) \ [c - cε/(c' + ε), c + cε/(c' - ε)]`. -/
+private lemma preimage_const_div_Ioi_sdiff_Icc {K c c' ε : ℝ} (hK : 0 < K) (hcc : c * c' = K)
+    (hc : 0 < c) (h0 : 0 < ε) (h1 : ε < c') :
+    (fun t : ℝ => K / t) ⁻¹' (Ioi 0 \ Icc (c' - ε) (c' + ε)) =
+      Ioi 0 \ Icc (c - c * ε / (c' + ε)) (c + c * ε / (c' - ε)) := by
+  have e1 : c - c * ε / (c' + ε) = K / (c' + ε) := by
+    have : c' + ε ≠ 0 := by linarith
+    rw [← hcc]; field_simp; ring
+  have e2 : c + c * ε / (c' - ε) = K / (c' - ε) := by
+    have : c' - ε ≠ 0 := by linarith
+    rw [← hcc]; field_simp; ring
+  rw [e1, e2]
+  ext t
+  simp only [mem_preimage, Set.mem_sdiff, mem_Ioi, mem_Icc]
+  constructor
+  · rintro ⟨h2, h3⟩
+    have ht : 0 < t := by
+      by_contra h'; push Not at h'
+      exact absurd h2 (not_lt.mpr (div_nonpos_of_nonneg_of_nonpos hK.le h'))
+    refine ⟨ht, fun ⟨h4, h5⟩ => h3 ⟨?_, ?_⟩⟩
+    · rw [le_div_iff₀ ht]; rw [le_div_iff₀ (by linarith)] at h5; nlinarith
+    · rw [div_le_iff₀ ht]; rw [div_le_iff₀ (by linarith)] at h4; nlinarith
+  · rintro ⟨ht, h3⟩
+    refine ⟨by positivity, fun ⟨h4, h5⟩ => h3 ⟨?_, ?_⟩⟩
+    · rw [div_le_iff₀ ht] at h5; rw [div_le_iff₀ (by linarith)]; nlinarith
+    · rw [le_div_iff₀ ht] at h4; rw [le_div_iff₀ (by linarith)]; nlinarith
+
 /-- DLMF 19.21.15 for real `p, q ≠ 0` with `pq = yz`, `y, z > 0` (Cauchy principal values when
 `p, q < 0`): `p R_J(0, y, z, p) + q R_J(0, y, z, q) = 3 R_F(0, y, z)`. -/
 theorem mul_symmetricEllipticRJ_zero_add_mul {y z p q : ℝ} (hy : 0 < y) (hz : 0 < z) (hp : p ≠ 0)
@@ -251,16 +326,8 @@ theorem mul_symmetricEllipticRJ_zero_add_mul {y z p q : ℝ} (hy : 0 < y) (hz : 
   have hSi : IntegrableOn S (Ioi 0) :=
       integrableOn_symmetricEllipticRF_integrand (Or.inr rfl) hy' hz'
   have hRF : symmetricEllipticRF 0 y z = (1 / 2) * ∫ t in Ioi (0 : ℝ), S t := rfl
-  have hS0 : ∀ t : ℝ, 0 < t → carlsonRootProduct 0 y z t ≠ 0 := fun t ht => by
-    rw [carlsonRootProduct_zero_ofReal hy.le hz.le ht]
-    exact ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (by positivity)).ne'
   set ψ : ℝ → ℝ → ℂ := fun r u => (carlsonRootProduct 0 y z u * ((u : ℂ) + r))⁻¹ with hψ
-  have hpre : (fun t : ℝ => y * z / t) ⁻¹' Ioi 0 = Ioi 0 := by
-    ext t; simp only [mem_preimage, mem_Ioi]
-    constructor
-    · intro h; by_contra h'; push Not at h'
-      exact absurd h (not_lt.mpr (div_nonpos_of_nonneg_of_nonpos hK.le h'))
-    · intro h; positivity
+  have hpre : (fun t : ℝ => y * z / t) ⁻¹' Ioi 0 = Ioi 0 := preimage_const_div_Ioi hK
   rcases lt_or_gt_of_ne hp with hpn | hpp
   · have hqn : q < 0 := by
       by_contra h; push Not at h; nlinarith [mul_nonpos_of_nonpos_of_nonneg hpn.le h]
@@ -273,62 +340,13 @@ theorem mul_symmetricEllipticRJ_zero_add_mul {y z p q : ℝ} (hy : 0 < y) (hz : 
     set β : ℝ → ℝ := fun ε => c * ε / (c' - ε) with hβdef
     have hsmall : ∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 < ε ∧ ε < c' :=
       Ioo_mem_nhdsGT hc'
-    have hα : Tendsto α (𝓝[>] 0) (𝓝[>] 0) := by
-      refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
-      · have : Tendsto α (𝓝 0) (𝓝 (α 0)) := by
-          refine ContinuousAt.tendsto ?_
-          simp only [hαdef]
-          exact (continuousAt_const.mul continuousAt_id).div
-            (continuousAt_const.add continuousAt_id) (by simp; linarith)
-        simpa [hαdef] using this.mono_left nhdsWithin_le_nhds
-      · filter_upwards [hsmall] with ε h
-        simp only [hαdef, mem_Ioi]; exact div_pos (by nlinarith) (by linarith)
-    have hβ : Tendsto β (𝓝[>] 0) (𝓝[>] 0) := by
-      refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
-      · have : Tendsto β (𝓝 0) (𝓝 (β 0)) := by
-          refine ContinuousAt.tendsto ?_
-          simp only [hβdef]
-          exact (continuousAt_const.mul continuousAt_id).div
-            (continuousAt_const.sub continuousAt_id) (by simp; linarith)
-        simpa [hβdef] using this.mono_left nhdsWithin_le_nhds
-      · filter_upwards [hsmall] with ε h
-        simp only [hβdef, mem_Ioi]; exact div_pos (by nlinarith) (by linarith [h.2])
-    have hαβ : Tendsto (fun ε => α ε / β ε) (𝓝[>] 0) (𝓝 1) := by
-      have h1 : Tendsto (fun ε : ℝ => (c' - ε) / (c' + ε)) (𝓝 0) (𝓝 ((c' - 0) / (c' + 0))) :=
-        ((continuous_const.sub continuous_id).tendsto 0).div
-          ((continuous_const.add continuous_id).tendsto 0) (by simp; linarith)
-      rw [sub_zero, add_zero, div_self hc'.ne'] at h1
-      refine (h1.mono_left nhdsWithin_le_nhds).congr' ?_
-      filter_upwards [hsmall] with ε h
-      simp only [hαdef, hβdef]
-      have h1 : c' + ε ≠ 0 := by linarith [h.1]
-      have h2 : c' - ε ≠ 0 := by linarith [h.2]
-      have h3 : c * ε ≠ 0 := by nlinarith [h.1]
-      have h4 : ε ≠ 0 := h.1.ne'
-      field_simp
-    -- the preimage of a symmetric truncation
+    have hα : Tendsto α (𝓝[>] 0) (𝓝[>] 0) := tendsto_mul_div_const_add_nhdsGT hc hc'
+    have hβ : Tendsto β (𝓝[>] 0) (𝓝[>] 0) := tendsto_mul_div_const_sub_nhdsGT hc hc'
+    have hαβ : Tendsto (fun ε => α ε / β ε) (𝓝[>] 0) (𝓝 1) :=
+      tendsto_mul_div_const_add_div_mul_div_const_sub hc hc'
     have hpreε : ∀ ε, 0 < ε → ε < c' → (fun t : ℝ => y * z / t) ⁻¹' (Ioi 0 \ Icc (c' - ε) (c' + ε))
-        = Ioi 0 \ Icc (c - α ε) (c + β ε) := by
-      intro ε h0 h1
-      have e1 : c - α ε = y * z / (c' + ε) := by
-        simp only [hαdef]; rw [← hcc]; field_simp; ring
-      have e2 : c + β ε = y * z / (c' - ε) := by
-        simp only [hβdef]; rw [← hcc]; field_simp; ring
-      rw [e1, e2]
-      ext t
-      simp only [mem_preimage, Set.mem_sdiff, mem_Ioi, mem_Icc]
-      constructor
-      · rintro ⟨h2, h3⟩
-        have ht : 0 < t := by
-          by_contra h'; push Not at h'
-          exact absurd h2 (not_lt.mpr (div_nonpos_of_nonneg_of_nonpos hK.le h'))
-        refine ⟨ht, fun ⟨h4, h5⟩ => h3 ⟨?_, ?_⟩⟩
-        · rw [le_div_iff₀ ht]; rw [le_div_iff₀ (by linarith)] at h5; nlinarith
-        · rw [div_le_iff₀ ht]; rw [div_le_iff₀ (by linarith)] at h4; nlinarith
-      · rintro ⟨ht, h3⟩
-        refine ⟨by positivity, fun ⟨h4, h5⟩ => h3 ⟨?_, ?_⟩⟩
-        · rw [div_le_iff₀ ht] at h5; rw [div_le_iff₀ (by linarith)]; nlinarith
-        · rw [le_div_iff₀ ht] at h4; rw [le_div_iff₀ (by linarith)]; nlinarith
+        = Ioi 0 \ Icc (c - α ε) (c + β ε) := fun ε h0 h1 =>
+      preimage_const_div_Ioi_sdiff_Icc hK hcc hc h0 h1
     -- the substitution on each truncation
     have hkey : ∀ᶠ ε in 𝓝[>] (0 : ℝ), ∫ u in Ioi 0 \ Icc (-q - ε) (-q + ε), ψ q u =
         (q : ℂ)⁻¹ * (∫ t in Ioi 0 \ Icc (-p - α ε) (-p + β ε), S t) -

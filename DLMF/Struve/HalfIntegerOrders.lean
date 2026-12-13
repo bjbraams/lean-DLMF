@@ -473,7 +473,6 @@ theorem integral_rpow_mul_sin_nonneg {p x : ℝ} (hp : 0 ≤ p) (hx : 0 < x) :
     (by fun_prop : Continuous fun t : ℝ => Real.sin (x * t)).intervalIntegrable _ _
   have hibp := intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt hu hv huu' hvv'
     hu' hv'
-  change 0 ≤ ∫ t : ℝ in 0..1, u t * Real.sin (x * t)
   rw [hibp]
   have h1 : 0 ≤ u 1 * v 1 := mul_nonneg (Real.rpow_nonneg (by norm_num) _)
     (div_nonneg (by linarith [Real.cos_le_one (x * 1)]) hx.le)

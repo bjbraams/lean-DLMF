@@ -191,7 +191,6 @@ theorem hasSum_eulerNumber_mul_pow_div {z : ℂ} (hz : ‖z‖ < 1 / 2) :
     rw [show (Complex.exp z + Complex.exp (-z)) / 2 = Complex.cosh z by
       rw [← Complex.two_cosh]; ring] at h
     refine h.congr_fun fun n => ?_
-    show (1 + (-1 : ℂ) ^ n) / 2 * z ^ n / n ! = (z ^ n / n ! + (-z) ^ n / n !) / 2
     rw [neg_pow]
     ring
   have hgn : Summable fun n => ‖g n‖ := by

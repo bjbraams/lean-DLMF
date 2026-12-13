@@ -67,7 +67,6 @@ lemma struveCoeff_normalized {ν : ℂ} (hν : ∀ n : ℕ, ν + 3 / 2 ≠ -n) (
     linarith [Nat.cast_nonneg (α := ℝ) k]
   have hg (a : ℂ) (ha : ∀ k : ℕ, a ≠ -k) : Gamma (a + n) = pochhammer a n * Gamma a := by
     have h := Gamma_add_nat_div_Gamma_eq a ha (n := n)
-    change Gamma (a + n) / Gamma a = pochhammer a n at h
     exact (div_eq_iff (Gamma_ne_zero ha)).mp h
   rw [struveCoeff, show (n : ℂ) + 3 / 2 = 3 / 2 + n by ring,
     show (n : ℂ) + ν + 3 / 2 = (ν + 3 / 2) + n by ring, hg _ hhalf, hg _ hν]

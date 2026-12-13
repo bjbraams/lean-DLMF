@@ -821,6 +821,7 @@ theorem darboux {f g h : ℂ → ℂ} {r : ℝ} (hr : 0 < r)
       intro s θ
       have h1 : ρ ≤ c s := le_max_left _ _
       have h2 : c s ≤ r := max_le hρr.le (min_le_right _ _)
+      -- unfold the set membership
       show 0 < ‖_‖ ∧ ‖_‖ ≤ r
       simp only [norm_mul, norm_exp_ofReal_mul_I, mul_one, Complex.norm_real,
         Real.norm_eq_abs, abs_of_pos (hρ.trans_le h1)]
@@ -918,6 +919,7 @@ theorem darboux_singular {f g h : ℂ → ℂ} {r : ℝ} (hr : 0 < r)
         (hfg.mono hd) hρ hs.1).1 n
       have hsn : (s : ℂ) ^ n ≠ 0 := zpow_ne_zero n (ofReal_ne_zero.mpr hs0.ne')
       change c n = _ at H
+      -- unfold the contour integral `J n` on the left side
       change _ = (2 * π : ℂ) * (s : ℂ) ^ n * c n
       rw [H]
       dsimp only [Complex.CircleSingularities.circle]
@@ -1034,6 +1036,7 @@ theorem darboux_smooth_singular {f g : ℂ → ℂ} {r : ℝ} (hr : 0 < r)
   simp only [norm_zero, mul_zero] at hbound
   refine squeeze_zero_norm' ?_ hbound
   filter_upwards [Complex.eventually_norm_int_pow_le_prod_sub m] with n hn
+  -- beta-reduce both sequences before splitting the norms
   change ‖c n * (r : ℂ) ^ n * ((|n| : ℤ) : ℂ) ^ m‖ ≤
     (2 : ℝ) ^ m * ‖P n * (c n * (r : ℂ) ^ n)‖
   have hnorm : ‖((|n| : ℤ) : ℂ)‖ = ‖(n : ℂ)‖ := by
@@ -1128,14 +1131,14 @@ theorem legendreComparison_hasSum {α : ℝ} (hα : α ∈ Ioo 0 π) {z : ℂ} (
     ring
   · ring
 
-/-- DLMF 2.10.36: for `0 < α < π`,
-`P_n(cos α) = (2/(πn sin α))^{1/2} cos(nα + α/2 - π/4) + o(n^{-1})` as `n → ∞`.
-DLMF states the example for `α ∈ (0, 2π)`; for `π < α < 2π` the right side is not real. -/
-@[dlmf 2.10.E36 "corrected: α ∈ (0, π), not (0, 2π)", dlmf 2.10.iv]
-theorem legendrePolynomialP_cos_asymptotic {α : ℝ} (hα : α ∈ Ioo 0 π) :
-    Tendsto (fun n : ℕ => (n : ℝ) * ‖DLMF.OrthogonalPolynomials.legendrePolynomialP n (Real.cos α) -
-      (((2 / (π * n * Real.sin α)) ^ (1 / 2 : ℝ) *
-        Real.cos (n * α + α / 2 - π / 4) : ℝ) : ℂ)‖) atTop (𝓝 0) := by
+/-- Darboux's method for the Legendre generating function: the Maclaurin coefficients of
+`(1 - 2z cos α + z²)^{-1/2}` and of the root comparison function differ by `o(n⁻¹)` as
+`|n| → ∞` (`0 < α < π`; coefficients on the circle `|z| = 1/2`). -/
+private theorem tendsto_legendreDarboux_laurentCoeff_sub {α : ℝ} (hα : α ∈ Ioo 0 π) :
+    Tendsto (fun n : ℤ =>
+        (AlgebraicAnalytic.laurentCoeff (LegendreDarboux.generatingFunction α) 0 (1 / 2) n -
+          AlgebraicAnalytic.laurentCoeff (LegendreDarboux.rootComparison α) 0 (1 / 2) n) *
+          ((1 : ℝ) : ℂ) ^ n * ((|n| : ℤ) : ℂ) ^ 1) cofinite (𝓝 0) := by
   let F := LegendreDarboux.generatingFunction α
   let G := LegendreDarboux.rootComparison α
   let u := exp (-(I * α))
@@ -1184,39 +1187,58 @@ theorem legendrePolynomialP_cos_asymptotic {α : ℝ} (hα : α ∈ Ioo 0 π) :
     · rw [Finset.mem_singleton] at hw
       subst w
       exact LegendreDarboux.isBigO_deriv_sub_rootComparison_pos α huv
-  have hD := darboux_smooth_singular (f := F) (g := G) (r := 1) (by norm_num)
+  exact darboux_smooth_singular (f := F) (g := G) (r := 1) (by norm_num)
     hFd hGd hZ hext (fun _ => (1 / 2 : ℝ)) (by intro w hw; norm_num) hsing
     (ρ := 1 / 2) (by norm_num) (by norm_num)
-  have hFc : DifferentiableOn ℂ F (closedBall (0 : ℂ) (1 / 2)) := by
-    intro z hz
-    have hz1 : ‖z‖ < 1 := by
-      rw [mem_closedBall, dist_zero_right] at hz
-      linarith
-    exact (hF hz1.le (hroots hz1).1 (hroots hz1).2).differentiableAt.differentiableWithinAt
-  have hGc : DifferentiableOn ℂ G (closedBall (0 : ℂ) (1 / 2)) := by
-    intro z hz
-    have hz1 : ‖z‖ < 1 := by
-      rw [mem_closedBall, dist_zero_right] at hz
-      linarith
-    exact (hG hz1.le (hroots hz1).1 (hroots hz1).2).differentiableAt.differentiableWithinAt
-  let K : ℝ := (2 / (π * Real.sin α)) ^ (1 / 2 : ℝ)
-  let c : ℕ → ℂ := fun n => ((K * Real.Gamma (n + 1 / 2) / n.factorial *
-    Real.cos (n * α + α / 2 - π / 4) : ℝ) : ℂ)
-  have hcf : ∀ n : ℕ, AlgebraicAnalytic.laurentCoeff F 0 (1 / 2) n =
+
+/-- The Legendre polynomials `P_n(cos α)` differ from the Maclaurin coefficients
+`(2/(π sin α))^{1/2} Γ(n + 1/2)/n! cos(nα + α/2 - π/4)` of the comparison function 2.10.34 by
+`o(n⁻¹)` (`0 < α < π`). -/
+private theorem tendsto_nat_mul_norm_legendrePolynomialP_sub_comparisonCoeff {α : ℝ}
+    (hα : α ∈ Ioo 0 π) :
+    Tendsto (fun n : ℕ => (n : ℝ) *
+      ‖DLMF.OrthogonalPolynomials.legendrePolynomialP n (Real.cos α) -
+        (((2 / (π * Real.sin α)) ^ (1 / 2 : ℝ) * Real.Gamma (n + 1 / 2) / n.factorial *
+          Real.cos (n * α + α / 2 - π / 4) : ℝ) : ℂ)‖) atTop (𝓝 0) := by
+  have hroots {z : ℂ} (hz : ‖z‖ < 1) :
+      z ≠ exp (-(I * α)) ∧ z ≠ exp (I * α) := by
+    have hu : ‖exp (-(I * α))‖ = 1 := by
+      simpa only [← mul_neg, ← ofReal_neg] using Complex.norm_exp_I_mul_ofReal (-α)
+    have hv : ‖exp (I * α)‖ = 1 := Complex.norm_exp_I_mul_ofReal α
+    constructor <;> intro he <;> subst z <;> linarith
+  have hF {z : ℂ} (hz : ‖z‖ < 1) : AnalyticAt ℂ (LegendreDarboux.generatingFunction α) z :=
+    LegendreDarboux.analyticAt_generatingFunction α hz.le (hroots hz).1 (hroots hz).2
+  have hG {z : ℂ} (hz : ‖z‖ < 1) : AnalyticAt ℂ (LegendreDarboux.rootComparison α) z :=
+    LegendreDarboux.analyticAt_rootComparison α hz.le (hroots hz).1 (hroots hz).2
+  have hsmall {z : ℂ} (hz : z ∈ closedBall (0 : ℂ) (1 / 2)) : ‖z‖ < 1 := by
+    rw [mem_closedBall, dist_zero_right] at hz
+    linarith
+  have hFc : DifferentiableOn ℂ (LegendreDarboux.generatingFunction α)
+      (closedBall (0 : ℂ) (1 / 2)) := fun z hz =>
+    (hF (hsmall hz)).differentiableAt.differentiableWithinAt
+  have hGc : DifferentiableOn ℂ (LegendreDarboux.rootComparison α)
+      (closedBall (0 : ℂ) (1 / 2)) := fun z hz =>
+    (hG (hsmall hz)).differentiableAt.differentiableWithinAt
+  let c : ℕ → ℂ := fun n => (((2 / (π * Real.sin α)) ^ (1 / 2 : ℝ) *
+    Real.Gamma (n + 1 / 2) / n.factorial * Real.cos (n * α + α / 2 - π / 4) : ℝ) : ℂ)
+  have hcf : ∀ n : ℕ,
+      AlgebraicAnalytic.laurentCoeff (LegendreDarboux.generatingFunction α) 0 (1 / 2) n =
       DLMF.OrthogonalPolynomials.legendrePolynomialP n (Real.cos α) := by
     intro n
     apply Complex.circleIntegral_mul_zpow_neg_nat_eq (by norm_num) hFc
     filter_upwards [Metric.ball_mem_nhds (0 : ℂ) (by norm_num : (0 : ℝ) < 1)] with z hz
     simpa only [zero_add] using LegendreDarboux.hasSum_generatingFunction α
       (by simpa only [mem_ball, dist_zero_right] using hz)
-  have hcg : ∀ n : ℕ, AlgebraicAnalytic.laurentCoeff G 0 (1 / 2) n = c n := by
+  have hcg : ∀ n : ℕ,
+      AlgebraicAnalytic.laurentCoeff (LegendreDarboux.rootComparison α) 0 (1 / 2) n = c n := by
     intro n
     apply Complex.circleIntegral_mul_zpow_neg_nat_eq (by norm_num) hGc
     filter_upwards [Metric.ball_mem_nhds (0 : ℂ) (by norm_num : (0 : ℝ) < 1)] with z hz
     have hh := legendreComparison_hasSum hα (by simpa only [mem_ball, dist_zero_right] using hz)
     rw [LegendreDarboux.legendreComparison_eq_rootComparison hα] at hh
     simpa only [zero_add] using hh
-  have hN := hD.comp ((tendsto_natCast_atTop_atTop (R := ℤ)).mono_right atTop_le_cofinite)
+  have hN := (tendsto_legendreDarboux_laurentCoeff_sub hα).comp
+    ((tendsto_natCast_atTop_atTop (R := ℤ)).mono_right atTop_le_cofinite)
   have hN' : Tendsto (fun n : ℕ =>
       (DLMF.OrthogonalPolynomials.legendrePolynomialP n (Real.cos α) - c n) * (n : ℂ))
       atTop (𝓝 0) := by
@@ -1226,6 +1248,20 @@ theorem legendrePolynomialP_cos_asymptotic {α : ℝ} (hα : α ∈ Ioo 0 π) :
       ‖DLMF.OrthogonalPolynomials.legendrePolynomialP n (Real.cos α) - c n‖) atTop (𝓝 0) := by
     simpa only [norm_zero, Function.comp_def, norm_mul, Complex.norm_natCast, mul_comm] using
       continuous_norm.tendsto (0 : ℂ) |>.comp hN'
+  exact hPc
+
+/-- The comparison coefficients `K Γ(n + 1/2)/n! cos(nα + α/2 - π/4)` with
+`K = (2/(π sin α))^{1/2}` differ from their leading terms `K n^{-1/2} cos(nα + α/2 - π/4)` by
+`o(n⁻¹)` (`0 < α < π`). -/
+private theorem tendsto_nat_mul_norm_comparisonCoeff_sub_leading {α : ℝ} (hα : α ∈ Ioo 0 π) :
+    Tendsto (fun n : ℕ => (n : ℝ) *
+      ‖(((2 / (π * Real.sin α)) ^ (1 / 2 : ℝ) * Real.Gamma (n + 1 / 2) / n.factorial *
+          Real.cos (n * α + α / 2 - π / 4) : ℝ) : ℂ) -
+        (((2 / (π * Real.sin α)) ^ (1 / 2 : ℝ) * (n : ℝ) ^ (-(1 / 2) : ℝ) *
+          Real.cos (n * α + α / 2 - π / 4) : ℝ) : ℂ)‖) atTop (𝓝 0) := by
+  let K : ℝ := (2 / (π * Real.sin α)) ^ (1 / 2 : ℝ)
+  let c : ℕ → ℂ := fun n => ((K * Real.Gamma (n + 1 / 2) / n.factorial *
+    Real.cos (n * α + α / 2 - π / 4) : ℝ) : ℂ)
   have hsin : 0 < Real.sin α := Real.sin_pos_of_pos_of_lt_pi hα.1 hα.2
   have hK : 0 ≤ K := Real.rpow_nonneg (by positivity) _
   have hΓ : Tendsto (fun n : ℕ => (n : ℝ) *
@@ -1244,26 +1280,41 @@ theorem legendrePolynomialP_cos_asymptotic {α : ℝ} (hα : α ∈ Ioo 0 π) :
       ← ofReal_sub, norm_real, Real.norm_eq_abs]
   let l : ℕ → ℂ := fun n => ((K * (n : ℝ) ^ (-(1 / 2) : ℝ) *
     Real.cos (n * α + α / 2 - π / 4) : ℝ) : ℂ)
-  have hcl : Tendsto (fun n : ℕ => (n : ℝ) * ‖c n - l n‖) atTop (𝓝 0) := by
-    have hb : ∀ n : ℕ, ‖c n - l n‖ ≤ K *
-        |Real.Gamma (n + 1 / 2) / n.factorial - (n : ℝ) ^ (-(1 / 2) : ℝ)| := by
-      intro n
-      have he : c n - l n = ((K *
-          (Real.Gamma (n + 1 / 2) / n.factorial - (n : ℝ) ^ (-(1 / 2) : ℝ)) *
-          Real.cos (n * α + α / 2 - π / 4) : ℝ) : ℂ) := by
-        dsimp [c, l]
-        push_cast
-        ring
-      rw [he, norm_real, Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg hK]
-      exact mul_le_of_le_one_right (by positivity) (Real.abs_cos_le_one _)
-    have hlim : Tendsto (fun n : ℕ => K * ((n : ℝ) *
-        |Real.Gamma (n + 1 / 2) / n.factorial - (n : ℝ) ^ (-(1 / 2) : ℝ)|))
-        atTop (𝓝 0) := by simpa only [mul_zero] using hΓ.const_mul K
-    refine squeeze_zero' (Eventually.of_forall fun _ => by positivity) ?_ hlim
-    exact Eventually.of_forall fun n => by
-      simpa only [mul_left_comm (n : ℝ) K] using
-        mul_le_mul_of_nonneg_left (hb n) (Nat.cast_nonneg n)
-  have ht := hPc.add hcl
+  have hb : ∀ n : ℕ, ‖c n - l n‖ ≤ K *
+      |Real.Gamma (n + 1 / 2) / n.factorial - (n : ℝ) ^ (-(1 / 2) : ℝ)| := by
+    intro n
+    have he : c n - l n = ((K *
+        (Real.Gamma (n + 1 / 2) / n.factorial - (n : ℝ) ^ (-(1 / 2) : ℝ)) *
+        Real.cos (n * α + α / 2 - π / 4) : ℝ) : ℂ) := by
+      dsimp [c, l]
+      push_cast
+      ring
+    rw [he, norm_real, Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg hK]
+    exact mul_le_of_le_one_right (by positivity) (Real.abs_cos_le_one _)
+  have hlim : Tendsto (fun n : ℕ => K * ((n : ℝ) *
+      |Real.Gamma (n + 1 / 2) / n.factorial - (n : ℝ) ^ (-(1 / 2) : ℝ)|))
+      atTop (𝓝 0) := by simpa only [mul_zero] using hΓ.const_mul K
+  refine squeeze_zero' (Eventually.of_forall fun _ => by positivity) ?_ hlim
+  exact Eventually.of_forall fun n => by
+    simpa only [mul_left_comm (n : ℝ) K] using
+      mul_le_mul_of_nonneg_left (hb n) (Nat.cast_nonneg n)
+
+/-- DLMF 2.10.36: for `0 < α < π`,
+`P_n(cos α) = (2/(πn sin α))^{1/2} cos(nα + α/2 - π/4) + o(n^{-1})` as `n → ∞`.
+DLMF states the example for `α ∈ (0, 2π)`; for `π < α < 2π` the right side is not real. -/
+@[dlmf 2.10.E36 "corrected: α ∈ (0, π), not (0, 2π)", dlmf 2.10.iv]
+theorem legendrePolynomialP_cos_asymptotic {α : ℝ} (hα : α ∈ Ioo 0 π) :
+    Tendsto (fun n : ℕ => (n : ℝ) * ‖DLMF.OrthogonalPolynomials.legendrePolynomialP n (Real.cos α) -
+      (((2 / (π * n * Real.sin α)) ^ (1 / 2 : ℝ) *
+        Real.cos (n * α + α / 2 - π / 4) : ℝ) : ℂ)‖) atTop (𝓝 0) := by
+  let K : ℝ := (2 / (π * Real.sin α)) ^ (1 / 2 : ℝ)
+  let c : ℕ → ℂ := fun n => ((K * Real.Gamma (n + 1 / 2) / n.factorial *
+    Real.cos (n * α + α / 2 - π / 4) : ℝ) : ℂ)
+  let l : ℕ → ℂ := fun n => ((K * (n : ℝ) ^ (-(1 / 2) : ℝ) *
+    Real.cos (n * α + α / 2 - π / 4) : ℝ) : ℂ)
+  have hsin : 0 < Real.sin α := Real.sin_pos_of_pos_of_lt_pi hα.1 hα.2
+  have ht := (tendsto_nat_mul_norm_legendrePolynomialP_sub_comparisonCoeff hα).add
+    (tendsto_nat_mul_norm_comparisonCoeff_sub_leading hα)
   simp only [zero_add] at ht
   refine squeeze_zero' (Eventually.of_forall fun _ => by positivity) ?_ ht
   filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
@@ -1277,7 +1328,6 @@ theorem legendrePolynomialP_cos_asymptotic {α : ℝ} (hα : α ∈ Ioo 0 π) :
     rw [← Real.sqrt_eq_rpow]
     ring
   rw [hs]
-  change (n : ℝ) * ‖DLMF.OrthogonalPolynomials.legendrePolynomialP n (Real.cos α) - l n‖ ≤ _
   have hb : ‖DLMF.OrthogonalPolynomials.legendrePolynomialP n (Real.cos α) - l n‖ ≤
       ‖DLMF.OrthogonalPolynomials.legendrePolynomialP n (Real.cos α) - c n‖ + ‖c n - l n‖ := by
     simpa only [dist_eq_norm] using

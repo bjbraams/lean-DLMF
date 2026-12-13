@@ -717,7 +717,6 @@ theorem tendsto_integral_rpow_mul_cos {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) :
   have hpint : IntegrableOn (fun s : ℝ => s ^ (-x) * (|s| / (s ^ 2 + 1))) (Ioi 0) := by
     refine IntegrableOn.congr_fun hM (fun s hs => ?_) measurableSet_Ioi
     have hs' : (0 : ℝ) < s := hs
-    show s ^ (2 - x - 1) / (1 + s ^ 2) = s ^ (-x) * (|s| / (s ^ 2 + 1))
     rw [abs_of_pos hs', show 2 - x - 1 = -x + 1 by ring, Real.rpow_add hs', Real.rpow_one]
     ring
   have hlim := tendsto_integral_rpow_neg_mul_kernel hx1 (p := fun s => s)
@@ -755,7 +754,6 @@ theorem tendsto_integral_rpow_mul_sin {x : ℝ} (hx0 : -1 < x) (hx1 : x < 1) :
   obtain ⟨hM, hval⟩ := integral_rpow_div_one_add_sq (a := 1 - x) (by linarith) (by linarith)
   have hpint : IntegrableOn (fun s : ℝ => s ^ (-x) * (|(1 : ℝ)| / (s ^ 2 + 1))) (Ioi 0) := by
     refine IntegrableOn.congr_fun hM (fun s _ => ?_) measurableSet_Ioi
-    show s ^ (1 - x - 1) / (1 + s ^ 2) = s ^ (-x) * (|(1 : ℝ)| / (s ^ 2 + 1))
     rw [abs_one, show 1 - x - 1 = -x by ring]
     ring
   have hlim := tendsto_integral_rpow_neg_mul_kernel hx1 (p := fun _ => 1)

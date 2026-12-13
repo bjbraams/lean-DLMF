@@ -97,217 +97,366 @@ private theorem laplacian_eq_sum_second_coordinateLine
   rw [he, orthogonalLaplacian_eq_sum_deriv_coordinateLine h f p hh hn hf]
   simp [h]
 
+/-- The exterior of the closed conducting disc: points off the plane `z = 0` or outside the
+unit circle in it. -/
+private def discExterior : Set (EuclideanSpace ℝ (Fin 3)) :=
+  {p | p 2 ≠ 0 ∨ 1 < (p 0) ^ 2 + (p 1) ^ 2}
+
 /-- The exterior of the closed conducting disc is open. -/
-private theorem isOpen_conductingDiscExterior :
-    IsOpen {p : EuclideanSpace ℝ (Fin 3) | p 2 ≠ 0 ∨ 1 < (p 0) ^ 2 + (p 1) ^ 2} := by
+private theorem isOpen_discExterior : IsOpen discExterior := by
   have hz : Continuous (fun p : EuclideanSpace ℝ (Fin 3) => p 2) := by fun_prop
   have hr : Continuous (fun p : EuclideanSpace ℝ (Fin 3) => (p 0) ^ 2 + (p 1) ^ 2) := by
     fun_prop
   exact (isOpen_ne_fun hz continuous_const).union (isOpen_lt continuous_const hr)
 
+/-- The squared distance `x² + y² + z²` from the origin. -/
+private def radiusSq (q : EuclideanSpace ℝ (Fin 3)) : ℝ := q 0 ^ 2 + q 1 ^ 2 + q 2 ^ 2
+
+/-- The discriminant `(r² - 1)² + 4z²` of the quadratic satisfied by the squared oblate
+radius. -/
+private def discDiscriminant (q : EuclideanSpace ℝ (Fin 3)) : ℝ :=
+  (radiusSq q - 1) ^ 2 + 4 * (q 2) ^ 2
+
+/-- The squared oblate radius `ξ² = (r² - 1 + √Δ) / 2`. -/
+private def oblateRadiusSq (q : EuclideanSpace ℝ (Fin 3)) : ℝ :=
+  (radiusSq q - 1 + _root_.Real.sqrt (discDiscriminant q)) / 2
+
+/-- The indicator `δ_{i2}` of the axis direction `z`. -/
+private def axisIndicator (i : Fin 3) : ℝ := if i = 2 then 1 else 0
+
+/-- Off the closed disc the discriminant `Δ` is positive. -/
+private theorem discDiscriminant_pos {q : EuclideanSpace ℝ (Fin 3)} (hq : q ∈ discExterior) :
+    0 < discDiscriminant q := by
+  unfold discDiscriminant
+  rcases hq with hz | hrq
+  · positivity
+  · have h : 0 < radiusSq q - 1 := by unfold radiusSq; linarith [sq_nonneg (q 2)]
+    positivity
+
+/-- The identity `2ξ² + 1 - r² = √Δ`. -/
+private theorem two_mul_oblateRadiusSq_add_one_sub (q : EuclideanSpace ℝ (Fin 3)) :
+    2 * oblateRadiusSq q + 1 - radiusSq q = _root_.Real.sqrt (discDiscriminant q) := by
+  unfold oblateRadiusSq
+  ring
+
+/-- The squared oblate radius is a root of `u² + (1 - r²) u - z² = 0`. -/
+private theorem oblateRadiusSq_quadratic (q : EuclideanSpace ℝ (Fin 3)) :
+    oblateRadiusSq q ^ 2 + (1 - radiusSq q) * oblateRadiusSq q - (q 2) ^ 2 = 0 := by
+  have hsq := _root_.Real.sq_sqrt
+    (show 0 ≤ discDiscriminant q from by unfold discDiscriminant; positivity)
+  unfold oblateRadiusSq
+  generalize _root_.Real.sqrt (discDiscriminant q) = s at hsq ⊢
+  unfold discDiscriminant at hsq
+  linear_combination hsq / 4
+
+/-- Off the closed disc the squared oblate radius is positive. -/
+private theorem oblateRadiusSq_pos {q : EuclideanSpace ℝ (Fin 3)} (hq : q ∈ discExterior) :
+    0 < oblateRadiusSq q := by
+  have hD := discDiscriminant_pos hq
+  have hs := _root_.Real.sq_sqrt hD.le
+  have hroot := _root_.Real.sqrt_pos.mpr hD
+  unfold oblateRadiusSq
+  generalize _root_.Real.sqrt (discDiscriminant q) = s at hs hroot ⊢
+  unfold discDiscriminant at hs
+  by_cases hrq : 1 ≤ radiusSq q
+  · linarith
+  · have hqz : q 2 ≠ 0 := by
+      rcases hq with h | h
+      · exact h
+      · exfalso
+        apply hrq
+        unfold radiusSq
+        linarith [sq_nonneg (q 2)]
+    have hlt : 1 - radiusSq q < s := by
+      by_contra! hle
+      have hsq := pow_le_pow_left₀ hroot.le hle 2
+      nlinarith [sq_pos_of_ne_zero hqz]
+    linarith
+
+/-- The squared radius is smooth. -/
+private theorem contDiff_radiusSq : ContDiff ℝ 2 radiusSq := by
+  have hcoord (i : Fin 3) : ContDiff ℝ 2 (fun q : EuclideanSpace ℝ (Fin 3) => q i) :=
+    (PiLp.proj (p := 2) (𝕜 := ℝ) (β := fun _ : Fin 3 => ℝ) i).contDiff
+  unfold radiusSq
+  fun_prop
+
+/-- Off the closed disc the squared oblate radius is `C²`. -/
+private theorem contDiffAt_oblateRadiusSq {q : EuclideanSpace ℝ (Fin 3)}
+    (hq : q ∈ discExterior) : ContDiffAt ℝ 2 oblateRadiusSq q := by
+  have hcoord (i : Fin 3) : ContDiff ℝ 2 (fun q : EuclideanSpace ℝ (Fin 3) => q i) :=
+    (PiLp.proj (p := 2) (𝕜 := ℝ) (β := fun _ : Fin 3 => ℝ) i).contDiff
+  have hr := contDiff_radiusSq
+  have hD : ContDiff ℝ 2 discDiscriminant := by unfold discDiscriminant; fun_prop
+  have hsq := (_root_.Real.contDiffAt_sqrt (discDiscriminant_pos hq).ne').comp q hD.contDiffAt
+  exact ((hr.contDiffAt.sub contDiffAt_const).add hsq).div_const 2
+
+/-- The potential as a function of the squared oblate radius,
+`Φ(v) = 1 - (2/π) arctan √v`. -/
+private def discProfile (v : ℝ) : ℝ :=
+  1 - 2 / _root_.Real.pi * _root_.Real.arctan (_root_.Real.sqrt v)
+
+/-- The derivative `Φ'(v) = -1 / (π √v (1 + v))` of the profile. -/
+private def discProfileDeriv (v : ℝ) : ℝ :=
+  -(1 / _root_.Real.pi) / (_root_.Real.sqrt v * (1 + v))
+
+/-- The profile `Φ` has derivative `Φ'` for `v > 0`. -/
+private theorem hasDerivAt_discProfile {v : ℝ} (hv : 0 < v) :
+    HasDerivAt discProfile (discProfileDeriv v) v := by
+  have hx := (_root_.Real.hasDerivAt_arctan (_root_.Real.sqrt v)).comp v
+    (_root_.Real.hasDerivAt_sqrt hv.ne')
+  refine ((hx.const_mul _).const_sub 1).congr_deriv ?_
+  rw [discProfileDeriv, _root_.Real.sq_sqrt hv.le]
+  field_simp [Real.pi_ne_zero, (_root_.Real.sqrt_pos.mpr hv).ne', show 1 + v ≠ 0 by positivity]
+
+/-- The second derivative of the profile: `Φ''(v) = (3v + 1) / (2π √v v (1 + v)²)`. -/
+private theorem hasDerivAt_discProfileDeriv {v : ℝ} (hv : 0 < v) : HasDerivAt discProfileDeriv
+    ((3 * v + 1) / (2 * _root_.Real.pi * _root_.Real.sqrt v * v * (1 + v) ^ 2)) v := by
+  have he := (_root_.Real.hasDerivAt_sqrt hv.ne').fun_mul ((hasDerivAt_id' v).const_add 1)
+  have hne : _root_.Real.sqrt v * (1 + v) ≠ 0 := by positivity
+  have h := (hasDerivAt_const v (-(1 / _root_.Real.pi))).fun_div he hne
+  refine h.congr_deriv ?_
+  have hs := _root_.Real.sq_sqrt hv.le
+  have hs₀ := (_root_.Real.sqrt_pos.mpr hv).ne'
+  generalize _root_.Real.sqrt v = s at hs hs₀ ⊢
+  field_simp [Real.pi_ne_zero, hs₀, hv.ne', show 1 + v ≠ 0 by positivity]
+  rw [← hs]
+  ring
+
+/-- The potential is the profile `Φ` of the squared oblate radius. -/
+private theorem conductingDiscPotential_eq_comp :
+    conductingDiscPotential = discProfile ∘ oblateRadiusSq := by
+  funext q
+  have harg : ((1 + q 0 ^ 2 + q 1 ^ 2 + q 2 ^ 2) ^ 2 - 4 * (q 0 ^ 2 + q 1 ^ 2)) =
+      discDiscriminant q := by simp only [discDiscriminant, radiusSq]; ring
+  have hbase : ((1 + q 0 ^ 2 + q 1 ^ 2 + q 2 ^ 2) +
+      _root_.Real.sqrt (discDiscriminant q)) / 2 - 1 = oblateRadiusSq q := by
+    simp only [oblateRadiusSq, radiusSq]; ring
+  simp only [conductingDiscPotential_def, conductingDiscCoordinate_def, discProfile,
+    Function.comp_apply, harg, hbase]
+
+/-- Off the closed disc the potential is `C²`. -/
+private theorem contDiffAt_conductingDiscPotential {p : EuclideanSpace ℝ (Fin 3)}
+    (hp : p ∈ discExterior) : ContDiffAt ℝ 2 conductingDiscPotential p := by
+  rw [conductingDiscPotential_eq_comp]
+  have hA : ContDiffAt ℝ 2 (fun v => _root_.Real.arctan (_root_.Real.sqrt v))
+      (oblateRadiusSq p) := _root_.Real.contDiff_arctan.contDiffAt.comp _
+    (_root_.Real.contDiffAt_sqrt (oblateRadiusSq_pos hp).ne')
+  have hΦc : ContDiffAt ℝ 2 discProfile (oblateRadiusSq p) :=
+    contDiffAt_const.sub ((contDiffAt_const (c := 2 / _root_.Real.pi)).mul hA)
+  exact hΦc.comp p (contDiffAt_oblateRadiusSq hp)
+
+/-! ### Derivatives along the coordinate lines -/
+
+/-- A coordinate line is smooth in its parameter. -/
+private theorem contDiff_coordinateLine (p : EuclideanSpace ℝ (Fin 3)) (i : Fin 3) :
+    ContDiff ℝ 2 (coordinateLine p i) := by
+  unfold coordinateLine
+  fun_prop
+
+/-- Near the base point, a coordinate line through a point off the closed disc stays off it. -/
+private theorem eventually_coordinateLine_mem_discExterior {p : EuclideanSpace ℝ (Fin 3)}
+    (hp : p ∈ discExterior) (i : Fin 3) :
+    ∀ᶠ t : ℝ in 𝓝 (p i), coordinateLine p i t ∈ discExterior := by
+  have h := (contDiff_coordinateLine p i).continuous.continuousAt (x := p i)
+  rw [ContinuousAt, coordinateLine_self] at h
+  exact h (isOpen_discExterior.mem_nhds hp)
+
+/-- Along a coordinate line the squared radius has derivative `2t`. -/
+private theorem hasDerivAt_radiusSq_coordinateLine (p : EuclideanSpace ℝ (Fin 3)) (i : Fin 3)
+    (t : ℝ) : HasDerivAt (radiusSq ∘ coordinateLine p i) (2 * t) t := by
+  have hform : radiusSq ∘ coordinateLine p i = fun s : ℝ => (radiusSq p - (p i) ^ 2) + s ^ 2 := by
+    funext s
+    fin_cases i <;> simp [radiusSq] <;> ring
+  rw [hform]
+  simpa only [Nat.cast_ofNat, Nat.reduceSub, pow_one, mul_one, Pi.pow_apply] using
+    (((hasDerivAt_id' t).pow 2).const_add (radiusSq p - (p i) ^ 2))
+
+/-- Along a coordinate line `z²` has derivative `δ_{i2} · 2t`. -/
+private theorem hasDerivAt_sq_coordinateLine_two (p : EuclideanSpace ℝ (Fin 3)) (i : Fin 3)
+    (t : ℝ) : HasDerivAt (fun s : ℝ => (coordinateLine p i s 2) ^ 2)
+      (axisIndicator i * (2 * t)) t := by
+  have hform : (fun s : ℝ => (coordinateLine p i s 2) ^ 2) =
+      fun s : ℝ => axisIndicator i * s ^ 2 + ((p 2) ^ 2 - axisIndicator i * (p i) ^ 2) := by
+    funext s
+    fin_cases i <;> simp [axisIndicator]
+  rw [hform]
+  simpa only [Nat.cast_ofNat, Nat.reduceSub, pow_one, mul_one, Pi.pow_apply] using
+    ((((hasDerivAt_id' t).pow 2).const_mul (axisIndicator i)).add_const
+      ((p 2) ^ 2 - axisIndicator i * (p i) ^ 2))
+
+/-- Along a coordinate line, off the closed disc, `ξ²` is differentiable. -/
+private theorem hasDerivAt_oblateRadiusSq_coordinateLine {p : EuclideanSpace ℝ (Fin 3)}
+    {i : Fin 3} {t : ℝ} (ht : coordinateLine p i t ∈ discExterior) :
+    HasDerivAt (oblateRadiusSq ∘ coordinateLine p i)
+      (deriv (oblateRadiusSq ∘ coordinateLine p i) t) t := by
+  have h := (contDiffAt_oblateRadiusSq ht).comp t (contDiff_coordinateLine p i).contDiffAt
+  exact (h.differentiableAt (by decide)).hasDerivAt
+
+/-- Differentiating the quadratic relation along a coordinate line:
+`(2ξ² + 1 - r²) ∂ᵢξ² = 2 xᵢ (ξ² + δ_{i2})`. -/
+private theorem deriv_oblateRadiusSq_coordinateLine_identity {p : EuclideanSpace ℝ (Fin 3)}
+    {i : Fin 3} {t : ℝ} (ht : coordinateLine p i t ∈ discExterior) :
+    (2 * (oblateRadiusSq ∘ coordinateLine p i) t + 1 - (radiusSq ∘ coordinateLine p i) t) *
+      deriv (oblateRadiusSq ∘ coordinateLine p i) t =
+      2 * t * ((oblateRadiusSq ∘ coordinateLine p i) t + axisIndicator i) := by
+  have hfd := hasDerivAt_oblateRadiusSq_coordinateLine ht
+  have hd := (((hfd.pow 2).add
+    (((hasDerivAt_radiusSq_coordinateLine p i t).const_sub 1).fun_mul hfd)).sub
+    (hasDerivAt_sq_coordinateLine_two p i t))
+  have hzero : (fun s : ℝ => (oblateRadiusSq ∘ coordinateLine p i) s ^ 2 +
+      (1 - (radiusSq ∘ coordinateLine p i) s) * (oblateRadiusSq ∘ coordinateLine p i) s -
+      (coordinateLine p i s 2) ^ 2) = fun _ => 0 :=
+    funext fun s => oblateRadiusSq_quadratic (coordinateLine p i s)
+  simp only [Nat.cast_ofNat, Nat.reduceSub, pow_one] at hd
+  -- Rewrite the pointwise sum of functions as a lambda, so that `hzero` applies.
+  change HasDerivAt (fun s : ℝ => (oblateRadiusSq ∘ coordinateLine p i) s ^ 2 +
+      (1 - (radiusSq ∘ coordinateLine p i) s) * (oblateRadiusSq ∘ coordinateLine p i) s -
+      (coordinateLine p i s 2) ^ 2) _ t at hd
+  rw [hzero] at hd
+  linear_combination hd.unique (hasDerivAt_const t (0 : ℝ))
+
+/-- The first derivative `∂ᵢ ξ² = 2 xᵢ (ξ² + δ_{i2}) / √Δ` at the base point. -/
+private def oblateRadiusSqFirstDeriv (p : EuclideanSpace ℝ (Fin 3)) (i : Fin 3) : ℝ :=
+  2 * p i * (oblateRadiusSq p + axisIndicator i) / _root_.Real.sqrt (discDiscriminant p)
+
+/-- The second derivative
+`∂ᵢ² ξ² = (2 (ξ² + δ_{i2}) + 4 xᵢ ∂ᵢξ² - 2 (∂ᵢξ²)²) / √Δ` at the base point. -/
+private def oblateRadiusSqSecondDeriv (p : EuclideanSpace ℝ (Fin 3)) (i : Fin 3) : ℝ :=
+  (2 * (oblateRadiusSq p + axisIndicator i) + 4 * p i * oblateRadiusSqFirstDeriv p i -
+    2 * (oblateRadiusSqFirstDeriv p i) ^ 2) / _root_.Real.sqrt (discDiscriminant p)
+
+/-- The first coordinate derivative of `ξ²` off the closed disc. -/
+private theorem deriv_oblateRadiusSq_coordinateLine {p : EuclideanSpace ℝ (Fin 3)}
+    (hp : p ∈ discExterior) (i : Fin 3) :
+    deriv (oblateRadiusSq ∘ coordinateLine p i) (p i) = oblateRadiusSqFirstDeriv p i := by
+  have h := deriv_oblateRadiusSq_coordinateLine_identity (i := i) (t := p i)
+    ((coordinateLine_self p i).symm ▸ hp)
+  simp only [Function.comp_apply, coordinateLine_self, two_mul_oblateRadiusSq_add_one_sub] at h
+  rw [oblateRadiusSqFirstDeriv,
+    eq_div_iff (_root_.Real.sqrt_pos.mpr (discDiscriminant_pos hp)).ne']
+  linear_combination h
+
+/-- Off the closed disc, `∂ᵢ ξ²` is differentiable along the coordinate line. -/
+private theorem hasDerivAt_deriv_oblateRadiusSq_coordinateLine {p : EuclideanSpace ℝ (Fin 3)}
+    (hp : p ∈ discExterior) (i : Fin 3) :
+    HasDerivAt (deriv (oblateRadiusSq ∘ coordinateLine p i))
+      (deriv (deriv (oblateRadiusSq ∘ coordinateLine p i)) (p i)) (p i) :=
+  ((((contDiffAt_oblateRadiusSq ((coordinateLine_self p i).symm ▸ hp)).comp (p i)
+    (contDiff_coordinateLine p i).contDiffAt).derivWithin (m := 1) (by decide)).differentiableAt
+    (by decide)).hasDerivAt
+
+/-- The second coordinate derivative of `ξ²` off the closed disc. -/
+private theorem deriv_deriv_oblateRadiusSq_coordinateLine {p : EuclideanSpace ℝ (Fin 3)}
+    (hp : p ∈ discExterior) (i : Fin 3) :
+    deriv (deriv (oblateRadiusSq ∘ coordinateLine p i)) (p i) =
+      oblateRadiusSqSecondDeriv p i := by
+  have hfd := hasDerivAt_oblateRadiusSq_coordinateLine (i := i) (t := p i)
+    ((coordinateLine_self p i).symm ▸ hp)
+  have hleft := ((((hfd.const_mul 2).add_const 1).sub
+    (hasDerivAt_radiusSq_coordinateLine p i (p i))).fun_mul
+    (hasDerivAt_deriv_oblateRadiusSq_coordinateLine hp i))
+  have hright := (((hasDerivAt_id' (p i)).const_mul 2).fun_mul (hfd.add_const (axisIndicator i)))
+  have h := hleft.unique (hright.congr_of_eventuallyEq
+    ((eventually_coordinateLine_mem_discExterior hp i).mono
+      fun t ht => deriv_oblateRadiusSq_coordinateLine_identity ht))
+  simp only [Pi.sub_apply, Function.comp_apply, coordinateLine_self,
+    deriv_oblateRadiusSq_coordinateLine hp] at h
+  rw [oblateRadiusSqSecondDeriv,
+    eq_div_iff (_root_.Real.sqrt_pos.mpr (discDiscriminant_pos hp)).ne',
+    ← two_mul_oblateRadiusSq_add_one_sub]
+  linear_combination h
+
+/-- The second derivative of the potential along the `i`th coordinate line, by the chain rule
+`(Φ ∘ ξ²)'' = Φ''(ξ²) (∂ᵢξ²)² + Φ'(ξ²) ∂ᵢ²ξ²`. -/
+private theorem deriv_deriv_conductingDiscPotential_coordinateLine
+    {p : EuclideanSpace ℝ (Fin 3)} (hp : p ∈ discExterior) (i : Fin 3) :
+    deriv (deriv (conductingDiscPotential ∘ coordinateLine p i)) (p i) =
+      (3 * oblateRadiusSq p + 1) / (2 * _root_.Real.pi * _root_.Real.sqrt (oblateRadiusSq p) *
+        oblateRadiusSq p * (1 + oblateRadiusSq p) ^ 2) * (oblateRadiusSqFirstDeriv p i) ^ 2 +
+        discProfileDeriv (oblateRadiusSq p) * oblateRadiusSqSecondDeriv p i := by
+  have hp' : coordinateLine p i (p i) ∈ discExterior := (coordinateLine_self p i).symm ▸ hp
+  have hcomp (t : ℝ) (ht : coordinateLine p i t ∈ discExterior) :
+      HasDerivAt (conductingDiscPotential ∘ coordinateLine p i)
+        (discProfileDeriv ((oblateRadiusSq ∘ coordinateLine p i) t) *
+          deriv (oblateRadiusSq ∘ coordinateLine p i) t) t := by
+    rw [conductingDiscPotential_eq_comp]
+    exact (hasDerivAt_discProfile (oblateRadiusSq_pos ht)).comp t
+      (hasDerivAt_oblateRadiusSq_coordinateLine ht)
+  have hev : deriv (conductingDiscPotential ∘ coordinateLine p i) =ᶠ[𝓝 (p i)]
+      fun t => discProfileDeriv ((oblateRadiusSq ∘ coordinateLine p i) t) *
+        deriv (oblateRadiusSq ∘ coordinateLine p i) t :=
+    (eventually_coordinateLine_mem_discExterior hp i).mono fun t ht => (hcomp t ht).deriv
+  rw [hev.deriv_eq]
+  have hv := (hasDerivAt_discProfileDeriv (oblateRadiusSq_pos hp')).comp (p i)
+    (hasDerivAt_oblateRadiusSq_coordinateLine hp')
+  have h := (hv.fun_mul (hasDerivAt_deriv_oblateRadiusSq_coordinateLine hp i)).deriv
+  simp only [Function.comp_apply, coordinateLine_self, deriv_oblateRadiusSq_coordinateLine hp,
+    deriv_deriv_oblateRadiusSq_coordinateLine hp] at h
+  refine h.trans ?_
+  ring
+
+/-- The quadratic relation evaluates `∑ᵢ xᵢ ∂ᵢξ² = 2ξ²(ξ² + 1)/√Δ`. -/
+private theorem sum_mul_oblateRadiusSqFirstDeriv {p : EuclideanSpace ℝ (Fin 3)}
+    (hp : p ∈ discExterior) :
+    ∑ i : Fin 3, p i * oblateRadiusSqFirstDeriv p i =
+      2 * oblateRadiusSq p * (oblateRadiusSq p + 1) / _root_.Real.sqrt (discDiscriminant p) := by
+  have ht := _root_.Real.sqrt_pos.mpr (discDiscriminant_pos hp)
+  have he := oblateRadiusSq_quadratic p
+  have h02 : (0 : Fin 3) ≠ 2 := by decide
+  have h12 : (1 : Fin 3) ≠ 2 := by decide
+  simp only [Fin.sum_univ_three, oblateRadiusSqFirstDeriv, axisIndicator, h02, h12, ite_false,
+    ite_true, add_zero]
+  generalize oblateRadiusSq p = U at he ⊢
+  generalize _root_.Real.sqrt (discDiscriminant p) = T at ht ⊢
+  field_simp [ht.ne']
+  unfold radiusSq at he
+  linear_combination -he
+
+/-- The quadratic relation evaluates `∑ᵢ (∂ᵢξ²)² = 4ξ²(ξ² + 1)/√Δ`. -/
+private theorem sum_sq_oblateRadiusSqFirstDeriv {p : EuclideanSpace ℝ (Fin 3)}
+    (hp : p ∈ discExterior) :
+    ∑ i : Fin 3, (oblateRadiusSqFirstDeriv p i) ^ 2 =
+      4 * oblateRadiusSq p * (oblateRadiusSq p + 1) / _root_.Real.sqrt (discDiscriminant p) := by
+  have ht := _root_.Real.sqrt_pos.mpr (discDiscriminant_pos hp)
+  have he := oblateRadiusSq_quadratic p
+  have hτ := two_mul_oblateRadiusSq_add_one_sub p
+  have h02 : (0 : Fin 3) ≠ 2 := by decide
+  have h12 : (1 : Fin 3) ≠ 2 := by decide
+  simp only [Fin.sum_univ_three, oblateRadiusSqFirstDeriv, axisIndicator, h02, h12, ite_false,
+    ite_true, add_zero]
+  generalize oblateRadiusSq p = U at he hτ ⊢
+  generalize _root_.Real.sqrt (discDiscriminant p) = T at ht hτ ⊢
+  field_simp [ht.ne']
+  rw [← hτ]
+  unfold radiusSq at he ⊢
+  linear_combination -(4 : ℝ) * (2 * U + 1) * he
+
+/-- The trace of the second derivatives: `∑ᵢ ∂ᵢ²ξ² = (6ξ² + 2)/√Δ`. -/
+private theorem sum_oblateRadiusSqSecondDeriv {p : EuclideanSpace ℝ (Fin 3)}
+    (hp : p ∈ discExterior) :
+    ∑ i : Fin 3, oblateRadiusSqSecondDeriv p i =
+      (6 * oblateRadiusSq p + 2) / _root_.Real.sqrt (discDiscriminant p) := by
+  have h02 : (0 : Fin 3) ≠ 2 := by decide
+  have h12 : (1 : Fin 3) ≠ 2 := by decide
+  simp only [oblateRadiusSqSecondDeriv, mul_assoc (4 : ℝ), ← Finset.sum_div,
+    Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum,
+    sum_mul_oblateRadiusSqFirstDeriv hp, sum_sq_oblateRadiusSqFirstDeriv hp]
+  simp only [Fin.sum_univ_three, axisIndicator, h02, h12, ite_false, ite_true, add_zero]
+  ring
+
 /-- Harmonicity away from the closed conducting disc, Temme Exercise 10.3. -/
 theorem laplacian_conductingDiscPotential {p : EuclideanSpace ℝ (Fin 3)}
     (hp : p 2 ≠ 0 ∨ 1 < (p 0) ^ 2 + (p 1) ^ 2) :
     laplacian conductingDiscPotential p = 0 := by
-  let r := fun q : EuclideanSpace ℝ (Fin 3) => q 0 ^ 2 + q 1 ^ 2 + q 2 ^ 2
-  let D := fun q : EuclideanSpace ℝ (Fin 3) => (r q - 1) ^ 2 + 4 * (q 2) ^ 2
-  let u := fun q : EuclideanSpace ℝ (Fin 3) => (r q - 1 + _root_.Real.sqrt (D q)) / 2
-  let τ := fun q : EuclideanSpace ℝ (Fin 3) => 2 * u q + 1 - r q
-  let E := {q : EuclideanSpace ℝ (Fin 3) | q 2 ≠ 0 ∨ 1 < (q 0) ^ 2 + (q 1) ^ 2}
-  have hpE : p ∈ E := hp
-  have hcoord (i : Fin 3) : ContDiff ℝ 2 (fun q : EuclideanSpace ℝ (Fin 3) => q i) :=
-    (PiLp.proj (p := 2) (𝕜 := ℝ) (β := fun _ : Fin 3 => ℝ) i).contDiff
-  have hr : ContDiff ℝ 2 r := by unfold r; fun_prop
-  have hD : ContDiff ℝ 2 D := by unfold D; fun_prop
-  have hDpos (q : EuclideanSpace ℝ (Fin 3)) (hq : q ∈ E) : 0 < D q := by
-    dsimp only [D]
-    rcases hq with hz | hrq
-    · positivity
-    · have h : 0 < r q - 1 := by unfold r; linarith [sq_nonneg (q 2)]
-      positivity
-  have hτ (q : EuclideanSpace ℝ (Fin 3)) : τ q = _root_.Real.sqrt (D q) := by
-    dsimp only [τ, u]
-    ring
-  have hτpos (q : EuclideanSpace ℝ (Fin 3)) (hq : q ∈ E) : 0 < τ q :=
-    hτ q ▸ _root_.Real.sqrt_pos.mpr (hDpos q hq)
-  -- The squared oblate radius is a root of a quadratic at every point.
-  have heq (q : EuclideanSpace ℝ (Fin 3)) : u q ^ 2 + (1 - r q) * u q - (q 2) ^ 2 = 0 := by
-    have hsq := _root_.Real.sq_sqrt (show 0 ≤ D q from by unfold D; positivity)
-    dsimp only [u]
-    linear_combination hsq / 4
-  have hupos (q : EuclideanSpace ℝ (Fin 3)) (hq : q ∈ E) : 0 < u q := by
-    have hroot := _root_.Real.sqrt_pos.mpr (hDpos q hq)
-    by_cases hrq : 1 ≤ r q
-    · dsimp only [u]
-      linarith
-    · have hqz : q 2 ≠ 0 := by
-        rcases hq with h | h
-        · exact h
-        · exfalso
-          apply hrq
-          unfold r
-          linarith [sq_nonneg (q 2)]
-      have hs := _root_.Real.sq_sqrt (le_of_lt (hDpos q hq))
-      dsimp only [D] at hs
-      have hlt : 1 - r q < _root_.Real.sqrt (D q) := by
-        by_contra! hle
-        have hsq := pow_le_pow_left₀ hroot.le hle 2
-        nlinarith [sq_pos_of_ne_zero hqz]
-      dsimp only [u]
-      linarith
-  have hu (q : EuclideanSpace ℝ (Fin 3)) (hq : q ∈ E) : ContDiffAt ℝ 2 u q := by
-    have hsq := (_root_.Real.contDiffAt_sqrt (hDpos q hq).ne').comp q hD.contDiffAt
-    exact (((hr.contDiffAt.sub contDiffAt_const).add hsq).div_const 2)
-  let Φ := fun v : ℝ => 1 - 2 / _root_.Real.pi * _root_.Real.arctan (_root_.Real.sqrt v)
-  let dΦ := fun v : ℝ => -(1 / _root_.Real.pi) / (_root_.Real.sqrt v * (1 + v))
-  have hΦ (v : ℝ) (hv : 0 < v) : HasDerivAt Φ (dΦ v) v := by
-    have hx := (_root_.Real.hasDerivAt_arctan (_root_.Real.sqrt v)).comp v
-      (_root_.Real.hasDerivAt_sqrt hv.ne')
-    refine ((hx.const_mul _).const_sub 1).congr_deriv ?_
-    dsimp only [dΦ]
-    rw [_root_.Real.sq_sqrt hv.le]
-    field_simp [Real.pi_ne_zero, (_root_.Real.sqrt_pos.mpr hv).ne', show 1 + v ≠ 0 by positivity]
-  have hΦ₂ (v : ℝ) (hv : 0 < v) : HasDerivAt dΦ
-      ((3 * v + 1) / (2 * _root_.Real.pi * _root_.Real.sqrt v * v * (1 + v) ^ 2)) v := by
-    have he := (_root_.Real.hasDerivAt_sqrt hv.ne').fun_mul ((hasDerivAt_id' v).const_add 1)
-    have hne : _root_.Real.sqrt v * (1 + v) ≠ 0 := by positivity
-    have h := (hasDerivAt_const v (-(1 / _root_.Real.pi))).fun_div he hne
-    refine h.congr_deriv ?_
-    have hs := _root_.Real.sq_sqrt hv.le
-    have hs₀ := (_root_.Real.sqrt_pos.mpr hv).ne'
-    generalize _root_.Real.sqrt v = s at hs hs₀ ⊢
-    field_simp [Real.pi_ne_zero, hs₀, hv.ne', show 1 + v ≠ 0 by positivity]
-    rw [← hs]
-    ring
-  have hpot : conductingDiscPotential = Φ ∘ u := by
-    funext q
-    have harg : ((1 + q 0 ^ 2 + q 1 ^ 2 + q 2 ^ 2) ^ 2 - 4 * (q 0 ^ 2 + q 1 ^ 2)) =
-        D q := by dsimp [D, r]; ring
-    have hbase : ((1 + q 0 ^ 2 + q 1 ^ 2 + q 2 ^ 2) + _root_.Real.sqrt (D q)) / 2 - 1 =
-        u q := by dsimp [u, r]; ring
-    simp only [conductingDiscPotential_def, conductingDiscCoordinate_def, Φ, Function.comp_apply,
-      harg, hbase]
-  have hPu : ContDiffAt ℝ 2 conductingDiscPotential p := by
-    rw [hpot]
-    have hA : ContDiffAt ℝ 2 (fun v => _root_.Real.arctan (_root_.Real.sqrt v)) (u p) :=
-      _root_.Real.contDiff_arctan.contDiffAt.comp _ (_root_.Real.contDiffAt_sqrt (hupos p hpE).ne')
-    have hΦc : ContDiffAt ℝ 2 Φ (u p) :=
-      contDiffAt_const.sub ((contDiffAt_const (c := 2 / _root_.Real.pi)).mul hA)
-    exact hΦc.comp p (hu p hpE)
-  -- The first and second coordinate derivatives of the squared radius.
-  let δ := fun i : Fin 3 => if i = 2 then (1 : ℝ) else 0
-  let β := fun i : Fin 3 => (2 * p i * (u p + δ i)) / τ p
-  let ζ := fun i : Fin 3 => (2 * (u p + δ i) + 4 * p i * β i - 2 * (β i) ^ 2) / τ p
-  have hterm (i : Fin 3) : deriv (deriv (conductingDiscPotential ∘ coordinateLine p i)) (p i) =
-      (3 * u p + 1) / (2 * _root_.Real.pi * _root_.Real.sqrt (u p) * u p * (1 + u p) ^ 2) *
-        (β i) ^ 2 + dΦ (u p) * ζ i := by
-    let l := coordinateLine p i
-    let f := u ∘ l
-    let g := r ∘ l
-    let w := fun t : ℝ => (l t 2) ^ 2
-    have hl : ContDiff ℝ 2 l := by
-      unfold l coordinateLine
-      fun_prop
-    have hlp : l (p i) = p := coordinateLine_self p i
-    have hev : ∀ᶠ t : ℝ in 𝓝 (p i), l t ∈ E := by
-      have h := hl.continuous.continuousAt (x := p i)
-      rw [ContinuousAt, hlp] at h
-      exact h (isOpen_conductingDiscExterior.mem_nhds hpE)
-    have hfc (t : ℝ) (ht : l t ∈ E) : ContDiffAt ℝ 2 f t :=
-      (hu (l t) ht).comp t hl.contDiffAt
-    have hgr (t : ℝ) : HasDerivAt g (2 * t) t := by
-      have hform : g = fun s : ℝ => (r p - (p i) ^ 2) + s ^ 2 := by
-        funext s
-        fin_cases i <;> simp [g, l, r] <;> ring
-      rw [hform]
-      simpa only [Nat.cast_ofNat, Nat.reduceSub, pow_one, mul_one, Pi.pow_apply] using
-        (((hasDerivAt_id' t).pow 2).const_add (r p - (p i) ^ 2))
-    have hwr (t : ℝ) : HasDerivAt w (δ i * (2 * t)) t := by
-      have hform : w = fun s : ℝ => δ i * s ^ 2 + ((p 2) ^ 2 - δ i * (p i) ^ 2) := by
-        funext s
-        fin_cases i <;> simp [w, l, δ]
-      rw [hform]
-      simpa only [Nat.cast_ofNat, Nat.reduceSub, pow_one, mul_one, Pi.pow_apply] using
-        ((((hasDerivAt_id' t).pow 2).const_mul (δ i)).add_const ((p 2) ^ 2 - δ i * (p i) ^ 2))
-    have hfd (t : ℝ) (ht : l t ∈ E) : HasDerivAt f (deriv f t) t :=
-      ((hfc t ht).differentiableAt (by decide)).hasDerivAt
-    have hfd_eq (t : ℝ) (ht : l t ∈ E) :
-        (2 * f t + 1 - g t) * deriv f t = 2 * t * (f t + δ i) := by
-      have hd := (((hfd t ht).pow 2).add (((hgr t).const_sub 1).fun_mul (hfd t ht))).sub (hwr t)
-      have hzero : (fun s : ℝ => f s ^ 2 + (1 - g s) * f s - w s) = fun _ => 0 :=
-        funext fun s => heq (l s)
-      simp only [Nat.cast_ofNat, Nat.reduceSub, pow_one] at hd
-      change HasDerivAt (fun s : ℝ => f s ^ 2 + (1 - g s) * f s - w s) _ t at hd
-      rw [hzero] at hd
-      linear_combination hd.unique (hasDerivAt_const t (0 : ℝ))
-    have hfp : f (p i) = u p := congrArg u hlp
-    have hgp : g (p i) = r p := congrArg r hlp
-    have hfp' : deriv f (p i) = β i := by
-      have h := hfd_eq (p i) (hlp.symm ▸ hpE)
-      rw [hfp, hgp] at h
-      exact (eq_div_iff (hτpos p hpE).ne').mpr (by simpa only [τ, mul_comm] using h)
-    have hf'' : HasDerivAt (deriv f) (deriv (deriv f) (p i)) (p i) :=
-      (((hfc (p i) (hlp.symm ▸ hpE)).derivWithin (m := 1) (by decide)).differentiableAt
-        (by decide)).hasDerivAt
-    have hf₂ : deriv (deriv f) (p i) = ζ i := by
-      have hleft := ((((hfd (p i) (hlp.symm ▸ hpE)).const_mul 2).add_const 1).sub
-        (hgr (p i))).fun_mul hf''
-      have hright := (((hasDerivAt_id' (p i)).const_mul 2).fun_mul
-        ((hfd (p i) (hlp.symm ▸ hpE)).add_const (δ i)))
-      have h := hleft.unique (hright.congr_of_eventuallyEq
-        (hev.mono fun t ht => hfd_eq t ht))
-      simp only [Pi.sub_apply, hfp, hgp, hfp'] at h
-      apply (eq_div_iff (hτpos p hpE).ne').mpr
-      dsimp only [τ]
-      linear_combination h
-    have hcomp (t : ℝ) (ht : l t ∈ E) :
-        HasDerivAt (conductingDiscPotential ∘ l) (dΦ (f t) * deriv f t) t := by
-      rw [hpot]
-      exact (hΦ (f t) (hupos (l t) ht)).comp t (hfd t ht)
-    have hev₂ : deriv (conductingDiscPotential ∘ l) =ᶠ[𝓝 (p i)]
-        fun t => dΦ (f t) * deriv f t := hev.mono fun t ht => (hcomp t ht).deriv
-    change deriv (deriv (conductingDiscPotential ∘ l)) (p i) = _
-    rw [hev₂.deriv_eq]
-    have hv := (hΦ₂ (f (p i)) (hupos _ (hlp.symm ▸ hpE))).comp (p i)
-      (hfd (p i) (hlp.symm ▸ hpE))
-    have h := (hv.fun_mul hf'').deriv
-    simp only [Function.comp_apply, hfp, hfp', hf₂] at h
-    rw [h]
-    ring
-  have ht := hτpos p hpE
-  have hq := hupos p hpE
-  have h02 : (0 : Fin 3) ≠ 2 := by decide
-  have h12 : (1 : Fin 3) ≠ 2 := by decide
-  -- The quadratic relation evaluates the two sums in the chain rule for the trace.
-  have hβ : ∑ i : Fin 3, p i * β i = 2 * u p * (u p + 1) / τ p := by
-    simp only [Fin.sum_univ_three, β, δ, h02, h12, ite_false, ite_true, add_zero]
-    have he := heq p
-    generalize u p = U at he ⊢
-    generalize τ p = T at ht ⊢
-    field_simp [ht.ne']
-    dsimp only [r] at he
-    linear_combination -he
-  have hβ₂ : ∑ i : Fin 3, (β i) ^ 2 = 4 * u p * (u p + 1) / τ p := by
-    simp only [Fin.sum_univ_three, β, δ, h02, h12, ite_false, ite_true, add_zero]
-    have he := heq p
-    have hτ' : τ p = 2 * u p + 1 - r p := rfl
-    generalize u p = U at he hτ' ⊢
-    generalize τ p = T at ht hτ' ⊢
-    field_simp [ht.ne']
-    rw [hτ']
-    dsimp only [r] at he ⊢
-    linear_combination -(4 : ℝ) * (2 * U + 1) * he
-  have hζ : ∑ i : Fin 3, ζ i = (6 * u p + 2) / τ p := by
-    simp only [ζ, mul_assoc (4 : ℝ), ← Finset.sum_div, Finset.sum_sub_distrib,
-      Finset.sum_add_distrib, ← Finset.mul_sum, hβ, hβ₂]
-    simp only [Fin.sum_univ_three, δ, h02, h12, ite_false, ite_true, add_zero]
-    ring
-  rw [laplacian_eq_sum_second_coordinateLine _ _ hPu]
-  simp_rw [hterm]
-  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hβ₂, hζ]
-  dsimp only [dΦ]
-  generalize u p = U at hq ⊢
-  generalize τ p = T at ht ⊢
+  have hpE : p ∈ discExterior := hp
+  have hq := oblateRadiusSq_pos hpE
+  have ht := _root_.Real.sqrt_pos.mpr (discDiscriminant_pos hpE)
+  rw [laplacian_eq_sum_second_coordinateLine _ _ (contDiffAt_conductingDiscPotential hpE)]
+  simp_rw [deriv_deriv_conductingDiscPotential_coordinateLine hpE]
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
+    sum_sq_oblateRadiusSqFirstDeriv hpE, sum_oblateRadiusSqSecondDeriv hpE, discProfileDeriv]
+  generalize oblateRadiusSq p = U at hq ⊢
+  generalize _root_.Real.sqrt (discDiscriminant p) = T at ht ⊢
   field_simp [Real.pi_ne_zero, ht.ne', hq.ne', (_root_.Real.sqrt_pos.mpr hq).ne',
     show 1 + U ≠ 0 by positivity]
   ring
@@ -411,8 +560,7 @@ theorem hasDerivWithinAt_conductingDiscPotential_normal {x y : ℝ}
   have hC : DifferentiableAt ℝ C 0 :=
     ((_root_.Real.hasDerivAt_sqrt hdiv₀.ne').comp 0 hdiv.hasDerivAt).differentiableAt
   have hproduct : HasDerivAt (fun z : ℝ => z * C z) (C 0) 0 := by
-    have hstep := (hasDerivAt_id' (0 : ℝ)).mul hC.hasDerivAt
-    change HasDerivAt (fun z : ℝ => z * C z) (1 * C 0 + 0 * deriv C 0) 0 at hstep
+    have hstep := (hasDerivAt_id' (0 : ℝ)).fun_mul hC.hasDerivAt
     simpa only [one_mul, zero_mul, add_zero] using hstep
   have hc₀ : C 0 = (_root_.Real.sqrt (1 - ρ))⁻¹ := by
     have he : (2 : ℝ) / (2 * (1 - ρ)) = (1 - ρ)⁻¹ := by
@@ -454,7 +602,6 @@ theorem hasDerivWithinAt_conductingDiscPotential_normal {x y : ℝ}
     have hform : 1 + x ^ 2 + y ^ 2 + z ^ 2 = s z := by unfold s ρ; ring
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons, hform]
-    change _root_.Real.sqrt ((s z + _root_.Real.sqrt (D z)) / 2 - 1) = z * C z
     rw [heq, _root_.Real.sqrt_mul (sq_nonneg z), _root_.Real.sqrt_sq hz]
   rw [conductingDiscPotential_def, hcoord]
 

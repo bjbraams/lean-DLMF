@@ -340,7 +340,6 @@ theorem KummerLargeParameter.differentiableAt_largeBGenerating (a z : ℂ) {t : 
     (ht : ‖t‖ ≤ 1 / 2) :
     DifferentiableAt ℂ (largeBGenerating a z) t := by
   have hE : DifferentiableAt ℂ expSubOneDiv t := (analyticAt_expSubOneDiv t).differentiableAt
-  show DifferentiableAt ℂ (fun t => expSubOneDiv t ^ (a - 1) * exp (t + z * (1 - exp (-t)))) t
   exact (hE.cpow (differentiableAt_const _) (LargeDenominator.expSubOneDiv_mem_slitPlane ht)).mul
     (by fun_prop)
 

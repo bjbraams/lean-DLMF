@@ -114,7 +114,6 @@ theorem HasAsymptoticPowerSeries.rpow {α : Type*} {l : Filter α} {w f : α →
   have H := (hnorm.one_add_rpow hw hnorm0 β).const_mul hw (c ^ β)
   refine H.congr' ?_
   filter_upwards [(hf.tendsto hw).eventually (eventually_gt_nhds hP)] with x hx
-  change c ^ β * (1 + (c⁻¹ * f x - 1)) ^ β = f x ^ β
   rw [show 1 + (c⁻¹ * f x - 1) = c⁻¹ * f x by ring,
     ← Real.mul_rpow hc.le (by positivity : 0 ≤ c⁻¹ * f x), ← mul_assoc,
     mul_inv_cancel₀ hc.ne', one_mul]

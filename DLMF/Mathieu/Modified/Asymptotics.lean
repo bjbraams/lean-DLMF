@@ -203,7 +203,6 @@ private theorem isBigO_weight_scale_pow {l : Filter ℂ} (hre : Tendsto Complex.
   have hO : (fun z : ℂ => exp (-z)) =O[l] scale σ h := by
     refine hbound.congr' ?_ (Eventually.of_forall fun z => one_mul (scale σ h z))
     filter_upwards [ht.eventually (eventually_ne_nhds hk)] with z hz
-    change (k z)⁻¹ * scale σ h z = exp (-z)
     rw [scale_eq, show (-phaseCoefficient σ h)⁻¹ / (1 + exp (-z)) ^ 2 = k z from rfl,
       inv_mul_cancel_left₀ hz]
   refine (hO.pow N).norm_left.congr_left (fun z => ?_)

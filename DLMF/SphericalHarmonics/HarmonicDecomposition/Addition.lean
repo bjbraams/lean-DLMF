@@ -17,10 +17,25 @@ import DLMF.OrthogonalPolynomials.Series.HermiteGenerating
 /-!
 # Addition of spherical harmonics
 
-The dimension and normalization of the Gegenbauer kernel give
-`spherical_addition_dimension` for the unnormalized surface measure.
--/
+For `n ≥ 3` and `λ = (n-2)/2`, the dimension `(k+λ)/λ C_k^{(λ)}(1)` of the harmonic homogeneous
+polynomials of degree `k` and the Funk–Hecke formula of
+`DLMF.SphericalHarmonics.HarmonicDecomposition.FunkHecke` give the addition theorem
+(Andrews–Askey–Roy, *Special Functions*, Theorem 9.6.3) for the unnormalized surface measure.
+The three-dimensional (Legendre) form in `DLMF.SphericalHarmonics.ZonalTools` is the case
+`n = 3`.
 
+## Main results
+
+* `ZonalDimension.harmonicHomogeneousDim_eq`: the dimension formula in Gegenbauer form.
+* `ZonalDimension.addition_sphere`: `(ν/A) C_k^{(λ)}(ξ·η) = ∑ S_m(ξ) S_m(η)` for unit vectors,
+  with `ν = (k+λ)/λ` and `A = |S^{n-1}|`.
+* `spherical_addition_dimension`: the same identity in coordinates.
+
+## Implementation notes
+
+The defect `y ↦ (ν/A) C_k^{(λ)}(ξ·y) - ∑ S_m(ξ) S_m(y)` has squared norm
+`(ν/A) C_k^{(λ)}(1) - ∑ S_m(ξ)²`, whose integral over `ξ` vanishes by the dimension formula.
+-/
 public section
 
 open MvPolynomial MeasureTheory
@@ -30,12 +45,10 @@ noncomputable section
 
 namespace DLMF.SphericalHarmonics
 
-section ZonalDimension
+namespace ZonalDimension
 
 open Complex Metric Set Filter DLMF.OrthogonalPolynomials
 open scoped Topology
-
-namespace ZonalDimension
 
 /-- The Pochhammer symbol at a positive integer is a binomial coefficient:
 `(m)_k = k! \binom{m+k-1}{k}`. -/
@@ -137,16 +150,11 @@ theorem ultrasphericalPolynomial_one_ne_zero {n : ℕ} (hn : 3 ≤ n) (k : ℕ) 
   rw [h0, zero_mul] at h
   exact Complex.Gamma_ne_zero_of_re_pos (by simp; linarith) h
 
-/-- A coordinate vector with unit sum of squares, as a point of the unit sphere. -/
-theorem toLp_mem_sphere {n : ℕ} {v : Fin n → ℝ} (hv : ∑ i, v i ^ 2 = 1) :
-    (WithLp.toLp 2 v : EuclideanSpace ℝ (Fin n)) ∈ Metric.sphere 0 1 := by
-  rw [mem_sphere_zero_iff_norm, EuclideanSpace.norm_eq]
-  simp only [Real.norm_eq_abs, sq_abs, hv, Real.sqrt_one]
-
 /-- The Funk–Hecke inputs of the addition theorem in real form, with `ν = (k+λ)/λ`,
 `λ = (n-2)/2`, `p = C_k^{(λ)}` on the real line and `A = |S^{n-1}|`:
 `∫ p(ξ·y) S(y) dσ(y) = (A/ν) S(ξ)` and `∫ p(ξ·y)² dσ(y) = (A/ν) p(1)`. -/
-theorem addition_inputs {n : ℕ} (hn : 3 ≤ n) (k : ℕ) (ξ : sphere (0 : EuclideanSpace ℝ (Fin n)) 1) :
+theorem integral_re_ultrasphericalPolynomial_mul_eval_and_mul_self {n : ℕ} (hn : 3 ≤ n) (k : ℕ)
+    (ξ : sphere (0 : EuclideanSpace ℝ (Fin n)) 1) :
     (∀ S : MvPolynomial (Fin n) ℝ, S ∈ harmonicSubmodule _ ℝ k →
       ∫ y : sphere (0 : EuclideanSpace ℝ (Fin n)) 1,
         (ultrasphericalPolynomial (((n : ℂ) - 2) / 2) k (∑ i, ξ.val i * y.val i : ℝ)).re *
@@ -266,18 +274,11 @@ theorem addition_sphere {n : ℕ} (hn : 3 ≤ n) (k : ℕ)
     apply Complex.ofReal_injective
     push_cast [h, hν, hp]
     ring
-  have hint : ∀ {g : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ}, Continuous g →
-      Integrable g σ := fun hg => hg.integrable_of_hasCompactSupport (.of_compactSpace _)
-  have hzero : ∀ {g : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ}, Continuous g → 0 ≤ g →
-      ∫ y, g y ∂σ = 0 → ∀ y, g y = 0 := by
-    intro g hg h0 hi y
-    have h1 := (integral_eq_zero_iff_of_nonneg h0 (hint hg)).mp hi
-    exact congrFun ((Continuous.ae_eq_iff_eq σ hg continuous_const).mp h1) y
   -- Funk–Hecke inputs
   have h1 : ∀ m ξ, ∫ y, p (t ξ y) * a m y ∂σ = A / ν * a m ξ := fun m ξ =>
-    (addition_inputs hn k ξ).1 (S m) (hS m)
+    (integral_re_ultrasphericalPolynomial_mul_eval_and_mul_self hn k ξ).1 (S m) (hS m)
   have h0 : ∀ ξ, ∫ y, p (t ξ y) * p (t ξ y) ∂σ = A / ν * p 1 := fun ξ =>
-    (addition_inputs hn k ξ).2
+    (integral_re_ultrasphericalPolynomial_mul_eval_and_mul_self hn k ξ).2
   have hinner : ∀ m m', ∫ y, a m y * a m' y ∂σ = if m = m' then 1 else 0 := horth
   -- the squared defect
   set F : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ :=
@@ -300,12 +301,13 @@ theorem addition_sphere {n : ℕ} (hn : 3 ≤ n) (k : ℕ)
       · refine Finset.sum_congr rfl fun m _ => Finset.sum_congr rfl fun m' _ => ?_; ring
     simp_rw [hexp]
     have hi1 : Integrable (fun y => c ^ 2 * (p (t ξ y) * p (t ξ y))) σ :=
-      hint (continuous_const.mul
+      integrable_zonal (continuous_const.mul
         ((hp_cont.comp (ht_cont ξ)).mul (hp_cont.comp (ht_cont ξ))))
     have hi2 : ∀ m, Integrable (fun y => (2 * c * a m ξ) * (p (t ξ y) * a m y)) σ :=
-      fun m => hint (continuous_const.mul ((hp_cont.comp (ht_cont ξ)).mul (ha_cont m)))
+      fun m => integrable_zonal
+        (continuous_const.mul ((hp_cont.comp (ht_cont ξ)).mul (ha_cont m)))
     have hi3 : ∀ m m', Integrable (fun y => (a m ξ * a m' ξ) * (a m y * a m' y)) σ :=
-      fun m m' => hint (continuous_const.mul ((ha_cont m).mul (ha_cont m')))
+      fun m m' => integrable_zonal (continuous_const.mul ((ha_cont m).mul (ha_cont m')))
     have hs2 : Integrable (fun y => ∑ m, (2 * c * a m ξ) * (p (t ξ y) * a m y)) σ :=
       integrable_finsetSum _ fun m _ => hi2 m
     have hs3 : Integrable (fun y => ∑ m, ∑ m', (a m ξ * a m' ξ) * (a m y * a m' y)) σ :=
@@ -334,7 +336,8 @@ theorem addition_sphere {n : ℕ} (hn : 3 ≤ n) (k : ℕ)
     simp only [hq, Pi.zero_apply]
     rw [← hQ ξ]; exact integral_nonneg fun y => sq_nonneg _
   have hqint : ∫ ξ, q ξ ∂σ = 0 := by
-    have hia : ∀ m, Integrable (fun ξ => a m ξ ^ 2) σ := fun m => hint ((ha_cont m).pow 2)
+    have hia : ∀ m, Integrable (fun ξ => a m ξ ^ 2) σ := fun m =>
+      integrable_zonal ((ha_cont m).pow 2)
     rw [hq, integral_sub (integrable_const _) (integrable_finsetSum _ fun m _ => hia m),
       integral_finsetSum _ fun m _ => hia m, integral_const, smul_eq_mul]
     have : ∀ m, ∫ ξ, a m ξ ^ 2 ∂σ = 1 := by
@@ -347,14 +350,14 @@ theorem addition_sphere {n : ℕ} (hn : 3 ≤ n) (k : ℕ)
     rw [hN, ← hA, hc]
     field_simp
     ring
-  have hqz := hzero hq_cont hq0 hqint ξ
+  have hqz := eq_zero_of_integral_toSphere_eq_zero hq_cont hq0 hqint ξ
   have hFz : ∫ y, F ξ y ^ 2 ∂σ = 0 := by rw [hQ ξ]; exact hqz
-  have hF0 := hzero ((hF_cont ξ).pow 2) (fun y => sq_nonneg _) hFz η
+  have hF0 := eq_zero_of_integral_toSphere_eq_zero ((hF_cont ξ).pow 2) (fun y => sq_nonneg _)
+    hFz η
   have := pow_eq_zero_iff (n := 2) (by norm_num) |>.mp hF0
   simp only [hF, sub_eq_zero] at this
   exact this
 
-end ZonalDimension
 end ZonalDimension
 
 /-- The addition formula for an orthonormal real harmonic basis in any dimension at least

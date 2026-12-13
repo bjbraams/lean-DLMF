@@ -159,7 +159,6 @@ private lemma differentiableOn_coeff {lam γ2 μ : ℂ} {U : Set ℂ}
   constructor
   · exact DifferentiableOn.div (by fun_prop) (by fun_prop) hU1
   · refine DifferentiableOn.div ?_ (by fun_prop) hU1
-    show DifferentiableOn ℂ (fun z => lam + γ2 * (1 - z ^ 2) - μ ^ 2 / (1 - z ^ 2)) U
     exact (by fun_prop : DifferentiableOn ℂ (fun z : ℂ => lam + γ2 * (1 - z ^ 2)) U).sub
       (DifferentiableOn.div (by fun_prop) (by fun_prop) hU1)
 
@@ -305,7 +304,6 @@ private lemma continuousOn_coeffQ (lam γ2 μ : ℂ) :
     ContinuousOn (coeffQ lam γ2 μ) (Ioo (-1 : ℝ) 1) := by
   have h := fun x (hx : x ∈ Ioo (-1 : ℝ) 1) => ofReal_one_sub_sq_ne_zero hx
   refine ContinuousOn.neg (ContinuousOn.div ?_ (by fun_prop) h)
-  show ContinuousOn (fun x : ℝ => lam + γ2 * (1 - (x : ℂ) ^ 2) - μ ^ 2 / (1 - (x : ℂ) ^ 2)) _
   exact (by fun_prop : ContinuousOn (fun x : ℝ => lam + γ2 * (1 - (x : ℂ) ^ 2)) _).sub
     (ContinuousOn.div (by fun_prop) (by fun_prop) h)
 

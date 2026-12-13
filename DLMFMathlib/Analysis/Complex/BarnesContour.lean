@@ -423,7 +423,6 @@ theorem exists_barnesContour_smooth {m n : ℕ} (left : Fin m → ℂ) (right : 
       barnesRelativeIndex γ.curve σ T q = if q ∈ F then 1 else 0 := by
     rw [barnesRelativeIndex_def, one_div, mul_sub, ← windingNumber_eq_integral (hγ q hq),
       ← windingNumber_barnes_baseline (hre q hq)]
-    change windingNumber γ.curve 0 1 q - windingNumber (line a b).curve 0 1 q = _
     dsimp only [γ]
     rw [windingNumber_trans (hab q hq) (hδ q hq), hδw q hq, add_sub_cancel_left]
   have ha (i : Fin m) (k : ℕ) : -left i - k ∈ A := (hA _).mpr ⟨i, k, rfl⟩

@@ -585,7 +585,6 @@ private theorem dist_analyticLegendrePartialSum_le {f : ℂ → ℂ} {R s : ℝ}
     rwa [sub_zero, abs_of_nonneg hT] at H
   rw [dist_comm (f z), dist_eq_norm, hAP, hLP, ← mul_sub,
     ← intervalIntegral.integral_sub hAint hLint, norm_mul]
-  change ‖c⁻¹‖ * ‖∫ t in (0 : ℝ)..T, A t * W t - L t * W t‖ ≤ ‖c⁻¹‖ * (δ * M * T)
   simpa only [sub_mul] using mul_le_mul_of_nonneg_left hbound (norm_nonneg (c⁻¹))
 
 /-- Neumann's expansion `f = ∑ aₙ Pₙ` of a function analytic inside the ellipse with foci `±1`

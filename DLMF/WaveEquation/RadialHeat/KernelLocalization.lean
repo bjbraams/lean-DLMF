@@ -59,8 +59,6 @@ private theorem radialHeatKernel_localization (j : ℕ → ℝ) (hj : IsPositive
   have htail : 0 ≤ ∫ s in Bᶜ, K s ∂radialVolume :=
     integral_nonneg_of_ae (ae_restrict_of_ae hK)
   have he := (abs_le.mp (hrate t ht)).1
-  change -(C * t ^ 2) ≤ (∫ s, K s * ψ s ∂radialVolume) - 1 at he
-  change (∫ s, K s ∂radialVolume) ≤ 1 at hmass
   exact ⟨by linarith, by linarith, by linarith⟩
 
 /-- The heat kernel times a square-integrable radial profile is integrable. -/

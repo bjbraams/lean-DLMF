@@ -103,7 +103,6 @@ theorem wronskian_regularizedGauss_zero_pair (a b c : ℂ) {z : ℂ}
     (hG z h₁z).differentiableAt.hasDerivAt
   simp only [id_eq] at hS
   -- Fold the two regularized functions into the names used in the factor identity.
-  change ODE.wronskian F (fun w => w ^ (1 - c) * G w) z = _
   calc
     _ = z ^ (-c) * B z := by
       rw [ODE.wronskian, hS.deriv, show 1 - c - 1 = -c by ring,

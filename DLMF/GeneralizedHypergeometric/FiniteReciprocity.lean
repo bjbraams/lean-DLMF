@@ -87,9 +87,7 @@ private theorem baileyNormalizedTerm_mixed (x y u : ℂ) (n m : ℕ)
     have hu₂ := pochhammer_ne_zero_of_not_neg_nat hu (k + 1)
     have hw₁ := pochhammer_ne_zero_of_not_neg_nat hw (j + k + 1)
     have hw₂ := pochhammer_ne_zero_of_not_neg_nat hw (j + k + 2)
-    change pochhammer w (j + k + 1) ≠ 0 at hw₁
     rw [pochhammer_succ] at hu₂ hw₂
-    change pochhammer w (j + k + 1) * (w + (j + k + 1 : ℕ)) ≠ 0 at hw₂
     have hj : (((j + 1)! : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (j + 1).factorial_ne_zero
     have hk : (k ! : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr k.factorial_ne_zero
     have hk' : ((k + 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)

@@ -206,7 +206,6 @@ private theorem integral_four_gamma_cpow {a b d e : ℂ} (ha : 0 < a.re) (hb : 0
           ((1 + x * (y / (1 - y)) : ℝ) : ℂ) ^ (-(a + d)) := by
   let u (y : ℝ) := x * (y / (1 - y))
   have hu : ContinuousOn u betaInterval := by
-    change ContinuousOn (fun y : ℝ => x * (y / (1 - y))) betaInterval
     exact continuousOn_const.mul (continuousOn_id.div (continuousOn_const.sub continuousOn_id)
       (fun y hy => (sub_pos.mpr hy.2).ne'))
   have hu₀ (y : ℝ) (hy : y ∈ betaInterval) : 0 < u y :=
@@ -256,7 +255,6 @@ private theorem betaDensity_mul_cpow {a b d e : ℂ} {x y : ℝ}
   let v : ℝ := 1 - (1 - x) * y
   have hr : 0 < r := sub_pos.mpr hy.2
   have hv : 0 < v := by
-    change 0 < 1 - (1 - x) * y
     apply sub_pos.mpr
     calc (1 - x) * y < 1 * y := mul_lt_mul_of_pos_right (by linarith [hx.1]) hy.1
       _ < 1 := by simpa using hy.2
@@ -279,7 +277,6 @@ private theorem betaDensity_mul_cpow {a b d e : ℂ} {x y : ℝ}
   have Er : (r : ℂ) = 1 - (y : ℂ) := by simp [r]
   have Ev : (v : ℂ) = 1 - (1 - (x : ℂ)) * (y : ℂ) := by push_cast [v]; rfl
   simp only [betaDensity, ← Er, ← Ev]
-  change _ * ((x * (y / r) : ℝ) : ℂ) ^ d * ((1 + x * (y / r) : ℝ) : ℂ) ^ (-(a + d)) = _
   rw [hh, ofReal_mul, mul_cpow_ofReal_nonneg hx.1.le (div_nonneg hy.1.le hr.le),
     ofReal_div, div_cpow_ofReal_nonneg hy.1.le hr.le, ofReal_div,
     div_cpow_ofReal_nonneg hv.le hr.le, cpow_neg (r : ℂ) (a + d), div_inv_eq_mul, ← hyPow, ← hrPow]

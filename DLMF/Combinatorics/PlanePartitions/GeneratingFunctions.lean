@@ -168,7 +168,6 @@ private lemma truncMk_prod_box_denominator (N : ℕ) :
   have hf1 : ∀ m, N + 1 ≤ m → f m = 1 := fun m hm => by
     simp only [hf, map_sub, map_one, truncMk_X_pow hm, sub_zero]
   simp only [map_prod, map_pow]
-  change ∏ h ∈ Icc 1 N, ∏ k ∈ Icc 1 N, f (h + k - 1) = ∏ m ∈ Icc 1 N, f m ^ m
   have hin : ∀ h ∈ Icc 1 N, ∏ k ∈ Icc 1 N, f (h + k - 1) = ∏ m ∈ Icc h N, f m := by
     intro h hh
     rw [mem_Icc] at hh
@@ -701,7 +700,6 @@ theorem sum_planePartitionsIn_pow {q : ℂ} (hq : ∀ m : ℕ, 0 < m → q ^ m �
   rw [← this]
   refine prod_congr rfl fun k hk => ?_
   simp only [mem_Icc] at hk
-  show _ = (1 - q ^ (h + j + k - 1)) / (1 - q ^ (h + j + k - 2))
   rw [show h + j + (k - 1) - 1 = h + j + k - 2 by omega]
 
 /-- (26.12.22): `∑_{π ⊆ B(r,r,t) symmetric} q^{|π|} = ∏_{h=1}^r (1-q^{2h+t-1})/(1-q^{2h-1})

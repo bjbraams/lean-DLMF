@@ -288,8 +288,6 @@ private theorem weight_shift_equation {a b c d e q : ℂ} (hq : ‖q‖ < 1)
   have hl := weight_shift_left hq ha hb hc hd he t
   have hr := weight_shift_left hq hb ha hc hd he t
   rw [mul_comm b a, weight_swap (b * q) a, weight_swap b a] at hr
-  change linearFactor A t * weight (a * q) b c d e q t = _ at hl
-  change linearFactor A t * weight a (b * q) c d e q t = _ at hr
   change (b - A) * (1 - b * A) * weight (a * q) b c d e q t -
     (a - A) * (1 - a * A) * weight a (b * q) c d e q t = _
   have hlin : (b - A) * (1 - b * A) * linearFactor a t - (a - A) * (1 - a * A) * linearFactor b t =

@@ -179,7 +179,6 @@ private theorem radialBesselFun_isRegular (k : ℝ) :
   refine ⟨hD.continuous.continuousOn,
     (continuous_ofReal.mul hdD.continuous).continuousOn, by simp, ?_, ?_⟩
   · intro r hr
-    change HasDerivAt v ((r : ℂ)⁻¹ * ((r : ℂ) * deriv v r)) r
     rw [← mul_assoc, inv_mul_cancel₀ (ofReal_ne_zero.mpr hr.1.ne'), one_mul]
     exact (hD r).hasDerivAt
   · intro r hr

@@ -781,7 +781,6 @@ theorem symmetricEllipticRJ_duplication {x y z p : ℝ} (h : CarlsonNonnegDomain
     (symmetricEllipticRJ_duplication_alpha_beta hx hy hz hp.le).2.2
   rw [← hβ, show β ^ 2 - (p - x) * (p - y) * (p - z) = α ^ 2 by
     linear_combination hαβ] at hEq
-  change _ = 2 * _ + 3 * symmetricEllipticRC (α ^ 2 : ℝ) (β ^ 2 : ℝ)
   linear_combination -hEq
 
 /-- DLMF 19.26.24: the inverse of `z + λ = (√z + √x)(√z + √y)` (and its permutations):

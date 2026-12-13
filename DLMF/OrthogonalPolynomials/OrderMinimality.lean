@@ -325,7 +325,6 @@ private theorem cauchy_recurrence {α β : ℝ} (hα : -1 < α) (hβ : -1 < β)
         B * (P n t / (z - t)) = _
       rw [← mul_div_assoc, ← mul_div_assoc, ← add_div, ← add_div]
       have hp := principal_recurrence hα hβ (t : ℂ) n
-      change P (n + 2) t + A t (n + 1) * P (n + 1) t + B * P n t = 0 at hp
       rw [show P (n + 2) t + A z (n + 1) * P (n + 1) t + B * P n t =
           (A z (n + 1) - A t (n + 1)) * P (n + 1) t by linear_combination hp,
         centralCoefficient_sub α β z t, mul_right_comm, mul_div_cancel_right₀ _ hN]

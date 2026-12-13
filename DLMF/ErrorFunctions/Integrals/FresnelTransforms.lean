@@ -110,7 +110,6 @@ theorem FresnelMellinBarnes.mellinBarnes (aux : Bool) {c : ℝ} (hc : 0 < c)
     rw [inv_inv] at h
     have hr := (FresnelMellinBarnes.integral_integrand_real aux hc hc1 (inv_pos.mpr hx)).2
     rw [← hkdef, ← hb, ofReal_inv, h] at hr
-    show _ = 4 * (2 * π * (2 * π : ℂ) ^ (3 / 2 : ℂ)) * _
     linear_combination 4 * hr
   have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] 1) (𝓝[≠] 1) := by
     simpa using Complex.tendsto_ofReal_nhdsNE 1

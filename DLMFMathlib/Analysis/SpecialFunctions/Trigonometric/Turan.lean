@@ -190,7 +190,6 @@ private theorem oddSeries_ne_zero {a : ℕ → ℝ} (ha : Summable (fun n => |a 
       funext n
       rw [← hz, pow_succ, pow_mul]
       ring
-    change (∑' n, c n * w ^ n) = 0
     have h' : (∑' n : ℕ, c n * z ^ (2 * n + 1)) = 0 := h z hzball
     rw [hseries] at h'
     exact (mul_eq_zero.mp h').resolve_left hz0
@@ -238,13 +237,10 @@ private theorem im_oddSeries_pos {a : ℕ → ℝ} (ha : Summable (fun n => |a n
     intro w hw
     refine norm_le_of_forall_mem_frontier_norm_le hbounded ⟨hdiffU, hcntH⟩ ?_ (subset_closure hw)
     intro v hv
-    change ‖exp (F v * I)‖ ≤ 1
     rw [norm_exp_mul_I, Real.exp_le_one_iff]
     exact neg_nonpos.mpr (im_oddSeries_frontier_nonneg ha hpositive hv)
-  change 0 < (F z).im
   by_contra! h
   have hnorm : ‖H z‖ = 1 := (hmax z hzU).antisymm (by
-    change 1 ≤ ‖exp (F z * I)‖
     rw [norm_exp_mul_I, Real.one_le_exp_iff]
     exact neg_nonneg.mpr h)
   -- Equality in the interior would make `H` constant on the disk, and hence `F` zero.

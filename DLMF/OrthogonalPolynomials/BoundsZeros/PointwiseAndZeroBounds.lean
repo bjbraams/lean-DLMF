@@ -231,7 +231,6 @@ private theorem jacobiRealPolynomial_splits_and_roots {α β : ℝ} (hα : -1 < 
     rw [hroots, Finset.card_val, hscard, jacobiRealPolynomial_natDegree hα hβ])
   refine ⟨hps, ?_⟩
   intro x hx
-  change x ∈ p.roots at hx
   rw [hroots] at hx
   obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp (show x ∈ s from hx)
   exact abs_le.mpr ⟨(hmem i).1.le, (hmem i).2.le⟩
@@ -332,7 +331,6 @@ private theorem lowering_normalized {α : ℝ} (hα : -1 < α) (β : ℝ) (n : �
   dsimp only
   simp only [normalizedJacobi, derivative_C_mul, eval_C_mul]
   -- Group each endpoint normalization with its degree factor before using the raw identity.
-  change 2 * (n + 1 : ℝ) * (n + 1 + β) * ((d n)⁻¹ * (P n).eval x) = _
   calc
     _ = 2 * (n + 1 + β) * ((n + 1 : ℝ) * (d n)⁻¹) * (P n).eval x := by ring
     _ = _ := by
@@ -355,7 +353,6 @@ private theorem raising_normalized {α : ℝ} (hα : -1 < α) (β : ℝ) (n : �
   dsimp only
   simp only [normalizedJacobi, derivative_C_mul, eval_C_mul]
   -- Group each endpoint normalization with its degree factor before using the raw identity.
-  change 2 * (n + α + 1) * (n + α + β + 1) * ((d (n + 1))⁻¹ * (P (n + 1)).eval x) = _
   calc
     _ = 2 * (n + α + β + 1) * ((n + α + 1) * (d (n + 1))⁻¹) * (P (n + 1)).eval x := by ring
     _ = _ := by
@@ -724,7 +721,6 @@ private theorem integral_jacobi_zero_first_mul_of_degree_lt {β : ℝ} (hβ : -1
       have h : 0 ≤ 1 + y := by have := hy.1; linarith
       simp only [jacobiWeight, Real.rpow_zero, one_mul,
         Real.div_rpow h (by norm_num : (0 : ℝ) ≤ 2)]
-      change _ / (2 : ℝ) ^ β * p.eval y * q.eval y = _
       ring
     _ = 0 := by rw [ho, mul_zero]
 
@@ -775,7 +771,6 @@ private theorem jacobi_zero_first_weighted_bound {β x : ℝ} (hβ : 0 ≤ β) (
   have hval : ((p.eval x : ℝ) : ℂ) = jacobiPolynomialP 0 (β : ℂ) n (x : ℂ) := by
     simpa only [Complex.ofReal_zero] using eval_jacobiRealPolynomial h0 β n x
   rw [← hval, Complex.norm_real, Real.norm_eq_abs]
-  change ((1 + x) / 2) ^ (β / 2) * |p.eval x| ≤ 1
   have hb : 0 ≤ (1 + x) / 2 := by linarith
   refine le_of_sq_le_sq ?_ (by norm_num)
   rw [mul_pow, ← Real.rpow_mul_natCast hb (β / 2) 2, sq_abs]

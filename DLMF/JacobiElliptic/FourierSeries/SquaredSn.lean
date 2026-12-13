@@ -60,7 +60,6 @@ theorem jacobiSn_sq_hasSum_fourier {κ : ℝ} (hk0 : 0 < κ) (hk1 : κ < 1) {z :
     rw [jacobiNome_eq_exp_jacobiTau hk, Complex.norm_exp,
       ← Real.exp_add, Real.exp_lt_one_iff] at hq
     have he : (π * I * τ).re = -(π * τ.im) := by simp
-    change (π * I * τ).re + 2 * |(jacobiThetaArgument z κ).im| < 0 at hq
     rw [he] at hq
     linarith
   have hz4 : jacobiThetaFourTau (z / A) τ ≠ 0 := by

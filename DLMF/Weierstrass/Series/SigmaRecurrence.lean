@@ -290,7 +290,6 @@ private theorem ellipticP_second : shiftEuler 3 R = 6 * U ^ 2 - X₁ * t ^ 2 := 
     have hcore :
         rat ((2 * (n : ℚ) - 3) * (2 * n - 2) - 12) * ellipticPCoeff n = 6 * s := by
       rw [ellipticPCoeff_recursion hn]
-      change _ * (_ * s) = _
       rw [← mul_assoc, ← map_mul, hcalc, map_ofNat]
     simp only [map_sub, map_mul, map_natCast, map_ofNat] at hcore
     linear_combination hcore
@@ -429,7 +428,6 @@ private theorem ellipticParameterChange_coeff_four :
       mul_zero, add_zero, parameterDerivation_y]
   rw [show (4 : ℕ) = 3 + 1 by decide, coeff_succ_X_mul, coeff_delta, coeff_ellipticP,
     ellipticPCoeff_three, hx]
-  change coeff 4 B = _
   simp only [ellipticParameterChange, ← map_ofNat C 12, ← map_ofNat C 6, ← map_ofNat C 4,
     ← map_mul, mul_assoc (C _), map_sub, map_add, pow_two,
     coeff_mul_range, sum_range_succ, Finset.sum_range_zero, zero_add,
@@ -570,7 +568,6 @@ private theorem delta_sigmaNormalized :
     norm_num [sigmaParameterChange, pow_two, coeff_mul_range, sum_range_succ, ← map_ofNat C 6,
       coeff_C_mul, coeff_X]
   have hf₁ : coeff 1 f = 0 := by
-    change coeff 1 (2 * t * delta W - K * W) = 0
     rw [map_sub, mul_assoc (2 : Series), ← map_ofNat C 2, coeff_C_mul,
       coeff_succ_X_mul 0, coeff_delta, coeff_sigmaNormalized_zero,
       Derivation.map_one_eq_zero, mul_zero, coeff_mul_range]

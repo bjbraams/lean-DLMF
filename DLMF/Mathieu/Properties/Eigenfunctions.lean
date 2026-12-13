@@ -382,7 +382,6 @@ theorem integral_mathieuCe_mul_mathieuSe (m n : ℕ) (hn : n ≠ 0) (q : ℝ) :
     rw [neg_neg] at this
     conv_lhs => rw [← this]
     simp only [hodd, intervalIntegral.integral_neg]
-  show ∫ x in (0 : ℝ)..2 * π, f x = 0
   rw [h1]
   linear_combination h2 / 2
 

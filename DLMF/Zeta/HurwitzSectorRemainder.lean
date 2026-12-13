@@ -386,7 +386,6 @@ lemma isBigO_sub_tail {s : ℂ} (hs : s ≠ 1) {δ : ℝ} (hδ0 : 0 < δ) (hδ :
       apply Real.exp_le_exp.mpr
       calc -(arg a * u.im) ≤ |arg a| * |u.im| := by rw [← abs_mul]; exact neg_le_abs _
         _ ≤ π * |u.im| := mul_le_mul_of_nonneg_right (abs_arg_le_pi a) (abs_nonneg _)
-    change ‖eulerMaclaurinCoeff s k * a ^ u‖ ≤ _
     rw [norm_mul]
     calc ‖eulerMaclaurinCoeff s k‖ * ‖a ^ u‖ ≤
         ‖eulerMaclaurinCoeff s k‖ * (‖a‖ ^ u.re * Real.exp (π * |u.im|)) := by gcongr

@@ -121,7 +121,6 @@ private theorem eventually_norm_periodicWeightedMode_center (q : ℝ) {s δ : �
   have hV₀ : v n ≠ 0 := norm_pos_iff.mp (by linarith)
   refine ⟨hV₀, ?_⟩
   have H := norm_sub_periodicModeCenter_le hs q hnz
-  change ‖v - v n • modeUnit n‖ ≤ 2 * T at H
   exact H.trans (by nlinarith [mul_le_mul_of_nonneg_left hV hδ.le])
 
 /-- Normalized periodic modes approach their central vectors in norm. -/
@@ -139,7 +138,6 @@ private theorem tendsto_periodicNormalizedMathieuMode_sub_norm (q : ℝ) {s : �
     simp only [periodicModeAmplitude, v] at hn₀ ⊢
     rw [ite_eq_right hn₀]
   rw [dist_zero_right, Real.norm_of_nonneg (norm_nonneg _), periodicNormalizedMathieuMode, h_amp]
-  change ‖(v n)⁻¹ • v - modeUnit n‖ < ε
   rw [show (v n)⁻¹ • v - modeUnit n = (v n)⁻¹ • (v - v n • modeUnit n) by
     rw [smul_sub, inv_smul_smul₀ hn₀], norm_smul, norm_inv]
   calc

@@ -105,7 +105,6 @@ private theorem pearceySection_neg (swap : Bool) (x y R u : ℝ) :
   set F : ℝ → ℂ := fun v => if swap then
     pearceyIntegrand (-x) y (v + u) * conj (pearceyIntegrand (-x) y (v - u))
     else pearceyIntegrand (-x) y (u + v) * conj (pearceyIntegrand (-x) y (u - v))
-  change (∫ v in -L..L, _) = ∫ v in -L..L, F v
   have hsym : (∫ v in -L..L, F (-v)) = ∫ v in -L..L, F v := by
     rw [intervalIntegral.integral_comp_neg (f := F), neg_neg]
   rw [← hsym]
@@ -175,7 +174,6 @@ private theorem pearceySection_eq_scaled (swap : Bool) (x y R : ℝ) {u : ℝ} (
   rw [intervalIntegral.integral_comp_mul_right
     (f := fun v : ℝ => exp (I * cuspoidPotential 1 (v : ℂ) ![pearceyFoldArgument swap x y u]))
     hs.ne']
-  change _ = _
   rw [neg_mul, Complex.real_smul, ofReal_inv, div_eq_mul_inv, mul_assoc]
 
 /-- Convergence of the rescaled section to the limiting fold expression. -/
@@ -351,7 +349,6 @@ private theorem integral_pearceySection_split (swap : Bool) (x y R : ℝ) (hR : 
     rw [show (∫ u in Iic (0 : ℝ), F u) = ∫ u in Ioi (0 : ℝ), F (-u) by
       simpa only [neg_zero] using (integral_comp_neg_Ioi 0 F).symm]
     simp only [F, G, pearceySection_neg]
-  change (∫ u : ℝ, F u) = ∫ u in Ioi (0 : ℝ), F u + G u
   rw [← integral_add_compl measurableSet_Ioi hF, compl_Ioi, hneg,
     integral_add hF.integrableOn hG.integrableOn]
 

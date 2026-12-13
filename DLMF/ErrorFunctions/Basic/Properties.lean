@@ -120,7 +120,6 @@ theorem hasSum_fresnelC (z : ℂ) :
   have h := hasSum_primitive_monomials
     (fun n : ℕ=>(-1:ℂ)^n*(π/2:ℂ)^(2*n+0)/(2*n+0).factorial)
     (fun n=>2*(2*n+0)) hs z
-  change HasSum _ (fresnelC z) at h
   refine h.congr_fun fun n=>?_
   rw [show 2*(2*n+0)+1=4*n+1 by omega]
   push_cast
@@ -143,7 +142,6 @@ theorem hasSum_fresnelS (z : ℂ) :
   have h := hasSum_primitive_monomials
     (fun n : ℕ=>(-1:ℂ)^n*(π/2:ℂ)^(2*n+1)/(2*n+1).factorial)
     (fun n=>2*(2*n+1)) hs z
-  change HasSum _ (fresnelS z) at h
   refine h.congr_fun fun n=>?_
   rw [show 2*(2*n+1)+1=4*n+3 by omega]
   push_cast

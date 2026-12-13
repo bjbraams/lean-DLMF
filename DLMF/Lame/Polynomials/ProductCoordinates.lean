@@ -223,7 +223,6 @@ lemma productPrefactor_sq_signed {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
       nlinarith [Real.jacobiSnOfParameter_sq_add_jacobiCnOfParameter_sq p.2 (1 - k ^ 2),
         Real.mul_jacobiSnOfParameter_sq_add_jacobiDnOfParameter_sq hm p.2,
         mul_pos (by nlinarith : 0 < 1 - k ^ 2) (pow_pos hc 2)]
-    change 0 < 1 - k ^ 2 * (Real.jacobiDnOfParameter p.2 (1 - k ^ 2) ^ 2)⁻¹
     rw [sub_pos, ← div_eq_mul_inv, div_lt_one hd]
     exact hineq
   have hs₁ : jacobiSn a k ^ 2 = (x : ℂ) := by
@@ -233,10 +232,6 @@ lemma productPrefactor_sq_signed {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
   have hk := ofReal_mem_jacobiModulusDomain hk0 hk1
   obtain ⟨hc₁, hd₁⟩ := jacobi_sq_sum hk (isJacobiRegular_ofReal hk0 hk1 p.1)
   obtain ⟨hc₂, hd₂⟩ := jacobi_sq_sum hk (isJacobiRegular_K_add_I_mul hk0 hk1 p.2)
-  change jacobiSn a k ^ 2 + jacobiCn a k ^ 2 = 1 at hc₁
-  change (k : ℂ) ^ 2 * jacobiSn a k ^ 2 + jacobiDn a k ^ 2 = 1 at hd₁
-  change jacobiSn b k ^ 2 + jacobiCn b k ^ 2 = 1 at hc₂
-  change (k : ℂ) ^ 2 * jacobiSn b k ^ 2 + jacobiDn b k ^ 2 = 1 at hd₂
   rw [hs₁] at hc₁ hd₁
   rw [hs₂] at hc₂ hd₂
   have hC₁ : jacobiCn a k ^ 2 = ((1 - x : ℝ) : ℂ) := by push_cast; linear_combination hc₁

@@ -82,7 +82,6 @@ theorem continuousOn_dslope_param {X : Type*} [TopologicalSpace X] {f : X → �
     dslope_eq_circleIntegral (hd p.1 hp.1) n (hcball p hp)
   have hcont : ContinuousOn (fun p => (2 * π * I : ℂ)⁻¹ • ∫ θ : ℝ in 0..2 * π, F p θ) T := by
     rw [continuousOn_iff_continuous_domRestrict]
-    change Continuous fun q : T => (2 * π * I : ℂ)⁻¹ • ∫ θ : ℝ in 0..2 * π, F q.1 θ
     refine Continuous.smul (continuous_const (y := (2 * π * I : ℂ)⁻¹)) ?_
     refine intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' ?_ _ _
     have hfc : Continuous fun r : T × ℝ => f r.1.1.1 (circleMap n R r.2) := by

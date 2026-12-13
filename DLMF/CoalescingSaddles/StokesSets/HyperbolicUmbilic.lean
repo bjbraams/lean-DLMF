@@ -81,7 +81,7 @@ private def hyperbolicThresholdCoordinate (u : ℝ) : ℝ :=
 private lemma exists_hyperbolicThresholdParameter :
     ∃ U ∈ Ioo (0 : ℝ) (1 / 24), hyperbolicThresholdPolynomial U = 1 := by
   have hcont : Continuous hyperbolicThresholdPolynomial := by
-    change Continuous (fun u : ℝ => 432 * u ^ 3 + 216 * u ^ 2 + 27 * u)
+    unfold hyperbolicThresholdPolynomial
     fun_prop
   have hh : (1 : ℝ) ∈ Icc (hyperbolicThresholdPolynomial 0)
       (hyperbolicThresholdPolynomial (1 / 24)) := by norm_num [hyperbolicThresholdPolynomial]
@@ -177,6 +177,7 @@ private lemma hyperbolicCriticalNormSq_large {U u X : ℝ} (hU : 0 < U)
     unfold hyperbolicThresholdPolynomial at hval
     linear_combination hval / 9
   simp only [hyperbolicStokesF_eq_sub_normSq, hyperbolicCriticalNormSq_flip hu] at heq
+  -- Fold the local abbreviation `q` in `heq`.
   change 16 * u ^ 3 - 4 * u ^ 2 - 2 * q =
     16 * (1 / 3 - u) ^ 3 - 4 * (1 / 3 - u) ^ 2 - 2 * ((u - 1 / 3) * q / u) at heq
   have hq : q = 48 * u * v ^ 3 := by
@@ -195,7 +196,6 @@ private lemma hyperbolicCriticalNormSq_large {U u X : ℝ} (hU : 0 < U)
           rw [show q = |X| / 12 * Real.sqrt (u / b) from rfl, mul_assoc]
         _ = _ := by rw [hs]; ring
     rw [hq] at hp
-    change |X| = 576 * v ^ 3 * Real.sqrt (u * b)
     apply mul_right_cancel₀ hu₀.ne'
     linear_combination -12 * hp
   have hUu : U + 1 / 3 < u := by
@@ -220,11 +220,247 @@ private lemma hyperbolicCriticalNormSq_large {U u X : ℝ} (hU : 0 < U)
     have hsub : v - v₀ = u - (U + 1 / 3) := by dsimp [v, v₀]; ring
     linear_combination hUrel + hsub
   have hgt : u < 48 * v ^ 3 := by linarith [hh]
-  show u ^ 2 < q
-  rw [hq]
-  nlinarith [mul_lt_mul_of_pos_left hgt hu₀]
+  have hfinal : u ^ 2 < 48 * u * v ^ 3 := by nlinarith [mul_lt_mul_of_pos_left hgt hu₀]
+  exact hfinal.trans_eq hq.symm
 
-set_option maxHeartbeats 800000 in
+/-- At `-u` the squared critical modulus is `|X|/12 · √(u/(u + 1/3))`. -/
+private lemma hyperbolicCriticalNormSq_neg_eq (u X : ℝ) :
+    hyperbolicCriticalNormSq (-u) X = |X| / 12 * Real.sqrt (u / (u + 1 / 3)) := by
+  rw [hyperbolicCriticalNormSq, show -u - 1 / 3 = -(u + 1 / 3) by ring, neg_div_neg_eq]
+
+/-- For `u > 0` and `X ≠ 0` the squared critical modulus at `-u` is positive. -/
+private lemma hyperbolicCriticalNormSq_neg_pos {u X : ℝ} (hu : 0 < u) (hX : X ≠ 0) :
+    0 < hyperbolicCriticalNormSq (-u) X := by
+  rw [hyperbolicCriticalNormSq_neg_eq]
+  exact mul_pos (by positivity) (Real.sqrt_pos.mpr (by positivity))
+
+/-- At `-u` the algebraic relation reads `X² u = 144 (u + 1/3) q²`. -/
+private lemma sq_mul_eq_hyperbolicCriticalNormSq_neg {u : ℝ} (X : ℝ) (hu : 0 < u) :
+    X ^ 2 * u = 144 * (u + 1 / 3) * hyperbolicCriticalNormSq (-u) X ^ 2 := by
+  have hh := hyperbolicCriticalNormSq_identity (X := X) (u := -u)
+    (by rw [show -u - 1 / 3 = -(u + 1 / 3) by ring, neg_div_neg_eq]; positivity)
+  linear_combination -hh
+
+/-- For `u > 0`, the quantity `w` of DLMF 36.5.21 in terms of the squared critical modulus
+`q` at `-u`: `w = (u + 1/3)(1 - √(1 - q/(u(u + 1/3))))`. -/
+private lemma hyperbolicStokesW_eq_of_pos {u : ℝ} (X : ℝ) (hu : 0 < u) :
+    hyperbolicStokesW u X = (u + 1 / 3) *
+      (1 - Real.sqrt (1 - hyperbolicCriticalNormSq (-u) X / (u * (u + 1 / 3)))) := by
+  rw [hyperbolicCriticalNormSq_neg_eq, hyperbolicStokesW_def, add_comm (1 / 3 : ℝ) u]
+  set b := u + 1 / 3
+  have hb : 0 < b := by positivity
+  have hbpow : b ^ ((3 : ℝ) / 2) = b * Real.sqrt b := by
+    rw [show (3 : ℝ) / 2 = 1 + 1 / 2 by norm_num, Real.rpow_add hb,
+      Real.rpow_one, Real.sqrt_eq_rpow]
+  have hs : Real.sqrt (u / b) * Real.sqrt (u * b) = u := by
+    rw [← Real.sqrt_mul (by positivity), show u / b * (u * b) = u ^ 2 by field_simp,
+      Real.sqrt_sq hu.le]
+  have hsb := (Real.sqrt_pos.mpr (mul_pos hu hb)).ne'
+  congr 3
+  rw [hbpow, show 12 * Real.sqrt u * (b * Real.sqrt b) = 12 * Real.sqrt (u * b) * b by
+    rw [Real.sqrt_mul hu.le]; ring]
+  field_simp
+  linear_combination |X| * hs
+
+/-- In the small branch the parameter `X` is nonzero: for `X = 0` the left side of the
+defining equation is negative while the right side vanishes. -/
+private lemma ne_zero_of_hyperbolicStokes_small {u X : ℝ} (hu : 0 < u)
+    (heq : hyperbolicStokesF (-u) X = X ^ 2 / (12 * hyperbolicStokesW u X) +
+      4 * hyperbolicStokesW u X ^ 3 - 2 * hyperbolicStokesW u X ^ 2) : X ≠ 0 := by
+  have hleftneg : 16 * (-u) ^ 3 - 4 * (-u) ^ 2 < 0 := by nlinarith [pow_pos hu 3]
+  intro h
+  simp only [h, hyperbolicStokesW_def, hyperbolicStokesF_def, abs_zero, zero_div,
+    sub_zero, Real.sqrt_one, sub_self, mul_zero, zero_pow (by decide : 2 ≠ 0),
+    zero_pow (by decide : 3 ≠ 0), zero_add] at heq
+  linarith
+
+/-- If `q > u(u + 1/3)` and `X² u = 144 (u + 1/3) q²`, then the threshold coordinate at `u`
+lies below `|X|`. -/
+private lemma hyperbolicThresholdCoordinate_lt_abs {u q X : ℝ} (hu : 0 < u)
+    (hXsq : X ^ 2 * u = 144 * (u + 1 / 3) * q ^ 2) (hbad : u * (u + 1 / 3) < q) :
+    hyperbolicThresholdCoordinate u < |X| := by
+  have hh := (mul_lt_mul_of_pos_left (pow_lt_pow_left₀ hbad (by positivity)
+    (by decide : 2 ≠ 0)) (show 0 < 144 * (u + 1 / 3) by positivity))
+  have hsq : hyperbolicThresholdCoordinate u ^ 2 < |X| ^ 2 := by
+    rw [sq_abs, hyperbolicThresholdCoordinate_sq hu.le]
+    by_contra! ht
+    have ht' := mul_le_mul_of_nonneg_right ht hu.le
+    nlinarith only [ht', hXsq, hh]
+  exact lt_of_not_ge (fun hh => (not_le_of_gt hsq) (pow_le_pow_left₀ (abs_nonneg _) hh 2))
+
+/-- The balance function `F(t, A) = A²/(12(t + 1/3)) + (A/6)√(t/(t + 1/3)) + 20t³ + 6t²`
+separating the two branches of the hyperbolic umbilic Stokes set. -/
+private def hyperbolicThresholdBalance (t A : ℝ) : ℝ :=
+  A ^ 2 / (12 * (t + 1 / 3)) + A / 6 * Real.sqrt (t / (t + 1 / 3)) + 20 * t ^ 3 + 6 * t ^ 2
+
+/-- At the threshold parameter, `F(U, H(U)) = 2/27`. -/
+private lemma hyperbolicThresholdBalance_threshold {U : ℝ} (hU : 0 < U)
+    (hval : hyperbolicThresholdPolynomial U = 1) :
+    hyperbolicThresholdBalance U (hyperbolicThresholdCoordinate U) = 2 / 27 := by
+  set B := U + 1 / 3
+  set H := hyperbolicThresholdCoordinate U with hH_def
+  have hB : 0 < B := by positivity
+  have hh₁ : H ^ 2 / (12 * B) = 12 * U * B ^ 2 := by
+    rw [show H ^ 2 = 144 * U * B ^ 3 from hyperbolicThresholdCoordinate_sq hU.le]
+    field_simp
+    ring
+  have hh₂ : H / 6 * Real.sqrt (U / B) = 2 * U * B := by
+    have hsq : Real.sqrt (U * B) * Real.sqrt (U / B) = U := by
+      rw [← Real.sqrt_mul (by positivity), show U * B * (U / B) = U ^ 2 by field_simp,
+        Real.sqrt_sq hU.le]
+    calc
+      _ = 2 * B * (Real.sqrt (U * B) * Real.sqrt (U / B)) := by
+        rw [hH_def, hyperbolicThresholdCoordinate]
+        ring
+      _ = _ := by rw [hsq]; ring
+  rw [hyperbolicThresholdBalance, hh₁, hh₂]
+  unfold hyperbolicThresholdPolynomial at hval
+  linear_combination 2 / 27 * hval
+
+/-- `F(t, A)` is strictly increasing in `A ≥ 0` for `t > 0`. -/
+private lemma hyperbolicThresholdBalance_lt_of_lt {t A A' : ℝ} (ht : 0 < t) (hA : 0 ≤ A)
+    (hAA' : A < A') : hyperbolicThresholdBalance t A < hyperbolicThresholdBalance t A' := by
+  have hpow := pow_lt_pow_left₀ hAA' hA (by decide : 2 ≠ 0)
+  have hterm₂ : A / 6 * Real.sqrt (t / (t + 1 / 3)) ≤ A' / 6 * Real.sqrt (t / (t + 1 / 3)) := by
+    gcongr
+  have hterm₁ := div_lt_div_of_pos_right hpow (show 0 < 12 * (t + 1 / 3) by positivity)
+  unfold hyperbolicThresholdBalance
+  linarith only [hterm₁, hterm₂]
+
+/-- For a threshold parameter `U ∈ (0, 1/24)` with threshold `H < 1`, `F(t, H)` increases on
+`(0, U]`. -/
+private lemma hyperbolicThresholdBalance_le_threshold {U t : ℝ} (hU : U ∈ Ioo 0 (1 / 24))
+    (ht : 0 < t) (htU : t ≤ U) :
+    hyperbolicThresholdBalance t (hyperbolicThresholdCoordinate U) ≤
+      hyperbolicThresholdBalance U (hyperbolicThresholdCoordinate U) := by
+  set B := U + 1 / 3
+  set H := hyperbolicThresholdCoordinate U
+  have hB : 0 < B := by have := hU.1; positivity
+  have hH : 0 < H := hyperbolicThresholdCoordinate_pos hU.1
+  have hH₁ : H < 1 := hyperbolicThresholdCoordinate_lt_one hU
+  set r := Real.sqrt (t / (t + 1 / 3))
+  set R := Real.sqrt (U / B)
+  have hRT : R ^ 2 = U / B := Real.sq_sqrt (by have := hU.1; positivity)
+  have hr : 0 ≤ r := Real.sqrt_nonneg _
+  have hrr : r ≤ R := by
+    apply Real.sqrt_le_sqrt
+    rw [div_le_div_iff₀ (by positivity) hB]
+    dsimp only [B]
+    linarith [htU]
+  have hR' : R ≤ 1 / 3 := by
+    by_contra! hh
+    have hpow := pow_lt_pow_left₀ hh (by norm_num : (0 : ℝ) ≤ 1 / 3) (by decide : 2 ≠ 0)
+    rw [hRT, lt_div_iff₀ hB] at hpow
+    dsimp only [B] at hpow
+    linarith [hU.2]
+  have hrewrite (s : ℝ) (hs : 0 < s) :
+      H ^ 2 / (12 * (s + 1 / 3)) = H ^ 2 / 4 * (1 - (Real.sqrt (s / (s + 1 / 3))) ^ 2) := by
+    rw [Real.sq_sqrt (by positivity)]
+    field_simp
+    ring
+  have heuler : H ^ 2 / 4 * (1 - r ^ 2) + H / 6 * r ≤ H ^ 2 / 4 * (1 - R ^ 2) + H / 6 * R := by
+    have hcoef : 0 ≤ H / 6 - H ^ 2 / 4 * (R + r) := by
+      have hh : H * (R + r) ≤ 2 / 3 := by
+        calc
+          _ ≤ 1 * (R + r) := mul_le_mul_of_nonneg_right hH₁.le (by positivity)
+          _ ≤ _ := by linarith
+      linarith [mul_nonneg hH.le (sub_nonneg.mpr hh)]
+    nlinarith [mul_nonneg (sub_nonneg.mpr hrr) hcoef]
+  rw [hyperbolicThresholdBalance, hyperbolicThresholdBalance, hrewrite t ht, hrewrite U hU.1]
+  gcongr
+
+/-- In the small branch, `q ≤ u(u + 1/3)`: otherwise `w = u + 1/3`, the balance function would
+take the value `2/27` at `(u, |X|)` with `u ≤ U` and `|X| < H(U)`, contradicting its
+monotonicity. -/
+private lemma hyperbolicCriticalNormSq_neg_le {U u X : ℝ} (hU : U ∈ Ioo 0 (1 / 24))
+    (hval : hyperbolicThresholdPolynomial U = 1) (hu : 0 < u)
+    (hX : |X| < hyperbolicThresholdCoordinate U)
+    (heq : hyperbolicStokesF (-u) X = X ^ 2 / (12 * hyperbolicStokesW u X) +
+      4 * hyperbolicStokesW u X ^ 3 - 2 * hyperbolicStokesW u X ^ 2) :
+    hyperbolicCriticalNormSq (-u) X ≤ u * (u + 1 / 3) := by
+  by_contra! hbad
+  have hwbad : hyperbolicStokesW u X = u + 1 / 3 := by
+    rw [hyperbolicStokesW_eq_of_pos X hu, Real.sqrt_eq_zero_of_nonpos, sub_zero, mul_one]
+    rw [sub_nonpos, le_div_iff₀ (by positivity)]
+    simpa only [one_mul] using hbad.le
+  have huU : u ≤ U := by
+    by_contra! hbad'
+    have hh := monotone_hyperbolicThresholdCoordinate hU.1.le hu.le hbad'.le
+    linarith only [hyperbolicThresholdCoordinate_lt_abs hu
+      (sq_mul_eq_hyperbolicCriticalNormSq_neg X hu) hbad, hh, hX]
+  have hFu : hyperbolicThresholdBalance u |X| = 2 / 27 := by
+    rw [hyperbolicStokesF_eq_sub_normSq, hwbad] at heq
+    have hh : |X| / 6 * Real.sqrt (u / (u + 1 / 3)) = 2 * hyperbolicCriticalNormSq (-u) X := by
+      rw [hyperbolicCriticalNormSq_neg_eq]; ring
+    rw [hyperbolicThresholdBalance, sq_abs, hh]
+    linear_combination -heq
+  linarith only [hFu, hyperbolicThresholdBalance_threshold hU.1 hval,
+    hyperbolicThresholdBalance_lt_of_lt hu (abs_nonneg X) hX,
+    hyperbolicThresholdBalance_le_threshold hU hu huU]
+
+/-- For `0 < q ≤ u b` with `b = u + 1/3`, the quantity `w = b(1 - √(1 - q/(ub)))` satisfies
+`0 < w ≤ b` and `w² - 2bw = -bq/u`. -/
+private lemma hyperbolicStokesW_bounds {u q w : ℝ} (hu : 0 < u) (hq : 0 < q)
+    (hqb : q ≤ u * (u + 1 / 3))
+    (hwdef : w = (u + 1 / 3) * (1 - Real.sqrt (1 - q / (u * (u + 1 / 3))))) :
+    0 < w ∧ w ≤ u + 1 / 3 ∧ w ^ 2 - 2 * (u + 1 / 3) * w = -(u + 1 / 3) * q / u := by
+  set b := u + 1 / 3
+  have hb : 0 < b := by positivity
+  have hrad₀ : 0 ≤ 1 - q / (u * b) := by
+    rw [sub_nonneg, div_le_iff₀ (by positivity), one_mul]
+    exact hqb
+  have hrad₁ : 1 - q / (u * b) < 1 := by
+    linarith [div_pos hq (show 0 < u * b by positivity)]
+  refine ⟨?_, ?_, ?_⟩
+  · have hh := Real.sqrt_lt_sqrt hrad₀ hrad₁
+    rw [Real.sqrt_one] at hh
+    rw [hwdef]
+    positivity
+  · rw [hwdef]
+    exact mul_le_of_le_one_right hb.le (by linarith [Real.sqrt_nonneg (1 - q / (u * b))])
+  · calc
+      _ = b ^ 2 * (Real.sqrt (1 - q / (u * b)) ^ 2 - 1) := by rw [hwdef]; ring
+      _ = _ := by
+        rw [Real.sq_sqrt hrad₀]
+        field_simp [hu.ne', hb.ne']
+        ring
+
+/-- The algebraic core of the small branch: the relations between `q`, `w` and `X` force
+`u² < q`. -/
+private lemma sq_lt_of_hyperbolicStokes_small {u q w X : ℝ} (hu : 0 < u) (hw : 0 < w)
+    (hwb : w ≤ u + 1 / 3) (hwrel : w ^ 2 - 2 * (u + 1 / 3) * w = -(u + 1 / 3) * q / u)
+    (hXsq : X ^ 2 * u = 144 * (u + 1 / 3) * q ^ 2)
+    (he : 16 * (-u) ^ 3 - 4 * (-u) ^ 2 - 2 * q = X ^ 2 / (12 * w) + 4 * w ^ 3 - 2 * w ^ 2) :
+    u ^ 2 < q := by
+  set b := u + 1 / 3
+  have hb : 0 < b := by positivity
+  have hleftneg : 16 * (-u) ^ 3 - 4 * (-u) ^ 2 < 0 := by nlinarith [pow_pos hu 3]
+  by_contra! hbad
+  have hwrel' : u * (w ^ 2 - 2 * b * w) + b * q = 0 := by
+    linear_combination (eq_div_iff hu.ne').mp hwrel
+  have hwu : u * w ≤ q := by
+    apply (mul_le_mul_iff_right₀ hb).mp
+    calc
+      b * (u * w) = u * w * b := by ring
+      _ ≤ u * w * (2 * b - w) :=
+        mul_le_mul_of_nonneg_left (by linarith only [hwb]) (mul_nonneg hu.le hw.le)
+      _ = b * q := by linear_combination -hwrel'
+  have hwle : w ≤ u := (mul_le_mul_iff_right₀ hu).mp (by nlinarith only [hwu, hbad])
+  have hwsq : w ^ 2 ≤ q := (by nlinarith [mul_le_mul_of_nonneg_right hwle hw.le] :
+    w ^ 2 ≤ u * w).trans hwu
+  have hquot : X ^ 2 / (12 * w) = 12 * q * (2 * b - w) := by
+    rw [div_eq_iff (by positivity : 12 * w ≠ 0)]
+    apply (mul_left_injective₀ hu.ne')
+    linear_combination hXsq + 144 * q * hwrel'
+  have hq : 0 < q := lt_of_lt_of_le (mul_pos hu hw) hwu
+  have hterm : 4 * q ≤ 12 * q * (2 * b - w) := by
+    have hb₀ : 1 / 3 ≤ 2 * b - w := by dsimp only [b] at hwb ⊢; linarith
+    calc
+      _ = 12 * q * (1 / 3) := by ring
+      _ ≤ _ := by gcongr
+  rw [hquot] at he
+  linarith [pow_pos hw 3, hleftneg]
+
 /-- The order parameter in the small-`|X|` branch is in the real radical domain. -/
 private lemma hyperbolicCriticalNormSq_small {U u X : ℝ} (hU : U ∈ Ioo 0 (1 / 24))
     (hval : hyperbolicThresholdPolynomial U = 1) (hu : 0 < u)
@@ -234,197 +470,15 @@ private lemma hyperbolicCriticalNormSq_small {U u X : ℝ} (hU : U ∈ Ioo 0 (1 
     ∃ (q w : ℝ), u ^ 2 < q ∧ 0 < w ∧
       q = hyperbolicCriticalNormSq (-u) X ∧ w = hyperbolicStokesW u X ∧
       w ^ 2 - 2 * (u + 1 / 3) * w = -(u + 1 / 3) * q / u := by
-  let b := u + 1 / 3
-  let B := U + 1 / 3
-  let H := hyperbolicThresholdCoordinate U
-  let q := hyperbolicCriticalNormSq (-u) X
-  let w := hyperbolicStokesW u X
-  have hb : 0 < b := by dsimp [b]; positivity
-  have hB : 0 < B := by dsimp [B]; have := hU.1; positivity
-  have hH : 0 < H := hyperbolicThresholdCoordinate_pos hU.1
-  have hH₁ : H < 1 := hyperbolicThresholdCoordinate_lt_one hU
-  have hleftneg : 16 * (-u) ^ 3 - 4 * (-u) ^ 2 < 0 := by nlinarith [pow_pos hu 3]
-  have hX_ne : X ≠ 0 := by
-    intro h
-    simp only [h, hyperbolicStokesW_def, hyperbolicStokesF_def, abs_zero, zero_div,
-      sub_zero, Real.sqrt_one, sub_self, mul_zero, zero_pow (by decide : 2 ≠ 0),
-      zero_pow (by decide : 3 ≠ 0), zero_add] at heq
-    linarith
-  have hrad_eq : (-u) / (-u - 1 / 3) = u / b := by
-    rw [show -u - 1 / 3 = -b by dsimp [b]; ring, neg_div_neg_eq]
-  have hqdef : q = |X| / 12 * Real.sqrt (u / b) := by
-    rw [show q = hyperbolicCriticalNormSq (-u) X from rfl, hyperbolicCriticalNormSq, hrad_eq]
-  have hq : 0 < q := by
-    rw [hqdef]
-    exact mul_pos (by positivity) (Real.sqrt_pos.mpr (by positivity))
-  have hXsq : X ^ 2 * u = 144 * b * q ^ 2 := by
-    have hh := hyperbolicCriticalNormSq_identity (X := X) (u := -u) (by rw [hrad_eq]; positivity)
-    change X ^ 2 * (-u) = 144 * (-u - 1 / 3) * q ^ 2 at hh
-    dsimp [b]
-    linear_combination -hh
-  have hqrad : |X| / (12 * Real.sqrt u * b ^ ((3 : ℝ) / 2)) = q / (u * b) := by
-    have hbpow : b ^ ((3 : ℝ) / 2) = b * Real.sqrt b := by
-      rw [show (3 : ℝ) / 2 = 1 + 1 / 2 by norm_num, Real.rpow_add hb,
-        Real.rpow_one, Real.sqrt_eq_rpow]
-    have hs : Real.sqrt (u / b) * Real.sqrt (u * b) = u := by
-      rw [← Real.sqrt_mul (by positivity), show u / b * (u * b) = u ^ 2 by field_simp,
-        Real.sqrt_sq hu.le]
-    have hp : q * Real.sqrt (u * b) = |X| * u / 12 := by
-      rw [hqdef, mul_assoc, hs]
-      ring
-    have hsb := (Real.sqrt_pos.mpr (mul_pos hu hb)).ne'
-    rw [hbpow, show 12 * Real.sqrt u * (b * Real.sqrt b) = 12 * Real.sqrt (u * b) * b by
-      rw [Real.sqrt_mul hu.le]; ring]
-    field_simp
-    linear_combination -12 * hp
-  have hwdef : w = b * (1 - Real.sqrt (1 - q / (u * b))) := by
-    rw [show w = hyperbolicStokesW u X from rfl, hyperbolicStokesW_def]
-    rw [show 1 / 3 + u = b from add_comm _ _, hqrad]
-  have he : 16 * (-u) ^ 3 - 4 * (-u) ^ 2 - 2 * q = X ^ 2 / (12 * w) + 4 * w ^ 3 - 2 * w ^ 2 := by
+  have hq := hyperbolicCriticalNormSq_neg_pos hu (ne_zero_of_hyperbolicStokes_small hu heq)
+  have hqb := hyperbolicCriticalNormSq_neg_le hU hval hu hX heq
+  obtain ⟨hw, hwb, hwrel⟩ := hyperbolicStokesW_bounds hu hq hqb (hyperbolicStokesW_eq_of_pos X hu)
+  have he : 16 * (-u) ^ 3 - 4 * (-u) ^ 2 - 2 * hyperbolicCriticalNormSq (-u) X =
+      X ^ 2 / (12 * hyperbolicStokesW u X) + 4 * hyperbolicStokesW u X ^ 3 -
+        2 * hyperbolicStokesW u X ^ 2 := by
     simpa only [hyperbolicStokesF_eq_sub_normSq] using heq
-  have hqbound : q ≤ u * b := by
-    by_contra! hbad
-    have hwbad : w = b := by
-      rw [hwdef, Real.sqrt_eq_zero_of_nonpos, sub_zero, mul_one]
-      rw [sub_nonpos, le_div_iff₀ (by positivity)]
-      simpa only [one_mul] using hbad.le
-    have hXbig : hyperbolicThresholdCoordinate u < |X| := by
-      have hh := (mul_lt_mul_of_pos_left (pow_lt_pow_left₀ hbad (by positivity)
-        (by decide : 2 ≠ 0)) (show 0 < 144 * b by positivity))
-      have hsq : hyperbolicThresholdCoordinate u ^ 2 < |X| ^ 2 := by
-        rw [sq_abs, hyperbolicThresholdCoordinate_sq hu.le]
-        dsimp [b] at hXsq hh
-        by_contra! ht
-        have ht' := mul_le_mul_of_nonneg_right ht hu.le
-        nlinarith only [ht', hXsq, hh]
-      exact lt_of_not_ge (fun hh => (not_le_of_gt hsq)
-        (pow_le_pow_left₀ (abs_nonneg _) hh 2))
-    have huU : u ≤ U := by
-      by_contra! hbad'
-      have hh := monotone_hyperbolicThresholdCoordinate hU.1.le hu.le hbad'.le
-      linarith only [hXbig, hh, hX]
-    let F (t A : ℝ) := A ^ 2 / (12 * (t + 1 / 3)) + A / 6 * Real.sqrt (t / (t + 1 / 3)) +
-      20 * t ^ 3 + 6 * t ^ 2
-    have hFu : F u |X| = 2 / 27 := by
-      rw [hwbad] at he
-      dsimp [F]
-      rw [sq_abs]
-      have hh : |X| / 6 * Real.sqrt (u / b) = 2 * q := by rw [hqdef]; ring
-      change X ^ 2 / (12 * b) + |X| / 6 * Real.sqrt (u / b) + 20 * u ^ 3 + 6 * u ^ 2 = 2 / 27
-      rw [hh]
-      dsimp [b] at he ⊢
-      linear_combination -he
-    have hFH : F U H = 2 / 27 := by
-      have hh₁ : H ^ 2 / (12 * B) = 12 * U * B ^ 2 := by
-        rw [show H ^ 2 = 144 * U * B ^ 3 from hyperbolicThresholdCoordinate_sq hU.1.le]
-        field_simp
-        ring
-      have hh₂ : H / 6 * Real.sqrt (U / B) = 2 * U * B := by
-        have hsq : Real.sqrt (U * B) * Real.sqrt (U / B) = U := by
-          rw [← Real.sqrt_mul (by have := hU.1; positivity),
-            show U * B * (U / B) = U ^ 2 by field_simp, Real.sqrt_sq hU.1.le]
-        calc
-          _ = 2 * B * (Real.sqrt (U * B) * Real.sqrt (U / B)) := by
-            dsimp [H, hyperbolicThresholdCoordinate, B]
-            ring
-          _ = _ := by rw [hsq]; ring
-      change H ^ 2 / (12 * B) + H / 6 * Real.sqrt (U / B) + 20 * U ^ 3 + 6 * U ^ 2 = _
-      rw [hh₁, hh₂]
-      unfold hyperbolicThresholdPolynomial at hval
-      dsimp [B]
-      linear_combination 2 / 27 * hval
-    have hFuH : F u |X| < F u H := by
-      dsimp [F]
-      have hpow := pow_lt_pow_left₀ hX (abs_nonneg _) (by decide : 2 ≠ 0)
-      have hterm₂ : |X| / 6 * Real.sqrt (u / b) ≤ H / 6 * Real.sqrt (u / b) := by gcongr
-      have hterm₁ := div_lt_div_of_pos_right hpow (show 0 < 12 * b by positivity)
-      dsimp [b] at hterm₁ hterm₂
-      linarith only [hterm₁, hterm₂]
-    have hmonF {t : ℝ} (ht : 0 < t) (htU : t ≤ U) : F t H ≤ F U H := by
-      let r := Real.sqrt (t / (t + 1 / 3))
-      let R := Real.sqrt (U / B)
-      have _hrt : r ^ 2 = t / (t + 1 / 3) := Real.sq_sqrt (by positivity)
-      have hRT : R ^ 2 = U / B := Real.sq_sqrt (by have := hU.1; positivity)
-      have _hr : 0 ≤ r := Real.sqrt_nonneg _
-      have _hR : 0 ≤ R := Real.sqrt_nonneg _
-      have hrr : r ≤ R := by
-        apply Real.sqrt_le_sqrt
-        rw [div_le_div_iff₀ (by positivity) hB]
-        dsimp [B]
-        linarith [htU]
-      have hR' : R ≤ 1 / 3 := by
-        by_contra! hh
-        have hpow := pow_lt_pow_left₀ hh (by norm_num : (0 : ℝ) ≤ 1 / 3) (by decide : 2 ≠ 0)
-        rw [hRT, lt_div_iff₀ hB] at hpow
-        dsimp [B] at hpow
-        linarith [hU.2]
-      have hrewrite (t : ℝ) (ht : 0 < t) :
-          H ^ 2 / (12 * (t + 1 / 3)) =
-            H ^ 2 / 4 * (1 - (Real.sqrt (t / (t + 1 / 3))) ^ 2) := by
-        rw [Real.sq_sqrt (by positivity)]
-        field_simp
-        ring
-      have heuler : H ^ 2 / 4 * (1 - r ^ 2) + H / 6 * r ≤
-          H ^ 2 / 4 * (1 - R ^ 2) + H / 6 * R := by
-        have hcoef : 0 ≤ H / 6 - H ^ 2 / 4 * (R + r) := by
-          have hh : H * (R + r) ≤ 2 / 3 := by
-            calc
-              _ ≤ 1 * (R + r) := mul_le_mul_of_nonneg_right hH₁.le (by positivity)
-              _ ≤ _ := by linarith
-          linarith [mul_nonneg hH.le (sub_nonneg.mpr hh)]
-        nlinarith [mul_nonneg (sub_nonneg.mpr hrr) hcoef]
-      dsimp [F]
-      rw [hrewrite t ht, hrewrite U hU.1]
-      change H ^ 2 / 4 * (1 - r ^ 2) + H / 6 * r + 20 * t ^ 3 + 6 * t ^ 2 ≤
-        H ^ 2 / 4 * (1 - R ^ 2) + H / 6 * R + 20 * U ^ 3 + 6 * U ^ 2
-      gcongr
-    linarith only [hFu, hFH, hFuH, hmonF hu huU]
-  have hrad₀ : 0 ≤ 1 - q / (u * b) := by
-    rw [sub_nonneg, div_le_iff₀ (by positivity), one_mul]
-    exact hqbound
-  have hrad₁ : 1 - q / (u * b) < 1 := by
-    linarith [div_pos hq (show 0 < u * b by positivity)]
-  have hw : 0 < w := by
-    have hh := Real.sqrt_lt_sqrt hrad₀ hrad₁
-    rw [Real.sqrt_one] at hh
-    rw [hwdef]
-    positivity
-  have hwb : w ≤ b := by
-    rw [hwdef]
-    exact mul_le_of_le_one_right hb.le (by linarith [Real.sqrt_nonneg (1 - q / (u * b))])
-  have hwrel : w ^ 2 - 2 * b * w = -b * q / u := by
-    calc
-      _ = b ^ 2 * (Real.sqrt (1 - q / (u * b)) ^ 2 - 1) := by rw [hwdef]; ring
-      _ = _ := by
-        rw [Real.sq_sqrt hrad₀]
-        field_simp [hu.ne', hb.ne']
-        ring
-  have hqu : u ^ 2 < q := by
-    by_contra! hbad
-    have hwrel' : u * (w ^ 2 - 2 * b * w) + b * q = 0 := by
-      linear_combination (eq_div_iff hu.ne').mp hwrel
-    have hwu : u * w ≤ q := by
-      apply (mul_le_mul_iff_right₀ hb).mp
-      calc
-        b * (u * w) = u * w * b := by ring
-        _ ≤ u * w * (2 * b - w) :=
-          mul_le_mul_of_nonneg_left (by linarith only [hwb]) (mul_nonneg hu.le hw.le)
-        _ = b * q := by linear_combination -hwrel'
-    have hwle : w ≤ u := (mul_le_mul_iff_right₀ hu).mp (by nlinarith only [hwu, hbad])
-    have hwsq : w ^ 2 ≤ q := (by nlinarith [mul_le_mul_of_nonneg_right hwle hw.le] :
-      w ^ 2 ≤ u * w).trans hwu
-    have hquot : X ^ 2 / (12 * w) = 12 * q * (2 * b - w) := by
-      rw [div_eq_iff (by positivity : 12 * w ≠ 0)]
-      apply (mul_left_injective₀ hu.ne')
-      linear_combination hXsq + 144 * q * hwrel'
-    have hterm : 4 * q ≤ 12 * q * (2 * b - w) := by
-      have hb₀ : 1 / 3 ≤ 2 * b - w := by dsimp [b] at hwb ⊢; linarith
-      calc
-        _ = 12 * q * (1 / 3) := by ring
-        _ ≤ _ := by gcongr
-    rw [hquot] at he
-    linarith [pow_pos hw 3, hleftneg]
-  exact ⟨q, w, hqu, hw, rfl, rfl, hwrel⟩
+  exact ⟨_, _, sq_lt_of_hyperbolicStokes_small hu hw hwb hwrel
+    (sq_mul_eq_hyperbolicCriticalNormSq_neg X hu) he, hw, rfl, rfl, hwrel⟩
 
 /-- The shifted sum and difference saddle coordinates of the hyperbolic phase. -/
 private def hyperbolicUmbilicCoordinates (p d : ℂ) : ℂ × ℂ :=
@@ -512,7 +566,6 @@ private lemma hyperbolicUmbilicPotential_criticalPoint_of_quartic {x y : ℝ} {p
   · rw [isCriticalPoint₂_iff, hyperbolicUmbilicPotential_deriv_fst,
       hyperbolicUmbilicPotential_deriv_snd]
     simp only [Complex.ofReal_one, one_mul]
-    change (3 * S ^ 2 + T + x = 0) ∧ (3 * T ^ 2 + S + y = 0)
     constructor
     · linear_combination (hSum + hDiff) / 2
     · linear_combination (hSum - hDiff) / 2
@@ -541,6 +594,7 @@ private lemma hyperbolicUmbilicSaddle_distinct_of_re {X : ℝ} {a b : ℂ} (hne 
     hyperbolicUmbilicSaddle X a ≠ hyperbolicUmbilicSaddle X b := by
   intro h
   have hh := congrArg (fun z : ℂ × ℂ => (z.1 + z.2).re) h
+  -- Beta-reduce the congruence before rewriting the saddle sums.
   change ((hyperbolicUmbilicSaddle X a).1 + (hyperbolicUmbilicSaddle X a).2).re =
     ((hyperbolicUmbilicSaddle X b).1 + (hyperbolicUmbilicSaddle X b).2).re at hh
   rw [hyperbolicUmbilicSaddle_sum, hyperbolicUmbilicSaddle_sum] at hh
@@ -632,6 +686,7 @@ private lemma hyperbolicStokesY_eq_of_normSq {u X : ℝ} (hu : u < 0 ∨ 1 / 3 <
       show q = |X| / 12 * Real.sqrt (u / b) from rfl, ← hs]
     ring
   rw [hyperbolicStokesY_def]
+  -- Fold the local abbreviations `c`, `b` and `q`.
   change 8 * u - 24 * u ^ 2 + c * (u - 1 / 6) / Real.sqrt (u * b) =
     8 * u - 24 * u ^ 2 + 12 * q * (u - 1 / 6) / u
   rw [show c * (u - 1 / 6) / Real.sqrt (u * b) = (c / Real.sqrt (u * b)) * (u - 1 / 6) by ring, he]
@@ -675,6 +730,7 @@ private lemma hyperbolicUmbilicQuartic_factor {x y u : ℝ} (hu : u < 0 ∨ 1 / 
   rw [hyperbolicStokesY_eq_of_normSq hu] at hY
   have hYC := congrArg Complex.ofReal hY
   push_cast at hYC
+  -- Fold the local abbreviations in the cast equation.
   change (1 / 2 : ℂ) + x + y = 8 * (u : ℂ) - 24 * (u : ℂ) ^ 2 +
     12 * (q : ℂ) * ((u : ℂ) - 1 / 6) / u at hYC
   rw [hYC]
@@ -883,7 +939,8 @@ private lemma isSaddleConnection₂_hyperbolic_scale {x y ρ : ℝ} (hρ : ρ �
     · linear_combination (ρ : ℂ) ^ 2 * hp.2
   refine ⟨hcrit _ _ hp, hcrit _ _ hq, (injective_hyperbolicSaddleScale hρ).ne hne, scale ∘ γ,
     (show Continuous scale by
-      change Continuous (fun p : ℂ × ℂ => ((ρ : ℂ) * p.1, (ρ : ℂ) * p.2))
+      dsimp only [scale]
+      unfold hyperbolicSaddleScale
       fun_prop).comp_continuousOn hγ,
     by simp [scale, hγ₀], by simp [scale, hγ₁], ?_⟩
   intro t ht

@@ -83,8 +83,6 @@ theorem weighted_ladders (n : ℕ) (z : ℂ) :
           (legendrePolynomialP n z-z*legendrePolynomialP (n+1) z) := by
   have h0 := jacobi_raising_derivative (α := 0) (β := 0) (by norm_num) n z
   have h1 := jacobi_lowering_derivative (α := 0) (β := 0) (by norm_num) n z
-  change (2*n+0+0+2) * (1-z^2) * deriv (legendrePolynomialP n) z = _ at h0
-  change (2*n+0+0+2) * (1-z^2) * deriv (legendrePolynomialP (n+1)) z = _ at h1
   change (2*n+0+0+2) * (1-z^2) * deriv (legendrePolynomialP n) z =
     (n+0+0+1) * (0-0+(2*n+0+0+2)*z) * legendrePolynomialP n z -
       2*(n+1)*(n+0+0+1)*legendrePolynomialP (n+1) z at h0

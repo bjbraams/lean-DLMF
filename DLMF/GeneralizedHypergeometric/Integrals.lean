@@ -623,7 +623,6 @@ private theorem regularizedHGFun_raise_upper_entire {a b : Multiset ℂ} (α : �
     regularizedHGFunCoeff ((α + 1) ::ₘ a) b n * z^n
   have h0 : f 0 = 0 := by simp [f, regularizedHGFunCoeff_cons_left, pochhammer_zero]
   have hshift := (hasSum_nat_add_iff' 1).mpr hd
-  change HasSum (fun n => f (n + 1)) _ at hshift
   simp only [Finset.range_one, Finset.sum_singleton, show
     regularizedHGFunCoeff (α ::ₘ a) b 0 * z^0 - regularizedHGFunCoeff ((α + 1) ::ₘ a) b 0 * z^0 =
       0 from h0, sub_zero] at hshift

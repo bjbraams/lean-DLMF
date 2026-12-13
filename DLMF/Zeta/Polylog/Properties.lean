@@ -520,7 +520,6 @@ private lemma hasDerivAt_im_polylog_two_exp {x : ℝ} (hx0 : 0 < x) (hx1 : x < 2
   have him := Complex.imCLM.hasFDerivAt.comp_hasDerivAt x hg
   convert him using 1
   · rfl
-  show _ = (-Complex.log (1 - z) / z * (z * I)).im
   rw [show -Complex.log (1 - z) / z * (z * I) = -Complex.log (1 - z) * I by field_simp]
   simp [Complex.log_re, z, norm_one_sub_exp_mul_I hx0 hx1]
 
@@ -604,7 +603,6 @@ theorem hasSum_polylog_log {s z : ℂ} (hs : ∀ n : ℕ, s ≠ n + 1) (hz : z �
 theorem fermiDiracF_eq_polylog {s : ℝ} (hs : -1 < s) (x : ℝ) :
     (fermiDiracF s x : ℂ) = -polylog (s + 1) (-Real.exp x) := by
   have hz : (-(Real.exp x : ℂ)) ∈ slitOne := Or.inr (by
-    show (-(Real.exp x : ℂ)).re < 1
     rw [neg_re, ofReal_re]; linarith [Real.exp_pos x])
   rw [polylog_eq_integral (Or.inl ⟨by simp; linarith, hz⟩)]
   have hint : ∫ t in Ioi (0 : ℝ), (t : ℂ) ^ ((s : ℂ) + 1 - 1) / (Real.exp t - -(Real.exp x : ℂ)) =

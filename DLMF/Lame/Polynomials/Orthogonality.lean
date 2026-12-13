@@ -589,6 +589,156 @@ private def foldedLameFunction (k : ℝ) (t : LamePolynomialType) (g : ℝ → �
   G s + lamePolySignCn t * G (2 * K - s) +
     (lamePolySignSn t * lamePolySignCn t) * G (2 * K + s) + lamePolySignSn t * G (4 * K - s)
 
+/-- Folding `[0, 2L]` at `L`: `∫₀^{2L} f = ∫₀^L (f(τ) + f(2L - τ))` for continuous `f`. -/
+private lemma integral_zero_two_mul_eq_fold {L : ℝ} {f : ℝ → ℂ} (hf : Continuous f) :
+    (∫ τ in (0 : ℝ)..2 * L, f τ) = ∫ τ in (0 : ℝ)..L, f τ + f (2 * L - τ) := by
+  have hR' : Continuous (fun τ : ℝ => 2 * L - τ) := by fun_prop
+  have hrev : (∫ τ in (0 : ℝ)..L, f (2 * L - τ)) = ∫ τ in L..2 * L, f τ := by
+    simpa only [show 2 * L - L = L by ring, sub_zero] using
+      intervalIntegral.integral_comp_sub_left (f := f) (a := 0) (b := L) (2 * L)
+  rw [intervalIntegral.integral_add (hf.intervalIntegrable 0 L)
+    ((hf.comp' hR').intervalIntegrable 0 L), hrev,
+    intervalIntegral.integral_add_adjacent_intervals (hf.intervalIntegrable 0 L)
+      (hf.intervalIntegrable L (2 * L))]
+
+/-- Folding `[0, 4K]` onto `[0, K]` by the reflections at `K`, `2K`, `3K`:
+`∫₀^{4K} G = ∫₀^K (G(s) + G(2K - s) + G(2K + s) + G(4K - s))` for continuous `G`. -/
+private lemma integral_zero_four_mul_eq_fold {K : ℝ} {G : ℝ → ℂ} (hG : Continuous G) :
+    (∫ s in (0 : ℝ)..4 * K, G s) =
+      ∫ s in (0 : ℝ)..K, G s + G (2 * K - s) + G (2 * K + s) + G (4 * K - s) := by
+  have hh₁ : (∫ s in (0 : ℝ)..K, G (2 * K - s)) = ∫ s in K..2 * K, G s := by
+    simpa only [show 2 * K - K = K by ring, sub_zero] using
+      intervalIntegral.integral_comp_sub_left (f := G) (a := 0) (b := K) (2 * K)
+  have hh₂ : (∫ s in (0 : ℝ)..K, G (2 * K + s)) = ∫ s in 2 * K..3 * K, G s := by
+    simpa only [add_zero, show 2 * K + K = 3 * K by ring] using
+      intervalIntegral.integral_comp_add_left (f := G) (a := 0) (b := K) (2 * K)
+  have hh₃ : (∫ s in (0 : ℝ)..K, G (4 * K - s)) = ∫ s in 3 * K..4 * K, G s := by
+    simpa only [show 4 * K - K = 3 * K by ring, sub_zero] using
+      intervalIntegral.integral_comp_sub_left (f := G) (a := 0) (b := K) (4 * K)
+  have h₀ := hG.intervalIntegrable (μ := volume) 0 K
+  have h₁ : IntervalIntegrable (fun s => G (2 * K - s)) volume 0 K :=
+    (hG.comp' (by fun_prop : Continuous (fun s : ℝ => 2 * K - s))).intervalIntegrable 0 K
+  have h₂ : IntervalIntegrable (fun s => G (2 * K + s)) volume 0 K :=
+    (hG.comp' (by fun_prop : Continuous (fun s : ℝ => 2 * K + s))).intervalIntegrable 0 K
+  have h₃ : IntervalIntegrable (fun s => G (4 * K - s)) volume 0 K :=
+    (hG.comp' (by fun_prop : Continuous (fun s : ℝ => 4 * K - s))).intervalIntegrable 0 K
+  rw [intervalIntegral.integral_add ((h₀.add h₁).add h₂) h₃,
+    intervalIntegral.integral_add (h₀.add h₁) h₂, intervalIntegral.integral_add h₀ h₁,
+    hh₁, hh₂, hh₃,
+    intervalIntegral.integral_add_adjacent_intervals h₀ (hG.intervalIntegrable K (2 * K)),
+    intervalIntegral.integral_add_adjacent_intervals (hG.intervalIntegrable 0 (2 * K))
+      (hG.intervalIntegrable (2 * K) (3 * K)),
+    intervalIntegral.integral_add_adjacent_intervals (hG.intervalIntegrable 0 (3 * K))
+      (hG.intervalIntegrable (3 * K) (4 * K))]
+
+/-- Folding the rectangle `[0, 4K] × [0, 2L]` onto `[0, K] × [0, L]` for a continuous
+integrand. -/
+private lemma integral_rectangle_eq_fold {K L : ℝ} {F : ℝ → ℝ → ℂ}
+    (hF : Continuous (Function.uncurry F)) :
+    (∫ s in (0 : ℝ)..4 * K, ∫ τ in (0 : ℝ)..2 * L, F s τ) =
+      ∫ s in (0 : ℝ)..K, ∫ τ in (0 : ℝ)..L,
+        (F s τ + F s (2 * L - τ)) + (F (2 * K - s) τ + F (2 * K - s) (2 * L - τ)) +
+          (F (2 * K + s) τ + F (2 * K + s) (2 * L - τ)) +
+            (F (4 * K - s) τ + F (4 * K - s) (2 * L - τ)) := by
+  let G (s : ℝ) := ∫ τ in (0 : ℝ)..L, F s τ + F s (2 * L - τ)
+  have hF' : Continuous (fun p : ℝ × ℝ => F p.1 p.2) := hF
+  have hFR : Continuous (fun p : ℝ × ℝ => F p.1 (2 * L - p.2)) :=
+    Continuous.comp' (g := fun p : ℝ × ℝ => F p.1 p.2)
+      (f := fun p : ℝ × ℝ => (p.1, 2 * L - p.2)) hF' (by fun_prop)
+  have hG : Continuous G := intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+    (μ := volume) (f := fun x τ => F x τ + F x (2 * L - τ)) (hF'.add hFR) 0 L
+  have hI (s : ℝ) : Continuous (F s) :=
+    hF'.comp' ((continuous_const (y := s)).prodMk (continuous_id' : Continuous (fun x : ℝ => x)))
+  have hI' (s : ℝ) : Continuous (fun τ => F s τ + F s (2 * L - τ)) :=
+    (hI s).add ((hI s).comp' (by fun_prop : Continuous (fun τ : ℝ => 2 * L - τ)))
+  simp_rw [integral_zero_two_mul_eq_fold (hI _)]
+  rw [integral_zero_four_mul_eq_fold hG]
+  refine intervalIntegral.integral_congr fun s _ => ?_
+  dsimp only [G]
+  have hJ (x : ℝ) := (hI' x).intervalIntegrable (μ := volume) 0 L
+  rw [← intervalIntegral.integral_add (hJ s) (hJ (2 * K - s)),
+    ← intervalIntegral.integral_add ((hJ s).add (hJ (2 * K - s))) (hJ (2 * K + s)),
+    ← intervalIntegral.integral_add (((hJ s).add (hJ (2 * K - s))).add (hJ (2 * K + s)))
+      (hJ (4 * K - s))]
+
+/-- The orthogonality weight is invariant under the reflections `τ ↦ 2K' - τ`, `s ↦ 2K - s`,
+`s ↦ 2K + s` and `s ↦ 4K - s`. -/
+private lemma lameOrthWeight_reflections {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (s τ : ℝ) :
+    let K := completeEllipticKOfParameter (k ^ 2)
+    let L := completeEllipticKOfParameter (1 - k ^ 2)
+    lameOrthWeight k s (2 * L - τ) = lameOrthWeight k s τ ∧
+      lameOrthWeight k (2 * K - s) τ = lameOrthWeight k s τ ∧
+      lameOrthWeight k (2 * K + s) τ = lameOrthWeight k s τ ∧
+      lameOrthWeight k (4 * K - s) τ = lameOrthWeight k s τ := by
+  intro K L
+  have hSn₂ (z : ℂ) : jacobiSn (z + 2 * (K : ℂ)) k = -jacobiSn z k :=
+    (jacobiSn_cnk_dnk_add_periods hk0 hk1 z).1.1
+  have hSn_neg (z : ℂ) : jacobiSn (-z) k = -jacobiSn z k :=
+    (jacobiSn_cnk_dnk_add_periods hk0 hk1 z).2.2.1.1
+  have hSnV := (jacobiSn_cnk_dnk_add_periods hk0 hk1 (I * ((τ : ℂ) - (L : ℂ)))).2.2.2.2.1
+  have harg₁ : (K : ℂ) + I * (L : ℂ) - I * ((τ : ℂ) - (L : ℂ)) =
+      (K : ℂ) + I * ((2 * L - τ : ℝ) : ℂ) := by push_cast; ring
+  have harg₂ : (K : ℂ) + I * (L : ℂ) + I * ((τ : ℂ) - (L : ℂ)) =
+      (K : ℂ) + I * (τ : ℂ) := by ring
+  -- the period lemma is stated with the unfolded quarter periods
+  change jacobiSn ((K : ℂ) + I * (L : ℂ) - I * ((τ : ℂ) - (L : ℂ))) k =
+    jacobiSn ((K : ℂ) + I * (L : ℂ) + I * ((τ : ℂ) - (L : ℂ))) k at hSnV
+  rw [harg₁, harg₂] at hSnV
+  simp only [lameOrthWeight_def]
+  refine ⟨by rw [hSnV], ?_, ?_, ?_⟩
+  · rw [show ((2 * K - s : ℝ) : ℂ) = -(s : ℂ) + 2 * K by push_cast; ring,
+      hSn₂, hSn_neg, neg_neg]
+  · rw [show ((2 * K + s : ℝ) : ℂ) = (s : ℂ) + 2 * K by push_cast; ring, hSn₂, neg_sq]
+  · rw [show ((4 * K - s : ℝ) : ℂ) = -(s : ℂ) + 2 * K + 2 * K by push_cast; ring,
+      hSn₂, hSn₂, hSn_neg, neg_neg, neg_sq]
+
+/-- Under the reflections `τ ↦ 2K' - τ`, `s ↦ 2K - s`, `s ↦ 2K + s` and `s ↦ 4K - s` a Lamé
+product changes by the signs of its type (Table 29.12.1). -/
+private lemma lameProduct_reflections {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
+    (t : LamePolynomialType) (n m : ℕ) (s τ : ℝ) :
+    let K := completeEllipticKOfParameter (k ^ 2)
+    let L := completeEllipticKOfParameter (1 - k ^ 2)
+    lameProduct t n m k s (2 * L - τ) = lamePolySignDn t * lameProduct t n m k s τ ∧
+      lameProduct t n m k (2 * K - s) τ = lamePolySignCn t * lameProduct t n m k s τ ∧
+      lameProduct t n m k (2 * K + s) τ =
+        (lamePolySignSn t * lamePolySignCn t) * lameProduct t n m k s τ ∧
+      lameProduct t n m k (4 * K - s) τ = lamePolySignSn t * lameProduct t n m k s τ := by
+  intro K L
+  obtain ⟨_, hC, hD, hP, hS, _⟩ := lamePolynomialE_reflection_period hk0 hk1 t n m
+  -- the reflection lemmas are stated with the unfolded quarter periods
+  have hc (x : ℝ) : lamePolynomialE t n m ((2 * K - x : ℝ) : ℂ) k =
+      lamePolySignCn t * lamePolynomialE t n m (x : ℂ) k := by
+    have h := hC ((x : ℂ) - (K : ℂ))
+    change lamePolynomialE t n m ((K : ℂ) - ((x : ℂ) - (K : ℂ))) k =
+      lamePolySignCn t * lamePolynomialE t n m ((K : ℂ) + ((x : ℂ) - (K : ℂ))) k at h
+    simp only [show (K : ℂ) - ((x : ℂ) - (K : ℂ)) = ((2 * K - x : ℝ) : ℂ) by push_cast; ring,
+      show (K : ℂ) + ((x : ℂ) - (K : ℂ)) = (x : ℂ) by ring] at h
+    exact h
+  have hd : lamePolynomialE t n m ((K : ℂ) + I * ((2 * L - τ : ℝ) : ℂ)) k =
+      lamePolySignDn t * lamePolynomialE t n m ((K : ℂ) + I * τ) k := by
+    have h := hD (I * ((τ : ℂ) - (L : ℂ)))
+    change lamePolynomialE t n m ((K : ℂ) + I * (L : ℂ) - I * ((τ : ℂ) - (L : ℂ))) k =
+      lamePolySignDn t * lamePolynomialE t n m
+        ((K : ℂ) + I * (L : ℂ) + I * ((τ : ℂ) - (L : ℂ))) k at h
+    simp only [show (K : ℂ) + I * (L : ℂ) - I * ((τ : ℂ) - (L : ℂ)) =
+        (K : ℂ) + I * ((2 * L - τ : ℝ) : ℂ) by push_cast; ring,
+      show (K : ℂ) + I * (L : ℂ) + I * ((τ : ℂ) - (L : ℂ)) = (K : ℂ) + I * τ by ring] at h
+    exact h
+  have hs (x : ℝ) : lamePolynomialE t n m ((4 * K - x : ℝ) : ℂ) k =
+      lamePolySignSn t * lamePolynomialE t n m (x : ℂ) k := by
+    have h := hS (x : ℂ)
+    change lamePolynomialE t n m (4 * (K : ℂ) - (x : ℂ)) k =
+      lamePolySignSn t * lamePolynomialE t n m (4 * (K : ℂ) + (x : ℂ)) k at h
+    have hp : lamePolynomialE t n m ((x : ℂ) + 4 * (K : ℂ)) k =
+        lamePolynomialE t n m (x : ℂ) k := hP (x : ℂ)
+    rw [show 4 * (K : ℂ) - (x : ℂ) = ((4 * K - x : ℝ) : ℂ) by push_cast; ring,
+      show 4 * (K : ℂ) + (x : ℂ) = (x : ℂ) + 4 * (K : ℂ) by ring, hp] at h
+    exact h
+  simp only [lameProduct_def]
+  refine ⟨by rw [hd]; ring, by rw [hc]; ring, ?_, by rw [hs]; ring⟩
+  rw [show 2 * K + s = 4 * K - (2 * K - s) by ring, hs, hc]
+  ring
+
 /-- The short-side integral against a folded function equals the full rectangle integral. -/
 private lemma lameInner_foldedLameFunction {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
     (t : LamePolynomialType) (n m : ℕ) {g : ℝ → ℝ → ℂ} (hg : Continuous (Function.uncurry g)) :
@@ -603,135 +753,14 @@ private lemma lameInner_foldedLameFunction {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
   have hF : Continuous (Function.uncurry F) :=
     ((continuous_lameOrthWeight_uncurry hk0 hk1).mul hg).mul
       (continuous_lameProduct_uncurry hk0 hk1 t n m)
-  have hIntegral (F : ℝ → ℝ → ℂ) (hF : Continuous (Function.uncurry F)) :
-      (∫ s in (0 : ℝ)..4 * K, ∫ τ in (0 : ℝ)..2 * L, F s τ) =
-        ∫ s in (0 : ℝ)..K, ∫ τ in (0 : ℝ)..L,
-          (F s τ + F s (2 * L - τ)) + (F (2 * K - s) τ + F (2 * K - s) (2 * L - τ)) +
-            (F (2 * K + s) τ + F (2 * K + s) (2 * L - τ)) +
-              (F (4 * K - s) τ + F (4 * K - s) (2 * L - τ)) := by
-    let G (s : ℝ) := ∫ τ in (0 : ℝ)..L, F s τ + F s (2 * L - τ)
-    have hR : Continuous (fun p : ℝ × ℝ => (p.1, 2 * L - p.2)) := by fun_prop
-    change Continuous (fun p : ℝ × ℝ => F p.1 p.2) at hF
-    have hFR : Continuous (fun p : ℝ × ℝ => F p.1 (2 * L - p.2)) :=
-      Continuous.comp' (g := fun p : ℝ × ℝ => F p.1 p.2)
-        (f := fun p : ℝ × ℝ => (p.1, 2 * L - p.2)) hF hR
-    have hV : Continuous (fun p : ℝ × ℝ => F p.1 p.2 + F p.1 (2 * L - p.2)) :=
-      hF.add hFR
-    have hG : Continuous G := intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-      (μ := volume) (f := fun x τ => F x τ + F x (2 * L - τ)) hV 0 L
-    have hI (s : ℝ) : Continuous (F s) := by
-      have h := (continuous_const (y := s)).prodMk (continuous_id' : Continuous (fun x : ℝ => x))
-      exact hF.comp' h
-    have hR' : Continuous (fun τ : ℝ => 2 * L - τ) := by fun_prop
-    have hI' (s : ℝ) : Continuous (fun τ => F s τ + F s (2 * L - τ)) :=
-      (hI s).add ((hI s).comp' hR')
-    have hv (s : ℝ) : (∫ τ in (0 : ℝ)..2 * L, F s τ) = G s := by
-      have hrev : (∫ τ in (0 : ℝ)..L, F s (2 * L - τ)) = ∫ τ in L..2 * L, F s τ := by
-        simpa only [show 2 * L - L = L by ring, sub_zero] using
-          intervalIntegral.integral_comp_sub_left (f := F s) (a := 0) (b := L) (2 * L)
-      change (∫ τ in (0 : ℝ)..2 * L, F s τ) = ∫ τ in (0 : ℝ)..L, F s τ + F s (2 * L - τ)
-      rw [intervalIntegral.integral_add ((hI s).intervalIntegrable 0 L)
-        (((hI s).comp' hR').intervalIntegrable 0 L), hrev,
-        intervalIntegral.integral_add_adjacent_intervals ((hI s).intervalIntegrable 0 L)
-          ((hI s).intervalIntegrable L (2 * L))]
-    have hh₁ : (∫ s in (0 : ℝ)..K, G (2 * K - s)) = ∫ s in K..2 * K, G s := by
-      simpa only [show 2 * K - K = K by ring, sub_zero] using
-        intervalIntegral.integral_comp_sub_left (f := G) (a := 0) (b := K) (2 * K)
-    have hh₂ : (∫ s in (0 : ℝ)..K, G (2 * K + s)) = ∫ s in 2 * K..3 * K, G s := by
-      simpa only [add_zero, show 2 * K + K = 3 * K by ring] using
-        intervalIntegral.integral_comp_add_left (f := G) (a := 0) (b := K) (2 * K)
-    have hh₃ : (∫ s in (0 : ℝ)..K, G (4 * K - s)) = ∫ s in 3 * K..4 * K, G s := by
-      simpa only [show 4 * K - K = 3 * K by ring, sub_zero] using
-        intervalIntegral.integral_comp_sub_left (f := G) (a := 0) (b := K) (4 * K)
-    have hh : (∫ s in (0 : ℝ)..4 * K, G s) =
-        ∫ s in (0 : ℝ)..K, G s + G (2 * K - s) + G (2 * K + s) + G (4 * K - s) := by
-      have h₀ := hG.intervalIntegrable (μ := volume) 0 K
-      have hc₁ : Continuous (fun s : ℝ => 2 * K - s) := by fun_prop
-      have hc₂ : Continuous (fun s : ℝ => 2 * K + s) := by fun_prop
-      have hc₃ : Continuous (fun s : ℝ => 4 * K - s) := by fun_prop
-      have h₁ := (hG.comp' hc₁).intervalIntegrable (μ := volume) 0 K
-      have h₂ := (hG.comp' hc₂).intervalIntegrable (μ := volume) 0 K
-      have h₃ := (hG.comp' hc₃).intervalIntegrable (μ := volume) 0 K
-      change IntervalIntegrable (fun s => G (2 * K - s)) volume 0 K at h₁
-      change IntervalIntegrable (fun s => G (2 * K + s)) volume 0 K at h₂
-      change IntervalIntegrable (fun s => G (4 * K - s)) volume 0 K at h₃
-      rw [intervalIntegral.integral_add ((h₀.add h₁).add h₂) h₃,
-        intervalIntegral.integral_add (h₀.add h₁) h₂, intervalIntegral.integral_add h₀ h₁,
-        hh₁, hh₂, hh₃,
-        intervalIntegral.integral_add_adjacent_intervals h₀ (hG.intervalIntegrable K (2 * K)),
-        intervalIntegral.integral_add_adjacent_intervals (hG.intervalIntegrable 0 (2 * K))
-          (hG.intervalIntegrable (2 * K) (3 * K)),
-        intervalIntegral.integral_add_adjacent_intervals (hG.intervalIntegrable 0 (3 * K))
-          (hG.intervalIntegrable (3 * K) (4 * K))]
-    simp_rw [hv]
-    rw [hh]
-    refine intervalIntegral.integral_congr fun s _ => ?_
-    dsimp only [G]
-    have hJ (x : ℝ) := (hI' x).intervalIntegrable (μ := volume) 0 L
-    rw [← intervalIntegral.integral_add (hJ s) (hJ (2 * K - s)),
-      ← intervalIntegral.integral_add ((hJ s).add (hJ (2 * K - s))) (hJ (2 * K + s)),
-      ← intervalIntegral.integral_add (((hJ s).add (hJ (2 * K - s))).add (hJ (2 * K + s)))
-        (hJ (4 * K - s))]
   have eW (s τ : ℝ) : W s (2 * L - τ) = W s τ ∧ W (2 * K - s) τ = W s τ ∧
-      W (2 * K + s) τ = W s τ ∧ W (4 * K - s) τ = W s τ := by
-    have hSn₂ (z : ℂ) : jacobiSn (z + 2 * (K : ℂ)) k = -jacobiSn z k :=
-      (jacobiSn_cnk_dnk_add_periods hk0 hk1 z).1.1
-    have hSn_neg (z : ℂ) : jacobiSn (-z) k = -jacobiSn z k :=
-      (jacobiSn_cnk_dnk_add_periods hk0 hk1 z).2.2.1.1
-    have hSnV := (jacobiSn_cnk_dnk_add_periods hk0 hk1 (I * ((τ : ℂ) - (L : ℂ)))).2.2.2.2.1
-    have harg₁ : (K : ℂ) + I * (L : ℂ) - I * ((τ : ℂ) - (L : ℂ)) =
-        (K : ℂ) + I * ((2 * L - τ : ℝ) : ℂ) := by push_cast; ring
-    have harg₂ : (K : ℂ) + I * (L : ℂ) + I * ((τ : ℂ) - (L : ℂ)) =
-        (K : ℂ) + I * (τ : ℂ) := by ring
-    change jacobiSn ((K : ℂ) + I * (L : ℂ) - I * ((τ : ℂ) - (L : ℂ))) k =
-      jacobiSn ((K : ℂ) + I * (L : ℂ) + I * ((τ : ℂ) - (L : ℂ))) k at hSnV
-    rw [harg₁, harg₂] at hSnV
-    dsimp only [W]
-    simp only [lameOrthWeight_def]
-    refine ⟨by rw [hSnV], ?_, ?_, ?_⟩
-    · rw [show ((2 * K - s : ℝ) : ℂ) = -(s : ℂ) + 2 * K by push_cast; ring,
-        hSn₂, hSn_neg, neg_neg]
-    · rw [show ((2 * K + s : ℝ) : ℂ) = (s : ℂ) + 2 * K by push_cast; ring, hSn₂, neg_sq]
-    · rw [show ((4 * K - s : ℝ) : ℂ) = -(s : ℂ) + 2 * K + 2 * K by push_cast; ring,
-        hSn₂, hSn₂, hSn_neg, neg_neg, neg_sq]
+      W (2 * K + s) τ = W s τ ∧ W (4 * K - s) τ = W s τ :=
+    lameOrthWeight_reflections hk0 hk1 s τ
   have eE (s τ : ℝ) : E s (2 * L - τ) = lamePolySignDn t * E s τ ∧
       E (2 * K - s) τ = lamePolySignCn t * E s τ ∧
       E (2 * K + s) τ = (lamePolySignSn t * lamePolySignCn t) * E s τ ∧
-      E (4 * K - s) τ = lamePolySignSn t * E s τ := by
-    obtain ⟨_, hC, hD, hP, hS, _⟩ := lamePolynomialE_reflection_period hk0 hk1 t n m
-    have hc (x : ℝ) : lamePolynomialE t n m ((2 * K - x : ℝ) : ℂ) k =
-        lamePolySignCn t * lamePolynomialE t n m (x : ℂ) k := by
-      have h := hC ((x : ℂ) - (K : ℂ))
-      change lamePolynomialE t n m ((K : ℂ) - ((x : ℂ) - (K : ℂ))) k =
-        lamePolySignCn t * lamePolynomialE t n m ((K : ℂ) + ((x : ℂ) - (K : ℂ))) k at h
-      simp only [show (K : ℂ) - ((x : ℂ) - (K : ℂ)) = ((2 * K - x : ℝ) : ℂ) by push_cast; ring,
-        show (K : ℂ) + ((x : ℂ) - (K : ℂ)) = (x : ℂ) by ring] at h
-      exact h
-    have hd : lamePolynomialE t n m ((K : ℂ) + I * ((2 * L - τ : ℝ) : ℂ)) k =
-        lamePolySignDn t * lamePolynomialE t n m ((K : ℂ) + I * τ) k := by
-      have h := hD (I * ((τ : ℂ) - (L : ℂ)))
-      change lamePolynomialE t n m ((K : ℂ) + I * (L : ℂ) - I * ((τ : ℂ) - (L : ℂ))) k =
-        lamePolySignDn t * lamePolynomialE t n m
-          ((K : ℂ) + I * (L : ℂ) + I * ((τ : ℂ) - (L : ℂ))) k at h
-      simp only [show (K : ℂ) + I * (L : ℂ) - I * ((τ : ℂ) - (L : ℂ)) =
-          (K : ℂ) + I * ((2 * L - τ : ℝ) : ℂ) by push_cast; ring,
-        show (K : ℂ) + I * (L : ℂ) + I * ((τ : ℂ) - (L : ℂ)) = (K : ℂ) + I * τ by ring] at h
-      exact h
-    have hs (x : ℝ) : lamePolynomialE t n m ((4 * K - x : ℝ) : ℂ) k =
-        lamePolySignSn t * lamePolynomialE t n m (x : ℂ) k := by
-      have h := hS (x : ℂ)
-      change lamePolynomialE t n m (4 * (K : ℂ) - (x : ℂ)) k =
-        lamePolySignSn t * lamePolynomialE t n m (4 * (K : ℂ) + (x : ℂ)) k at h
-      have hp : lamePolynomialE t n m ((x : ℂ) + 4 * (K : ℂ)) k =
-          lamePolynomialE t n m (x : ℂ) k := hP (x : ℂ)
-      rw [show 4 * (K : ℂ) - (x : ℂ) = ((4 * K - x : ℝ) : ℂ) by push_cast; ring,
-        show 4 * (K : ℂ) + (x : ℂ) = (x : ℂ) + 4 * (K : ℂ) by ring, hp] at h
-      exact h
-    dsimp only [E]
-    simp only [lameProduct_def]
-    refine ⟨by rw [hd]; ring, by rw [hc]; ring, ?_, by rw [hs]; ring⟩
-    rw [show 2 * K + s = 4 * K - (2 * K - s) by ring, hs, hc]
-    ring
+      E (4 * K - s) τ = lamePolySignSn t * E s τ :=
+    lameProduct_reflections hk0 hk1 t n m s τ
   have hpoint (s τ : ℝ) :
       (F s τ + F s (2 * L - τ)) + (F (2 * K - s) τ + F (2 * K - s) (2 * L - τ)) +
         (F (2 * K + s) τ + F (2 * K + s) (2 * L - τ)) +
@@ -741,10 +770,11 @@ private lemma lameInner_foldedLameFunction {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
     simp only [(eW _ _).1, (eW s τ).2.1, (eW s τ).2.2.1, (eW s τ).2.2.2,
       (eE _ _).1, (eE s τ).2.1, (eE s τ).2.2.1, (eE s τ).2.2.2]
     ring
+  -- unfold `lameInner` to the iterated integrals of the local integrand `F`
   change (∫ s in (0 : ℝ)..K, ∫ τ in (0 : ℝ)..L,
       W s τ * foldedLameFunction k t g s τ * E s τ) = ∫ s in (0 : ℝ)..4 * K,
         ∫ τ in (0 : ℝ)..2 * L, F s τ
-  rw [hIntegral F hF]
+  rw [integral_rectangle_eq_fold hF]
   refine intervalIntegral.integral_congr fun s _ => intervalIntegral.integral_congr fun τ _ => ?_
   exact (hpoint s τ).symm
 
