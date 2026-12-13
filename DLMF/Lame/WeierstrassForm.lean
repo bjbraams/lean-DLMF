@@ -52,46 +52,48 @@ open scoped Topology Real
 
 namespace DLMF.Lame
 
+open DLMF.EllipticIntegrals.Real
+
 open DLMF.EllipticIntegrals (completeEllipticK completeEllipticKPrime)
 
 variable {k : ℝ}
 
 /-- `sn²` has the periods `2K` and `2iK'` (all integer combinations). -/
 private lemma jacobiSn_sq_add_lattice (hk0 : 0 < k) (hk1 : k < 1) (z : ℂ) (m n : ℤ) :
-    jacobiSn (z + m * (2 * (Real.completeEllipticKOfParameter (k ^ 2) : ℂ)) +
-      n * (2 * (I * Real.completeEllipticKOfParameter (1 - k ^ 2)))) k ^ 2 = jacobiSn z k ^ 2 := by
+    jacobiSn (z + m * (2 * (completeEllipticKOfParameter (k ^ 2) : ℂ)) +
+      n * (2 * (I * completeEllipticKOfParameter (1 - k ^ 2)))) k ^ 2 = jacobiSn z k ^ 2 := by
   obtain ⟨⟨s1, -, -⟩, ⟨s2, -, -⟩, -⟩ := jacobiSn_cnk_dnk_add_periods hk0 hk1 z
   have p1 : Function.Periodic (fun z => jacobiSn z k ^ 2)
-      (2 * (Real.completeEllipticKOfParameter (k ^ 2) : ℂ)) :=
+      (2 * (completeEllipticKOfParameter (k ^ 2) : ℂ)) :=
     fun z => by
       obtain ⟨⟨s1, -, -⟩, -⟩ := jacobiSn_cnk_dnk_add_periods hk0 hk1 z
       simp only [s1, neg_sq]
   have p2 : Function.Periodic (fun z => jacobiSn z k ^ 2)
-      (2 * (I * Real.completeEllipticKOfParameter (1 - k ^ 2))) := fun z => by
+      (2 * (I * completeEllipticKOfParameter (1 - k ^ 2))) := fun z => by
     obtain ⟨-, ⟨s2, -, -⟩, -⟩ := jacobiSn_cnk_dnk_add_periods hk0 hk1 z
     simp only [← mul_assoc, s2]
-  have := (p2.int_mul n) (z + m * (2 * (Real.completeEllipticKOfParameter (k ^ 2) : ℂ)))
+  have := (p2.int_mul n) (z + m * (2 * (completeEllipticKOfParameter (k ^ 2) : ℂ)))
   rw [this]
   exact (p1.int_mul m) z
 
 /-- At the poles `z₀ = 2mK + (2n+1)iK'` of `sn`: `sn²(z₀ + u) = 1/(k² sn²(u))` for all `u`
 (both sides are Lean's `0` where `sn(u) = 0`). -/
 private lemma jacobiSn_sq_lattice_pole_add (hk0 : 0 < k) (hk1 : k < 1) (m n : ℤ) (u : ℂ) :
-    jacobiSn (m * (2 * (Real.completeEllipticKOfParameter (k ^ 2) : ℂ)) +
-      n * (2 * (I * Real.completeEllipticKOfParameter (1 - k ^ 2))) + I *
-          Real.completeEllipticKOfParameter (1 - k ^ 2) + u) k ^ 2 =
+    jacobiSn (m * (2 * (completeEllipticKOfParameter (k ^ 2) : ℂ)) +
+      n * (2 * (I * completeEllipticKOfParameter (1 - k ^ 2))) + I *
+          completeEllipticKOfParameter (1 - k ^ 2) + u) k ^ 2 =
       ((k : ℂ) ^ 2 * jacobiSn u k ^ 2)⁻¹ := by
   have hkD := ofReal_mem_jacobiModulusDomain hk0 hk1
-  have hK' : completeEllipticKPrime (k : ℂ) = Real.completeEllipticKOfParameter (1 - k ^ 2) :=
+  have hK' : completeEllipticKPrime (k : ℂ) = completeEllipticKOfParameter (1 - k ^ 2) :=
     completeEllipticKPrime_ofReal (by positivity)
   have e := jacobiSn_sq_add_lattice hk0 hk1
-      (u + I * Real.completeEllipticKOfParameter (1 - k ^ 2)) m n
-  rw [show (m : ℂ) * (2 * (Real.completeEllipticKOfParameter (k ^ 2) : ℂ)) +
-      n * (2 * (I * Real.completeEllipticKOfParameter (1 - k ^ 2))) + I *
-          Real.completeEllipticKOfParameter (1 - k ^ 2) + u =
-      u + I * Real.completeEllipticKOfParameter (1 - k ^ 2) + m *
-          (2 * (Real.completeEllipticKOfParameter (k ^ 2) : ℂ)) +
-      n * (2 * (I * Real.completeEllipticKOfParameter (1 - k ^ 2))) by ring, e]
+      (u + I * completeEllipticKOfParameter (1 - k ^ 2)) m n
+  rw [show (m : ℂ) * (2 * (completeEllipticKOfParameter (k ^ 2) : ℂ)) +
+      n * (2 * (I * completeEllipticKOfParameter (1 - k ^ 2))) + I *
+          completeEllipticKOfParameter (1 - k ^ 2) + u =
+      u + I * completeEllipticKOfParameter (1 - k ^ 2) + m *
+          (2 * (completeEllipticKOfParameter (k ^ 2) : ℂ)) +
+      n * (2 * (I * completeEllipticKOfParameter (1 - k ^ 2))) by ring, e]
   have s := (jacobiSn_shift hkD u).2.2.1
   rw [hK'] at s
   rw [s, jacobiNs, jacobiPQ_eq_one_div, ← jacobiSn]
@@ -160,18 +162,18 @@ scale `a > 0`. -/
 @[expose]
 def weierstrassHalfPeriods (hk0 : 0 < k) (hk1 : k < 1) {a : ℝ} (ha : 0 < a) :
     Weierstrass.HalfPeriods where
-  ω₁ := ((Real.completeEllipticKOfParameter (k ^ 2) / a : ℝ) : ℂ)
-  ω₃ := I * ((Real.completeEllipticKOfParameter (1 - k ^ 2) / a : ℝ) : ℂ)
+  ω₁ := ((completeEllipticKOfParameter (k ^ 2) / a : ℝ) : ℂ)
+  ω₃ := I * ((completeEllipticKOfParameter (1 - k ^ 2) / a : ℝ) : ℂ)
   ω₁_ne_zero := by
-    have := Real.completeEllipticKOfParameter_pos (show k ^ 2 < 1 by nlinarith)
+    have := completeEllipticKOfParameter_pos (show k ^ 2 < 1 by nlinarith)
     exact_mod_cast (div_pos this ha).ne'
   im_div_pos := by
-    have h1 := Real.completeEllipticKOfParameter_pos (show k ^ 2 < 1 by nlinarith)
-    have h2 := Real.completeEllipticKOfParameter_pos (show 1 - k ^ 2 < 1 by nlinarith)
-    rw [show I * ((Real.completeEllipticKOfParameter (1 - k ^ 2) / a : ℝ) : ℂ) /
-        ((Real.completeEllipticKOfParameter (k ^ 2) / a : ℝ) : ℂ) =
-        I * (((Real.completeEllipticKOfParameter (1 - k ^ 2) / a) /
-            (Real.completeEllipticKOfParameter (k ^ 2) / a) : ℝ) : ℂ) by
+    have h1 := completeEllipticKOfParameter_pos (show k ^ 2 < 1 by nlinarith)
+    have h2 := completeEllipticKOfParameter_pos (show 1 - k ^ 2 < 1 by nlinarith)
+    rw [show I * ((completeEllipticKOfParameter (1 - k ^ 2) / a : ℝ) : ℂ) /
+        ((completeEllipticKOfParameter (k ^ 2) / a : ℝ) : ℂ) =
+        I * (((completeEllipticKOfParameter (1 - k ^ 2) / a) /
+            (completeEllipticKOfParameter (k ^ 2) / a) : ℝ) : ℂ) by
       push_cast; ring]
     simp only [mul_im, I_re, ofReal_im, mul_zero, I_im, ofReal_re, one_mul, zero_add]
     positivity
@@ -179,12 +181,12 @@ def weierstrassHalfPeriods (hk0 : 0 < k) (hk1 : k < 1) {a : ℝ} (ha : 0 < a) :
 /-- The lattice parameter of `weierstrassHalfPeriods` is `τ = iK'/K`. -/
 private lemma weierstrassHalfPeriods_tau (hk0 : 0 < k) (hk1 : k < 1) {a : ℝ} (ha : 0 < a) :
     (weierstrassHalfPeriods hk0 hk1 ha).tau = jacobiTau k := by
-  have h1 := Real.completeEllipticKOfParameter_pos (show k ^ 2 < 1 by nlinarith)
-  have hK : completeEllipticK (k : ℂ) = Real.completeEllipticKOfParameter (k ^ 2) :=
+  have h1 := completeEllipticKOfParameter_pos (show k ^ 2 < 1 by nlinarith)
+  have hK : completeEllipticK (k : ℂ) = completeEllipticKOfParameter (k ^ 2) :=
       completeEllipticK_ofReal (by nlinarith)
-  have hK' : completeEllipticKPrime (k : ℂ) = Real.completeEllipticKOfParameter (1 - k ^ 2) :=
+  have hK' : completeEllipticKPrime (k : ℂ) = completeEllipticKOfParameter (1 - k ^ 2) :=
     completeEllipticKPrime_ofReal (by positivity)
-  have h1' : (Real.completeEllipticKOfParameter (k ^ 2) : ℂ) ≠ 0 := by exact_mod_cast h1.ne'
+  have h1' : (completeEllipticKOfParameter (k ^ 2) : ℂ) ≠ 0 := by exact_mod_cast h1.ne'
   have ha' : (a : ℂ) ≠ 0 := by exact_mod_cast ha.ne'
   rw [Weierstrass.HalfPeriods.tau, jacobiTau, hK, hK']
   simp only [weierstrassHalfPeriods]
@@ -199,18 +201,18 @@ theorem lameWeierstrassForm_of_isLameSolutionOn {h ν : ℝ} (hk0 : 0 < k) (hk1 
     (hw : IsLameSolutionOn h ν k w U) :
     IsLameWeierstrassSolutionOn ((e₁ - e₃) * h + ν * (ν + 1) * e₃) ν
       (-4 * (e₂ * e₃ + e₃ * e₁ + e₁ * e₂)) (4 * e₁ * e₂ * e₃)
-      (fun η => w (Real.sqrt (e₁ - e₃) * η + I * Real.completeEllipticKOfParameter (1 - k ^ 2)))
+      (fun η => w (Real.sqrt (e₁ - e₃) * η + I * completeEllipticKOfParameter (1 - k ^ 2)))
       {η | (Real.sqrt (e₁ - e₃) : ℂ) * η + I *
-          Real.completeEllipticKOfParameter (1 - k ^ 2) ∈ U} := by
+          completeEllipticKOfParameter (1 - k ^ 2) ∈ U} := by
   have hkD := ofReal_mem_jacobiModulusDomain hk0 hk1
   have h13 : 0 < e₁ - e₃ := by linarith
   set a : ℝ := Real.sqrt (e₁ - e₃)
   have ha : 0 < a := Real.sqrt_pos.2 h13
   have ha2 : (a : ℂ) ^ 2 = ((e₁ - e₃ : ℝ) : ℂ) := by
     rw [← Complex.ofReal_pow, Real.sq_sqrt h13.le]
-  set K := Real.completeEllipticKOfParameter (k ^ 2)
-  set K' := Real.completeEllipticKOfParameter (1 - k ^ 2)
-  have hKpos : 0 < K := Real.completeEllipticKOfParameter_pos (by nlinarith)
+  set K := completeEllipticKOfParameter (k ^ 2)
+  set K' := completeEllipticKOfParameter (1 - k ^ 2)
+  have hKpos : 0 < K := completeEllipticKOfParameter_pos (by nlinarith)
   have hK0 : (K : ℂ) ≠ 0 := by exact_mod_cast hKpos.ne'
   have ha0 : (a : ℂ) ≠ 0 := by exact_mod_cast ha.ne'
   set H := weierstrassHalfPeriods hk0 hk1 ha

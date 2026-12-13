@@ -42,7 +42,7 @@ public noncomputable section
 open Real Set Filter
 open scoped Topology
 
-namespace DLMF.Elliptic
+namespace DLMF.EllipticIntegrals
 
 /-- Upper bound for the base `1 - m sin²θ`. -/
 theorem one_sub_mul_sin_sq_le {m : ℝ} (θ : ℝ) : 1 - m * sin θ ^ 2 ≤ 1 + |m| := by
@@ -141,4 +141,4 @@ theorem piZeroPrimitive_def (c φ : ℝ) :
     piZeroPrimitive c φ =
       (φ - arctan ((1 - c) * sin φ * cos φ / (cos φ ^ 2 + c * sin φ ^ 2))) / c := rfl
 
-end DLMF.Elliptic
+end DLMF.EllipticIntegrals

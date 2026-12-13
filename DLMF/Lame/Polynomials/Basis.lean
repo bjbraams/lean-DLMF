@@ -52,6 +52,8 @@ noncomputable section
 
 namespace DLMF.Lame
 
+open DLMF.EllipticIntegrals.Real
+
 open DLMF.EllipticIntegrals (completeEllipticK completeEllipticKPrime)
 
 variable {k : ℝ}
@@ -646,8 +648,8 @@ theorem lamePolynomialE_of_jacobi_scale (t : LamePolynomialType) (n m : ℕ) {z 
 
 /-- The shift identities used for the periods and parities of Lamé polynomials. -/
 theorem jacobiSn_cnk_dnk_add_periods (hk0 : 0 < k) (hk1 : k < 1) (z : ℂ) :
-    let K : ℂ := Real.completeEllipticKOfParameter (k ^ 2)
-    let K' : ℂ := Real.completeEllipticKOfParameter (1 - k ^ 2)
+    let K : ℂ := completeEllipticKOfParameter (k ^ 2)
+    let K' : ℂ := completeEllipticKOfParameter (1 - k ^ 2)
     (jacobiSn (z + 2 * K) k = -jacobiSn z k ∧ jacobiCn (z + 2 * K) k = -jacobiCn z k ∧
       jacobiDn (z + 2 * K) k = jacobiDn z k) ∧
     (jacobiSn (z + 2 * I * K') k = jacobiSn z k ∧
@@ -766,11 +768,11 @@ imaginary period is `2iK'` for `uE, sE` and `4iK'` otherwise. Proved from Table 
 theorem lamePolynomialE_periods (hk0 : 0 < k) (hk1 : k < 1) (t : LamePolynomialType) (n m : ℕ)
     (z : ℂ) :
     lamePolynomialE t n m (z + (if t = .uE ∨ t = .dE ∨ t = .scE then 2 else 4) *
-        Real.completeEllipticKOfParameter (k ^ 2)) k = lamePolynomialE t n m z k ∧
+        completeEllipticKOfParameter (k ^ 2)) k = lamePolynomialE t n m z k ∧
       lamePolynomialE t n m (z + (if t = .uE ∨ t = .sE then 2 else 4) * I *
-        Real.completeEllipticKOfParameter (1 - k ^ 2)) k = lamePolynomialE t n m z k := by
-  set K : ℂ := ((Real.completeEllipticKOfParameter (k ^ 2) : ℝ) : ℂ)
-  set K' : ℂ := ((Real.completeEllipticKOfParameter (1 - k ^ 2) : ℝ) : ℂ)
+        completeEllipticKOfParameter (1 - k ^ 2)) k = lamePolynomialE t n m z k := by
+  set K : ℂ := ((completeEllipticKOfParameter (k ^ 2) : ℝ) : ℂ)
+  set K' : ℂ := ((completeEllipticKOfParameter (1 - k ^ 2) : ℝ) : ℂ)
   have h2 : ∀ w, lamePolynomialE t n m (w + 2 * K) k =
       (if t = .sE ∨ t = .scE ∨ t = .sdE ∨ t = .scdE then -1 else 1) *
         (if t = .cE ∨ t = .scE ∨ t = .cdE ∨ t = .scdE then -1 else 1) *
@@ -806,16 +808,16 @@ theorem lamePolynomialE_parities (hk0 : 0 < k) (hk1 : k < 1) (t : LamePolynomial
     (z : ℂ) :
     lamePolynomialE t n m (-z) k =
         (if t = .sE ∨ t = .scE ∨ t = .sdE ∨ t = .scdE then -1 else 1) * lamePolynomialE t n m z k ∧
-      lamePolynomialE t n m (Real.completeEllipticKOfParameter (k ^ 2) - z) k =
+      lamePolynomialE t n m (completeEllipticKOfParameter (k ^ 2) - z) k =
         (if t = .cE ∨ t = .scE ∨ t = .cdE ∨ t = .scdE then -1 else 1) *
-          lamePolynomialE t n m (Real.completeEllipticKOfParameter (k ^ 2) + z) k ∧
+          lamePolynomialE t n m (completeEllipticKOfParameter (k ^ 2) + z) k ∧
       lamePolynomialE t n m
-          (Real.completeEllipticKOfParameter (k ^ 2) + I *
-          Real.completeEllipticKOfParameter (1 - k ^ 2) - z) k =
+          (completeEllipticKOfParameter (k ^ 2) + I *
+          completeEllipticKOfParameter (1 - k ^ 2) - z) k =
         (if t = .dE ∨ t = .sdE ∨ t = .cdE ∨ t = .scdE then -1 else 1) *
           lamePolynomialE t n m
-              (Real.completeEllipticKOfParameter (k ^ 2) + I *
-              Real.completeEllipticKOfParameter (1 - k ^ 2) + z) k
+              (completeEllipticKOfParameter (k ^ 2) + I *
+              completeEllipticKOfParameter (1 - k ^ 2) + z) k
       := by
   obtain ⟨-, -, h1, h2, h3⟩ := jacobiSn_cnk_dnk_add_periods hk0 hk1 z
   refine ⟨?_, ?_, ?_⟩

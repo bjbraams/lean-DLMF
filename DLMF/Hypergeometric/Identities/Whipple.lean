@@ -406,7 +406,7 @@ theorem dougall_bilateral {a b c d : ℂ}
 
 /-- The complete elliptic integral of the first kind as the hypergeometric series of AAR §3.2,
 in the modulus `k`: `K = (π/2) ₂F₁(1/2, 1/2; 1; k²)`, meaningful for `‖k‖ < 1`. The real integral
-form in the parameter `m = k²` is `DLMF.Elliptic.Real.completeEllipticKOfParameter`. -/
+form in the parameter `m = k²` is `EllipticIntegrals.Real.completeEllipticKOfParameter`. -/
 @[expose,
   dlmf 19.5.E1]
 def compEllIntKkSeries (k : ℂ) : ℂ :=

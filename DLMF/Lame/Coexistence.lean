@@ -55,6 +55,8 @@ open scoped Real Topology
 
 noncomputable section
 
+open DLMF.EllipticIntegrals.Real
+
 namespace DLMF.Lame
 
 namespace SineSeries
@@ -383,7 +385,7 @@ theorem lamePhi_zero (hk : k ^ 2 < 1) : Real.lamePhi 0 k = π / 2 := by
 
 /-- `φ(K) = 0`. -/
 theorem lamePhi_K (hk : k ^ 2 < 1) :
-    Real.lamePhi (Real.completeEllipticKOfParameter (k ^ 2)) k = 0 := by
+    Real.lamePhi (completeEllipticKOfParameter (k ^ 2)) k = 0 := by
   rw [Real.lamePhi, Real.jacobiAmOfParameter_completeEllipticKOfParameter hk, sub_self]
 
 /-- Summability of a sine series at a point. -/
@@ -457,8 +459,8 @@ theorem sinSeries_ne_zero (hk : k ^ 2 < 1) {c : ℕ → ℝ} {n₀ : ℕ} (hn₀
     (hc : ∃ i, c i ≠ 0) : sinSeries c n₀ k ≠ 0 := by
   intro hzero
   obtain ⟨l, hl⟩ := hc
-  set K := Real.completeEllipticKOfParameter (k ^ 2)
-  have hK : 0 < K := Real.completeEllipticKOfParameter_pos hk
+  set K := completeEllipticKOfParameter (k ^ 2)
+  have hK : 0 < K := completeEllipticKOfParameter_pos hk
   have hφc : Continuous fun x => Real.lamePhi x k :=
     continuous_iff_continuousAt.2 fun x => (hasDerivAt_lamePhi hk x).continuousAt
   -- the series vanishes on `[0, π/2]`

@@ -54,6 +54,8 @@ noncomputable section
 
 namespace DLMF.Elliptic
 
+open DLMF.EllipticIntegrals.Real
+
 /-- `dn² - m cn² = 1 - m` (DLMF 22.6.1). -/
 @[dlmf 22.6.E1 "consequence dn² - m cn² = 1 - m of 22.6.1, real m < 1"]
 theorem Real.jacobiDnOfParameter_sq_sub_mul_jacobiCnOfParameter_sq {m : ℝ} (hm : m < 1) (u : ℝ) :
@@ -263,30 +265,21 @@ theorem Real.jacobiDnOfParameter_add {m : ℝ} (hm : m < 1) (u v : ℝ) :
   simp only [hΨ, sub_zero, z1, z2, z3, show w - u = v by simp [w]] at h
   rw [h]; simp
 
-/-- `K(m) > 0` for `m < 1`. -/
-theorem Real.completeEllipticKOfParameter_pos {m : ℝ} (hm : m < 1) : 0 <
-    Real.completeEllipticKOfParameter m := by
-  have h := Real.strictMono_incompleteEllipticFOfParameter hm (show (0 : ℝ) < π / 2 by positivity)
-  have h0 : Real.incompleteEllipticFOfParameter 0 m = 0 := by
-      simp [Real.incompleteEllipticFOfParameter]
-  simp only at h
-  rwa [h0, Real.incompleteEllipticFOfParameter_pi_div_two] at h
-
 /-- Shift by a quarter period (DLMF Table 22.4.3, Duverney Ex. 5.15):
 `sn(u+K) = cn u/dn u`, `cn(u+K) = -k' sn u/dn u`, `dn(u+K) = k'/dn u`, `k' = (1-m)^{1/2}`. -/
 @[dlmf 22.4.T3 "real parameter m < 1: the K column for sn, cn, dn"]
 theorem Real.jacobi_add_completeEllipticKOfParameter {m : ℝ} (hm : m < 1) (u : ℝ) :
-    Real.jacobiSnOfParameter (u + Real.completeEllipticKOfParameter m) m =
+    Real.jacobiSnOfParameter (u + completeEllipticKOfParameter m) m =
         Real.jacobiCnOfParameter u m / Real.jacobiDnOfParameter u m ∧
-      Real.jacobiCnOfParameter (u + Real.completeEllipticKOfParameter m) m =
+      Real.jacobiCnOfParameter (u + completeEllipticKOfParameter m) m =
           -((1 - m) ^ (1 / 2 : ℝ) * Real.jacobiSnOfParameter u m / Real.jacobiDnOfParameter u m) ∧
-      Real.jacobiDnOfParameter (u + Real.completeEllipticKOfParameter m) m = (1 - m) ^ (1 / 2 : ℝ) /
+      Real.jacobiDnOfParameter (u + completeEllipticKOfParameter m) m = (1 - m) ^ (1 / 2 : ℝ) /
           Real.jacobiDnOfParameter u m := by
   obtain ⟨k1, k2, k3⟩ := Real.jacobi_completeEllipticKOfParameter hm
   have hd := Real.jacobiDnOfParameter_pos hm u
   have h2 := Real.mul_jacobiSnOfParameter_sq_add_jacobiDnOfParameter_sq hm u
   have hden : 1 - m * Real.jacobiSnOfParameter u m ^ 2 *
-      Real.jacobiSnOfParameter (Real.completeEllipticKOfParameter m) m ^ 2 =
+      Real.jacobiSnOfParameter (completeEllipticKOfParameter m) m ^ 2 =
       Real.jacobiDnOfParameter u m ^ 2 := by
     rw [k1]; linear_combination -h2
   refine ⟨?_, ?_, ?_⟩
@@ -298,14 +291,14 @@ theorem Real.jacobi_add_completeEllipticKOfParameter {m : ℝ} (hm : m < 1) (u :
 `dn(K/2) = k'^{1/2}`, `sn(K/2) = (1+k')^{-1/2}`, `cn(K/2) = k'^{1/2}(1+k')^{-1/2}`. -/
 @[dlmf 22.5.T2 "real parameter m < 1: values of sn, cn, dn at K/2"]
 theorem Real.jacobi_half_completeEllipticKOfParameter {m : ℝ} (hm : m < 1) :
-    Real.jacobiDnOfParameter (Real.completeEllipticKOfParameter m / 2) m =
+    Real.jacobiDnOfParameter (completeEllipticKOfParameter m / 2) m =
         Real.sqrt (Real.sqrt (1 - m)) ∧
-      Real.jacobiSnOfParameter (Real.completeEllipticKOfParameter m / 2) m = 1 /
+      Real.jacobiSnOfParameter (completeEllipticKOfParameter m / 2) m = 1 /
           Real.sqrt (1 + Real.sqrt (1 - m)) ∧
-      Real.jacobiCnOfParameter (Real.completeEllipticKOfParameter m / 2) m =
+      Real.jacobiCnOfParameter (completeEllipticKOfParameter m / 2) m =
         Real.sqrt (Real.sqrt (1 - m)) / Real.sqrt (1 + Real.sqrt (1 - m)) := by
-  set K := Real.completeEllipticKOfParameter m
-  have hK := Real.completeEllipticKOfParameter_pos hm
+  set K := completeEllipticKOfParameter m
+  have hK := completeEllipticKOfParameter_pos hm
   have hk' : (1 - m) ^ (1 / 2 : ℝ) = Real.sqrt (1 - m) := (Real.sqrt_eq_rpow _).symm
   obtain ⟨hs, hc, hdd⟩ := Real.jacobi_add_completeEllipticKOfParameter hm (-(K / 2))
   obtain ⟨ns, nc, nd⟩ := jacobi_neg hm (K / 2)
@@ -325,7 +318,7 @@ theorem Real.jacobi_half_completeEllipticKOfParameter {m : ℝ} (hm : m < 1) :
       Real.jacobiAmOfParameter (K / 2) m < π / 2 := by
     have hmono : StrictMono fun u => Real.jacobiAmOfParameter u m := by
       simp only [Real.jacobiAmOfParameter, hm, ↓reduceDIte]
-      exact (Real.incompleteEllipticFOfParameterOrderIso hm).symm.strictMono
+      exact (incompleteEllipticFOfParameterOrderIso hm).symm.strictMono
     constructor
     · have := hmono (show (0 : ℝ) < K / 2 by positivity)
       simpa [Real.jacobiAmOfParameter_zero hm] using this
@@ -465,10 +458,10 @@ theorem pendulumAngle_ode {m : ℝ} (hm0 : 0 ≤ m) (hm : m < 1) (ω φ t : ℝ)
 
 /-- The pendulum has period `4K/ω` (Duverney Rem. 5.7). -/
 theorem pendulumAngle_periodic {m : ℝ} (hm : m < 1) {ω : ℝ} (hω : ω ≠ 0) (φ t : ℝ) :
-    pendulumAngle m ω φ (t + 4 * Real.completeEllipticKOfParameter m / ω) =
+    pendulumAngle m ω φ (t + 4 * completeEllipticKOfParameter m / ω) =
         pendulumAngle m ω φ t := by
-  have h : ω * (t + 4 * Real.completeEllipticKOfParameter m / ω) + φ = ω * t + φ + 4 *
-      Real.completeEllipticKOfParameter m := by
+  have h : ω * (t + 4 * completeEllipticKOfParameter m / ω) + φ = ω * t + φ + 4 *
+      completeEllipticKOfParameter m := by
     field_simp; ring
   simp only [pendulumAngle]
   rw [h, (Real.jacobiSnOfParameter_add_four_completeEllipticKOfParameter hm _).1]

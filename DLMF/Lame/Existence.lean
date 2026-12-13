@@ -44,6 +44,8 @@ noncomputable section
 
 namespace DLMF.Lame
 
+open DLMF.EllipticIntegrals.Real
+
 variable {h ν k : ℝ} {w : ℝ → ℝ}
 
 /-! ### Existence theorems -/
@@ -100,7 +102,7 @@ theorem isLameSolution_iff_isSturmLiouvilleSolution {h : ℝ} {w : ℝ → ℝ} 
 `[0, K]` of the Lamé potential with the same boundary conditions. -/
 theorem lameSpectrum_eq_separatedSpectrum (odd0 oddK : Bool) :
     Real.lameSpectrum ν k odd0 oddK =
-      ODE.separatedSpectrum (lamePotential ν k) (Real.completeEllipticKOfParameter (k ^ 2))
+      ODE.separatedSpectrum (lamePotential ν k) (completeEllipticKOfParameter (k ^ 2))
           odd0 oddK := by
   ext h
   simp only [Real.lameSpectrum, Real.IsLameEigenfunction, ODE.separatedSpectrum, mem_ofPred_eq,
@@ -121,7 +123,7 @@ theorem Real.lameEigenvalue_spec (hk0 : 0 < k) (hk1 : k < 1)
       Real.lameSpectrum ν k odd0 oddK = Set.range (Real.lameEigenvalue ν k odd0 oddK) ∧
       Tendsto (Real.lameEigenvalue ν k odd0 oddK) atTop atTop := by
   have hk : k ^ 2 < 1 := by nlinarith
-  have hK := Real.completeEllipticKOfParameter_pos hk
+  have hK := completeEllipticKOfParameter_pos hk
   have hS := lameSpectrum_eq_separatedSpectrum (ν := ν) (k := k) odd0 oddK
   have hinf : ¬BddAbove (Real.lameSpectrum ν k odd0 oddK) := hS ▸
     ODE.not_bddAbove_separatedSpectrum (continuous_lamePotential hk) abs_lamePotential_le
@@ -148,10 +150,10 @@ theorem Real.isNthLameEigenvalue_lameEigenvalue (hk0 : 0 < k) (hk1 : k < 1)
 /-- Positivity of `∫₀^K dn · w²` for a nonzero solution `w`. -/
 private lemma integral_jacobiDnOfParameter_mul_sq_pos (hk : k ^ 2 < 1) {h : ℝ} {w : ℝ → ℝ}
     (hw : ODE.IsSturmLiouvilleSolution (lamePotential ν k) h w) (hne : w ≠ 0) :
-    0 < ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+    0 < ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
         Real.jacobiDnOfParameter x (k ^ 2) * w x ^ 2 := by
-  have hK := Real.completeEllipticKOfParameter_pos hk
-  set K := Real.completeEllipticKOfParameter (k ^ 2)
+  have hK := completeEllipticKOfParameter_pos hk
+  set K := completeEllipticKOfParameter (k ^ 2)
   set f : ℝ → ℝ := fun x => Real.jacobiDnOfParameter x (k ^ 2) * w x ^ 2
   have hdn : Continuous fun x => Real.jacobiDnOfParameter x (k ^ 2) :=
     continuous_iff_continuousAt.2 fun x => (Real.hasDerivAt_jacobiDnOfParameter hk x).continuousAt
@@ -187,7 +189,7 @@ theorem Real.lameEigenfunction_spec (hk0 : 0 < k) (hk1 : k < 1)
     ∃! w, Real.IsNormalizedLameEigenfunction ν k odd0 oddK j w := by
   have hk : k ^ 2 < 1 := by nlinarith
   have hV := continuous_lamePotential (ν := ν) hk
-  set K := Real.completeEllipticKOfParameter (k ^ 2)
+  set K := completeEllipticKOfParameter (k ^ 2)
   set h := Real.lameEigenvalue ν k odd0 oddK j
   have hmem : h ∈ ODE.separatedSpectrum (lamePotential ν k) K odd0 oddK :=
     lameSpectrum_eq_separatedSpectrum (ν := ν) (k := k) odd0 oddK ▸
@@ -298,10 +300,10 @@ private lemma jacobiSnOfParameter_neg_sq (hk : k ^ 2 < 1) (x : ℝ) :
 
 /-- `sn²(2K - x) = sn²(x)`. -/
 private lemma jacobiSnOfParameter_two_K_sub_sq (hk : k ^ 2 < 1) (x : ℝ) :
-    Real.jacobiSnOfParameter (2 * Real.completeEllipticKOfParameter (k ^ 2) - x) (k ^ 2) ^ 2 =
+    Real.jacobiSnOfParameter (2 * completeEllipticKOfParameter (k ^ 2) - x) (k ^ 2) ^ 2 =
       Real.jacobiSnOfParameter x (k ^ 2) ^ 2 := by
-  rw [show 2 * Real.completeEllipticKOfParameter (k ^ 2) - x = -x + 2 *
-      Real.completeEllipticKOfParameter (k ^ 2) by ring,
+  rw [show 2 * completeEllipticKOfParameter (k ^ 2) - x = -x + 2 *
+      completeEllipticKOfParameter (k ^ 2) by ring,
     (Real.jacobi_add_two_completeEllipticKOfParameter hk (-x)).1, (jacobi_neg hk x).1, neg_neg]
 
 /-- **Reflection principle** for Lamé's equation: if `sn²` is symmetric about `c`, a solution
@@ -368,10 +370,10 @@ lemma integral_mul_eq_zero_of_isLameSolution {h₁ h₂ : ℝ} {w₁ w₂ : ℝ 
 lemma wronskian_eq_zero_of_lameBoundary {odd0 oddK : Bool} {w₁ w₂ : ℝ → ℝ}
     (h₁ : Real.LameBoundary k odd0 oddK w₁) (h₂ : Real.LameBoundary k odd0 oddK w₂) :
     deriv w₁ 0 * w₂ 0 - w₁ 0 * deriv w₂ 0 = 0 ∧
-      deriv w₁ (Real.completeEllipticKOfParameter (k ^ 2)) *
-          w₂ (Real.completeEllipticKOfParameter (k ^ 2)) -
-        w₁ (Real.completeEllipticKOfParameter (k ^ 2)) *
-            deriv w₂ (Real.completeEllipticKOfParameter (k ^ 2)) = 0 := by
+      deriv w₁ (completeEllipticKOfParameter (k ^ 2)) *
+          w₂ (completeEllipticKOfParameter (k ^ 2)) -
+        w₁ (completeEllipticKOfParameter (k ^ 2)) *
+            deriv w₂ (completeEllipticKOfParameter (k ^ 2)) = 0 := by
   obtain ⟨a₁, b₁⟩ := h₁
   obtain ⟨a₂, b₂⟩ := h₂
   constructor
@@ -401,7 +403,7 @@ theorem Real.lameEs_isLameEigenfunction (hk0 : 0 < k) (hk1 : k < 1)
 `∫₀^K dn(x, k) (Ec^m_ν(x, k²))² dx = π/4`. -/
 @[dlmf 29.3.E18]
 theorem Real.lameEc_normalization (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ) :
-    ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2), Real.jacobiDnOfParameter x (k ^ 2) *
+    ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2), Real.jacobiDnOfParameter x (k ^ 2) *
         Real.lameEc ν m x k ^ 2
       = π / 4 :=
   (Real.isNormalizedLameEigenfunction_lameEigenfunction hk0 hk1 _ _ _).2.1
@@ -410,7 +412,7 @@ theorem Real.lameEc_normalization (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ) :
 `∫₀^K dn(x, k) (Es^m_ν(x, k²))² dx = π/4` (`m ≥ 1`). -/
 @[dlmf 29.3.E18]
 theorem Real.lameEs_normalization (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ) :
-    ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2), Real.jacobiDnOfParameter x (k ^ 2) *
+    ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2), Real.jacobiDnOfParameter x (k ^ 2) *
         Real.lameEs ν m x k ^ 2
       = π / 4 :=
   (Real.isNormalizedLameEigenfunction_lameEigenfunction hk0 hk1 _ _ _).2.1
@@ -418,7 +420,7 @@ theorem Real.lameEs_normalization (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ) :
 /-- The sign rule of §29.3(v): `Ec^m_ν(K, k²) > 0`. -/
 @[dlmf 29.3.v]
 theorem Real.lameEc_K_pos (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ) :
-    0 < Real.lameEc ν m (Real.completeEllipticKOfParameter (k ^ 2)) k := by
+    0 < Real.lameEc ν m (completeEllipticKOfParameter (k ^ 2)) k := by
   have := (Real.isNormalizedLameEigenfunction_lameEigenfunction (ν := ν) hk0 hk1 m.bodd false
     (m / 2)).2.2
   simpa [Real.lameEc] using this
@@ -426,7 +428,7 @@ theorem Real.lameEc_K_pos (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ) :
 /-- The sign rule of §29.3(v): `dEs^m_ν(z, k²)/dz < 0` at `z = K`. -/
 @[dlmf 29.3.v]
 theorem Real.lameEs_deriv_K_neg (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ) :
-    deriv (fun x => Real.lameEs ν m x k) (Real.completeEllipticKOfParameter (k ^ 2)) < 0 := by
+    deriv (fun x => Real.lameEs ν m x k) (completeEllipticKOfParameter (k ^ 2)) < 0 := by
   have := (Real.isNormalizedLameEigenfunction_lameEigenfunction (ν := ν) hk0 hk1 (!m.bodd) true
     ((m - 1) / 2)).2.2
   simpa [Real.lameEs] using this
@@ -439,14 +441,14 @@ and `ε = ±1` according to `w(K) = 0` or `w'(K) = 0`, `w(-x) = δ w(x)`,
 theorem Real.IsLameEigenfunction.parity {odd0 oddK : Bool} (hk0 : 0 < k) (hk1 : k < 1)
     (hw : Real.IsLameEigenfunction h ν k odd0 oddK w) (x : ℝ) :
     w (-x) = (if odd0 then -1 else 1) * w x ∧
-      w (2 * Real.completeEllipticKOfParameter (k ^ 2) - x) = (if oddK then -1 else 1) * w x ∧
-      w (-x - Real.completeEllipticKOfParameter (k ^ 2)) =
-        (if oddK then -1 else 1) * w (x - Real.completeEllipticKOfParameter (k ^ 2)) ∧
-      w (x + 2 * Real.completeEllipticKOfParameter (k ^ 2)) =
+      w (2 * completeEllipticKOfParameter (k ^ 2) - x) = (if oddK then -1 else 1) * w x ∧
+      w (-x - completeEllipticKOfParameter (k ^ 2)) =
+        (if oddK then -1 else 1) * w (x - completeEllipticKOfParameter (k ^ 2)) ∧
+      w (x + 2 * completeEllipticKOfParameter (k ^ 2)) =
         (if odd0 then -1 else 1) * (if oddK then -1 else 1) * w x := by
   have hk := modulus_sq_lt_one hk0 hk1
   obtain ⟨hsol, ⟨h0, hK⟩, -⟩ := hw
-  set K := Real.completeEllipticKOfParameter (k ^ 2)
+  set K := completeEllipticKOfParameter (k ^ 2)
   have r0 := isLameSolution_reflect (c := 0) hk hsol (jacobiSnOfParameter_neg_sq hk)
   have rK := isLameSolution_reflect (c := K) hk hsol (jacobiSnOfParameter_two_K_sub_sq hk)
   have P0 : ∀ y, w (-y) = (if odd0 then -1 else 1) * w y := by
@@ -488,23 +490,23 @@ period `2K` and `Ec^{2m+1}_ν` period `4K`. -/
 @[dlmf 29.3.T1, dlmf 29.3.T2]
 theorem Real.lameEc_parity (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ) (x : ℝ) :
     Real.lameEc ν m (-x) k = (-1) ^ m * Real.lameEc ν m x k ∧
-      Real.lameEc ν m (2 * Real.completeEllipticKOfParameter (k ^ 2) - x) k = Real.lameEc ν m x k ∧
-      Real.lameEc ν m (-x - Real.completeEllipticKOfParameter (k ^ 2)) k =
-        Real.lameEc ν m (x - Real.completeEllipticKOfParameter (k ^ 2)) k ∧
-      Real.lameEc ν m (x + 2 * Real.completeEllipticKOfParameter (k ^ 2)) k = (-1) ^ m *
+      Real.lameEc ν m (2 * completeEllipticKOfParameter (k ^ 2) - x) k = Real.lameEc ν m x k ∧
+      Real.lameEc ν m (-x - completeEllipticKOfParameter (k ^ 2)) k =
+        Real.lameEc ν m (x - completeEllipticKOfParameter (k ^ 2)) k ∧
+      Real.lameEc ν m (x + 2 * completeEllipticKOfParameter (k ^ 2)) k = (-1) ^ m *
           Real.lameEc ν m x k ∧
-      Real.lameEc ν m (x + 4 * Real.completeEllipticKOfParameter (k ^ 2)) k =
+      Real.lameEc ν m (x + 4 * completeEllipticKOfParameter (k ^ 2)) k =
           Real.lameEc ν m x k := by
   have hw := Real.lameEc_isLameEigenfunction (ν := ν) hk0 hk1 m
   have P := fun y => Real.IsLameEigenfunction.parity hk0 hk1 hw y
   obtain ⟨p1, p2, p3, p4⟩ := P x
-  have p5 := (P (x + 2 * Real.completeEllipticKOfParameter (k ^ 2))).2.2.2
+  have p5 := (P (x + 2 * completeEllipticKOfParameter (k ^ 2))).2.2.2
   simp only [ite_bodd_eq_neg_one_pow, Bool.false_eq_true, ↓reduceIte, mul_one, one_mul]
       at p1 p2 p3 p4 p5
   refine ⟨p1, p2, p3, p4, ?_⟩
-  rw [show x + 4 * Real.completeEllipticKOfParameter (k ^ 2) =
-    x + 2 * Real.completeEllipticKOfParameter (k ^ 2) + 2 *
-        Real.completeEllipticKOfParameter (k ^ 2) by ring, p5, p4,
+  rw [show x + 4 * completeEllipticKOfParameter (k ^ 2) =
+    x + 2 * completeEllipticKOfParameter (k ^ 2) + 2 *
+        completeEllipticKOfParameter (k ^ 2) by ring, p5, p4,
     ← mul_assoc, ← pow_add, ← two_mul, pow_mul]
   simp
 
@@ -515,23 +517,23 @@ period `4K`. -/
 @[dlmf 29.3.T1, dlmf 29.3.T2]
 theorem Real.lameEs_parity (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ) (x : ℝ) :
     Real.lameEs ν m (-x) k = (-1) ^ (m + 1) * Real.lameEs ν m x k ∧
-      Real.lameEs ν m (2 * Real.completeEllipticKOfParameter (k ^ 2) - x) k = -Real.lameEs ν m x k ∧
-      Real.lameEs ν m (-x - Real.completeEllipticKOfParameter (k ^ 2)) k =
-        -Real.lameEs ν m (x - Real.completeEllipticKOfParameter (k ^ 2)) k ∧
-      Real.lameEs ν m (x + 2 * Real.completeEllipticKOfParameter (k ^ 2)) k = (-1) ^ m *
+      Real.lameEs ν m (2 * completeEllipticKOfParameter (k ^ 2) - x) k = -Real.lameEs ν m x k ∧
+      Real.lameEs ν m (-x - completeEllipticKOfParameter (k ^ 2)) k =
+        -Real.lameEs ν m (x - completeEllipticKOfParameter (k ^ 2)) k ∧
+      Real.lameEs ν m (x + 2 * completeEllipticKOfParameter (k ^ 2)) k = (-1) ^ m *
           Real.lameEs ν m x k ∧
-      Real.lameEs ν m (x + 4 * Real.completeEllipticKOfParameter (k ^ 2)) k =
+      Real.lameEs ν m (x + 4 * completeEllipticKOfParameter (k ^ 2)) k =
           Real.lameEs ν m x k := by
   have hw := Real.lameEs_isLameEigenfunction (ν := ν) hk0 hk1 m
   have P := fun y => Real.IsLameEigenfunction.parity hk0 hk1 hw y
   obtain ⟨p1, p2, p3, p4⟩ := P x
-  have p5 := (P (x + 2 * Real.completeEllipticKOfParameter (k ^ 2))).2.2.2
+  have p5 := (P (x + 2 * completeEllipticKOfParameter (k ^ 2))).2.2.2
   have hs : (-1 : ℝ) ^ (m + 1) * -1 = (-1) ^ m := by rw [pow_succ]; ring
   simp only [ite_not_bodd_eq_neg_one_pow, ↓reduceIte, neg_one_mul, hs] at p1 p2 p3 p4 p5
   refine ⟨p1, p2, p3, p4, ?_⟩
-  rw [show x + 4 * Real.completeEllipticKOfParameter (k ^ 2) =
-    x + 2 * Real.completeEllipticKOfParameter (k ^ 2) + 2 *
-        Real.completeEllipticKOfParameter (k ^ 2) by ring, p5, p4,
+  rw [show x + 4 * completeEllipticKOfParameter (k ^ 2) =
+    x + 2 * completeEllipticKOfParameter (k ^ 2) + 2 *
+        completeEllipticKOfParameter (k ^ 2) by ring, p5, p4,
     ← mul_assoc, ← pow_add, ← two_mul, pow_mul]
   simp
 

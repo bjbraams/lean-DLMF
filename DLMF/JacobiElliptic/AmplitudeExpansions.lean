@@ -36,6 +36,8 @@ noncomputable section
 
 namespace DLMF.JacobiElliptic
 
+open DLMF.EllipticIntegrals.Real
+
 /-- `1 + u/2 ≤ (1 - u)^{-1/2} ≤ 1 + u/2 + 3u²` for `0 ≤ u ≤ 1/2`. -/
 private lemma abs_rpow_neg_half_sub_le {u : ℝ} (hu0 : 0 ≤ u) (hu : u ≤ 1 / 2) :
     |(1 - u) ^ (-(1 / 2) : ℝ) - 1 - u / 2| ≤ 3 * u ^ 2 := by
@@ -55,7 +57,7 @@ private lemma abs_rpow_neg_half_sub_le {u : ℝ} (hu0 : 0 ≤ u) (hu : u ≤ 1 /
 /-- `|F(φ|m) - φ - (m/4)(φ - sin φ cos φ)| ≤ 3m²|φ|` for `0 ≤ m ≤ 1/2`. -/
 private lemma abs_incompleteEllipticFOfParameter_sub_le {m : ℝ} (hm0 : 0 ≤ m)
     (hm : m ≤ 1 / 2) (φ : ℝ) :
-    |Real.incompleteEllipticFOfParameter φ m - φ - m / 4 * (φ - sin φ * cos φ)| ≤ 3 *
+    |incompleteEllipticFOfParameter φ m - φ - m / 4 * (φ - sin φ * cos φ)| ≤ 3 *
         m ^ 2 * |φ| := by
   have hpos : ∀ θ, 0 < 1 - m * sin θ ^ 2 := fun θ => by
     nlinarith [sin_sq_le_one θ, sq_nonneg (sin θ)]
@@ -63,10 +65,10 @@ private lemma abs_incompleteEllipticFOfParameter_sub_le {m : ℝ} (hm0 : 0 ≤ m
     (by fun_prop : Continuous fun θ => 1 - m * sin θ ^ 2).rpow_const
       fun θ => Or.inl (hpos θ).ne'
   have hint : ∫ θ in (0 : ℝ)..φ, ((1 - m * sin θ ^ 2) ^ (-(1 / 2) : ℝ) - 1 - m / 2 * sin θ ^ 2) =
-      Real.incompleteEllipticFOfParameter φ m - φ - m / 4 * (φ - sin φ * cos φ) := by
+      incompleteEllipticFOfParameter φ m - φ - m / 4 * (φ - sin φ * cos φ) := by
     rw [intervalIntegral.integral_sub, intervalIntegral.integral_sub,
       intervalIntegral.integral_const_mul, integral_sin_sq]
-    · simp [Real.incompleteEllipticFOfParameter]; ring
+    · simp [incompleteEllipticFOfParameter]; ring
     · exact hc.intervalIntegrable _ _
     · exact intervalIntegrable_const
     · exact (hc.sub continuous_const).intervalIntegrable _ _
@@ -115,7 +117,7 @@ theorem Real.abs_jacobiAmOfParameter_sub_le_of_small_param {m : ℝ} (hm0 : 0 �
     (hm : m ≤ 1 / 4) (x : ℝ) :
     |Real.jacobiAmOfParameter x m - (x - m / 4 * (x - sin x * cos x))| ≤ 8 * |x| * m ^ 2 := by
   set φ := Real.jacobiAmOfParameter x m
-  have hF : Real.incompleteEllipticFOfParameter φ m = x :=
+  have hF : incompleteEllipticFOfParameter φ m = x :=
       Real.incompleteEllipticFOfParameter_jacobiAmOfParameter (by linarith) x
   have hE := abs_incompleteEllipticFOfParameter_sub_le hm0 (by linarith) φ
   rw [hF] at hE
@@ -271,7 +273,7 @@ open DLMF.Elementary in
 /-- `F(φ|1 - m') = gd⁻¹φ - (m'/4)(sin φ/cos² φ - gd⁻¹φ) + O(m'²)` for `|φ| ≤ φ₀ < π/2`. -/
 private lemma abs_incompleteEllipticFOfParameter_comodulus_sub_le {m' φ₀ φ : ℝ} (hm0 : 0 ≤ m')
     (hφ₀ : φ₀ < π / 2) (hφ : |φ| ≤ φ₀) :
-    |Real.incompleteEllipticFOfParameter φ (1 - m') - (inverseGudermannian φ -
+    |incompleteEllipticFOfParameter φ (1 - m') - (inverseGudermannian φ -
         m' / 4 * (sin φ / cos φ ^ 2 - inverseGudermannian φ))| ≤ m' ^ 2 / cos φ₀ ^ 5 * |φ| := by
   have hφ₀0 : 0 ≤ φ₀ := (abs_nonneg φ).trans hφ
   have hc₀ : 0 < cos φ₀ := cos_pos_of_mem_Ioo ⟨by linarith [pi_pos], hφ₀⟩
@@ -322,12 +324,12 @@ private lemma abs_incompleteEllipticFOfParameter_comodulus_sub_le {m' φ₀ φ :
     linarith
   have hint : ∫ θ in (0 : ℝ)..φ, ((1 - (1 - m') * sin θ ^ 2) ^ (-(1 / 2) : ℝ) - (cos θ)⁻¹ +
       m' / 2 * ((cos θ)⁻¹ * (sin θ / cos θ) ^ 2)) =
-      Real.incompleteEllipticFOfParameter φ (1 - m') - (inverseGudermannian φ -
+      incompleteEllipticFOfParameter φ (1 - m') - (inverseGudermannian φ -
         m' / 4 * (sin φ / cos φ ^ 2 - inverseGudermannian φ)) := by
     rw [intervalIntegral.integral_add irs im,
       intervalIntegral.integral_sub cr.intervalIntegrable csec.intervalIntegrable,
       intervalIntegral.integral_const_mul, htan, hsec]
-    simp only [Real.incompleteEllipticFOfParameter]
+    simp only [incompleteEllipticFOfParameter]
     ring
   rw [← hint, ← Real.norm_eq_abs]
   have := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := φ)
@@ -417,7 +419,7 @@ theorem Real.exists_abs_jacobiAmOfParameter_sub_le_comodulus (x : ℝ) :
   set φ := Real.jacobiAmOfParameter x (k ^ 2)
   have hφ : |φ| ≤ φ₀ := hφk
   have hφ' : |φ| < π / 2 := hφ.trans_lt hφ₀
-  have hF : Real.incompleteEllipticFOfParameter φ (1 - m') = x := by
+  have hF : incompleteEllipticFOfParameter φ (1 - m') = x := by
     rw [show 1 - m' = k ^ 2 by simp only [m']; ring]
     exact Real.incompleteEllipticFOfParameter_jacobiAmOfParameter (by nlinarith [hk.1, hk.2]) x
   set h : ℝ → ℝ := fun y => sin y / cos y ^ 2 - inverseGudermannian y

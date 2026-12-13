@@ -36,6 +36,8 @@ noncomputable section
 
 namespace DLMF.JacobiElliptic
 
+open DLMF.EllipticIntegrals.Real
+
 /-- Jacobi's Epsilon function `ℰ(x, k) = ∫₀ˣ dn²(t, k) dt` for real `x` and real modulus `k`
 with `k² < 1` (DLMF 22.16.17, valid for all real `x`; DLMF's 22.16.14 is the equivalent form for
 `-K < x < K`). Miller's `JacobiEpsilon`. -/
@@ -52,13 +54,13 @@ Miller's `JacobiZeta`. -/
 @[expose,
   dlmf 22.16.E32]
 def Real.jacobiZeta (x k : ℝ) : ℝ :=
-  Real.jacobiEpsilon x k - Real.completeEllipticEOfParameter (k ^ 2) /
-      Real.completeEllipticKOfParameter (k ^ 2) * x
+  Real.jacobiEpsilon x k - completeEllipticEOfParameter (k ^ 2) /
+      completeEllipticKOfParameter (k ^ 2) * x
 
 /-- The defining equation of `Real.jacobiZeta`. -/
 theorem Real.jacobiZeta_def (x k : ℝ) :
-    Real.jacobiZeta x k = Real.jacobiEpsilon x k - Real.completeEllipticEOfParameter (k ^ 2) /
-        Real.completeEllipticKOfParameter (k ^ 2) * x := rfl
+    Real.jacobiZeta x k = Real.jacobiEpsilon x k - completeEllipticEOfParameter (k ^ 2) /
+        completeEllipticKOfParameter (k ^ 2) * x := rfl
 
 /-- `ℰ(0, k) = 0`. -/
 @[simp]

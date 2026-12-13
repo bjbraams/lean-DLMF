@@ -59,6 +59,8 @@ noncomputable section
 
 namespace DLMF.JacobiElliptic
 
+open DLMF.EllipticIntegrals.Real
+
 /-! ### Jacobi's amplitude -/
 
 section Amplitude
@@ -67,8 +69,8 @@ variable {m : ℝ}
 
 /-- `-π/2 ≤ am x ≤ π/2` for `-K ≤ x ≤ K` (helper). -/
 lemma jacobiAmOfParameter_mem_Icc (hm : m < 1) {x : ℝ}
-    (hx0 : -Real.completeEllipticKOfParameter m ≤ x)
-    (hx1 : x ≤ Real.completeEllipticKOfParameter m) :
+    (hx0 : -completeEllipticKOfParameter m ≤ x)
+    (hx1 : x ≤ completeEllipticKOfParameter m) :
     Real.jacobiAmOfParameter x m ∈ Set.Icc (-(π / 2)) (π / 2) := by
   have h0 := (strictMono_jacobiAmOfParameter' hm).monotone hx0
   have h1 := (strictMono_jacobiAmOfParameter' hm).monotone hx1
@@ -81,8 +83,8 @@ lemma jacobiAmOfParameter_mem_Icc (hm : m < 1) {x : ℝ}
 -/
 @[dlmf 22.16.E1 "special case: real parameter m = k² < 1; principal branch on -K ≤ x ≤ K"]
 theorem Real.jacobiAmOfParameter_eq_arcsin_jacobiSnOfParameter (hm : m < 1) {x : ℝ}
-    (hx0 : -Real.completeEllipticKOfParameter m ≤ x)
-        (hx1 : x ≤ Real.completeEllipticKOfParameter m) :
+    (hx0 : -completeEllipticKOfParameter m ≤ x)
+        (hx1 : x ≤ completeEllipticKOfParameter m) :
     Real.jacobiAmOfParameter x m = Real.arcsin (Real.jacobiSnOfParameter x m) := by
   obtain ⟨h0, h1⟩ := jacobiAmOfParameter_mem_Icc hm hx0 hx1
   rw [Real.jacobiSnOfParameter, Real.arcsin_sin h0 h1]
@@ -145,7 +147,7 @@ theorem Real.tendsto_jacobiAmOfParameter_one (x : ℝ) :
     (tendsto_norm_completeEllipticK_one.eventually_gt_atTop |x|)] with k hk hK
   have hm : k ^ 2 < 1 := by nlinarith [hk.1, hk.2]
   rw [completeEllipticK_ofReal hm, Complex.norm_real,
-    Real.norm_of_nonneg (Real.completeEllipticKOfParameter_pos hm).le] at hK
+    Real.norm_of_nonneg (completeEllipticKOfParameter_pos hm).le] at hK
   exact (Real.jacobiAmOfParameter_eq_arcsin_jacobiSnOfParameter hm
     (by linarith [neg_abs_le x]) (by linarith [le_abs_self x])).symm
 
@@ -268,32 +270,32 @@ theorem Real.jacobiAmOfParameter_isBigO_small_comodulus (x : ℝ) :
 open Complex in
 /-- The real form of DLMF 22.11.3. -/
 private lemma real_jacobiDnOfParameter_hasSum_fourier {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (t : ℝ) :
-    HasSum (fun n : ℕ => 2 * π / Real.completeEllipticKOfParameter (k ^ 2) *
-        Real.exp (-(π * Real.completeEllipticKOfParameter (1 - k ^ 2) /
-            Real.completeEllipticKOfParameter (k ^ 2))) ^ (n + 1) *
-        Real.cos (2 * (n + 1) * (π * t / (2 * Real.completeEllipticKOfParameter (k ^ 2)))) /
-        (1 + Real.exp (-(π * Real.completeEllipticKOfParameter (1 - k ^ 2) /
-            Real.completeEllipticKOfParameter (k ^ 2))) ^
+    HasSum (fun n : ℕ => 2 * π / completeEllipticKOfParameter (k ^ 2) *
+        Real.exp (-(π * completeEllipticKOfParameter (1 - k ^ 2) /
+            completeEllipticKOfParameter (k ^ 2))) ^ (n + 1) *
+        Real.cos (2 * (n + 1) * (π * t / (2 * completeEllipticKOfParameter (k ^ 2)))) /
+        (1 + Real.exp (-(π * completeEllipticKOfParameter (1 - k ^ 2) /
+            completeEllipticKOfParameter (k ^ 2))) ^
           (2 * (n + 1))))
       (Real.jacobiDnOfParameter t (k ^ 2) - π /
-          (2 * Real.completeEllipticKOfParameter (k ^ 2))) := by
+          (2 * completeEllipticKOfParameter (k ^ 2))) := by
   have hk := ofReal_mem_jacobiModulusDomain hk0 hk1
   have hm : k ^ 2 < 1 := by nlinarith
   have hm0 : 0 < k ^ 2 := by positivity
   have hK := completeEllipticK_ofReal hm
   have hK' := completeEllipticKPrime_ofReal hm0
   have hnome : jacobiNome (k : ℂ) =
-      ((Real.exp (-(π * Real.completeEllipticKOfParameter (1 - k ^ 2) /
-          Real.completeEllipticKOfParameter (k ^ 2))) : ℝ) : ℂ) := by
+      ((Real.exp (-(π * completeEllipticKOfParameter (1 - k ^ 2) /
+          completeEllipticKOfParameter (k ^ 2))) : ℝ) : ℂ) := by
     rw [jacobiNome, hK, hK', Complex.ofReal_exp]; push_cast; ring_nf
   have hzeta : jacobiThetaArgument (t : ℂ) (k : ℂ) =
-      ((π * t / (2 * Real.completeEllipticKOfParameter (k ^ 2)) : ℝ) : ℂ) := by
+      ((π * t / (2 * completeEllipticKOfParameter (k ^ 2)) : ℝ) : ℂ) := by
     rw [jacobiThetaArgument, hK]; push_cast; ring
-  have hq1 : Real.exp (-(π * Real.completeEllipticKOfParameter (1 - k ^ 2) /
-      Real.completeEllipticKOfParameter (k ^ 2))) < 1 := by
+  have hq1 : Real.exp (-(π * completeEllipticKOfParameter (1 - k ^ 2) /
+      completeEllipticKOfParameter (k ^ 2))) < 1 := by
     rw [Real.exp_lt_one_iff, neg_lt_zero]
-    have := Real.completeEllipticKOfParameter_pos hm
-    have := Real.completeEllipticKOfParameter_pos (show 1 - k ^ 2 < 1 by linarith)
+    have := completeEllipticKOfParameter_pos hm
+    have := completeEllipticKOfParameter_pos (show 1 - k ^ 2 < 1 by linarith)
     positivity
   have h := jacobiDn_hasSum_fourier hk (z := (t : ℂ)) (by
     rw [hnome, hzeta, Complex.ofReal_im, abs_zero, mul_zero, Real.exp_zero, mul_one,
@@ -312,21 +314,21 @@ of `dn` (DLMF 22.11.3) term by term. -/
 @[dlmf 22.16.E9 "special case: real x, 0 < k < 1"]
 theorem Real.jacobiAmOfParameter_hasSum_fourier {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (x : ℝ) :
     HasSum (fun n : ℕ =>
-        2 * Real.exp (-(π * Real.completeEllipticKOfParameter (1 - k ^ 2) /
-            Real.completeEllipticKOfParameter (k ^ 2))) ^ (n + 1) *
-          Real.sin (2 * (n + 1) * (π * x / (2 * Real.completeEllipticKOfParameter (k ^ 2)))) /
-          ((n + 1) * (1 + Real.exp (-(π * Real.completeEllipticKOfParameter (1 - k ^ 2) /
-            Real.completeEllipticKOfParameter (k ^ 2))) ^ (2 * (n + 1)))))
+        2 * Real.exp (-(π * completeEllipticKOfParameter (1 - k ^ 2) /
+            completeEllipticKOfParameter (k ^ 2))) ^ (n + 1) *
+          Real.sin (2 * (n + 1) * (π * x / (2 * completeEllipticKOfParameter (k ^ 2)))) /
+          ((n + 1) * (1 + Real.exp (-(π * completeEllipticKOfParameter (1 - k ^ 2) /
+            completeEllipticKOfParameter (k ^ 2))) ^ (2 * (n + 1)))))
       (Real.jacobiAmOfParameter x (k ^ 2) - π /
-          (2 * Real.completeEllipticKOfParameter (k ^ 2)) * x) := by
+          (2 * completeEllipticKOfParameter (k ^ 2)) * x) := by
   have hm : k ^ 2 < 1 := by nlinarith
-  set K := Real.completeEllipticKOfParameter (k ^ 2) with hKdef
-  set q := Real.exp (-(π * Real.completeEllipticKOfParameter (1 - k ^ 2) / K)) with hqdef
-  have hK : 0 < K := Real.completeEllipticKOfParameter_pos hm
+  set K := completeEllipticKOfParameter (k ^ 2) with hKdef
+  set q := Real.exp (-(π * completeEllipticKOfParameter (1 - k ^ 2) / K)) with hqdef
+  have hK : 0 < K := completeEllipticKOfParameter_pos hm
   have hq0 : 0 < q := Real.exp_pos _
   have hq1 : q < 1 := by
     rw [hqdef, Real.exp_lt_one_iff, neg_lt_zero]
-    have := Real.completeEllipticKOfParameter_pos (show 1 - k ^ 2 < 1 by nlinarith)
+    have := completeEllipticKOfParameter_pos (show 1 - k ^ 2 < 1 by nlinarith)
     positivity
   set F : ℕ → ℝ → ℝ := fun n t => 2 * π / K * q ^ (n + 1) *
       Real.cos (2 * (n + 1) * (π * t / (2 * K))) / (1 + q ^ (2 * (n + 1))) with hF
@@ -379,7 +381,7 @@ theorem Real.jacobiAmOfParameter_hasSum_fourier {k : ℝ} (hk0 : 0 < k) (hk1 : k
 real `x` and `φ` (stronger than DLMF, which assumes `-K ≤ x ≤ K`). -/
 @[dlmf 22.16.E10 "stronger than DLMF: all real x and φ"]
 theorem Real.eq_incompleteEllipticFOfParameter_iff_jacobiAmOfParameter_eq (hm : m < 1) (x φ : ℝ) :
-    x = Real.incompleteEllipticFOfParameter φ m ↔ Real.jacobiAmOfParameter x m = φ := by
+    x = incompleteEllipticFOfParameter φ m ↔ Real.jacobiAmOfParameter x m = φ := by
   constructor
   · rintro rfl; exact Real.jacobiAmOfParameter_incompleteEllipticFOfParameter hm φ
   · rintro rfl; exact (Real.incompleteEllipticFOfParameter_jacobiAmOfParameter hm x).symm
@@ -389,7 +391,7 @@ only if `sn(x,k) = sin φ`; and `sn(x,k) = sin(am(x,k))` holds by definition. DL
 range of `φ` implicit; it is needed for the converse direction. -/
 @[dlmf 22.16.E12 "special case: -π/2 ≤ φ ≤ π/2 made explicit"]
 theorem Real.jacobiAmOfParameter_eq_iff_jacobiSnOfParameter_eq_sin (hm : m < 1) {x φ : ℝ}
-    (hx0 : -Real.completeEllipticKOfParameter m ≤ x) (hx1 : x ≤ Real.completeEllipticKOfParameter m)
+    (hx0 : -completeEllipticKOfParameter m ≤ x) (hx1 : x ≤ completeEllipticKOfParameter m)
         (hφ0 : -(π / 2) ≤ φ)
     (hφ1 : φ ≤ π / 2) :
     (Real.jacobiAmOfParameter x m = φ ↔ Real.jacobiSnOfParameter x m = Real.sin φ) ∧

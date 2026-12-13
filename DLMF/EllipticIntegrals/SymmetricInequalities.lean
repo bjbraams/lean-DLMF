@@ -432,23 +432,6 @@ theorem symmetricEllipticRF_zero_agm_bounds {a g : ℕ → ℝ} (hg0 : 0 < g 0) 
   exact ⟨inv_anti₀ (by exact_mod_cast NNReal.agm_pos ha₀ hg₀) hbounds.2,
     inv_anti₀ (hpos n).2 hbounds.1⟩
 
-/-- Reflection symmetry and period `π` reduce the ellipse perimeter to one quadrant. -/
-lemma ellipsePerimeter_eq_four_mul_quarter (a b : ℝ) :
-    ellipsePerimeter a b = 4 * ∫ t in (0 : ℝ)..(π / 2),
-      Real.sqrt (a ^ 2 * Real.sin t ^ 2 + b ^ 2 * Real.cos t ^ 2) := by
-  let f : ℝ → ℝ := fun t => Real.sqrt (a ^ 2 * Real.sin t ^ 2 + b ^ 2 * Real.cos t ^ 2)
-  have hf : Continuous f := by fun_prop
-  have hp : Function.Periodic f π := by intro t; simp [f, Real.sin_add_pi, Real.cos_add_pi]
-  have hs : ∀ t, f (π - t) = f t := by intro t; simp [f, Real.sin_pi_sub, Real.cos_pi_sub]
-  have H := hp.intervalIntegral_add_zsmul_eq 2 0 (fun t u => hf.intervalIntegrable t u)
-  norm_num only [zero_add, zsmul_eq_mul, Int.cast_ofNat] at H
-  have Hq := intervalIntegral.integral_comp_sub_left f (a := 0) (b := π / 2) π
-  simp only [hs, sub_zero, show π - π / 2 = π / 2 by ring] at Hq
-  change (∫ t in (0 : ℝ)..(2 * π), f t) = 4 * ∫ t in (0 : ℝ)..(π / 2), f t
-  rw [H, ← intervalIntegral.integral_add_adjacent_intervals (b := π / 2)
-    (hf.intervalIntegrable _ _) (hf.intervalIntegrable _ _), ← Hq]
-  ring
-
 /-- DLMF 19.24.7: the perimeter of an ellipse with semiaxes `a, b`,
 `L(a, b) = 8 R_G(0, a², b²)`, with `L` the arc-length integral `ellipsePerimeter` of §19.9(i)
 (`DLMF.EllipticIntegrals.ellipsePerimeter`). Valid for all real `a, b` (both sides depend on

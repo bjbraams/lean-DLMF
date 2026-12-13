@@ -21,6 +21,7 @@ import DLMF.EllipticIntegrals.AGMSequences
 import Mathlib.Analysis.SpecialFunctions.Arsinh
 import DLMF.Hypergeometric.Basic.GaussSeries
 import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
 import DLMF.EllipticIntegrals.InequalityTools
 
 /-!
@@ -49,7 +50,11 @@ their real parts.
 * `completeEllipticK_sub_completeEllipticE_bounds`,
   `completeEllipticE_sub_mul_completeEllipticK_bounds`,
   `completeEllipticE_div_completeEllipticK_bounds`: DLMF 19.9.6–19.9.8.
+* `ellipsePerimeter_eq_four_mul_quarter`: `L(a, b)` as four times a quarter-period integral.
 * `ellipsePerimeter_eq`: `L(a, b) = 4a E(k)` (DLMF 19.9.9).
+* `ellipsePerimeter_eq_mul_completeEllipticEOfParameter`,
+  `ellipsePerimeter_eq_ordinaryHypergeometric`: `L(a, b) = 4a E(e²) = 2πa F(-1/2, 1/2; 1; e²)`
+  in the parameter `e² = 1 - b²/a²` (Duverney (5.4), (5.6)).
 * `pi_mul_ramanujan_le_ellipsePerimeter`: Ramanujan's approximation to `L(a, b)` is from below
   (DLMF §19.9(i)).
 * The inequalities of §19.9(ii) for incomplete integrals are in
@@ -109,7 +114,7 @@ theorem log_four_le_completeEllipticK_add_log {k : ℝ} (hk0 : 0 < k) (hk1 : k <
 /-- The difference from a logarithmic comparison with correction proportional to `1 - m`
 vanishes as the parameter approaches one. -/
 private lemma tendsto_completeEllipticKOfParameter_sub_corrected_log (w : ℝ) :
-    Tendsto (fun m : ℝ => DLMF.Elliptic.Real.completeEllipticKOfParameter m -
+    Tendsto (fun m : ℝ => Real.completeEllipticKOfParameter m -
       (1 + (1 - m) / w) * (Real.log 4 - Real.log (1 - m) / 2)) (𝓝[<] 1) (𝓝 0) := by
   have ht : Tendsto (fun m : ℝ => 1 - m) (𝓝[<] 1) (𝓝 0) := by
     have ht := (by fun_prop : Continuous (fun m : ℝ => 1 - m)).tendsto 1
@@ -149,9 +154,9 @@ theorem completeEllipticK_div_log_bounds {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
   have hm1 : m < 1 := (sq_lt_one_iff₀ hk0.le).2 hk1
   have hmc : (k : ℂ) ^ 2 = (m : ℂ) := by dsimp only [m]; norm_cast
   obtain ⟨hlog, hlogpos⟩ := log_four_div_sqrt_one_sub hm0.le hm1
-  let lower (u : ℝ) := (DLMF.Elliptic.Real.completeEllipticKOfParameter u -
+  let lower (u : ℝ) := (Real.completeEllipticKOfParameter u -
     (1 + (1 - u) / 8) * (Real.log 4 - Real.log (1 - u) / 2)) / u ^ 2
-  let upper (u : ℝ) := DLMF.Elliptic.Real.completeEllipticKOfParameter u -
+  let upper (u : ℝ) := Real.completeEllipticKOfParameter u -
     (1 + (1 - u) / 4) * (Real.log 4 - Real.log (1 - u) / 2)
   have hLow : Tendsto lower (𝓝[<] 1) (𝓝 0) := by
     have hSq := ((continuous_pow 2).tendsto (1 : ℝ)).mono_left
@@ -178,7 +183,7 @@ theorem completeEllipticK_div_log_bounds {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
     exact (hUmono hy ⟨hy.1.trans hz.1, hz.2⟩ hz.1).le
   have hLower := hly.trans_lt (hLanti ⟨hm0, hm1⟩ hy hmy)
   have hUpper := (hUmono ⟨hm0, hm1⟩ hy hmy).trans_le huy
-  have hLower' : 0 < DLMF.Elliptic.Real.completeEllipticKOfParameter m -
+  have hLower' : 0 < Real.completeEllipticKOfParameter m -
       (1 + (1 - m) / 8) * (Real.log 4 - Real.log (1 - m) / 2) := by
     simpa only [lower, zero_mul] using (lt_div_iff₀ (sq_pos_of_pos hm0)).1 hLower
   rw [completeEllipticK_eq_ofReal hmc hm1.le, ofReal_re, hlog]
@@ -334,11 +339,11 @@ private lemma completeEllipticE_sub_mul_completeEllipticK_lt {k : ℝ} (hk0 : 0 
   have hkm : ((k : ℂ)) ^ 2 = ((k ^ 2 : ℝ) : ℂ) := by push_cast; ring
   rw [completeEllipticE_eq_ofReal hkm hk2.le, completeEllipticK_eq_ofReal hkm hk2.le,
       ofReal_re, ofReal_re,
-    DLMF.Elliptic.Real.completeEllipticEOfParameter,
-        DLMF.Elliptic.Real.completeEllipticKOfParameter,
+    Real.completeEllipticEOfParameter,
+        Real.completeEllipticKOfParameter,
     ← intervalIntegral.integral_const_mul]
-  have hcE := DLMF.Elliptic.continuous_one_sub_mul_sin_sq_rpow hk2 (1 / 2)
-  have hcK := DLMF.Elliptic.continuous_one_sub_mul_sin_sq_rpow hk2 (-(1 / 2))
+  have hcE := continuous_one_sub_mul_sin_sq_rpow hk2 (1 / 2)
+  have hcK := continuous_one_sub_mul_sin_sq_rpow hk2 (-(1 / 2))
   rw [← intervalIntegral.integral_sub (hcE.intervalIntegrable _ _)
     ((hcK.const_mul _).intervalIntegrable _ _)]
   have hcos : ∫ θ in (0 : ℝ)..(π / 2), k ^ 2 * Real.cos θ = k ^ 2 := by
@@ -587,6 +592,23 @@ theorem completeEllipticE_div_completeEllipticK_bounds {k : ℝ} (hk0 : 0 < k) (
 def ellipsePerimeter (a b : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..(2 * π), Real.sqrt (a ^ 2 * Real.sin t ^ 2 + b ^ 2 * Real.cos t ^ 2)
 
+/-- Reflection symmetry and period `π` reduce the ellipse perimeter to one quadrant. -/
+theorem ellipsePerimeter_eq_four_mul_quarter (a b : ℝ) :
+    ellipsePerimeter a b = 4 * ∫ t in (0 : ℝ)..(π / 2),
+      Real.sqrt (a ^ 2 * Real.sin t ^ 2 + b ^ 2 * Real.cos t ^ 2) := by
+  let f : ℝ → ℝ := fun t => Real.sqrt (a ^ 2 * Real.sin t ^ 2 + b ^ 2 * Real.cos t ^ 2)
+  have hf : Continuous f := by fun_prop
+  have hp : Function.Periodic f π := by intro t; simp [f, Real.sin_add_pi, Real.cos_add_pi]
+  have hs : ∀ t, f (π - t) = f t := by intro t; simp [f, Real.sin_pi_sub, Real.cos_pi_sub]
+  have H := hp.intervalIntegral_add_zsmul_eq 2 0 (fun t u => hf.intervalIntegrable t u)
+  norm_num only [zero_add, zsmul_eq_mul, Int.cast_ofNat] at H
+  have Hq := intervalIntegral.integral_comp_sub_left f (a := 0) (b := π / 2) π
+  simp only [hs, sub_zero, show π - π / 2 = π / 2 by ring] at Hq
+  change (∫ t in (0 : ℝ)..(2 * π), f t) = 4 * ∫ t in (0 : ℝ)..(π / 2), f t
+  rw [H, ← intervalIntegral.integral_add_adjacent_intervals (b := π / 2)
+    (hf.intervalIntegrable _ _) (hf.intervalIntegrable _ _), ← Hq]
+  ring
+
 /-- DLMF 19.9.9: `L(a, b) = 4a E(k)`, `k² = 1 - b²/a²`, `a > b` (here `b ≥ 0`). -/
 @[dlmf 19.9.E9]
 theorem ellipsePerimeter_eq {a b : ℝ} (hb : 0 ≤ b) (hab : b < a) :
@@ -641,11 +663,57 @@ theorem ellipsePerimeter_eq {a b : ℝ} (hb : 0 ≤ b) (hab : b < a) :
     rw [← ofReal_pow, Real.sq_sqrt hm0]
   have h4 : completeEllipticE ((Real.sqrt (1 - b ^ 2 / a ^ 2) : ℝ) : ℂ) =
       ((∫ t in (0 : ℝ)..(π / 2), f t : ℝ) : ℂ) := by
-    rw [completeEllipticE_eq_ofReal hk hm1, DLMF.Elliptic.Real.completeEllipticEOfParameter]
+    rw [completeEllipticE_eq_ofReal hk hm1, Real.completeEllipticEOfParameter]
     congr 1
     refine intervalIntegral.integral_congr fun t _ => ?_
     simp only [hf, ← Real.sqrt_eq_rpow]
   rw [h1, h2, h3, h4]
+  push_cast
+  ring
+
+/-- The perimeter of an ellipse in the parameter form of `E` (Duverney (5.4)):
+`L(a, b) = 4a E(1 - b²/a²)` for all positive semiaxes `a, b`, including `b > a`, where the
+parameter is negative. -/
+theorem ellipsePerimeter_eq_mul_completeEllipticEOfParameter {a b : ℝ} (ha : 0 < a)
+    (hb : 0 < b) :
+    ellipsePerimeter a b = 4 * a * Real.completeEllipticEOfParameter (1 - b ^ 2 / a ^ 2) := by
+  have Hq := intervalIntegral.integral_comp_sub_left
+    (fun t => Real.sqrt (a ^ 2 * Real.sin t ^ 2 + b ^ 2 * Real.cos t ^ 2))
+    (a := 0) (b := π / 2) (π / 2)
+  simp only [sub_self, sub_zero, Real.sin_pi_div_two_sub, Real.cos_pi_div_two_sub] at Hq
+  have hcongr :
+      ∫ θ in (0 : ℝ)..(π / 2), Real.sqrt (a ^ 2 * Real.cos θ ^ 2 + b ^ 2 * Real.sin θ ^ 2) =
+      ∫ θ in (0 : ℝ)..(π / 2), a * (1 - (1 - b ^ 2 / a ^ 2) * Real.sin θ ^ 2) ^ (1 / 2 : ℝ) :=
+    intervalIntegral.integral_congr fun θ _ => ?_
+  · rw [ellipsePerimeter_eq_four_mul_quarter, ← Hq, Real.completeEllipticEOfParameter, hcongr,
+      intervalIntegral.integral_const_mul]
+    ring
+  have hpos : 0 ≤ 1 - (1 - b ^ 2 / a ^ 2) * Real.sin θ ^ 2 := by
+    have := Real.sin_sq_le_one θ
+    have hb' : 0 ≤ b ^ 2 / a ^ 2 := by positivity
+    nlinarith [sq_nonneg (Real.sin θ)]
+  rw [← Real.sqrt_eq_rpow, show a * Real.sqrt (1 - (1 - b ^ 2 / a ^ 2) * Real.sin θ ^ 2) =
+      Real.sqrt (a ^ 2 * (1 - (1 - b ^ 2 / a ^ 2) * Real.sin θ ^ 2)) by
+    rw [Real.sqrt_mul (sq_nonneg a), Real.sqrt_sq ha.le]]
+  congr 1
+  rw [show a ^ 2 * Real.cos θ ^ 2 = a ^ 2 * (1 - Real.sin θ ^ 2) by
+    rw [← Real.cos_sq_add_sin_sq θ]; ring]
+  field_simp
+  ring
+
+/-- **The perimeter of an ellipse as a ₂F₁** (Duverney (5.6)): for `0 < b ≤ a`,
+`L(a, b) = 2πa F(-1/2, 1/2; 1; e²)` with `e² = 1 - b²/a²`. -/
+theorem ellipsePerimeter_eq_ordinaryHypergeometric {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
+    (hba : b ≤ a) :
+    (ellipsePerimeter a b : ℂ) =
+      2 * π * a * ₂F₁ (-(1 / 2) : ℂ) (1 / 2) 1 ((1 - b ^ 2 / a ^ 2 : ℝ) : ℂ) := by
+  have he : |1 - b ^ 2 / a ^ 2| < 1 := by
+    have h1 : 0 < b ^ 2 / a ^ 2 := by positivity
+    have h2 : b ^ 2 / a ^ 2 ≤ 1 := by
+      rw [div_le_one (by positivity)]; nlinarith
+    rw [abs_lt]; constructor <;> linarith
+  rw [ellipsePerimeter_eq_mul_completeEllipticEOfParameter ha hb, Complex.ofReal_mul,
+    Real.completeEllipticEOfParameter_eq_ordinaryHypergeometric he]
   push_cast
   ring
 
@@ -664,7 +732,7 @@ theorem pi_mul_ramanujan_le_ellipsePerimeter {a b : ℝ} (hb : 0 ≤ b) (hab : b
   rcases hb.eq_or_lt with rfl | hb
   · have hOne : completeEllipticE (1 : ℂ) = 1 := by
       rw [completeEllipticE_eq_ofReal (m := 1) (by norm_num) le_rfl,
-        DLMF.Elliptic.Real.completeEllipticEOfParameter_one, ofReal_one]
+        Real.completeEllipticEOfParameter_one, ofReal_one]
     norm_num [ha.ne', hOne] at hperimeter ⊢
     rw [hperimeter]
     calc

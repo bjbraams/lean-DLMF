@@ -86,8 +86,8 @@ the real Legendre integrals in modulus form (`TauCeti.Real.legendreF`, …); the
   `completeEllipticE`, `completeEllipticD`, `completeEllipticPi`, `completeEllipticKPrime`, the
   complementary `complementaryEllipticK`, `complementaryEllipticE` (19.2.9), and Bulirsch's
   `bulirschCel`, `bulirschEl1/2/3`, in `DLMF.EllipticIntegrals.Legendre`. Bridges go to the real
-  `DLMF.Elliptic.Real.*` integrals and to the `lean-codes` Carlson library. Cauchy principal values
-  are `limUnder` of excised integrals along the straight path.
+  `DLMF.EllipticIntegrals.Real.*` integrals and to the `lean-codes` Carlson library. Cauchy
+  principal values are `limUnder` of excised integrals along the straight path.
 * Symmetric integrals (§§19.15–19.29): Carlson's `R_F, R_G, R_J, R_C, R_D, R_K, R_E` and
   `R_{-a}(b; z)`, in `DLMF.EllipticIntegrals.Symmetric`, bridged to the `lean-codes` Carlson
   library.

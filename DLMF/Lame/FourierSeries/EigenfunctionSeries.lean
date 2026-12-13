@@ -48,6 +48,8 @@ noncomputable section
 
 namespace DLMF.Lame
 
+open DLMF.EllipticIntegrals.Real
+
 variable {ν k : ℝ}
 
 /-- DLMF 29.6.31: `Es^{2m+1}_ν(x, k²) = ∑_{p≥0} B_{2p+1} sin((2p+1)φ)` for real `x`, with `φ = π/2 -
@@ -130,10 +132,10 @@ theorem Real.lameEs_odd_fourierB_normalization
     (g := fun x => Real.lameEs ν (2 * m + 1) x k * Real.jacobiDnOfParameter x (k ^ 2))
     ((continuous_lameEs hk0 hk1 _).mul (Real.continuous_jacobiDnOfParameter hk))
   simp only [↓reduceIte, div_one, integral_sin_lamePhi_mul_dn] at h
-  rw [show (∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+  rw [show (∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
       Real.lameEs ν (2 * m + 1) t k *
       (Real.lameEs ν (2 * m + 1) t k * Real.jacobiDnOfParameter t (k ^ 2))) =
-      ∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+      ∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
           Real.jacobiDnOfParameter t (k ^ 2) *
         Real.lameEs ν (2 * m + 1) t k ^ 2 by congr 1; funext t; ring,
     Real.lameEs_normalization (ν := ν) hk0 hk1] at h
@@ -159,11 +161,11 @@ theorem Real.lameEs_odd_fourierB_pos
   have hsol := (Real.lameEs_isLameEigenfunction (ν := ν) hk0 hk1 (2 * m + 1)).1
   have hs := hasSum_mul_lameSinCoeff hk0 hk1 hsol (fun x => (hpar x).2.2.2.2)
     (fun x => (hpar x).2.1) (fun x => (hpar x).1) true
-  have hK : Real.lameEs ν (2 * m + 1) (Real.completeEllipticKOfParameter (k ^ 2)) k = 0 := by
-    have := (hpar (Real.completeEllipticKOfParameter (k ^ 2))).2.1
-    rw [show 2 * Real.completeEllipticKOfParameter (k ^ 2) -
-        Real.completeEllipticKOfParameter (k ^ 2) =
-      Real.completeEllipticKOfParameter (k ^ 2) by ring] at this
+  have hK : Real.lameEs ν (2 * m + 1) (completeEllipticKOfParameter (k ^ 2)) k = 0 := by
+    have := (hpar (completeEllipticKOfParameter (k ^ 2))).2.1
+    rw [show 2 * completeEllipticKOfParameter (k ^ 2) -
+        completeEllipticKOfParameter (k ^ 2) =
+      completeEllipticKOfParameter (k ^ 2) by ring] at this
     linarith
   have hpos := deriv_phiTransform_pos hk hsol.differentiable hK
     (Real.lameEs_deriv_K_neg (ν := ν) hk0 hk1 _) true
@@ -287,11 +289,11 @@ theorem Real.lameEs_odd_fourierD_normalization
     (g := fun x => Real.lameEs ν (2 * m + 1) x k * Real.jacobiDnOfParameter x (k ^ 2) ^ 2)
     (hE.mul ((Real.continuous_jacobiDnOfParameter hk).pow 2))
   simp only [Bool.false_eq_true, ↓reduceIte, integral_sin_lamePhi_mul_dn_sq hk hE] at h
-  rw [show (∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+  rw [show (∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
       Real.lameEs ν (2 * m + 1) t k /
       Real.jacobiDnOfParameter t (k ^ 2) *
           (Real.lameEs ν (2 * m + 1) t k * Real.jacobiDnOfParameter t (k ^ 2) ^ 2)) =
-      ∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+      ∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
           Real.jacobiDnOfParameter t (k ^ 2) *
         Real.lameEs ν (2 * m + 1) t k ^ 2 by
       congr 1; funext t; field_simp [(Real.jacobiDnOfParameter_pos hk t).ne'],
@@ -336,11 +338,11 @@ theorem Real.lameEs_odd_fourierD_pos
   have hsol := (Real.lameEs_isLameEigenfunction (ν := ν) hk0 hk1 (2 * m + 1)).1
   have hs := hasSum_mul_lameSinCoeff hk0 hk1 hsol (fun x => (hpar x).2.2.2.2)
     (fun x => (hpar x).2.1) (fun x => (hpar x).1) false
-  have hK : Real.lameEs ν (2 * m + 1) (Real.completeEllipticKOfParameter (k ^ 2)) k = 0 := by
-    have := (hpar (Real.completeEllipticKOfParameter (k ^ 2))).2.1
-    rw [show 2 * Real.completeEllipticKOfParameter (k ^ 2) -
-        Real.completeEllipticKOfParameter (k ^ 2) =
-      Real.completeEllipticKOfParameter (k ^ 2) by ring] at this
+  have hK : Real.lameEs ν (2 * m + 1) (completeEllipticKOfParameter (k ^ 2)) k = 0 := by
+    have := (hpar (completeEllipticKOfParameter (k ^ 2))).2.1
+    rw [show 2 * completeEllipticKOfParameter (k ^ 2) -
+        completeEllipticKOfParameter (k ^ 2) =
+      completeEllipticKOfParameter (k ^ 2) by ring] at this
     linarith
   have hpos := deriv_phiTransform_pos hk hsol.differentiable hK
     (Real.lameEs_deriv_K_neg (ν := ν) hk0 hk1 _) false
@@ -388,7 +390,7 @@ theorem Real.lameEs_odd_fourier_parseval
     let D : ℕ → ℝ := fun p =>
       Real.lameSinCoeff (fun x => Real.lameEs ν (2 * m + 1) x k) k false (2 * p + 1)
     HasSum (fun p => B p * D p)
-      (4 / π * ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+      (4 / π * ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
           Real.lameEs ν (2 * m + 1) x k ^ 2) := by
   intro B D
   have hk := modulus_sq_lt_one hk0 hk1
@@ -487,10 +489,10 @@ theorem Real.lameEs_even_fourierB_normalization
     (g := fun x => Real.lameEs ν (2 * m + 2) x k * Real.jacobiDnOfParameter x (k ^ 2))
     ((continuous_lameEs hk0 hk1 _).mul (Real.continuous_jacobiDnOfParameter hk))
   simp only [↓reduceIte, div_one, integral_sin_lamePhi_mul_dn] at h
-  rw [show (∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+  rw [show (∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
       Real.lameEs ν (2 * m + 2) t k *
       (Real.lameEs ν (2 * m + 2) t k * Real.jacobiDnOfParameter t (k ^ 2))) =
-      ∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+      ∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
           Real.jacobiDnOfParameter t (k ^ 2) *
         Real.lameEs ν (2 * m + 2) t k ^ 2 by congr 1; funext t; ring,
     Real.lameEs_normalization (ν := ν) hk0 hk1] at h
@@ -520,11 +522,11 @@ theorem Real.lameEs_even_fourierB_pos
   have hsol := (Real.lameEs_isLameEigenfunction (ν := ν) hk0 hk1 (2 * m + 2)).1
   have hs := hasSum_mul_lameSinCoeff hk0 hk1 hsol (fun x => (hpar x).2.2.2.2)
     (fun x => (hpar x).2.1) (fun x => (hpar x).1) true
-  have hK : Real.lameEs ν (2 * m + 2) (Real.completeEllipticKOfParameter (k ^ 2)) k = 0 := by
-    have := (hpar (Real.completeEllipticKOfParameter (k ^ 2))).2.1
-    rw [show 2 * Real.completeEllipticKOfParameter (k ^ 2) -
-        Real.completeEllipticKOfParameter (k ^ 2) =
-      Real.completeEllipticKOfParameter (k ^ 2) by ring] at this
+  have hK : Real.lameEs ν (2 * m + 2) (completeEllipticKOfParameter (k ^ 2)) k = 0 := by
+    have := (hpar (completeEllipticKOfParameter (k ^ 2))).2.1
+    rw [show 2 * completeEllipticKOfParameter (k ^ 2) -
+        completeEllipticKOfParameter (k ^ 2) =
+      completeEllipticKOfParameter (k ^ 2) by ring] at this
     linarith
   have hpos := deriv_phiTransform_pos hk hsol.differentiable hK
     (Real.lameEs_deriv_K_neg (ν := ν) hk0 hk1 _) true
@@ -655,11 +657,11 @@ theorem Real.lameEs_even_fourierD_normalization
     (g := fun x => Real.lameEs ν (2 * m + 2) x k * Real.jacobiDnOfParameter x (k ^ 2) ^ 2)
     (hE.mul ((Real.continuous_jacobiDnOfParameter hk).pow 2))
   simp only [Bool.false_eq_true, ↓reduceIte, integral_sin_lamePhi_mul_dn_sq hk hE] at h
-  rw [show (∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+  rw [show (∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
       Real.lameEs ν (2 * m + 2) t k /
       Real.jacobiDnOfParameter t (k ^ 2) *
           (Real.lameEs ν (2 * m + 2) t k * Real.jacobiDnOfParameter t (k ^ 2) ^ 2)) =
-      ∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+      ∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
           Real.jacobiDnOfParameter t (k ^ 2) *
         Real.lameEs ν (2 * m + 2) t k ^ 2 by
       congr 1; funext t; field_simp [(Real.jacobiDnOfParameter_pos hk t).ne'],
@@ -709,11 +711,11 @@ theorem Real.lameEs_even_fourierD_pos
   have hsol := (Real.lameEs_isLameEigenfunction (ν := ν) hk0 hk1 (2 * m + 2)).1
   have hs := hasSum_mul_lameSinCoeff hk0 hk1 hsol (fun x => (hpar x).2.2.2.2)
     (fun x => (hpar x).2.1) (fun x => (hpar x).1) false
-  have hK : Real.lameEs ν (2 * m + 2) (Real.completeEllipticKOfParameter (k ^ 2)) k = 0 := by
-    have := (hpar (Real.completeEllipticKOfParameter (k ^ 2))).2.1
-    rw [show 2 * Real.completeEllipticKOfParameter (k ^ 2) -
-        Real.completeEllipticKOfParameter (k ^ 2) =
-      Real.completeEllipticKOfParameter (k ^ 2) by ring] at this
+  have hK : Real.lameEs ν (2 * m + 2) (completeEllipticKOfParameter (k ^ 2)) k = 0 := by
+    have := (hpar (completeEllipticKOfParameter (k ^ 2))).2.1
+    rw [show 2 * completeEllipticKOfParameter (k ^ 2) -
+        completeEllipticKOfParameter (k ^ 2) =
+      completeEllipticKOfParameter (k ^ 2) by ring] at this
     linarith
   have hpos := deriv_phiTransform_pos hk hsol.differentiable hK
     (Real.lameEs_deriv_K_neg (ν := ν) hk0 hk1 _) false
@@ -765,7 +767,7 @@ theorem Real.lameEs_even_fourier_parseval
     let D : ℕ → ℝ := fun p =>
       Real.lameSinCoeff (fun x => Real.lameEs ν (2 * m + 2) x k) k false (2 * p + 2)
     HasSum (fun p => B p * D p)
-      (4 / π * ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+      (4 / π * ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
           Real.lameEs ν (2 * m + 2) x k ^ 2) := by
   intro B D
   have hk := modulus_sq_lt_one hk0 hk1

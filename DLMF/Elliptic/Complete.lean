@@ -40,7 +40,7 @@ open DLMF.Hypergeometric
 
 noncomputable section
 
-namespace DLMF.Elliptic
+namespace DLMF.EllipticIntegrals
 
 /-- Differentiation in the parameter of `∫₀^{π/2} (1 - m sin²θ)^p dθ`. -/
 theorem hasDerivAt_integral_one_sub_mul_sin_sq_rpow (p : ℝ) {m₀ : ℝ} (hm : m₀ < 1) :
@@ -407,6 +407,6 @@ theorem Real.hasDerivAt_completeEllipticEOfParameter_sq {k : ℝ} (hk0 : k ≠ 0
   refine h.congr_deriv ?_
   field_simp
 
-end DLMF.Elliptic
+end DLMF.EllipticIntegrals
 
 end

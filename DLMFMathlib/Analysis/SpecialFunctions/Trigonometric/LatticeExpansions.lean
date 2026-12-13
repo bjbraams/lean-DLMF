@@ -12,7 +12,7 @@ public import Mathlib.Topology.Algebra.Module.ModuleTopology
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.EulerSineProd
-import DLMFMathlib.Analysis.Complex.LocallyUniformLogDeriv
+import TauCeti.Analysis.Calculus.LogDerivUniformlyOn
 import Mathlib.Analysis.Complex.LocallyUniformLimit
 import Mathlib.Order.Filter.AtTopBot.Interval
 import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Summable
@@ -87,7 +87,7 @@ private theorem tendstoLocallyUniformlyOn_sum_cotTerm :
   have hU : IsOpen integerComplement := isClosed_range_intCast.isOpen_compl
   have hP := HasProdLocallyUniformlyOn_euler_sin_prod.tendstoLocallyUniformlyOn_finsetRange
   have hPl := hP.mono (fun z hz => by simpa using integerComplement.ne_zero hz)
-  have hL := hPl.logDeriv (Eventually.of_forall fun N => by fun_prop) hU
+  have hL := hPl.logDeriv hU (Eventually.of_forall fun N => by fun_prop) subset_rfl
     (fun z hz => div_ne_zero (sin_pi_mul_ne_zero hz)
       (mul_ne_zero (ofReal_ne_zero.mpr Real.pi_ne_zero) (integerComplement.ne_zero hz)))
   have h0 := hL.congr_right (fun z hz => logDeriv_sin_div_eq_cot hz)

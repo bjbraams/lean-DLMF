@@ -44,6 +44,8 @@ noncomputable section
 
 namespace DLMF.Lame
 
+open DLMF.EllipticIntegrals.Real
+
 variable {h ν k : ℝ}
 
 /-- 29.8.2–29.8.4: let `w` solve 29.2.1 with `w(z + 2K) = σw(z)`, `σ = ±1` (so `w` has period
@@ -56,12 +58,12 @@ Wronskian `W = w w₂' - w' w₂`. Then with `μ = 2στ/W` and (29.8.1)
 theorem Real.lame_integral_equation (hk0 : 0 < k) (hk1 : k < 1) {w w₂ : ℝ → ℝ}
     (hw : Real.IsLameSolution h ν k w) (hw₂ : Real.IsLameSolution h ν k w₂) {σ τ : ℝ}
     (hσ : σ = 1 ∨ σ = -1)
-    (hwσ : ∀ z, w (z + 2 * Real.completeEllipticKOfParameter (k ^ 2)) = σ * w z)
-    (hw₂τ : ∀ z, w₂ (z + 2 * Real.completeEllipticKOfParameter (k ^ 2)) = τ * w z + σ * w₂ z)
+    (hwσ : ∀ z, w (z + 2 * completeEllipticKOfParameter (k ^ 2)) = σ * w z)
+    (hw₂τ : ∀ z, w₂ (z + 2 * completeEllipticKOfParameter (k ^ 2)) = τ * w z + σ * w₂ z)
     (hW : w 0 * deriv w₂ 0 - deriv w 0 * w₂ 0 ≠ 0) (z₁ z₂ z₃ : ℝ) :
     ((2 * σ * τ / (w 0 * deriv w₂ 0 - deriv w 0 * w₂ 0) * w z₁ * w z₂ * w z₃ : ℝ) : ℂ) =
-      ∫ z in (-(2 * Real.completeEllipticKOfParameter (k ^ 2)))..(2 *
-          Real.completeEllipticKOfParameter (k ^ 2)),
+      ∫ z in (-(2 * completeEllipticKOfParameter (k ^ 2)))..(2 *
+          completeEllipticKOfParameter (k ^ 2)),
         DLMF.Legendre.legendreP ν
             ((k ^ 2 * Real.jacobiSnOfParameter z (k ^ 2) * Real.jacobiSnOfParameter z₁ (k ^ 2) *
                 Real.jacobiSnOfParameter z₂ (k ^ 2) * Real.jacobiSnOfParameter z₃ (k ^ 2) -
@@ -84,11 +86,11 @@ theorem Real.lameEc_even_integral_equation (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ)
     (hind : Real.lameEc ν (2 * m) 0 k * deriv w₂ 0 -
       deriv (fun z => Real.lameEc ν (2 * m) z k) 0 * w₂ 0 ≠ 0) (z₁ : ℝ) :
     ((Real.lameEc ν (2 * m) z₁ k *
-        ((w₂ (Real.completeEllipticKOfParameter (k ^ 2)) -
-            w₂ (-Real.completeEllipticKOfParameter (k ^ 2))) / deriv w₂ 0) :
+        ((w₂ (completeEllipticKOfParameter (k ^ 2)) -
+            w₂ (-completeEllipticKOfParameter (k ^ 2))) / deriv w₂ 0) :
         ℝ) : ℂ) =
-      ∫ z in (-Real.completeEllipticKOfParameter
-          (k ^ 2))..Real.completeEllipticKOfParameter (k ^ 2),
+      ∫ z in (-completeEllipticKOfParameter
+          (k ^ 2))..completeEllipticKOfParameter (k ^ 2),
         DLMF.Legendre.legendreP ν
             ((Real.jacobiDnOfParameter z (k ^ 2) * Real.jacobiDnOfParameter z₁ (k ^ 2) /
                 Real.sqrt (1 - k ^ 2) :
@@ -105,11 +107,11 @@ theorem Real.lameEc_odd_integral_equation (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ) 
     (hind : Real.lameEc ν (2 * m + 1) 0 k * deriv w₂ 0 -
       deriv (fun z => Real.lameEc ν (2 * m + 1) z k) 0 * w₂ 0 ≠ 0) (z₁ : ℝ) :
     ((Real.lameEc ν (2 * m + 1) z₁ k *
-        ((w₂ (Real.completeEllipticKOfParameter (k ^ 2)) +
-            w₂ (-Real.completeEllipticKOfParameter (k ^ 2))) / w₂ 0) : ℝ) : ℂ) =
+        ((w₂ (completeEllipticKOfParameter (k ^ 2)) +
+            w₂ (-completeEllipticKOfParameter (k ^ 2))) / w₂ 0) : ℝ) : ℂ) =
       ((-(k ^ 2 * Real.jacobiSnOfParameter z₁ (k ^ 2)) : ℝ) : ℂ) *
-        ∫ z in (-Real.completeEllipticKOfParameter
-            (k ^ 2))..Real.completeEllipticKOfParameter (k ^ 2),
+        ∫ z in (-completeEllipticKOfParameter
+            (k ^ 2))..completeEllipticKOfParameter (k ^ 2),
           (Real.jacobiSnOfParameter z (k ^ 2) : ℂ) *
             deriv (DLMF.Legendre.legendreP ν)
               ((Real.jacobiDnOfParameter z (k ^ 2) * Real.jacobiDnOfParameter z₁ (k ^ 2) /
@@ -127,12 +129,12 @@ theorem Real.lameEs_odd_integral_equation (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ) 
     (hind : Real.lameEs ν (2 * m + 1) 0 k * deriv w₂ 0 -
       deriv (fun z => Real.lameEs ν (2 * m + 1) z k) 0 * w₂ 0 ≠ 0) (z₁ : ℝ) :
     ((Real.lameEs ν (2 * m + 1) z₁ k *
-        ((deriv w₂ (Real.completeEllipticKOfParameter (k ^ 2)) +
-            deriv w₂ (-Real.completeEllipticKOfParameter (k ^ 2))) /
+        ((deriv w₂ (completeEllipticKOfParameter (k ^ 2)) +
+            deriv w₂ (-completeEllipticKOfParameter (k ^ 2))) /
           deriv w₂ 0) : ℝ) : ℂ) =
       ((k ^ 2 / Real.sqrt (1 - k ^ 2) * Real.jacobiCnOfParameter z₁ (k ^ 2) : ℝ) : ℂ) *
-        ∫ z in (-Real.completeEllipticKOfParameter
-            (k ^ 2))..Real.completeEllipticKOfParameter (k ^ 2),
+        ∫ z in (-completeEllipticKOfParameter
+            (k ^ 2))..completeEllipticKOfParameter (k ^ 2),
           (Real.jacobiCnOfParameter z (k ^ 2) : ℂ) *
             deriv (DLMF.Legendre.legendreP ν)
               ((Real.jacobiDnOfParameter z (k ^ 2) * Real.jacobiDnOfParameter z₁ (k ^ 2) /
@@ -150,13 +152,13 @@ theorem Real.lameEs_even_integral_equation (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ)
     (hind : Real.lameEs ν (2 * m + 2) 0 k * deriv w₂ 0 -
       deriv (fun z => Real.lameEs ν (2 * m + 2) z k) 0 * w₂ 0 ≠ 0) (z₁ : ℝ) :
     ((Real.lameEs ν (2 * m + 2) z₁ k *
-        ((deriv w₂ (Real.completeEllipticKOfParameter (k ^ 2)) -
-            deriv w₂ (-Real.completeEllipticKOfParameter (k ^ 2))) /
+        ((deriv w₂ (completeEllipticKOfParameter (k ^ 2)) -
+            deriv w₂ (-completeEllipticKOfParameter (k ^ 2))) /
           w₂ 0) : ℝ) : ℂ) =
       ((-(k ^ 4 / Real.sqrt (1 - k ^ 2) * Real.jacobiSnOfParameter z₁ (k ^ 2) *
           Real.jacobiCnOfParameter z₁ (k ^ 2)) : ℝ) : ℂ) *
-        ∫ z in (-Real.completeEllipticKOfParameter
-            (k ^ 2))..Real.completeEllipticKOfParameter (k ^ 2),
+        ∫ z in (-completeEllipticKOfParameter
+            (k ^ 2))..completeEllipticKOfParameter (k ^ 2),
           (Real.jacobiSnOfParameter z (k ^ 2) * Real.jacobiCnOfParameter z (k ^ 2) : ℂ) *
             deriv (deriv (DLMF.Legendre.legendreP ν))
               ((Real.jacobiDnOfParameter z (k ^ 2) * Real.jacobiDnOfParameter z₁ (k ^ 2) /

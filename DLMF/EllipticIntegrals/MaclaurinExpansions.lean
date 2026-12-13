@@ -48,7 +48,7 @@ The Maclaurin series of `K`, `E`, `D` and `Π` (DLMF 19.5.1–19.5.4).
 ## Implementation notes
 
 The real-parameter forms of 19.5.1–19.5.2 are
-`DLMF.Elliptic.Real.completeEllipticKOfParameter_eq_ordinaryHypergeometric` and
+`Real.completeEllipticKOfParameter_eq_ordinaryHypergeometric` and
 `Real.completeEllipticEOfParameter_eq_ordinaryHypergeometric` (tagged there). The complex forms of
 19.5.1–19.5.3 follow from Euler's integral `DLMF.Hypergeometric.ordinaryHypergeometric_eq_integral`
 with the substitution `t = sin²θ`.

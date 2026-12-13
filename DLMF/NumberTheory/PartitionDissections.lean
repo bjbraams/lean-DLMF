@@ -629,7 +629,7 @@ private theorem norm_identity :
     ring
   have hN := norm_pentagonalSeries hζ
   simp only [hres, prod_norm_form hw] at hN
-  apply expand_injective 5
+  apply expand_injective 5 (by norm_num)
   apply map_injective (Int.castRingHom ℂ) Int.cast_injective
   simp only [map_sub, map_mul, map_neg, map_pow, map_expand, map_X, map_pentagonalSeries,
     map_ofNat, expand_X]
@@ -1317,7 +1317,7 @@ private theorem norm_identity :
     ring
   have hN := norm_pentagonalSeries hζ
   simp only [hres, prod_dissected hw] at hN
-  apply expand_injective 7
+  apply expand_injective 7 (by norm_num)
   apply map_injective (Int.castRingHom ℂ) Int.cast_injective
   simp only [map_mul, map_dForm, map_pow, map_neg, map_expand, map_X, map_pentagonalSeries,
     expand_X]

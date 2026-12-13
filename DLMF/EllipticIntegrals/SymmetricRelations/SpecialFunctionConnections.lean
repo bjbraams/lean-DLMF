@@ -113,9 +113,9 @@ theorem jacobiSquareDifference_values {u m : ℝ} (hm : m < 1)
 /-- the real `F(φ|m)` as the complex Legendre integral with `k = √m`. -/
 private lemma ofReal_incompleteEllipticFOfParameter_eq_integral {m : ℝ} (hm0 : 0 ≤ m)
     (hm : m < 1) (φ : ℝ) :
-    ((DLMF.Elliptic.Real.incompleteEllipticFOfParameter φ m : ℝ) : ℂ) = ∫ θ in (0 : ℝ)..φ,
+    ((Real.incompleteEllipticFOfParameter φ m : ℝ) : ℂ) = ∫ θ in (0 : ℝ)..φ,
       (1 - ((√m : ℝ) : ℂ) ^ 2 * (Real.sin θ : ℂ) ^ 2) ^ (-(1 / 2 : ℂ)) := by
-  rw [DLMF.Elliptic.Real.incompleteEllipticFOfParameter, ← intervalIntegral.integral_ofReal]
+  rw [Real.incompleteEllipticFOfParameter, ← intervalIntegral.integral_ofReal]
   refine intervalIntegral.integral_congr fun θ _ => ?_
   have hb : 0 ≤ 1 - m * Real.sin θ ^ 2 := by nlinarith [Real.sin_sq_le_one θ]
   rw [ofReal_cpow hb, ofReal_sqrt_sq_of_nonneg hm0]
@@ -124,23 +124,23 @@ private lemma ofReal_incompleteEllipticFOfParameter_eq_integral {m : ℝ} (hm0 :
 
 /-- for `0 < u ≤ K(m)`, `0 < am(u|m) ≤ π/2`. -/
 private lemma jacobiAmOfParameter_mem_Ioc {u m : ℝ} (hm : m < 1) (hu : 0 < u)
-    (huK : u ≤ DLMF.Elliptic.Real.completeEllipticKOfParameter m) :
+    (huK : u ≤ Real.completeEllipticKOfParameter m) :
     0 < DLMF.Elliptic.Real.jacobiAmOfParameter u m ∧
         DLMF.Elliptic.Real.jacobiAmOfParameter u m ≤ π / 2 := by
-  have hmono := DLMF.Elliptic.Real.strictMono_incompleteEllipticFOfParameter hm
+  have hmono := Real.strictMono_incompleteEllipticFOfParameter hm
   have hF := DLMF.Elliptic.Real.incompleteEllipticFOfParameter_jacobiAmOfParameter hm u
-  have hF0 : DLMF.Elliptic.Real.incompleteEllipticFOfParameter 0 m = 0 := by
-      simp [DLMF.Elliptic.Real.incompleteEllipticFOfParameter]
+  have hF0 : Real.incompleteEllipticFOfParameter 0 m = 0 := by
+      simp [Real.incompleteEllipticFOfParameter]
   constructor
-  · have : DLMF.Elliptic.Real.incompleteEllipticFOfParameter 0 m <
-        DLMF.Elliptic.Real.incompleteEllipticFOfParameter
+  · have : Real.incompleteEllipticFOfParameter 0 m <
+        Real.incompleteEllipticFOfParameter
             (DLMF.Elliptic.Real.jacobiAmOfParameter u m) m := by
       rw [hF, hF0]; exact hu
     exact hmono.lt_iff_lt.mp this
-  · have : DLMF.Elliptic.Real.incompleteEllipticFOfParameter
+  · have : Real.incompleteEllipticFOfParameter
         (DLMF.Elliptic.Real.jacobiAmOfParameter u m) m ≤
-        DLMF.Elliptic.Real.incompleteEllipticFOfParameter (π / 2) m := by
-      rw [hF, DLMF.Elliptic.Real.incompleteEllipticFOfParameter_pi_div_two]; exact huK
+        Real.incompleteEllipticFOfParameter (π / 2) m := by
+      rw [hF, Real.incompleteEllipticFOfParameter_pi_div_two]; exact huK
     exact hmono.le_iff_le.mp this
 
 /-- DLMF 19.25.30, **corrected domain**: `am(u, k) = R_C(cs²(u, k), ns²(u, k))` for
@@ -149,7 +149,7 @@ every real `u`, but for `K < u < 2K` the right side equals `π - am(u, k)`. This
 `jacobiAmOfParameter_eq_symmetricEllipticRC`, which also assumes `0 ≤ k²`. -/
 @[dlmf 19.25.E30]
 theorem jacobiAmOfParameter_eq_symmetricEllipticRC' {u m : ℝ} (hm : m < 1) (hu : 0 < u)
-    (huK : u ≤ DLMF.Elliptic.Real.completeEllipticKOfParameter m) :
+    (huK : u ≤ Real.completeEllipticKOfParameter m) :
     (DLMF.Elliptic.Real.jacobiAmOfParameter u m : ℂ) =
       symmetricEllipticRC
         (((DLMF.Elliptic.Real.jacobiCnOfParameter u m /
@@ -180,7 +180,7 @@ every real `u`, but for `K < u < 2K` the right side equals `π - am(u, k)`. -/
 @[dlmf 19.25.E30]
 theorem jacobiAmOfParameter_eq_symmetricEllipticRC {u m : ℝ} (_hm0 : 0 ≤ m)
     (hm : m < 1) (hu : 0 < u)
-    (huK : u ≤ DLMF.Elliptic.Real.completeEllipticKOfParameter m) :
+    (huK : u ≤ Real.completeEllipticKOfParameter m) :
     (DLMF.Elliptic.Real.jacobiAmOfParameter u m : ℂ) =
       symmetricEllipticRC
         (((DLMF.Elliptic.Real.jacobiCnOfParameter u m /
@@ -193,7 +193,7 @@ theorem jacobiAmOfParameter_eq_symmetricEllipticRC {u m : ℝ} (_hm0 : 0 ≤ m)
 `0 ≤ k² < 1` and `0 < u ≤ K(k)` (DLMF: `cs² ≥ 0`; the formula fails for `K < u < 2K`). -/
 @[dlmf 19.25.E31]
 theorem eq_symmetricEllipticRF_jacobi {u m : ℝ} (hm0 : 0 ≤ m) (hm : m < 1) (hu : 0 < u)
-    (huK : u ≤ DLMF.Elliptic.Real.completeEllipticKOfParameter m) :
+    (huK : u ≤ Real.completeEllipticKOfParameter m) :
     (u : ℂ) = symmetricEllipticRF
       (((DLMF.Elliptic.Real.jacobiCnOfParameter u m /
           DLMF.Elliptic.Real.jacobiSnOfParameter u m) ^ 2 : ℝ) : ℂ)
@@ -1342,7 +1342,7 @@ theorem symmetricEllipticR_two_eq_ordinaryHypergeometric (a b₁ b₂ : ℂ) (hb
 /-- DLMF 19.21.1 at `z = 1`: `R_F(0, 1, 2) · (1/3) R_D(0, 2, 1) = π/4`. -/
 theorem symmetricEllipticRF_mul_symmetricEllipticRD_lemniscate :
     symmetricEllipticRF 0 1 2 * ((1 / 3) * symmetricEllipticRD 0 2 1) = π / 4 := by
-  have hL := DLMF.Elliptic.legendre_relation (m := 1 / 2) (by norm_num) (by norm_num)
+  have hL := DLMF.EllipticIntegrals.legendre_relation (m := 1 / 2) (by norm_num) (by norm_num)
   rw [show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num] at hL
   set k : ℂ := ((√(1 / 2 : ℝ) : ℝ) : ℂ) with hk
   have hk2 : k ^ 2 = ((1 / 2 : ℝ) : ℂ) := ofReal_sqrt_sq_of_nonneg (by norm_num)
@@ -1400,7 +1400,7 @@ theorem symmetricEllipticRF_zero_one_two :
   rw [show (2 : ℂ) * (1 / 2) = 1 by norm_num] at hA
   have h2 : (2 : ℂ) ^ (1 / 2 : ℂ) = ((√2 : ℝ) : ℂ) := by
     rw [ofReal_sqrt_eq_cpow_half (by norm_num)]; push_cast; ring_nf
-  rw [hA, ← hKF, hK, DLMF.Elliptic.Real.completeEllipticKOfParameter_one_half, h2,
+  rw [hA, ← hKF, hK, Real.completeEllipticKOfParameter_one_half, h2,
       Real.sqrt_mul (by norm_num)]
   have hs2 : 0 < Real.sqrt 2 := by positivity
   have hsπ : 0 < Real.sqrt π := Real.sqrt_pos.mpr Real.pi_pos
@@ -1417,7 +1417,7 @@ private lemma integral_sq_div_sqrt_eq_integral_sin :
     (Real.injOn_sin.mono fun θ (hθ : θ ∈ Ioo 0 (π / 2)) =>
       (⟨by linarith [hθ.1, Real.pi_pos], by linarith [hθ.2]⟩ : θ ∈ Icc (-(π / 2)) (π / 2)))
     (fun t => t ^ 2 / Real.sqrt (1 - t ^ 4))
-  have himg := DLMF.Elliptic.sin_image_Ioo_arcsin (x := 1) zero_le_one le_rfl
+  have himg := DLMF.EllipticIntegrals.sin_image_Ioo_arcsin (x := 1) zero_le_one le_rfl
   rw [Real.arcsin_one] at himg
   rw [himg] at hcv
   rw [intervalIntegral.integral_of_le zero_le_one, MeasureTheory.integral_Ioc_eq_integral_Ioo, hcv,

@@ -24,6 +24,8 @@ open scoped Real Topology
 
 namespace DLMF.Lame
 
+open DLMF.EllipticIntegrals.Real
+
 /-- Spectrum of the rescaled separated boundary problem. -/
 private def limitSpectrum (θ : ℝ) (oddRight oddLeft : Bool) (k : ℝ) : Set ℝ :=
   ODE.separatedSpectrum (lameMathieuPotential θ k) (π / 2) oddRight oddLeft
@@ -51,7 +53,7 @@ private theorem limitSpectrum_eq_image_lameSpectrum {θ ν k : ℝ}
       limitEigenvalueTransform θ k '' Real.lameSpectrum ν k oddLeft oddRight := by
   ext a
   rw [lameSpectrum_eq_separatedSpectrum]
-  have hK : limitEllipticK k = Real.completeEllipticKOfParameter (k ^ 2) := by
+  have hK : limitEllipticK k = completeEllipticKOfParameter (k ^ 2) := by
     rw [limitEllipticK, limitEllipticParameter_eq hk]
   rw [← hK]
   constructor

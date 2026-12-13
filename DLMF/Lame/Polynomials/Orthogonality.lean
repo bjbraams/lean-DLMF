@@ -59,6 +59,8 @@ noncomputable section
 
 namespace DLMF.Lame
 
+open DLMF.EllipticIntegrals.Real
+
 open DLMF.Lame.Real
 
 variable {k : ℝ}
@@ -71,8 +73,8 @@ segments. -/
   dlmf 29.14.E7, dlmf 29.14.E8, dlmf 29.14.E9, dlmf 29.14.E10]
 theorem lameProduct_orthogonal (hk0 : 0 < k) (hk1 : k < 1) (t : LamePolynomialType)
     {n m n' m' : ℕ} (hm : m ≤ n) (hm' : m' ≤ n') (hne : (n, m) ≠ (n', m')) :
-    lameInner k (Real.completeEllipticKOfParameter (k ^ 2))
-        (Real.completeEllipticKOfParameter (1 - k ^ 2))
+    lameInner k (completeEllipticKOfParameter (k ^ 2))
+        (completeEllipticKOfParameter (1 - k ^ 2))
       (lameProduct t n m k) (lameProduct t n' m' k) = 0 := by
   obtain ⟨s1, s2, s3, -, -, -⟩ := lamePolynomialE_reflection_period hk0 hk1 t n m
   obtain ⟨s1', s2', s3', -, -, -⟩ := lamePolynomialE_reflection_period hk0 hk1 t n' m'
@@ -94,11 +96,11 @@ theorem lameProduct_orthogonal (hk0 : 0 < k) (hk1 : k < 1) (t : LamePolynomialTy
 private lemma lameInner_eq_integral {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
     {f h : ℝ → ℝ → ℂ} (hf : ContinuousOn (Function.uncurry f) (productRectangle k))
     (hh : ContinuousOn (Function.uncurry h) (productRectangle k)) :
-    lameInner k (Real.completeEllipticKOfParameter (k ^ 2))
-        (Real.completeEllipticKOfParameter (1 - k ^ 2)) f h =
+    lameInner k (completeEllipticKOfParameter (k ^ 2))
+        (completeEllipticKOfParameter (1 - k ^ 2)) f h =
       ∫ p in productRectangle k, lameOrthWeight k p.1 p.2 * f p.1 p.2 * h p.1 p.2 := by
-  have hK := Real.completeEllipticKOfParameter_pos (by nlinarith : k ^ 2 < 1)
-  have hK' := Real.completeEllipticKOfParameter_pos (by nlinarith : 1 - k ^ 2 < 1)
+  have hK := completeEllipticKOfParameter_pos (by nlinarith : k ^ 2 < 1)
+  have hK' := completeEllipticKOfParameter_pos (by nlinarith : 1 - k ^ 2 < 1)
   have hW := continuous_lameOrthWeight_uncurry hk0 hk1
   have hi : IntegrableOn (fun p : ℝ × ℝ => lameOrthWeight k p.1 p.2 * f p.1 p.2 * h p.1 p.2)
       (productRectangle k) :=
@@ -140,8 +142,8 @@ private lemma continuous_lameProduct_uncurry {k : ℝ} (hk0 : 0 < k) (hk1 : k < 
 /-- A Lamé product has nonzero square integral in its type's bilinear pairing. -/
 private lemma lameInner_self_ne_zero {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (t : LamePolynomialType)
     {n m : ℕ} (hm : m ≤ n) :
-    lameInner k (Real.completeEllipticKOfParameter (k ^ 2))
-      (Real.completeEllipticKOfParameter (1 - k ^ 2)) (lameProduct t n m k)
+    lameInner k (completeEllipticKOfParameter (k ^ 2))
+      (completeEllipticKOfParameter (1 - k ^ 2)) (lameProduct t n m k)
       (lameProduct t n m k) ≠ 0 := by
   classical
   let Z := ℝ × ℝ
@@ -155,8 +157,8 @@ private lemma lameInner_self_ne_zero {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (t : 
   have hB : IsCompact B := isCompact_Icc.prod isCompact_Icc
   have hU : IsOpen U := isOpen_Ioo.prod isOpen_Ioo
   have hUB : U ⊆ B := Set.prod_mono Ioo_subset_Icc_self Ioo_subset_Icc_self
-  have hK := Real.completeEllipticKOfParameter_pos (by nlinarith : k ^ 2 < 1)
-  have hK' := Real.completeEllipticKOfParameter_pos (by nlinarith : 1 - k ^ 2 < 1)
+  have hK := completeEllipticKOfParameter_pos (by nlinarith : k ^ 2 < 1)
+  have hK' := completeEllipticKOfParameter_pos (by nlinarith : 1 - k ^ 2 < 1)
   have hUae : ∀ᵐ p ∂μ, p ∈ U := by
     have hμ : μ = (volume : Measure Z).restrict U := by
       change (volume : Measure (ℝ × ℝ)).restrict (productRectangle k) =
@@ -262,8 +264,8 @@ private lemma linearIndependent_lameProducts {k : ℝ} (hk0 : 0 < k) (hk1 : k < 
   rw [integral_finsetSum _ (fun i _ => (hI i).const_mul _)] at hsum
   simp only [integral_const_mul] at hsum
   have hi (i : ι) : (∫ p, W p * Q i p * Q j p ∂μ) =
-      lameInner k (Real.completeEllipticKOfParameter (k ^ 2))
-        (Real.completeEllipticKOfParameter (1 - k ^ 2)) (lameProduct t (n i) (m i) k)
+      lameInner k (completeEllipticKOfParameter (k ^ 2))
+        (completeEllipticKOfParameter (1 - k ^ 2)) (lameProduct t (n i) (m i) k)
         (lameProduct t (n j) (m j) k) :=
     (lameInner_eq_integral hk0 hk1 (hQ i).continuousOn (hQ j).continuousOn).symm
   simp_rw [hi] at hsum
@@ -382,14 +384,14 @@ vanishes on that rectangle. Admitted. -/
   dlmf 29.14.E8, dlmf 29.14.E9, dlmf 29.14.E10]
 theorem lameProduct_complete (hk0 : 0 < k) (hk1 : k < 1) (t : LamePolynomialType) {g : ℝ → ℝ → ℂ}
     (hg : ContinuousOn (Function.uncurry g)
-      (Icc 0 (Real.completeEllipticKOfParameter (k ^ 2)) ×ˢ Icc 0
-          (Real.completeEllipticKOfParameter (1 - k ^ 2))))
+      (Icc 0 (completeEllipticKOfParameter (k ^ 2)) ×ˢ Icc 0
+          (completeEllipticKOfParameter (1 - k ^ 2))))
     (horth : ∀ n m : ℕ, m ≤ n →
-      lameInner k (Real.completeEllipticKOfParameter (k ^ 2))
-          (Real.completeEllipticKOfParameter (1 - k ^ 2)) g
+      lameInner k (completeEllipticKOfParameter (k ^ 2))
+          (completeEllipticKOfParameter (1 - k ^ 2)) g
         (lameProduct t n m k) = 0) :
-    ∀ s ∈ Icc 0 (Real.completeEllipticKOfParameter (k ^ 2)), ∀ τ ∈
-        Icc 0 (Real.completeEllipticKOfParameter (1 - k ^ 2)),
+    ∀ s ∈ Icc 0 (completeEllipticKOfParameter (k ^ 2)), ∀ τ ∈
+        Icc 0 (completeEllipticKOfParameter (1 - k ^ 2)),
       g s τ = 0 := by
   classical
   let Z := ℝ × ℝ
@@ -402,8 +404,8 @@ theorem lameProduct_complete (hk0 : 0 < k) (hk1 : k < 1) (t : LamePolynomialType
   let F (p : Z) := W p * G p * A p
   let X := productCoordinates k
   have hB : IsCompact B := isCompact_Icc.prod isCompact_Icc
-  have hK := Real.completeEllipticKOfParameter_pos (by nlinarith : k ^ 2 < 1)
-  have hK' := Real.completeEllipticKOfParameter_pos (by nlinarith : 1 - k ^ 2 < 1)
+  have hK := completeEllipticKOfParameter_pos (by nlinarith : k ^ 2 < 1)
+  have hK' := completeEllipticKOfParameter_pos (by nlinarith : 1 - k ^ 2 < 1)
   have hclosure : closure U = B := by
     dsimp only [U, B, productOpenRectangle, productRectangle]
     rw [closure_prod_eq, closure_Ioo hK.ne, closure_Ioo hK'.ne]
@@ -531,8 +533,8 @@ orders and parities force equal types. -/
 @[dlmf 29.14.E11]
 theorem lameProduct_orthogonal_all (hk0 : 0 < k) (hk1 : k < 1) {t t' : LamePolynomialType}
     {n m n' m' : ℕ} (hm : m ≤ n) (hm' : m' ≤ n') (hne : (t, n, m) ≠ (t', n', m')) :
-    lameInner k (4 * Real.completeEllipticKOfParameter (k ^ 2))
-        (2 * Real.completeEllipticKOfParameter (1 - k ^ 2))
+    lameInner k (4 * completeEllipticKOfParameter (k ^ 2))
+        (2 * completeEllipticKOfParameter (1 - k ^ 2))
       (lameProduct t n m k) (lameProduct t' n' m' k) = 0 := by
   obtain ⟨s1, s2, -, -, s5, s6⟩ := lamePolynomialE_reflection_period hk0 hk1 t n m
   obtain ⟨s1', s2', -, -, s5', s6'⟩ := lamePolynomialE_reflection_period hk0 hk1 t' n' m'
@@ -548,13 +550,13 @@ theorem lameProduct_orthogonal_all (hk0 : 0 < k) (hk1 : k < 1) {t t' : LamePolyn
       rcases hz with rfl | rfl | rfl | rfl
       · exact lamePolynomialE_wronskian_eq_zero_of_reflection hk0 hk1 hm hm'
             (by simpa using isJacobiRegular_ofReal hk0 hk1 0) cs s1 s1'
-      · have hr := isJacobiRegular_ofReal hk0 hk1 (4 * Real.completeEllipticKOfParameter (k ^ 2))
+      · have hr := isJacobiRegular_ofReal hk0 hk1 (4 * completeEllipticKOfParameter (k ^ 2))
         push_cast at hr ⊢
         exact lamePolynomialE_wronskian_eq_zero_of_reflection hk0 hk1 hm hm' hr cs s5 s5'
       · exact lamePolynomialE_wronskian_eq_zero_of_reflection hk0 hk1 hm hm'
             (by simpa using isJacobiRegular_K_add_I_mul hk0 hk1 0) cc s2 s2'
       · have hr := isJacobiRegular_K_add_I_mul hk0 hk1
-            (2 * Real.completeEllipticKOfParameter (1 - k ^ 2))
+            (2 * completeEllipticKOfParameter (1 - k ^ 2))
         push_cast at hr ⊢
         exact lamePolynomialE_wronskian_eq_zero_of_reflection hk0 hk1 hm hm' hr cc s6 s6'
     · have hmul := sign_mul_eq_neg_one_of_ne cc cc' hc
@@ -581,8 +583,8 @@ theorem lameProduct_orthogonal_all (hk0 : 0 < k) (hk1 : k < 1) {t t' : LamePolyn
 /-- Folding the four horizontal intervals and two vertical intervals using the reflection signs. -/
 private def foldedLameFunction (k : ℝ) (t : LamePolynomialType) (g : ℝ → ℝ → ℂ)
     (s τ : ℝ) : ℂ :=
-  let K := Real.completeEllipticKOfParameter (k ^ 2)
-  let L := Real.completeEllipticKOfParameter (1 - k ^ 2)
+  let K := completeEllipticKOfParameter (k ^ 2)
+  let L := completeEllipticKOfParameter (1 - k ^ 2)
   let G (x : ℝ) := g x τ + lamePolySignDn t * g x (2 * L - τ)
   G s + lamePolySignCn t * G (2 * K - s) +
     (lamePolySignSn t * lamePolySignCn t) * G (2 * K + s) + lamePolySignSn t * G (4 * K - s)
@@ -590,8 +592,8 @@ private def foldedLameFunction (k : ℝ) (t : LamePolynomialType) (g : ℝ → �
 /-- The short-side integral against a folded function equals the full rectangle integral. -/
 private lemma lameInner_foldedLameFunction {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
     (t : LamePolynomialType) (n m : ℕ) {g : ℝ → ℝ → ℂ} (hg : Continuous (Function.uncurry g)) :
-    let K := Real.completeEllipticKOfParameter (k ^ 2)
-    let L := Real.completeEllipticKOfParameter (1 - k ^ 2)
+    let K := completeEllipticKOfParameter (k ^ 2)
+    let L := completeEllipticKOfParameter (1 - k ^ 2)
     lameInner k K L (foldedLameFunction k t g) (lameProduct t n m k) =
       lameInner k (4 * K) (2 * L) g (lameProduct t n m k) := by
   intro K L
@@ -751,18 +753,18 @@ products of all eight types vanishes there. Admitted. -/
 @[dlmf 29.14.E11]
 theorem lameProduct_complete_all (hk0 : 0 < k) (hk1 : k < 1) {g : ℝ → ℝ → ℂ}
     (hg : ContinuousOn (Function.uncurry g)
-      (Icc 0 (4 * Real.completeEllipticKOfParameter (k ^ 2)) ×ˢ Icc 0
-          (2 * Real.completeEllipticKOfParameter (1 - k ^ 2))))
+      (Icc 0 (4 * completeEllipticKOfParameter (k ^ 2)) ×ˢ Icc 0
+          (2 * completeEllipticKOfParameter (1 - k ^ 2))))
     (horth : ∀ (t : LamePolynomialType) (n m : ℕ), m ≤ n →
-      lameInner k (4 * Real.completeEllipticKOfParameter (k ^ 2))
-          (2 * Real.completeEllipticKOfParameter (1 - k ^ 2)) g
+      lameInner k (4 * completeEllipticKOfParameter (k ^ 2))
+          (2 * completeEllipticKOfParameter (1 - k ^ 2)) g
         (lameProduct t n m k) = 0) :
-    ∀ s ∈ Icc 0 (4 * Real.completeEllipticKOfParameter (k ^ 2)),
-      ∀ τ ∈ Icc 0 (2 * Real.completeEllipticKOfParameter (1 - k ^ 2)), g s τ = 0 := by
-  let K := Real.completeEllipticKOfParameter (k ^ 2)
-  let L := Real.completeEllipticKOfParameter (1 - k ^ 2)
-  have hK : 0 < K := Real.completeEllipticKOfParameter_pos (by nlinarith)
-  have hL : 0 < L := Real.completeEllipticKOfParameter_pos (by nlinarith)
+    ∀ s ∈ Icc 0 (4 * completeEllipticKOfParameter (k ^ 2)),
+      ∀ τ ∈ Icc 0 (2 * completeEllipticKOfParameter (1 - k ^ 2)), g s τ = 0 := by
+  let K := completeEllipticKOfParameter (k ^ 2)
+  let L := completeEllipticKOfParameter (1 - k ^ 2)
+  have hK : 0 < K := completeEllipticKOfParameter_pos (by nlinarith)
+  have hL : 0 < L := completeEllipticKOfParameter_pos (by nlinarith)
   have hK₄ : 0 ≤ 4 * K := by positivity
   have hL₂ : 0 ≤ 2 * L := by positivity
   let P (p : ℝ × ℝ) := (max 0 (min (4 * K) p.1), max 0 (min (2 * L) p.2))

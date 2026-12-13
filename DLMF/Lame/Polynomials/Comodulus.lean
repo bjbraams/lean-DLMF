@@ -43,6 +43,8 @@ noncomputable section
 
 namespace DLMF.Lame
 
+open DLMF.EllipticIntegrals.Real
+
 variable {k : ℝ}
 
 /-- Reflection `x ↦ L - x` of a Sturm–Liouville solution. -/
@@ -94,7 +96,7 @@ private lemma mem_separatedSpectrum_reflect {V : ℝ → ℝ} {L c μ : ℝ} {a 
 `-ν(ν+1)k²/dn²(y, k') = ν(ν+1)k'² sn²(K' - y, k') - ν(ν+1)`. -/
 private lemma verticalPotential_eq (hk0 : 0 < k) (hk1 : k < 1) (ν y : ℝ) :
     verticalPotential ν k y = lamePotential ν (Real.sqrt (1 - k ^ 2))
-      (Real.completeEllipticKOfParameter (1 - k ^ 2) - y) - ν * (ν + 1) := by
+      (completeEllipticKOfParameter (1 - k ^ 2) - y) - ν * (ν + 1) := by
   have hm : 1 - k ^ 2 < 1 := by nlinarith
   have hs : Real.sqrt (1 - k ^ 2) ^ 2 = 1 - k ^ 2 := Real.sq_sqrt (by nlinarith)
   have e := (Real.jacobi_add_completeEllipticKOfParameter hm (-y)).1
@@ -121,10 +123,10 @@ theorem lameEigenvalue_comodulus_lamePolynomialType (hk0 : 0 < k) (hk1 : k < 1)
   set ν : ℝ := (t.order n : ℝ)
   set c : ℝ := ν * (ν + 1)
   set hv : ℝ := (lamePolynomialH t n j k + ν * (ν + 1) * k ^ 2) / 2
-  set L := Real.completeEllipticKOfParameter (1 - k ^ 2)
+  set L := completeEllipticKOfParameter (1 - k ^ 2)
   obtain ⟨hk0', hk1', hk2'⟩ := comodulus_mem_Ioo hk0 hk1
   set k' := Real.sqrt (1 - k ^ 2)
-  have hL : 0 < L := Real.completeEllipticKOfParameter_pos (by nlinarith)
+  have hL : 0 < L := completeEllipticKOfParameter_pos (by nlinarith)
   obtain ⟨hmem, hcnt⟩ := lamePolynomialE_vertical_spectrum hk0 hk1 t hj
   set Sv := ODE.separatedSpectrum (verticalPotential ν k) L (lamePolyOddK t) (lamePolyOddKiK t)
   set SL := Real.lameSpectrum ν k' (lamePolyOddKiK t) (lamePolyOddK t)

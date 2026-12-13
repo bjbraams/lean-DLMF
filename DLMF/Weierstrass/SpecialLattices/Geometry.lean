@@ -47,9 +47,10 @@ the roots, the discriminant, and their special invariants, quasi-periods and mod
 
 Real numbers are complex numbers with vanishing imaginary part, and order statements are made
 for real parts. The complete elliptic integral of 23.5.5 is the project's real
-`DLMF.Elliptic.Real.completeEllipticKOfParameter` with parameter `m = k² = 1/2`; the complex values
-in 23.5.9 use the principal complex integral `DLMF.EllipticIntegrals.completeEllipticK` (modulus
-form) and the modulus `k = e^{iπ/6}` with `k² = e^{iπ/3}`.
+`DLMF.EllipticIntegrals.Real.completeEllipticKOfParameter` with parameter `m = k² = 1/2`; the
+complex values in 23.5.9 use the principal complex integral
+`DLMF.EllipticIntegrals.completeEllipticK` (modulus form) and the modulus `k = e^{iπ/6}` with
+`k² = e^{iπ/3}`.
 
 For a rhombic lattice `τ = 1/2 + it`, and splitting the theta series into even and odd terms
 gives `θ₃, θ₄(0|τ) = A ± iB` with `A, B = θ₃, θ₂(0|4it)`, so the roots are explicit in `A` and
@@ -485,14 +486,14 @@ theorem IsLemniscatic.roots {H : HalfPeriods} (h : H.IsLemniscatic) :
   have hk2 : k ^ 2 = 1 / 2 := Real.sq_sqrt (by norm_num)
   have hkpos : 0 < k := Real.sqrt_pos.mpr (by norm_num)
   have hKk : completeEllipticK k =
-      (DLMF.Elliptic.Real.completeEllipticKOfParameter (1 / 2) : ℂ) := by
+      (EllipticIntegrals.Real.completeEllipticKOfParameter (1 / 2) : ℂ) := by
     rw [completeEllipticK_ofReal (by rw [hk2]; norm_num), hk2]
   have hKpk : completeEllipticKPrime k =
-      (DLMF.Elliptic.Real.completeEllipticKOfParameter (1 / 2) : ℂ) := by
+      (EllipticIntegrals.Real.completeEllipticKOfParameter (1 / 2) : ℂ) := by
     rw [completeEllipticKPrime_ofReal (by rw [hk2]; norm_num), hk2]; norm_num
-  have hval := DLMF.Elliptic.Real.completeEllipticKOfParameter_one_half
+  have hval := EllipticIntegrals.Real.completeEllipticKOfParameter_one_half
   have hG : 0 < Real.Gamma (1 / 4) := Real.Gamma_pos_of_pos (by norm_num)
-  have hK0 : (DLMF.Elliptic.Real.completeEllipticKOfParameter (1 / 2) : ℂ) ≠ 0 := by
+  have hK0 : (EllipticIntegrals.Real.completeEllipticKOfParameter (1 / 2) : ℂ) ≠ 0 := by
     rw [hval]; exact_mod_cast (div_pos (pow_pos hG 2)
       (mul_pos (by norm_num) (Real.sqrt_pos.mpr Real.pi_pos))).ne'
   have hdom : (k : ℂ) ∈ jacobiModulusDomain := by
@@ -622,15 +623,15 @@ theorem IsRectangular.e_two_g₃ {H : HalfPeriods} (h : H.IsRectangular) :
     nlinarith
 
 /-- DLMF 23.5.5: `K(k) = K'(k) = Γ(1/4)²/(4√π)` for `k² = 1/2` (parameter form; this is the
-project's `DLMF.Elliptic.Real.completeEllipticKOfParameter_one_half`, and
+project's `EllipticIntegrals.Real.completeEllipticKOfParameter_one_half`, and
 `K' = K(1 - k²) = K(1/2)`). -/
 @[dlmf 23.5.E5]
 theorem completeEllipticKOfParameter_lemniscatic :
-    DLMF.Elliptic.Real.completeEllipticKOfParameter (1 / 2) = Real.Gamma (1 / 4) ^ 2 /
+    EllipticIntegrals.Real.completeEllipticKOfParameter (1 / 2) = Real.Gamma (1 / 4) ^ 2 /
         (4 * Real.sqrt π) ∧
-      DLMF.Elliptic.Real.completeEllipticKOfParameter (1 - 1 / 2) =
-          DLMF.Elliptic.Real.completeEllipticKOfParameter (1 / 2) :=
-  ⟨DLMF.Elliptic.Real.completeEllipticKOfParameter_one_half, by norm_num⟩
+      EllipticIntegrals.Real.completeEllipticKOfParameter (1 - 1 / 2) =
+          EllipticIntegrals.Real.completeEllipticKOfParameter (1 / 2) :=
+  ⟨EllipticIntegrals.Real.completeEllipticKOfParameter_one_half, by norm_num⟩
 
 open scoped ComplexConjugate in
 /-- Rhombic lattices: `e₁` real and `e₃ = conj e₂ ∉ ℝ`. -/

@@ -27,7 +27,7 @@ public noncomputable section
 open Set MeasureTheory
 open scoped Real
 
-namespace DLMF.Elliptic.Real
+namespace DLMF.EllipticIntegrals.Real
 
 /-- The sine half-angle substitution removes the ordinary turning-point singularity. -/
 private theorem pendulum_energy_kernel_substitution {α : ℝ}
@@ -204,4 +204,4 @@ theorem not_intervalIntegrable_ellipticF_one {φ : ℝ}
     rw [abs_of_neg hφ0]
     simpa only [zero_sub, neg_zero, hf_even] using h'.comp_sub_left 0
 
-end DLMF.Elliptic.Real
+end DLMF.EllipticIntegrals.Real

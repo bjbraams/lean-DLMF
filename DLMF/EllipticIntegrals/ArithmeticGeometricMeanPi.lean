@@ -39,9 +39,9 @@ namespace DLMF.EllipticIntegrals
 private lemma agm_integral_eq_completeEllipticOfParameter {a b : ℝ} (ha : 0 < a) :
     let m := 1 - (b / a) ^ 2
     (∫ t : ℝ in 0..(Real.pi / 2), Real.sqrt (a ^ 2 * Real.cos t ^ 2 + b ^ 2 * Real.sin t ^ 2)) =
-      a * DLMF.Elliptic.Real.completeEllipticEOfParameter m ∧
+      a * Real.completeEllipticEOfParameter m ∧
     (∫ t : ℝ in 0..(Real.pi / 2), (Real.sqrt (a ^ 2 * Real.cos t ^ 2 +
-      b ^ 2 * Real.sin t ^ 2))⁻¹) = a⁻¹ * DLMF.Elliptic.Real.completeEllipticKOfParameter m := by
+      b ^ 2 * Real.sin t ^ 2))⁻¹) = a⁻¹ * Real.completeEllipticKOfParameter m := by
   intro m
   have hfactor (t : ℝ) : a ^ 2 * Real.cos t ^ 2 + b ^ 2 * Real.sin t ^ 2 =
       a ^ 2 * (1 - m * Real.sin t ^ 2) := by
@@ -59,9 +59,9 @@ private lemma agm_integral_eq_completeEllipticOfParameter {a b : ℝ} (ha : 0 < 
     rw [← hfactor]
     positivity
   constructor
-  · rw [DLMF.Elliptic.Real.completeEllipticEOfParameter, ← intervalIntegral.integral_const_mul]
+  · rw [Real.completeEllipticEOfParameter, ← intervalIntegral.integral_const_mul]
     exact intervalIntegral.integral_congr fun t _ => by rw [hroot, Real.sqrt_eq_rpow]
-  · rw [DLMF.Elliptic.Real.completeEllipticKOfParameter, ← intervalIntegral.integral_const_mul]
+  · rw [Real.completeEllipticKOfParameter, ← intervalIntegral.integral_const_mul]
     refine intervalIntegral.integral_congr fun t _ => ?_
     rw [hroot, mul_inv, Real.rpow_neg (hnonneg t), Real.sqrt_eq_rpow]
 
@@ -79,7 +79,7 @@ private lemma agm_squareRoot_integral_step_of_pos {a b : ℝ} (ha : 0 < a) (hb :
   obtain ⟨hE, hK⟩ := agm_integral_eq_completeEllipticOfParameter (b := b) ha
   have hE' := (agm_integral_eq_completeEllipticOfParameter (b := b') ha').1
   have hm : 1 - (b / a) ^ 2 < 1 := by nlinarith [sq_pos_of_pos (div_pos hb ha)]
-  have hL := DLMF.Elliptic.Real.completeEllipticEOfParameter_landen_descending hm
+  have hL := Real.completeEllipticEOfParameter_landen_descending hm
   have hmroot : Real.sqrt (1 - (1 - (b / a) ^ 2)) = b / a := by
     rw [sub_sub_cancel, Real.sqrt_sq (div_pos hb ha).le]
   rw [hmroot] at hL

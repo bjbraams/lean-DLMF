@@ -21,13 +21,9 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 # The algebraic form of `F` and special values
 
 This file proves the algebraic form of the incomplete elliptic integral of the first kind and
-evaluates `K` and `E` at special parameters, the lemniscate integral and the perimeter of an
-ellipse (Duverney Ch. 5). Jacobi's inverse function `arcsn` is in
-`DLMF.Elliptic.Basic.Jacobi`.
-
-## Main definitions
-
-* `ellipsePerimeter`: the perimeter of the ellipse `(a sin θ, b cos θ)`.
+evaluates `K` and `E` at special parameters and the lemniscate integral (Duverney Ch. 5).
+Jacobi's inverse function `arcsn` is in `DLMF.Elliptic.Basic.Jacobi`. The perimeter of an ellipse
+is `DLMF.EllipticIntegrals.ellipsePerimeter`.
 
 ## Main results
 
@@ -42,8 +38,6 @@ ellipse (Duverney Ch. 5). Jacobi's inverse function `arcsn` is in
 * `Real.completeEllipticKOfParameter_neg_one`: `K(-1) = K(1/2)/√2`.
 * `integral_recip_sqrt_one_sub_pow_four`: the lemniscate integral
   `∫₀¹ dt/√(1-t⁴) = Γ(1/4)²/(4√(2π))` (Duverney (5.10)–(5.13)).
-* `ellipsePerimeter_eq`, `ellipsePerimeter_eq_ordinaryHypergeometric`: the perimeter is
-  `4a E(e²) = 2πa F(-1/2, 1/2; 1; e²)` (Duverney (5.4), (5.6)).
 
 ## Implementation notes
 
@@ -60,7 +54,7 @@ open scoped Topology
 
 noncomputable section
 
-namespace DLMF.Elliptic
+namespace DLMF.EllipticIntegrals
 
 /-- `sin` maps `(0, arcsin x)` onto `(0, x)` for `0 ≤ x ≤ 1`. -/
 theorem sin_image_Ioo_arcsin {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
@@ -210,48 +204,6 @@ theorem integral_recip_sqrt_one_sub_pow_four :
   have hs2 : 0 < Real.sqrt 2 := by positivity
   field_simp
 
-/-- The perimeter of the ellipse `(a sin θ, b cos θ)`, `4 ∫₀^{π/2} √(a² cos²θ + b² sin²θ) dθ`. -/
-@[expose]
-def ellipsePerimeter (a b : ℝ) : ℝ :=
-  4 * ∫ θ in (0 : ℝ)..(π / 2), Real.sqrt (a ^ 2 * cos θ ^ 2 + b ^ 2 * sin θ ^ 2)
-
-/-- The perimeter of an ellipse with semi-axes `a ≥ b > 0` is `4a E(e²)`, `e² = 1 - b²/a²`
-(Duverney (5.4)). -/
-theorem ellipsePerimeter_eq {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
-    ellipsePerimeter a b = 4 * a * Real.completeEllipticEOfParameter (1 - b ^ 2 / a ^ 2) := by
-  have hcongr : ∫ θ in (0 : ℝ)..(π / 2), Real.sqrt (a ^ 2 * cos θ ^ 2 + b ^ 2 * sin θ ^ 2) =
-      ∫ θ in (0 : ℝ)..(π / 2), a * (1 - (1 - b ^ 2 / a ^ 2) * sin θ ^ 2) ^ (1 / 2 : ℝ) :=
-    intervalIntegral.integral_congr fun θ _ => ?_
-  · rw [ellipsePerimeter, Real.completeEllipticEOfParameter, hcongr,
-        intervalIntegral.integral_const_mul]; ring
-  have hpos : 0 ≤ 1 - (1 - b ^ 2 / a ^ 2) * sin θ ^ 2 := by
-    have := sin_sq_le_one θ
-    have hb' : 0 ≤ b ^ 2 / a ^ 2 := by positivity
-    nlinarith [sq_nonneg (sin θ)]
-  rw [← Real.sqrt_eq_rpow, show a * Real.sqrt (1 - (1 - b ^ 2 / a ^ 2) * sin θ ^ 2) =
-      Real.sqrt (a ^ 2 * (1 - (1 - b ^ 2 / a ^ 2) * sin θ ^ 2)) by
-    rw [Real.sqrt_mul (sq_nonneg a), Real.sqrt_sq ha.le]]
-  congr 1
-  rw [show a ^ 2 * cos θ ^ 2 = a ^ 2 * (1 - sin θ ^ 2) by rw [← cos_sq_add_sin_sq θ]; ring]
-  field_simp
-  ring
-
-/-- **The perimeter of an ellipse as a ₂F₁** (Duverney (5.6)): for `0 < b ≤ a`,
-`L = 2πa F(-1/2, 1/2; 1; e²)` with `e² = 1 - b²/a²`. -/
-theorem ellipsePerimeter_eq_ordinaryHypergeometric {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
-    (hba : b ≤ a) :
-    (ellipsePerimeter a b : ℂ) =
-      2 * π * a * ₂F₁ (-(1 / 2) : ℂ) (1 / 2) 1 ((1 - b ^ 2 / a ^ 2 : ℝ) : ℂ) := by
-  have he : |1 - b ^ 2 / a ^ 2| < 1 := by
-    have h1 : 0 < b ^ 2 / a ^ 2 := by positivity
-    have h2 : b ^ 2 / a ^ 2 ≤ 1 := by
-      rw [div_le_one (by positivity)]; nlinarith
-    rw [abs_lt]; constructor <;> linarith
-  rw [ellipsePerimeter_eq ha hb, Complex.ofReal_mul,
-      Real.completeEllipticEOfParameter_eq_ordinaryHypergeometric he]
-  push_cast
-  ring
-
-end DLMF.Elliptic
+end DLMF.EllipticIntegrals
 
 end

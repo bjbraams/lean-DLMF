@@ -41,6 +41,8 @@ noncomputable section
 
 namespace DLMF.JacobiElliptic
 
+open DLMF.EllipticIntegrals.Real
+
 open DLMF.EllipticIntegrals (completeEllipticK completeEllipticKPrime)
 
 /-! ### §22.2: theta-quotient forms and Neville form -/
@@ -271,7 +273,7 @@ theorem jacobiPQ_real {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (p q : JacobiLetter)
   obtain ⟨t, -, ht, -⟩ := exists_jacobiTau_eq_I_mul_of_real hk0 hk1
   have hK := completeEllipticK_ofReal (k := k) (by nlinarith)
   have hζ : jacobiThetaArgument x k =
-      ((π * x / (2 * Real.completeEllipticKOfParameter (k ^ 2)) : ℝ) : ℂ) := by
+      ((π * x / (2 * completeEllipticKOfParameter (k ^ 2)) : ℝ) : ℂ) := by
     rw [jacobiThetaArgument, hK]; push_cast; ring
   have hτ : -(starRingEnd ℂ) (I * t) = I * t := by simp
   rw [← conj_eq_iff_im, jacobiPQ, ht, hζ, conj_jacobiGlaisher, conj_ofReal, hτ]

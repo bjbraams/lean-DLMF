@@ -36,6 +36,8 @@ noncomputable section
 
 namespace DLMF.JacobiElliptic
 
+open DLMF.EllipticIntegrals.Real
+
 variable {k : ℂ}
 
 /-! ### §22.10(i): Maclaurin series in `z` -/
@@ -204,19 +206,19 @@ private lemma exists_hasFPowerSeriesOnBall_of_differentiableOn {f : ℂ → ℂ}
 
 /-- For real `0 < k < 1`, `sn, cn, dn` have no pole in the disc `|z| < K'`. -/
 private lemma jacobiLetterTheta_n_ne_zero_of_norm_lt {κ : ℝ} (hk0 : 0 < κ) (hk1 : κ < 1) {z : ℂ}
-    (hz : ‖z‖ < Real.completeEllipticKOfParameter (1 - κ ^ 2)) :
+    (hz : ‖z‖ < completeEllipticKOfParameter (1 - κ ^ 2)) :
     jacobiLetterTheta .n (jacobiThetaArgument z κ) (jacobiTau κ) ≠ 0 := by
   have hk := ofReal_mem_jacobiModulusDomain hk0 hk1
   have hτ := jacobiTau_im_pos hk
   have hK := completeEllipticK_ofReal (k := κ) (by nlinarith)
   have hKp := completeEllipticKPrime_ofReal (k := κ) (by positivity)
-  have hKpos : 0 < Real.completeEllipticKOfParameter (κ ^ 2) :=
-      Real.completeEllipticKOfParameter_pos (by nlinarith)
+  have hKpos : 0 < completeEllipticKOfParameter (κ ^ 2) :=
+      completeEllipticKOfParameter_pos (by nlinarith)
   rw [jacobiLetterTheta]
   refine div_ne_zero (fun h => ?_) (jacobiThetaFourTau_zero_ne_zero hτ)
   obtain ⟨m, n, hmn⟩ := ((DLMF.Theta.jacobiThetaTau_eq_zero_iff hτ _).2.2.2).mp h
-  set Kr := Real.completeEllipticKOfParameter (κ ^ 2)
-  set Kp := Real.completeEllipticKOfParameter (1 - κ ^ 2)
+  set Kr := completeEllipticKOfParameter (κ ^ 2)
+  set Kp := completeEllipticKOfParameter (1 - κ ^ 2)
   rw [jacobiThetaArgument, jacobiTau, hK, hKp] at hmn
   have hKc : (Kr : ℂ) ≠ 0 := by exact_mod_cast hKpos.ne'
   have hz' : z = 2 * Kr * m + (2 * n + 1) * Kp * I := by
@@ -226,7 +228,7 @@ private lemma jacobiLetterTheta_n_ne_zero_of_norm_lt {κ : ℝ} (hk0 : 0 < κ) (
     rw [hz']; simp
   have h1 : Kp ≤ |z.im| := by
     rw [him, abs_mul]
-    have hKp0 : 0 ≤ Kp := (Real.completeEllipticKOfParameter_pos (by nlinarith)).le
+    have hKp0 : 0 ≤ Kp := (completeEllipticKOfParameter_pos (by nlinarith)).le
     rw [abs_of_nonneg hKp0]
     have : (1 : ℝ) ≤ |2 * (n : ℝ) + 1| := by
       have : (1 : ℤ) ≤ |2 * n + 1| := by
@@ -267,8 +269,8 @@ theorem jacobiDn_isBigO_maclaurin (hk : k ∈ jacobiModulusDomain) :
 (`K = K(k²)`, `K' = K(1 - k²)`). -/
 @[dlmf 22.10.i "special case: 0 < k < 1"]
 theorem jacobi_hasFPowerSeriesOnBall {κ : ℝ} (hk0 : 0 < κ) (hk1 : κ < 1) :
-    let r := ENNReal.ofReal (min (DLMF.Elliptic.Real.completeEllipticKOfParameter (κ ^ 2))
-      (DLMF.Elliptic.Real.completeEllipticKOfParameter (1 - κ ^ 2)))
+    let r := ENNReal.ofReal (min (EllipticIntegrals.Real.completeEllipticKOfParameter (κ ^ 2))
+      (EllipticIntegrals.Real.completeEllipticKOfParameter (1 - κ ^ 2)))
     (∃ p : FormalMultilinearSeries ℂ ℂ ℂ, HasFPowerSeriesOnBall (fun z => jacobiSn z κ) p 0 r) ∧
       (∃ p : FormalMultilinearSeries ℂ ℂ ℂ,
         HasFPowerSeriesOnBall (fun z => jacobiCn z κ) p 0 r) ∧
@@ -277,8 +279,8 @@ theorem jacobi_hasFPowerSeriesOnBall {κ : ℝ} (hk0 : 0 < κ) (hk1 : κ < 1) :
   intro r
   have hk := ofReal_mem_jacobiModulusDomain hk0 hk1
   have hr : 0 < r := ENNReal.ofReal_pos.mpr
-      (lt_min (Real.completeEllipticKOfParameter_pos (by nlinarith))
-    (Real.completeEllipticKOfParameter_pos (by nlinarith)))
+      (lt_min (completeEllipticKOfParameter_pos (by nlinarith))
+    (completeEllipticKOfParameter_pos (by nlinarith)))
   have hreg : ∀ z ∈ Metric.eball (0 : ℂ) r,
       jacobiLetterTheta .n (jacobiThetaArgument z κ) (jacobiTau κ) ≠ 0 := by
     intro z hz

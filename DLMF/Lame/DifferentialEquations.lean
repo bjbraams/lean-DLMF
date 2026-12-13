@@ -66,6 +66,8 @@ noncomputable section
 
 namespace DLMF.Lame
 
+open DLMF.EllipticIntegrals.Real
+
 open DLMF.EllipticIntegrals (completeEllipticK completeEllipticKPrime)
 
 variable {h ν k : ℝ}
@@ -83,14 +85,14 @@ private lemma jacobiRegular_zero {k : ℂ} (hk : k ∈ jacobiModulusDomain) :
 `2pK + (2q+1)iK'` (the zeros of `θ₄` at `ζ = πz/(2K)`, §20.2(iv)). -/
 private lemma analyticAt_jacobiSn (hk0 : 0 < k) (hk1 : k < 1) {z : ℂ}
     (hz : ∀ p q : ℤ,
-      z ≠ 2 * p * Real.completeEllipticKOfParameter (k ^ 2) + (2 * q + 1) * I *
-          Real.completeEllipticKOfParameter (1 - k ^ 2)) :
+      z ≠ 2 * p * completeEllipticKOfParameter (k ^ 2) + (2 * q + 1) * I *
+          completeEllipticKOfParameter (1 - k ^ 2)) :
     AnalyticAt ℂ (fun z => jacobiSn z k) z := by
   have hkD : (k : ℂ) ∈ jacobiModulusDomain := ofReal_mem_jacobiModulusDomain hk0 hk1
   have hτ := jacobiTau_im_pos hkD
-  have hK : completeEllipticK (k : ℂ) = (Real.completeEllipticKOfParameter (k ^ 2) : ℂ) :=
+  have hK : completeEllipticK (k : ℂ) = (completeEllipticKOfParameter (k ^ 2) : ℂ) :=
     completeEllipticK_ofReal (by nlinarith)
-  have hK' : completeEllipticKPrime (k : ℂ) = (Real.completeEllipticKOfParameter (1 - k ^ 2) : ℂ) :=
+  have hK' : completeEllipticKPrime (k : ℂ) = (completeEllipticKOfParameter (1 - k ^ 2) : ℂ) :=
     completeEllipticKPrime_ofReal (by positivity)
   have hK0 := completeEllipticK_ne_zero hkD
   set W : Set ℂ := {w | jacobiLetterTheta .n (jacobiThetaArgument w k) (jacobiTau k) ≠ 0}
@@ -118,18 +120,18 @@ private lemma analyticAt_jacobiSn (hk0 : 0 < k) (hk1 : k < 1) {z : ℂ}
 /-- Near a pole `z₀ = 2pK + (2q+1)iK'`: `sn²(z₀ + u, k) = 1/(k² sn²(u, k))`
 (Table 22.4.3, `sn(z + iK') = ns(z)/k`, and the periods `2K`, `2iK'` of `sn²`). -/
 private lemma jacobiSn_pole_add_sq (hk0 : 0 < k) (hk1 : k < 1) (p q : ℤ) (u : ℂ) :
-    jacobiSn (2 * p * Real.completeEllipticKOfParameter (k ^ 2) + (2 * q + 1) * I *
-        Real.completeEllipticKOfParameter (1 - k ^ 2)
+    jacobiSn (2 * p * completeEllipticKOfParameter (k ^ 2) + (2 * q + 1) * I *
+        completeEllipticKOfParameter (1 - k ^ 2)
       + u) k ^ 2 = 1 / ((k : ℂ) ^ 2 * jacobiSn u k ^ 2) := by
   have hkD : (k : ℂ) ∈ jacobiModulusDomain := ofReal_mem_jacobiModulusDomain hk0 hk1
-  have hK : completeEllipticK (k : ℂ) = (Real.completeEllipticKOfParameter (k ^ 2) : ℂ) :=
+  have hK : completeEllipticK (k : ℂ) = (completeEllipticKOfParameter (k ^ 2) : ℂ) :=
     completeEllipticK_ofReal (by nlinarith)
-  have hK' : completeEllipticKPrime (k : ℂ) = (Real.completeEllipticKOfParameter (1 - k ^ 2) : ℂ) :=
+  have hK' : completeEllipticKPrime (k : ℂ) = (completeEllipticKOfParameter (1 - k ^ 2) : ℂ) :=
     completeEllipticKPrime_ofReal (by positivity)
   have sh := jacobiSn_shift hkD
   rw [hK, hK'] at sh
-  set K : ℂ := (Real.completeEllipticKOfParameter (k ^ 2) : ℂ)
-  set K' : ℂ := (Real.completeEllipticKOfParameter (1 - k ^ 2) : ℂ)
+  set K : ℂ := (completeEllipticKOfParameter (k ^ 2) : ℂ)
+  set K' : ℂ := (completeEllipticKOfParameter (1 - k ^ 2) : ℂ)
   have h1 : Function.Periodic (fun w => jacobiSn w k ^ 2) (2 * K) := fun w => by
     simp only [(sh w).2.2.2.1, neg_sq]
   have h2 : Function.Periodic (fun w => jacobiSn w k ^ 2) (2 * (I * K')) := fun w => by
@@ -149,16 +151,16 @@ and `sn(u) = u G(u)` with `G` analytic, `G(0) = 1`. -/
 theorem lame_regularSingularAt (hk0 : 0 < k) (hk1 : k < 1) (hν : ν * (ν + 1) ≠ 0) (h : ℂ)
     (p q : ℤ) :
     Complex.LinearODERegularSingularAt (lameODECoeff h ν k)
-      (2 * p * Real.completeEllipticKOfParameter (k ^ 2) + (2 * q + 1) * I *
-          Real.completeEllipticKOfParameter (1 - k ^ 2)) := by
-  set z₀ : ℂ := 2 * p * Real.completeEllipticKOfParameter (k ^ 2) + (2 * q + 1) * I *
-      Real.completeEllipticKOfParameter (1 - k ^ 2)
+      (2 * p * completeEllipticKOfParameter (k ^ 2) + (2 * q + 1) * I *
+          completeEllipticKOfParameter (1 - k ^ 2)) := by
+  set z₀ : ℂ := 2 * p * completeEllipticKOfParameter (k ^ 2) + (2 * q + 1) * I *
+      completeEllipticKOfParameter (1 - k ^ 2)
   have hkD : (k : ℂ) ∈ jacobiModulusDomain := ofReal_mem_jacobiModulusDomain hk0 hk1
   have hk0' : (k : ℂ) ≠ 0 := by exact_mod_cast hk0.ne'
   have hν' : (ν : ℂ) * (ν + 1) ≠ 0 := by exact_mod_cast hν
   -- `sn` is analytic at `0` with `sn(0) = 0`, `sn'(0) = 1`
-  have hK'pos : 0 < Real.completeEllipticKOfParameter (1 - k ^ 2) :=
-      Real.completeEllipticKOfParameter_pos (by nlinarith)
+  have hK'pos : 0 < completeEllipticKOfParameter (1 - k ^ 2) :=
+      completeEllipticKOfParameter_pos (by nlinarith)
   have ha0 : AnalyticAt ℂ (fun z => jacobiSn z k) 0 := by
     refine analyticAt_jacobiSn hk0 hk1 fun p q h0 => ?_
     have := congrArg Complex.im h0
@@ -219,8 +221,8 @@ theorem lame_regularSingularAt (hk0 : 0 < k) (hk1 : k < 1) (hν : ν * (ν + 1) 
 @[dlmf 29.2.i]
 theorem lame_ordinaryAt (hk0 : 0 < k) (hk1 : k < 1) (h z : ℂ)
     (hz : ∀ p q : ℤ,
-      z ≠ 2 * p * Real.completeEllipticKOfParameter (k ^ 2) + (2 * q + 1) * I *
-          Real.completeEllipticKOfParameter (1 - k ^ 2)) :
+      z ≠ 2 * p * completeEllipticKOfParameter (k ^ 2) + (2 * q + 1) * I *
+          completeEllipticKOfParameter (1 - k ^ 2)) :
     Complex.LinearODEOrdinaryAt (lameODECoeff h ν k) z := by
   have ha := analyticAt_jacobiSn hk0 hk1 hz
   intro j
@@ -347,8 +349,8 @@ theorem isLameWeierstrassSolutionOn_of_isLameSolutionOn (hk0 : 0 < k) (hk1 : k <
     (hw : IsLameSolutionOn h ν k w U) :
     IsLameWeierstrassSolutionOn ((e₁ - e₃) * h + ν * (ν + 1) * e₃) ν
       (-4 * (e₂ * e₃ + e₃ * e₁ + e₁ * e₂)) (4 * e₁ * e₂ * e₃)
-      (fun η => w (Real.sqrt (e₁ - e₃) * η + I * Real.completeEllipticKOfParameter (1 - k ^ 2)))
-      {η | (Real.sqrt (e₁ - e₃) : ℂ) * η + I * Real.completeEllipticKOfParameter (1 - k ^ 2) ∈ U} :=
+      (fun η => w (Real.sqrt (e₁ - e₃) * η + I * completeEllipticKOfParameter (1 - k ^ 2)))
+      {η | (Real.sqrt (e₁ - e₃) : ℂ) * η + I * completeEllipticKOfParameter (1 - k ^ 2) ∈ U} :=
   lameWeierstrassForm_of_isLameSolutionOn hk0 hk1 h12 h23 hsum hk2 hU hw
 
 open PeriodPair in
@@ -447,28 +449,28 @@ private lemma jacobiComodulus_ofReal {x : ℝ} (hx : x ^ 2 ≤ 1) :
 `k'² sn²(i(z - K - iK'), k') = dn²(z, k)` (identically, including Lean's junk values). -/
 private lemma comodulus_sq_mul_jacobiSn_sq_imag (hk0 : 0 < k) (hk1 : k < 1) (z : ℂ) :
     ((Real.sqrt (1 - k ^ 2) : ℝ) : ℂ) ^ 2 *
-      jacobiSn (I * (z - Real.completeEllipticKOfParameter (k ^ 2) - I *
-          Real.completeEllipticKOfParameter (1 - k ^ 2)))
+      jacobiSn (I * (z - completeEllipticKOfParameter (k ^ 2) - I *
+          completeEllipticKOfParameter (1 - k ^ 2)))
         ((Real.sqrt (1 - k ^ 2) : ℝ) : ℂ) ^ 2 = jacobiDn z k ^ 2 := by
   obtain ⟨hc0, hc1, hc2⟩ := comodulus_mem_Ioo hk0 hk1
   set c := Real.sqrt (1 - k ^ 2)
   have hkD : (k : ℂ) ∈ jacobiModulusDomain := ofReal_mem_jacobiModulusDomain hk0 hk1
   have hcD : (c : ℂ) ∈ jacobiModulusDomain := ofReal_mem_jacobiModulusDomain hc0 hc1
-  have hKc : completeEllipticK (c : ℂ) = (Real.completeEllipticKOfParameter (1 - k ^ 2) : ℂ) := by
+  have hKc : completeEllipticK (c : ℂ) = (completeEllipticKOfParameter (1 - k ^ 2) : ℂ) := by
     rw [completeEllipticK_ofReal (by nlinarith), hc2]
-  have hK : completeEllipticK (k : ℂ) = (Real.completeEllipticKOfParameter (k ^ 2) : ℂ) :=
+  have hK : completeEllipticK (k : ℂ) = (completeEllipticKOfParameter (k ^ 2) : ℂ) :=
     completeEllipticK_ofReal (by nlinarith)
   have hcc : jacobiComodulus (c : ℂ) = k := by
     rw [jacobiComodulus_ofReal (by nlinarith), hc2, show 1 - (1 - k ^ 2) = k ^ 2 by ring,
       Real.sqrt_sq hk0.le]
   have hck : jacobiComodulus (k : ℂ) = c := jacobiComodulus_ofReal (by nlinarith)
   have hc0' : (c : ℂ) ≠ 0 := by exact_mod_cast hc0.ne'
-  rw [show I * (z - Real.completeEllipticKOfParameter (k ^ 2) - I *
-      Real.completeEllipticKOfParameter (1 - k ^ 2)) =
-      I * (z - Real.completeEllipticKOfParameter (k ^ 2)) + completeEllipticK (c : ℂ) by
+  rw [show I * (z - completeEllipticKOfParameter (k ^ 2) - I *
+      completeEllipticKOfParameter (1 - k ^ 2)) =
+      I * (z - completeEllipticKOfParameter (k ^ 2)) + completeEllipticK (c : ℂ) by
     rw [hKc]; ring_nf; rw [I_sq]; ring,
     (jacobiSn_shift hcD _).1, ((jacobi_imaginary_transformation hcD _).2.2.2.1), hcc]
-  have hd := (jacobiDn_shift hkD (z - Real.completeEllipticKOfParameter (k ^ 2))).1
+  have hd := (jacobiDn_shift hkD (z - completeEllipticKOfParameter (k ^ 2))).1
   rw [hK, sub_add_cancel, hck] at hd
   rw [hd]
   ring
@@ -478,18 +480,18 @@ vanishes there (for `ν(ν+1) ≠ 0`). -/
 private lemma isLameSolutionOn_eq_zero_at_pole (hk0 : 0 < k) (hk1 : k < 1) {a b : ℂ}
     {w : ℂ → ℂ} {U : Set ℂ}
     (hU : IsOpen U) (hw : IsLameSolutionOn a b k w U) (hb : b * (b + 1) ≠ 0) (p q : ℤ)
-    (hz : (2 * p * Real.completeEllipticKOfParameter (k ^ 2) + (2 * q + 1) * I *
-        Real.completeEllipticKOfParameter (1 - k ^ 2) :
+    (hz : (2 * p * completeEllipticKOfParameter (k ^ 2) + (2 * q + 1) * I *
+        completeEllipticKOfParameter (1 - k ^ 2) :
       ℂ) ∈ U) :
-    w (2 * p * Real.completeEllipticKOfParameter (k ^ 2) + (2 * q + 1) * I *
-        Real.completeEllipticKOfParameter (1 - k ^ 2)) =
+    w (2 * p * completeEllipticKOfParameter (k ^ 2) + (2 * q + 1) * I *
+        completeEllipticKOfParameter (1 - k ^ 2)) =
       0 := by
-  set z₀ : ℂ := 2 * p * Real.completeEllipticKOfParameter (k ^ 2) + (2 * q + 1) * I *
-      Real.completeEllipticKOfParameter (1 - k ^ 2)
+  set z₀ : ℂ := 2 * p * completeEllipticKOfParameter (k ^ 2) + (2 * q + 1) * I *
+      completeEllipticKOfParameter (1 - k ^ 2)
   have hkD : (k : ℂ) ∈ jacobiModulusDomain := ofReal_mem_jacobiModulusDomain hk0 hk1
   have hk0' : (k : ℂ) ≠ 0 := by exact_mod_cast hk0.ne'
-  have hK'pos : 0 < Real.completeEllipticKOfParameter (1 - k ^ 2) :=
-      Real.completeEllipticKOfParameter_pos (by nlinarith)
+  have hK'pos : 0 < completeEllipticKOfParameter (1 - k ^ 2) :=
+      completeEllipticKOfParameter_pos (by nlinarith)
   have ha0 : AnalyticAt ℂ (fun z => jacobiSn z k) 0 := by
     refine analyticAt_jacobiSn hk0 hk1 fun p q h0 => ?_
     have := congrArg Complex.im h0
@@ -561,16 +563,16 @@ solution `z ↦ w(i(z - K - iK'))` of 29.2.1 with modulus `k` and parameter `h`.
 theorem isLameSolutionOn_imaginary (hk0 : 0 < k) (hk1 : k < 1) {h' : ℂ} {w : ℂ → ℂ}
     {U : Set ℂ} (hU : IsOpen U) (hw : IsLameSolutionOn h' ν (Real.sqrt (1 - k ^ 2)) w U) :
     IsLameSolutionOn (ν * (ν + 1) - h') ν k
-      (fun z => w (I * (z - Real.completeEllipticKOfParameter (k ^ 2) - I *
-          Real.completeEllipticKOfParameter (1 - k ^ 2))))
-      {z | I * (z - Real.completeEllipticKOfParameter (k ^ 2) - I *
-          Real.completeEllipticKOfParameter (1 - k ^ 2)) ∈ U} := by
+      (fun z => w (I * (z - completeEllipticKOfParameter (k ^ 2) - I *
+          completeEllipticKOfParameter (1 - k ^ 2))))
+      {z | I * (z - completeEllipticKOfParameter (k ^ 2) - I *
+          completeEllipticKOfParameter (1 - k ^ 2)) ∈ U} := by
   obtain ⟨hc0, hc1, hc2⟩ := comodulus_mem_Ioo hk0 hk1
   set c := Real.sqrt (1 - k ^ 2)
   have hkD : (k : ℂ) ∈ jacobiModulusDomain := ofReal_mem_jacobiModulusDomain hk0 hk1
   set φ : ℂ → ℂ := fun z => I *
-      (z - Real.completeEllipticKOfParameter (k ^ 2) - I *
-      Real.completeEllipticKOfParameter (1 - k ^ 2))
+      (z - completeEllipticKOfParameter (k ^ 2) - I *
+      completeEllipticKOfParameter (1 - k ^ 2))
   have hφ : ∀ z, HasDerivAt φ I z := fun z => by
     simpa using (((hasDerivAt_id z).sub_const _).sub_const _).const_mul I
   have hS : IsOpen {z | φ z ∈ U} := hU.preimage (by fun_prop)
@@ -584,8 +586,8 @@ theorem isLameSolutionOn_imaginary (hk0 : 0 < k) (hk1 : k < 1) {h' : ℂ} {w : �
   have hkey : (ν : ℂ) * (ν + 1) * (1 - k ^ 2 * jacobiSn z k ^ 2 -
       (c : ℂ) ^ 2 * jacobiSn (φ z) c ^ 2) * w (φ z) = 0 := by
     by_cases hpole : ∀ p q : ℤ,
-        z ≠ 2 * p * Real.completeEllipticKOfParameter (k ^ 2) + (2 * q + 1) * I *
-            Real.completeEllipticKOfParameter (1 - k ^ 2)
+        z ≠ 2 * p * completeEllipticKOfParameter (k ^ 2) + (2 * q + 1) * I *
+            completeEllipticKOfParameter (1 - k ^ 2)
     · have hreg := isJacobiRegular_of_ne_pole hk0 hk1 hpole
       rw [comodulus_sq_mul_jacobiSn_sq_imag hk0 hk1 z, ← (jacobi_sq_sum hkD hreg).2]
       ring
@@ -593,9 +595,9 @@ theorem isLameSolutionOn_imaginary (hk0 : 0 < k) (hk1 : k < 1) {h' : ℂ} {w : �
       obtain ⟨p, q, hpq⟩ := hpole
       by_cases hb : (ν : ℂ) * (ν + 1) = 0
       · rw [hb]; ring
-      have e : φ z = 2 * ((-q : ℤ) : ℂ) * (Real.completeEllipticKOfParameter (c ^ 2) : ℂ) +
+      have e : φ z = 2 * ((-q : ℤ) : ℂ) * (completeEllipticKOfParameter (c ^ 2) : ℂ) +
           (2 * ((p - 1 : ℤ) : ℂ) + 1) * I *
-              (Real.completeEllipticKOfParameter (1 - c ^ 2) : ℂ) := by
+              (completeEllipticKOfParameter (1 - c ^ 2) : ℂ) := by
         rw [hc2, show 1 - (1 - k ^ 2) = k ^ 2 by ring]
         simp only [φ, hpq]
         push_cast
@@ -613,9 +615,9 @@ theorem isLameSolutionOn_imaginary (hk0 : 0 < k) (hk1 : k < 1) {h' : ℂ} {w : �
 /-- On the line `Re z = K`: `k'² sn²(K' - s, k') = 1 - k² sn²(K + is, k)` for real `s`, in the
 form used for 29.10.4 (`sn(K + is, k) = 1/dn(s, k')`, `sn(K' - s, k') = cn(s, k')/dn(s, k')`). -/
 private lemma jacobiSn_K_add_I_mul_comodulus (hk0 : 0 < k) (hk1 : k < 1) (s : ℝ) :
-    jacobiSn ((Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * s) k =
+    jacobiSn ((completeEllipticKOfParameter (k ^ 2) : ℂ) + I * s) k =
         1 / (Real.jacobiDnOfParameter s (Real.sqrt (1 - k ^ 2) ^ 2) : ℂ) ∧
-      (Real.jacobiSnOfParameter (Real.completeEllipticKOfParameter (1 - k ^ 2) - s)
+      (Real.jacobiSnOfParameter (completeEllipticKOfParameter (1 - k ^ 2) - s)
           (Real.sqrt (1 - k ^ 2) ^ 2) : ℂ) =
         (Real.jacobiCnOfParameter s (Real.sqrt (1 - k ^ 2) ^ 2) : ℂ) /
           (Real.jacobiDnOfParameter s (Real.sqrt (1 - k ^ 2) ^ 2) : ℂ) := by
@@ -630,16 +632,16 @@ private lemma jacobiSn_K_add_I_mul_comodulus (hk0 : 0 < k) (hk1 : k < 1) (s : �
     simp only [k', Real.sqrt_eq_rpow]
   have hreg := jacobiLetterTheta_n_ne_zero_of_real h0 h1 s
   constructor
-  · rw [show (Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * s = I * s +
+  · rw [show (completeEllipticKOfParameter (k ^ 2) : ℂ) + I * s = I * s +
         completeEllipticK (k : ℂ) by
       rw [completeEllipticK_ofReal (by nlinarith)]; ring, (jacobiSn_shift hkD _).1,
       (jacobi_imaginary_transformation hkD s).2.2.2.1, hcomod, jacobiNd, jacobiPQ_eq_one_div,
       ← jacobiDn, jacobiDn_ofReal h0 h1]
   · rw [← jacobiSn_ofReal h0 h1, ← jacobiCn_ofReal h0 h1, ← jacobiDn_ofReal h0 h1]
-    have hK : completeEllipticK (k' : ℂ) = (Real.completeEllipticKOfParameter (1 - k ^ 2) : ℂ) := by
+    have hK : completeEllipticK (k' : ℂ) = (completeEllipticKOfParameter (1 - k ^ 2) : ℂ) := by
       rw [completeEllipticK_ofReal (by nlinarith), h2]
     push_cast
-    rw [show (Real.completeEllipticKOfParameter (1 - k ^ 2) : ℂ) - s = -s +
+    rw [show (completeEllipticKOfParameter (1 - k ^ 2) : ℂ) - s = -s +
         completeEllipticK (k' : ℂ) by
       rw [hK]; ring, (jacobiSn_shift hk'D _).1]
     have hneg := jacobiPQ_neg .c .d (s : ℂ) k'
@@ -651,14 +653,14 @@ private lemma jacobiSn_K_add_I_mul_comodulus (hk0 : 0 < k) (hk1 : k < 1) (s : �
 `k' = √(1 - k²)`. -/
 private lemma lameSolution_imaginary_transform (hk0 : 0 < k) (hk1 : k < 1) {a : ℝ} {f : ℝ → ℝ}
     (hf : Real.IsLameSolution a ν (Real.sqrt (1 - k ^ 2)) f) (s : ℝ) :
-    -(deriv (deriv fun s => f (Real.completeEllipticKOfParameter (1 - k ^ 2) - s)) s : ℂ) +
+    -(deriv (deriv fun s => f (completeEllipticKOfParameter (1 - k ^ 2) - s)) s : ℂ) +
       ((ν * (ν + 1) - a : ℝ) -
-        ν * (ν + 1) * k ^ 2 * jacobiSn (Real.completeEllipticKOfParameter (k ^ 2) + I * s) k ^ 2) *
-      f (Real.completeEllipticKOfParameter (1 - k ^ 2) - s) = 0 := by
+        ν * (ν + 1) * k ^ 2 * jacobiSn (completeEllipticKOfParameter (k ^ 2) + I * s) k ^ 2) *
+      f (completeEllipticKOfParameter (1 - k ^ 2) - s) = 0 := by
   obtain ⟨h0, h1, h2⟩ := comodulus_mem_Ioo hk0 hk1
   obtain ⟨e1, e2⟩ := jacobiSn_K_add_I_mul_comodulus hk0 hk1 s
   generalize Real.sqrt (1 - k ^ 2) = k' at hf h0 h1 h2 e1 e2 ⊢
-  generalize Real.completeEllipticKOfParameter (1 - k ^ 2) = K' at e2 ⊢
+  generalize completeEllipticKOfParameter (1 - k ^ 2) = K' at e2 ⊢
   have hl : ∀ y : ℝ, HasDerivAt (fun s => K' - s) (-1) y := fun y => by
     simpa using (hasDerivAt_id y).const_sub K'
   have hd1 : deriv (fun s => (f (K' - s) : ℂ)) = fun y => ((-deriv f (K' - y) : ℝ) : ℂ) := by
@@ -705,11 +707,11 @@ argument is real. Proved from `sn(K + is, k) = nd(s, k')` (Tables 22.4.3 and 22.
 @[dlmf 29.10.E4 "special case: on the line Re z = K"]
 theorem Real.lameEc_imaginary_solution (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ)
     (s : ℝ) :
-    -(deriv (deriv fun s => Real.lameEc ν m (Real.completeEllipticKOfParameter (1 - k ^ 2) - s)
+    -(deriv (deriv fun s => Real.lameEc ν m (completeEllipticKOfParameter (1 - k ^ 2) - s)
         (Real.sqrt (1 - k ^ 2))) s : ℂ) +
       ((ν * (ν + 1) - Real.lameA ν m (Real.sqrt (1 - k ^ 2)) : ℝ) -
-        ν * (ν + 1) * k ^ 2 * jacobiSn (Real.completeEllipticKOfParameter (k ^ 2) + I * s) k ^ 2) *
-      Real.lameEc ν m (Real.completeEllipticKOfParameter (1 - k ^ 2) - s)
+        ν * (ν + 1) * k ^ 2 * jacobiSn (completeEllipticKOfParameter (k ^ 2) + I * s) k ^ 2) *
+      Real.lameEc ν m (completeEllipticKOfParameter (1 - k ^ 2) - s)
           (Real.sqrt (1 - k ^ 2)) = 0 := by
   obtain ⟨h0, h1, -⟩ := comodulus_mem_Ioo hk0 hk1
   exact lameSolution_imaginary_transform hk0 hk1 (Real.lameEc_isLameEigenfunction h0 h1 m).1 s
@@ -719,11 +721,11 @@ Special case: on the line `Re z = K`. Proved as `Real.lameEc_imaginary_solution`
 @[dlmf 29.10.E4 "special case: on the line Re z = K"]
 theorem Real.lameEs_imaginary_solution (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ)
     (s : ℝ) :
-    -(deriv (deriv fun s => Real.lameEs ν m (Real.completeEllipticKOfParameter (1 - k ^ 2) - s)
+    -(deriv (deriv fun s => Real.lameEs ν m (completeEllipticKOfParameter (1 - k ^ 2) - s)
         (Real.sqrt (1 - k ^ 2))) s : ℂ) +
       ((ν * (ν + 1) - Real.lameB ν m (Real.sqrt (1 - k ^ 2)) : ℝ) -
-        ν * (ν + 1) * k ^ 2 * jacobiSn (Real.completeEllipticKOfParameter (k ^ 2) + I * s) k ^ 2) *
-      Real.lameEs ν m (Real.completeEllipticKOfParameter (1 - k ^ 2) - s)
+        ν * (ν + 1) * k ^ 2 * jacobiSn (completeEllipticKOfParameter (k ^ 2) + I * s) k ^ 2) *
+      Real.lameEs ν m (completeEllipticKOfParameter (1 - k ^ 2) - s)
           (Real.sqrt (1 - k ^ 2)) = 0 := by
   obtain ⟨h0, h1, -⟩ := comodulus_mem_Ioo hk0 hk1
   exact lameSolution_imaginary_transform hk0 hk1 (Real.lameEs_isLameEigenfunction h0 h1 m).1 s
@@ -734,21 +736,21 @@ and `Es^{2m+2}_ν` have period `2iK'` (period `2K'` in `s`), those from `Ec^{2m+
 @[dlmf 29.10 "periods along the line Re z = K"]
 theorem Real.lame_imaginary_periods (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ)
     (s : ℝ) :
-    Real.lameEc ν m (Real.completeEllipticKOfParameter (1 - k ^ 2) -
-        (s + 2 * Real.completeEllipticKOfParameter (1 - k ^ 2)))
+    Real.lameEc ν m (completeEllipticKOfParameter (1 - k ^ 2) -
+        (s + 2 * completeEllipticKOfParameter (1 - k ^ 2)))
         (Real.sqrt (1 - k ^ 2)) =
-      (-1) ^ m * Real.lameEc ν m (Real.completeEllipticKOfParameter (1 - k ^ 2) - s)
+      (-1) ^ m * Real.lameEc ν m (completeEllipticKOfParameter (1 - k ^ 2) - s)
           (Real.sqrt (1 - k ^ 2)) ∧
-    Real.lameEs ν m (Real.completeEllipticKOfParameter (1 - k ^ 2) -
-        (s + 2 * Real.completeEllipticKOfParameter (1 - k ^ 2)))
+    Real.lameEs ν m (completeEllipticKOfParameter (1 - k ^ 2) -
+        (s + 2 * completeEllipticKOfParameter (1 - k ^ 2)))
         (Real.sqrt (1 - k ^ 2)) =
-      (-1) ^ m * Real.lameEs ν m (Real.completeEllipticKOfParameter (1 - k ^ 2) - s)
+      (-1) ^ m * Real.lameEs ν m (completeEllipticKOfParameter (1 - k ^ 2) - s)
           (Real.sqrt (1 - k ^ 2)) := by
   obtain ⟨h0, h1, h2⟩ := comodulus_mem_Ioo hk0 hk1
-  have hK : Real.completeEllipticKOfParameter (Real.sqrt (1 - k ^ 2) ^ 2) =
-      Real.completeEllipticKOfParameter (1 - k ^ 2) := by
+  have hK : completeEllipticKOfParameter (Real.sqrt (1 - k ^ 2) ^ 2) =
+      completeEllipticKOfParameter (1 - k ^ 2) := by
     rw [h2]
-  set K' := Real.completeEllipticKOfParameter (1 - k ^ 2)
+  set K' := completeEllipticKOfParameter (1 - k ^ 2)
   have hc := (Real.lameEc_parity (ν := ν) h0 h1 m (K' - s - 2 * K')).2.2.2.1
   have hs := (Real.lameEs_parity (ν := ν) h0 h1 m (K' - s - 2 * K')).2.2.2.1
   rw [hK, show K' - s - 2 * K' + 2 * K' = K' - s by ring] at hc hs

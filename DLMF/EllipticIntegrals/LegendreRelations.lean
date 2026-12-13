@@ -199,7 +199,7 @@ theorem complementaryEllipticE_eq_integral {k : ℂ} (hk : 0 < k.re) :
 /-- Real bridge for `K'`: for real `k > 0`, `K'(k) = Real.completeEllipticKOfParameter (1 - k²)`. -/
 theorem complementaryEllipticK_ofReal {k : ℝ} (hk : 0 < k) :
     complementaryEllipticK k =
-        (DLMF.Elliptic.Real.completeEllipticKOfParameter (1 - k ^ 2) : ℂ) := by
+        (Real.completeEllipticKOfParameter (1 - k ^ 2) : ℂ) := by
   have h : 0 < (k : ℂ).re ∨ ((k : ℂ).re = 0 ∧ 0 ≤ (k : ℂ).im) := Or.inl (by simpa using hk)
   simp only [complementaryEllipticK, h, ↓reduceIte]
   exact completeEllipticKPrime_ofReal (by positivity)
@@ -207,7 +207,7 @@ theorem complementaryEllipticK_ofReal {k : ℝ} (hk : 0 < k) :
 /-- Real bridge for `E'`: for real `k > 0`, `E'(k) = Real.completeEllipticEOfParameter (1 - k²)`. -/
 theorem complementaryEllipticE_ofReal {k : ℝ} (hk : 0 < k) :
     complementaryEllipticE k =
-        (DLMF.Elliptic.Real.completeEllipticEOfParameter (1 - k ^ 2) : ℂ) := by
+        (Real.completeEllipticEOfParameter (1 - k ^ 2) : ℂ) := by
   have h : 0 < (k : ℂ).re ∨ ((k : ℂ).re = 0 ∧ 0 ≤ (k : ℂ).im) := Or.inl (by simpa using hk)
   simp only [complementaryEllipticE, h, ↓reduceIte]
   refine completeEllipticE_eq_ofReal ?_ (by nlinarith [sq_nonneg k])

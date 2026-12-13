@@ -7,6 +7,7 @@ module
 
 public import Mathlib.RingTheory.PowerSeries.Expand
 public import Mathlib.RingTheory.PowerSeries.PiTopology
+public import TauCeti.RingTheory.PowerSeries.Expand
 
 /-!
 # Multisection of formal power series
@@ -26,7 +27,7 @@ preserve infinite products in the pi topology.
 * `PowerSeries.eq_sum_multisection`: `f = ∑_{j<p} Xʲ · expand p (multisection p j f)`.
 * `PowerSeries.multisection_mul_expand`: `multisection p j (f · expand p h) =
   multisection p j f · h` for `j < p`.
-* `PowerSeries.expand_injective`, `PowerSeries.rescale_expand_of_pow_eq_one`.
+* `PowerSeries.rescale_expand_of_pow_eq_one`: `rescale z` fixes series in `Xᵖ` when `zᵖ = 1`.
 * `PowerSeries.WithPiTopology.hasProd_rescale`, `PowerSeries.WithPiTopology.hasProd_expand`.
 -/
 
@@ -133,14 +134,6 @@ theorem multisection_mul_expand {p j : ℕ} [NeZero p] (hj : j < p) (f h : R⟦X
     rw [mul_assoc, ← map_mul, multisection_X_pow_mul_expand hj, ite_eq_right]
     rw [Nat.mod_eq_of_lt hi]; exact hne
   · intro h; simp at h; omega
-
-/-- `expand p` is injective. -/
-theorem expand_injective (p : ℕ) [NeZero p] :
-    Function.Injective (expand p (NeZero.ne p) : R⟦X⟧ → R⟦X⟧) := by
-  intro a b h
-  ext n
-  have := congrArg (coeff (p * n)) h
-  simpa [coeff_expand_mul] using this
 
 /-- `rescale z` fixes series in `Xᵖ` when `zᵖ = 1`. -/
 theorem rescale_expand_of_pow_eq_one (p : ℕ) [NeZero p] {z : R} (hz : z ^ p = 1) (h : R⟦X⟧) :

@@ -66,7 +66,7 @@ private lemma sq_rpow_neg_half {r : ℝ} (hr : 0 < r) : (r ^ 2) ^ (-(1 / 2) : �
 /-- Real form of DLMF 19.14.1: `∫₁ˣ dt/√(t³ - 1) = 3^{-1/4} F(φ | m)`. -/
 private lemma integral_inv_sqrt_cube_sub_one_real {x : ℝ} (h1 : 1 < x) (h2 : x ≤ √3 + 1) :
     ∫ t in (1 : ℝ)..x, (√(t ^ 3 - 1))⁻¹ =
-      (3 : ℝ) ^ (-(1 / 4) : ℝ) * DLMF.Elliptic.Real.incompleteEllipticFOfParameter
+      (3 : ℝ) ^ (-(1 / 4) : ℝ) * Real.incompleteEllipticFOfParameter
         (Real.arccos ((√3 + 1 - x) / (√3 - 1 + x))) ((2 - √3) / 4) := by
   set s := √3 with hs
   have hs2 : s ^ 2 = 3 := Real.sq_sqrt (by norm_num)
@@ -120,7 +120,7 @@ private lemma integral_inv_sqrt_cube_sub_one_real {x : ℝ} (h1 : 1 < x) (h2 : x
     (fun φ => (1 - m * Real.sin φ ^ 2) ^ (-(1 / 2) : ℝ))
   rw [himg] at h
   have hfx : 0 ≤ f x := Real.arccos_nonneg _
-  rw [DLMF.Elliptic.Real.incompleteEllipticFOfParameter, intervalIntegral.integral_of_le hfx,
+  rw [Real.incompleteEllipticFOfParameter, intervalIntegral.integral_of_le hfx,
     integral_Ioc_eq_integral_Ioo, h, intervalIntegral.integral_of_le h1.le,
     integral_Ioc_eq_integral_Ioo, ← integral_const_mul]
   refine setIntegral_congr_fun measurableSet_Ioo fun t ht => ?_
@@ -159,7 +159,7 @@ private lemma integral_inv_sqrt_cube_sub_one_real {x : ℝ} (h1 : 1 < x) (h2 : x
 /-- Real form of DLMF 19.14.2: `∫ₓ¹ dt/√(1 - t³) = 3^{-1/4} F(φ | m)`. -/
 private lemma integral_inv_sqrt_one_sub_cube_real {x : ℝ} (h1 : 1 - √3 ≤ x) (h2 : x < 1) :
     ∫ t in x..1, (√(1 - t ^ 3))⁻¹ =
-      (3 : ℝ) ^ (-(1 / 4) : ℝ) * DLMF.Elliptic.Real.incompleteEllipticFOfParameter
+      (3 : ℝ) ^ (-(1 / 4) : ℝ) * Real.incompleteEllipticFOfParameter
         (Real.arccos ((√3 - 1 + x) / (√3 + 1 - x))) ((2 + √3) / 4) := by
   set s := √3 with hs
   have hs2 : s ^ 2 = 3 := Real.sq_sqrt (by norm_num)
@@ -212,7 +212,7 @@ private lemma integral_inv_sqrt_one_sub_cube_real {x : ℝ} (h1 : 1 - √3 ≤ x
     (fun φ => (1 - m * Real.sin φ ^ 2) ^ (-(1 / 2) : ℝ))
   rw [himg] at h
   have hfx : 0 ≤ f x := Real.arccos_nonneg _
-  rw [DLMF.Elliptic.Real.incompleteEllipticFOfParameter, intervalIntegral.integral_of_le hfx,
+  rw [Real.incompleteEllipticFOfParameter, intervalIntegral.integral_of_le hfx,
     integral_Ioc_eq_integral_Ioo, h, intervalIntegral.integral_of_le h2.le,
     integral_Ioc_eq_integral_Ioo, ← integral_const_mul]
   refine setIntegral_congr_fun measurableSet_Ioo fun t ht => ?_
@@ -267,7 +267,7 @@ theorem integral_inv_sqrt_cube_sub_one {x : ℝ} (h1 : 1 ≤ x) (h2 : x ≤ Real
   congr 1
   rcases h1.lt_or_eq with h1 | rfl
   · exact integral_inv_sqrt_cube_sub_one_real h1 h2
-  · simp [DLMF.Elliptic.Real.incompleteEllipticFOfParameter]
+  · simp [Real.incompleteEllipticFOfParameter]
 
 /-- DLMF 19.14.2: `∫ₓ¹ dt/√(1 - t³) = 3^{-1/4} F(φ, k)`,
 `cos φ = (√3 - 1 + x)/(√3 + 1 - x)`, `k² = (2 + √3)/4`, for `1 - √3 ≤ x ≤ 1`. -/
@@ -288,7 +288,7 @@ theorem integral_inv_sqrt_one_sub_cube {x : ℝ} (h1 : 1 - Real.sqrt 3 ≤ x) (h
   congr 1
   rcases h2.lt_or_eq with h2 | rfl
   · exact integral_inv_sqrt_one_sub_cube_real h1 h2
-  · simp [DLMF.Elliptic.Real.incompleteEllipticFOfParameter]
+  · simp [Real.incompleteEllipticFOfParameter]
 
 /-- The substitution `φ = 2 arctan t` of (19.14.3):
 `(1 - ½ sin²(2 arctan t))^{-1/2} · 2/(1 + t²) = 2/√(1 + t⁴)`. -/
@@ -313,9 +313,9 @@ private lemma quartic_subst_integrand (t : ℝ) :
 /-- `∫₀^x dt/√(1 + t⁴) = ½ F(2 arctan x | ½)` (real form of 19.14.3, any real `x`). -/
 private lemma integral_inv_sqrt_one_add_pow_four_eq_incompleteEllipticFOfParameter (x : ℝ) :
     ∫ t in (0 : ℝ)..x, (Real.sqrt (1 + t ^ 4))⁻¹ =
-      DLMF.Elliptic.Real.incompleteEllipticFOfParameter (2 * Real.arctan x) (1 / 2) / 2 := by
+      Real.incompleteEllipticFOfParameter (2 * Real.arctan x) (1 / 2) / 2 := by
   have hG : Continuous fun φ : ℝ => (1 - 1 / 2 * Real.sin φ ^ 2) ^ (-(1 / 2) : ℝ) :=
-    DLMF.Elliptic.continuous_one_sub_mul_sin_sq_rpow (by norm_num) _
+    continuous_one_sub_mul_sin_sq_rpow (by norm_num) _
   have hsub := intervalIntegral.integral_comp_mul_deriv (a := 0) (b := x)
     (f := fun t => 2 * Real.arctan t) (f' := fun t => 2 * (1 / (1 + t ^ 2)))
     (fun t _ => (Real.hasDerivAt_arctan t).const_mul 2)
@@ -324,7 +324,7 @@ private lemma integral_inv_sqrt_one_add_pow_four_eq_incompleteEllipticFOfParamet
       exact continuous_const.mul (continuous_const.div (by fun_prop) fun t => by positivity)) hG
   simp only [Function.comp_def, quartic_subst_integrand, Real.arctan_zero, mul_zero] at hsub
   rw [intervalIntegral.integral_const_mul] at hsub
-  unfold DLMF.Elliptic.Real.incompleteEllipticFOfParameter
+  unfold Real.incompleteEllipticFOfParameter
   linarith
 
 /-- DLMF 19.14.3: `∫₀^x dt/√(1 + t⁴) = (sign x / 2) F(φ, k)`, `cos φ = (1 - x²)/(1 + x²)`,

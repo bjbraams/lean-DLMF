@@ -37,6 +37,8 @@ set_option maxHeartbeats 4000000
 open Complex Filter DLMF.Elliptic DLMF.EllipticIntegrals DLMF.Weierstrass DLMF.Theta
 open scoped Real Topology
 
+open DLMF.EllipticIntegrals.Real
+
 namespace DLMF.JacobiElliptic.SquaredSnHyperbolic
 
 /-- For half-periods `K` and `iK′`, the constant `η₁/K + e₃` equals `E/K - 1`. -/
@@ -44,7 +46,7 @@ lemma eta_one_div_add_e_three_eq {κ : ℝ} (hk0 : 0 < κ) (hk1 : κ < 1)
     (H : HalfPeriods) (h1 : H.ω₁ = completeEllipticK (κ : ℂ))
     (h3 : H.ω₃ = I * completeEllipticKPrime (κ : ℂ)) :
     H.eta 1 / H.ω₁ + H.e 3 =
-      (Real.completeEllipticEOfParameter (κ ^ 2) : ℂ) / completeEllipticK κ - 1 := by
+      (completeEllipticEOfParameter (κ ^ 2) : ℂ) / completeEllipticK κ - 1 := by
   have hm : κ ^ 2 < 1 := by nlinarith [hk0, hk1]
   have hm0 : 0 < κ ^ 2 := sq_pos_of_pos hk0
   have hk := ofReal_mem_jacobiModulusDomain hk0 hk1
@@ -72,10 +74,10 @@ lemma eta_one_div_add_e_three_eq {κ : ℝ} (hk0 : 0 < κ) (hk1 : κ < 1)
     rw [h1, h3, completeEllipticK_ofReal hm, completeEllipticKPrime_ofReal hm0] at he
     have hi := congrArg Complex.im he
     simp at hi
-    have hpos := Real.completeEllipticKOfParameter_pos (by linarith : 1 - κ ^ 2 < 1)
+    have hpos := completeEllipticKOfParameter_pos (by linarith : 1 - κ ^ 2 < 1)
     have he' : (2 : ℝ) * (n : ℝ) - 1 = 0 := by
-      have heq : (1 : ℝ) * Real.completeEllipticKOfParameter (1 - κ ^ 2) =
-          (2 * (n : ℝ)) * Real.completeEllipticKOfParameter (1 - κ ^ 2) := by
+      have heq : (1 : ℝ) * completeEllipticKOfParameter (1 - κ ^ 2) =
+          (2 * (n : ℝ)) * completeEllipticKOfParameter (1 - κ ^ 2) := by
         linear_combination hi
       have hc := mul_right_cancel₀ (ne_of_gt hpos) heq
       linarith
@@ -98,7 +100,7 @@ lemma eta_one_div_add_e_three_eq {κ : ℝ} (hk0 : 0 < κ) (hk1 : κ < 1)
         (Real.jacobiDnOfParameter u (κ ^ 2) : ℂ) ^ 2 = 1 := by exact_mod_cast hh
     push_cast
     linear_combination -hh'
-  let K := Real.completeEllipticKOfParameter (κ ^ 2)
+  let K := completeEllipticKOfParameter (κ ^ 2)
   have hv := is_const_of_deriv_eq_zero (fun u => (hdF u).differentiableAt)
     (fun u => (hdF u).deriv) (2 * K) 0
   dsimp only [F] at hv
@@ -114,8 +116,8 @@ lemma eta_one_div_add_e_three_eq {κ : ℝ} (hk0 : 0 < κ) (hk1 : κ < 1)
   rw [ha, hperiod, hε, Real.jacobiEpsilon_zero] at hv
   simp only [ofReal_zero, zero_add, mul_zero, sub_zero] at hv
   rw [h1, completeEllipticK_ofReal hm]
-  have hKr : (Real.completeEllipticKOfParameter (κ ^ 2) : ℂ) ≠ 0 :=
-    ofReal_ne_zero.mpr (ne_of_gt (Real.completeEllipticKOfParameter_pos hm))
+  have hKr : (completeEllipticKOfParameter (κ ^ 2) : ℂ) ≠ 0 :=
+    ofReal_ne_zero.mpr (ne_of_gt (completeEllipticKOfParameter_pos hm))
   dsimp only [K] at hv
   push_cast at hv
   field_simp [hKr]
@@ -134,16 +136,16 @@ theorem jacobiSn_sq_hasSum_sech {κ : ℝ} (hk0 : 0 < κ) (hk1 : κ < 1) {z : �
     (hz : jacobiLetterTheta .n (jacobiThetaArgument z κ) (jacobiTau κ) ≠ 0) :
     HasSum (fun n : ℤ => (π / (2 * completeEllipticKPrime κ)) ^ 2 *
         (1 / cosh (π / (2 * completeEllipticKPrime κ) * (z - 2 * n * completeEllipticK κ))) ^ 2)
-      ((DLMF.Elliptic.Real.completeEllipticEOfParameter (1 - κ ^ 2) : ℂ) /
+      ((EllipticIntegrals.Real.completeEllipticEOfParameter (1 - κ ^ 2) : ℂ) /
           completeEllipticKPrime κ -
         (κ : ℂ) ^ 2 * jacobiSn z κ ^ 2) := by
   have hm : κ ^ 2 < 1 := by nlinarith [hk0, hk1]
   have hm0 : 0 < κ ^ 2 := sq_pos_of_pos hk0
   have hk := ofReal_mem_jacobiModulusDomain hk0 hk1
-  let K := Real.completeEllipticKOfParameter (κ ^ 2)
-  let Kp := Real.completeEllipticKOfParameter (1 - κ ^ 2)
-  have hKpos : 0 < K := Real.completeEllipticKOfParameter_pos hm
-  have hKppos : 0 < Kp := Real.completeEllipticKOfParameter_pos (by linarith)
+  let K := completeEllipticKOfParameter (κ ^ 2)
+  let Kp := completeEllipticKOfParameter (1 - κ ^ 2)
+  have hKpos : 0 < K := completeEllipticKOfParameter_pos hm
+  have hKppos : 0 < Kp := completeEllipticKOfParameter_pos (by linarith)
   have hKr : completeEllipticK (κ : ℂ) = (K : ℂ) := completeEllipticK_ofReal hm
   have hKpr : completeEllipticKPrime (κ : ℂ) = (Kp : ℂ) := completeEllipticKPrime_ofReal hm0
   have hKne : (K : ℂ) ≠ 0 := ofReal_ne_zero.mpr (ne_of_gt hKpos)
@@ -220,19 +222,19 @@ theorem jacobiSn_sq_hasSum_sech {κ : ℝ} (hk0 : 0 < κ) (hk1 : κ < 1) {z : �
       H.periodPair.weierstrassZeta (I * Kp)
     exact DLMF.Weierstrass.weierstrassZeta_eq_of_lattice_eq _ _ hlat _
   have hconst : -H.e 3 - J.eta 1 / J.ω₁ =
-      (Real.completeEllipticEOfParameter (1 - κ ^ 2) : ℂ) / completeEllipticKPrime κ := by
+      (completeEllipticEOfParameter (1 - κ ^ 2) : ℂ) / completeEllipticKPrime κ := by
     have hη1 := SquaredSnHyperbolic.eta_one_div_add_e_three_eq hk0 hk1 H h1 h3
     have hleg := H.legendre_relation.2.2
-    have hE := DLMF.Elliptic.legendre_relation hm0 hm
-    have hEC : (Real.completeEllipticEOfParameter (κ ^ 2) : ℂ) * (Kp : ℂ) +
-        (Real.completeEllipticEOfParameter (1 - κ ^ 2) : ℂ) * (K : ℂ) -
+    have hE := DLMF.EllipticIntegrals.legendre_relation hm0 hm
+    have hEC : (completeEllipticEOfParameter (κ ^ 2) : ℂ) * (Kp : ℂ) +
+        (completeEllipticEOfParameter (1 - κ ^ 2) : ℂ) * (K : ℂ) -
           (K : ℂ) * (Kp : ℂ) = π / 2 := by exact_mod_cast hE
     rw [hη, hKpr]
     rw [h1, hKr] at hη1
     dsimp only [H, J] at hleg hη1 ⊢
     field_simp [hKne] at hη1
     have hzero : (K : ℂ) * (-H.e 3 * I * Kp - H.eta 3 -
-        I * (Real.completeEllipticEOfParameter (1 - κ ^ 2) : ℂ)) = 0 := by
+        I * (completeEllipticEOfParameter (1 - κ ^ 2) : ℂ)) = 0 := by
       linear_combination hleg - I * Kp * hη1 - I * hEC
     have hzero' := (mul_eq_zero.mp hzero).resolve_left hKne
     field_simp [hKpne]

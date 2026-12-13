@@ -46,6 +46,8 @@ noncomputable section
 
 namespace DLMF.Lame
 
+open DLMF.EllipticIntegrals.Real
+
 variable {ν k : ℝ}
 
 
@@ -58,7 +60,7 @@ theorem Real.lameEc_even_fourier_parseval
     let C : ℕ → ℝ := fun p =>
       Real.lameCosCoeff (fun x => Real.lameEc ν (2 * m) x k) k false (2 * p)
     HasSum (fun p => (if p = 0 then 1 / 2 else 1) * A p * C p)
-      (4 / π * ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+      (4 / π * ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
           Real.lameEc ν (2 * m) x k ^ 2) := by
   intro A C
   have hk := modulus_sq_lt_one hk0 hk1
@@ -154,10 +156,10 @@ theorem Real.lameEc_odd_fourierA_normalization
     (g := fun x => Real.lameEc ν (2 * m + 1) x k * Real.jacobiDnOfParameter x (k ^ 2))
     ((continuous_lameEc hk0 hk1 _).mul (Real.continuous_jacobiDnOfParameter hk))
   simp only [↓reduceIte, div_one, integral_cos_lamePhi_mul_dn] at h
-  rw [show (∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+  rw [show (∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
       Real.lameEc ν (2 * m + 1) t k *
       (Real.lameEc ν (2 * m + 1) t k * Real.jacobiDnOfParameter t (k ^ 2))) =
-      ∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+      ∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
           Real.jacobiDnOfParameter t (k ^ 2) *
         Real.lameEc ν (2 * m + 1) t k ^ 2 by congr 1; funext t; ring,
     Real.lameEc_normalization (ν := ν) hk0 hk1] at h
@@ -180,7 +182,7 @@ theorem Real.lameEc_odd_fourierA_pos
     ∃ S, HasSum (fun p => A p) S ∧ 0 < S := by
   intro A
   have hs := Real.lameEc_odd_hasSum_fourierA (ν := ν) hk0 hk1 m
-      (Real.completeEllipticKOfParameter (k ^ 2))
+      (completeEllipticKOfParameter (k ^ 2))
   simp only [lamePhi_K hk0 hk1, mul_zero, Real.cos_zero, mul_one] at hs
   exact ⟨_, hs, Real.lameEc_K_pos (ν := ν) hk0 hk1 _⟩
 
@@ -297,11 +299,11 @@ theorem Real.lameEc_odd_fourierC_normalization
     (g := fun x => Real.lameEc ν (2 * m + 1) x k * Real.jacobiDnOfParameter x (k ^ 2) ^ 2)
     (hE.mul ((Real.continuous_jacobiDnOfParameter hk).pow 2))
   simp only [Bool.false_eq_true, ↓reduceIte, integral_cos_lamePhi_mul_dn_sq hk hE] at h
-  rw [show (∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+  rw [show (∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
       Real.lameEc ν (2 * m + 1) t k /
       Real.jacobiDnOfParameter t (k ^ 2) *
           (Real.lameEc ν (2 * m + 1) t k * Real.jacobiDnOfParameter t (k ^ 2) ^ 2)) =
-      ∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+      ∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
           Real.jacobiDnOfParameter t (k ^ 2) *
         Real.lameEc ν (2 * m + 1) t k ^ 2 by
       congr 1; funext t; field_simp [(Real.jacobiDnOfParameter_pos hk t).ne'],
@@ -343,14 +345,14 @@ theorem Real.lameEc_odd_fourierC_pos
     ∃ S, HasSum (fun p => C p) S ∧ 0 < S := by
   intro C
   have hs := Real.lameEc_odd_hasSum_fourierC (ν := ν) hk0 hk1 m
-      (Real.completeEllipticKOfParameter (k ^ 2))
+      (completeEllipticKOfParameter (k ^ 2))
   simp only [lamePhi_K hk0 hk1, mul_zero, Real.cos_zero, mul_one] at hs
   have hd := Real.jacobiDnOfParameter_pos (modulus_sq_lt_one hk0 hk1)
-      (Real.completeEllipticKOfParameter (k ^ 2))
-  rw [show Real.lameEc ν (2 * m + 1) (Real.completeEllipticKOfParameter (k ^ 2)) k =
-      Real.jacobiDnOfParameter (Real.completeEllipticKOfParameter (k ^ 2)) (k ^ 2) *
-        (Real.lameEc ν (2 * m + 1) (Real.completeEllipticKOfParameter (k ^ 2)) k /
-          Real.jacobiDnOfParameter (Real.completeEllipticKOfParameter (k ^ 2))
+      (completeEllipticKOfParameter (k ^ 2))
+  rw [show Real.lameEc ν (2 * m + 1) (completeEllipticKOfParameter (k ^ 2)) k =
+      Real.jacobiDnOfParameter (completeEllipticKOfParameter (k ^ 2)) (k ^ 2) *
+        (Real.lameEc ν (2 * m + 1) (completeEllipticKOfParameter (k ^ 2)) k /
+          Real.jacobiDnOfParameter (completeEllipticKOfParameter (k ^ 2))
               (k ^ 2)) by field_simp,
     hasSum_mul_left_iff hd.ne'] at hs
   exact ⟨_, hs, div_pos (Real.lameEc_K_pos (ν := ν) hk0 hk1 _) hd⟩
@@ -392,7 +394,7 @@ theorem Real.lameEc_odd_fourier_parseval
     let C : ℕ → ℝ := fun p =>
       Real.lameCosCoeff (fun x => Real.lameEc ν (2 * m + 1) x k) k false (2 * p + 1)
     HasSum (fun p => A p * C p)
-      (4 / π * ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+      (4 / π * ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
           Real.lameEc ν (2 * m + 1) x k ^ 2) := by
   intro A C
   have hk := modulus_sq_lt_one hk0 hk1

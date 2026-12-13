@@ -29,6 +29,8 @@ open scoped Topology Real
 
 namespace DLMF.Elliptic
 
+open DLMF.EllipticIntegrals.Real
+
 /-- The inverse elliptic sine is the algebraic first-kind integral at an argument in `[-1, 1]`. -/
 lemma Real.jacobiArcsnOfParameter_sq_eq_integral {x : ℝ} (hx : |x| ≤ 1) (k : ℝ) :
     Real.jacobiArcsnOfParameter x (k ^ 2) =
@@ -36,14 +38,14 @@ lemma Real.jacobiArcsnOfParameter_sq_eq_integral {x : ℝ} (hx : |x| ≤ 1) (k :
   have h := TauCeti.Real.legendreF_eq_integral_algebraic k (φ := _root_.Real.arcsin x)
     (abs_le.mpr ⟨_root_.Real.neg_pi_div_two_le_arcsin _, _root_.Real.arcsin_le_pi_div_two _⟩)
   rw [_root_.Real.sin_arcsin (abs_le.mp hx).1 (abs_le.mp hx).2, TauCeti.Real.legendreF_def] at h
-  simpa only [Real.jacobiArcsnOfParameter, Real.incompleteEllipticFOfParameter,
+  simpa only [Real.jacobiArcsnOfParameter, incompleteEllipticFOfParameter,
     show (-(1 / 2) : ℝ) = -1 / 2 by ring] using h
 
 /-- Incomplete lemniscate reduction with parameter `m=1/2`.
 Duverney (5.60)–(5.61). -/
 theorem integral_recip_sqrt_one_sub_pow_four_to {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
     ∫ t in (0 : ℝ)..x, (Real.sqrt (1 - t ^ 4))⁻¹ =
-      (Real.completeEllipticKOfParameter (1 / 2) -
+      (completeEllipticKOfParameter (1 / 2) -
         Real.jacobiArcsnOfParameter (Real.sqrt (1 - x ^ 2)) (1 / 2)) / Real.sqrt 2 := by
   let g : ℝ → ℝ := fun t => √(1 - t ^ 2)
   let g' : ℝ → ℝ := fun t => -t / g t
@@ -58,9 +60,9 @@ theorem integral_recip_sqrt_one_sub_pow_four_to {x : ℝ} (hx : x ∈ Icc (0 : �
       (abs_le.mpr ⟨by linarith [hu.1], hu.2⟩) k
     rw [hk] at H
     exact H
-  have hK : Real.completeEllipticKOfParameter (1 / 2) = ∫ t in (0 : ℝ)..1, f t := by
+  have hK : completeEllipticKOfParameter (1 / 2) = ∫ t in (0 : ℝ)..1, f t := by
     rw [← hA (right_mem_Icc.mpr zero_le_one), Real.jacobiArcsnOfParameter, Real.arcsin_one,
-      Real.incompleteEllipticFOfParameter_pi_div_two]
+      incompleteEllipticFOfParameter_pi_div_two]
   have hi : IntegrableOn f (Icc (-1 : ℝ) 1) := by
     have H := TauCeti.Real.integrableOn_legendreF_algebraic_integrand (k := k)
       (by rw [hk]; norm_num)
@@ -73,7 +75,7 @@ theorem integral_recip_sqrt_one_sub_pow_four_to {x : ℝ} (hx : x ∈ Icc (0 : �
     exact hi.mono_set (Icc_subset_Icc (by linarith [hgxu.1]) le_rfl)
   have hcut := intervalIntegral.integral_add_adjacent_intervals hi₁ hi₂
   have hright : (∫ t in (1 : ℝ)..g x, f t) =
-      Real.jacobiArcsnOfParameter (g x) (1 / 2) - Real.completeEllipticKOfParameter (1 / 2) := by
+      Real.jacobiArcsnOfParameter (g x) (1 / 2) - completeEllipticKOfParameter (1 / 2) := by
     rw [hA hgxu, hK, intervalIntegral.integral_symm (g x) 1]
     linarith
   have hgcont : Continuous g := by dsimp only [g]; fun_prop
@@ -122,7 +124,7 @@ theorem integral_recip_sqrt_one_sub_pow_four_to {x : ℝ} (hx : x ∈ Icc (0 : �
   rw [heq] at hsub
   have hs : √(2 : ℝ) ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
   apply (eq_div_iff hs).mpr
-  change _ * √(2 : ℝ) = Real.completeEllipticKOfParameter (1 / 2) -
+  change _ * √(2 : ℝ) = completeEllipticKOfParameter (1 / 2) -
     Real.jacobiArcsnOfParameter (g x) (1 / 2)
   linear_combination -hsub
 

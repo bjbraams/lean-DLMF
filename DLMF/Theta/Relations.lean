@@ -55,12 +55,12 @@ modular function `k²` (DLMF §20.9(ii)).
 
 ## Implementation notes
 
-The project's complete elliptic integral `Real.completeEllipticKOfParameter` is real, so 20.9.2 is
-stated in the rectangular case `τ = it`, `t > 0` (real nome `q = e^{-πt}`), which is DLMF's
-principal case (§20.1). For complex `τ` the printed `K(k) = (π/2)θ₃²` holds only on part of the
-upper half-plane with the principal branch of `K` (checked numerically): the translates `F + 2n` of
-the fundamental region `F` of `Γ(2)`, stated with the complex principal `K` of Chapter 22 in
-`completeEllipticK_eq_jacobiThetaThreeNullTau_fundamental`. Carlson's `R_F` is the complex
+The project's complete elliptic integral `EllipticIntegrals.Real.completeEllipticKOfParameter` is
+real, so 20.9.2 is stated in the rectangular case `τ = it`, `t > 0` (real nome `q = e^{-πt}`),
+which is DLMF's principal case (§20.1). For complex `τ` the printed `K(k) = (π/2)θ₃²` holds only on
+part of the upper half-plane with the principal branch of `K` (checked numerically): the translates
+`F + 2n` of the fundamental region `F` of `Γ(2)`, stated with the complex principal `K` of Chapter
+22 in `completeEllipticK_eq_jacobiThetaThreeNullTau_fundamental`. Carlson's `R_F` is the complex
 Chapter 19 integral `DLMF.EllipticIntegrals.symmetricEllipticRF` (DLMF 19.16.1).
 
 **Domain correction (20.9.3).** The printed identity holds for real `z` only when
@@ -87,6 +87,8 @@ open scoped Real
 noncomputable section
 
 namespace DLMF.Theta
+
+open DLMF.EllipticIntegrals.Real
 
 open DLMF.Elliptic DLMF.JacobiElliptic
 open DLMF.EllipticIntegrals (symmetricEllipticRF)
@@ -136,7 +138,7 @@ private lemma symmetricEllipticRF_realThetaModulus {t : ℝ} (ht : 0 < t) :
 
 /-- DLMF 20.9.2 (rectangular case `τ = it`, `t > 0`): with `k = θ₂²(0|it)/θ₃²(0|it)` (real),
 `K(k) = (π/2) θ₃²(0|it)` and `K'(k) = K(k') = -iτ K(k) = t K(k)`. Here `K(k) =
-Real.completeEllipticKOfParameter (k²)`.
+EllipticIntegrals.Real.completeEllipticKOfParameter (k²)`.
 Corrected from the printed DLMF formula: with the principal complex `K(k)` the printed identity
 fails for some complex `τ` (58 of 308 samples), so this form is restricted to `τ = it`; the
 full-domain form with its region of validity is
@@ -144,10 +146,10 @@ full-domain form with its region of validity is
 @[dlmf 20.9.E2]
 theorem compEllIntK_eq_jacobiThetaThreeNullTau {t : ℝ} (ht : 0 < t) :
     (thetaModulusK (I * t)).im = 0 ∧
-    ((Real.completeEllipticKOfParameter ((thetaModulusK (I * t)).re ^ 2) : ℂ) =
+    ((completeEllipticKOfParameter ((thetaModulusK (I * t)).re ^ 2) : ℂ) =
       π / 2 * jacobiThetaThreeNullTau (I * t) ^ 2) ∧
-    ((Real.completeEllipticKOfParameter (1 - (thetaModulusK (I * t)).re ^ 2) : ℂ) =
-      -I * (I * t) * Real.completeEllipticKOfParameter ((thetaModulusK (I * t)).re ^ 2)) := by
+    ((completeEllipticKOfParameter (1 - (thetaModulusK (I * t)).re ^ 2) : ℂ) =
+      -I * (I * t) * completeEllipticKOfParameter ((thetaModulusK (I * t)).re ^ 2)) := by
   obtain ⟨-, -, -, -, -, -, h1, h2⟩ := jacobiModulusImag_spec ht
   rw [thetaModulusK_I_mul ht, ofReal_re, ofReal_im, h1, h2, jacobiThetaThreeNullTau,
     jacobiThetaThreeTau_zero_I_mul_eq_imag]
@@ -248,8 +250,8 @@ private lemma symmetricEllipticRF_jacobiTheta_of_pos {t : ℝ} (ht : 0 < t) {x :
   set τ : ℂ := I * t with hτdef
   have hτ : 0 < τ.im := by simpa [hτdef] using ht
   have hm : k ^ 2 < 1 := by nlinarith
-  set K := Real.completeEllipticKOfParameter (k ^ 2) with hKdef
-  have hKpos : 0 < K := Real.completeEllipticKOfParameter_pos hm
+  set K := completeEllipticKOfParameter (k ^ 2) with hKdef
+  have hKpos : 0 < K := completeEllipticKOfParameter_pos hm
   have hKk : completeEllipticK k = (K : ℂ) := completeEllipticK_ofReal hm
   have hπ : (π : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
   have hKN : (K : ℂ) = π / 2 * jacobiThetaThreeTau 0 τ ^ 2 := by
@@ -310,7 +312,7 @@ private lemma symmetricEllipticRF_jacobiTheta_of_pos {t : ℝ} (ht : 0 < t) {x :
   set φ := Real.jacobiAmOfParameter u (k ^ 2) with hφdef
   have hmono : StrictMono (fun v => Real.jacobiAmOfParameter v (k ^ 2)) := by
     simp only [Real.jacobiAmOfParameter, hm, ↓reduceDIte]
-    exact (Real.incompleteEllipticFOfParameterOrderIso hm).symm.strictMono
+    exact (incompleteEllipticFOfParameterOrderIso hm).symm.strictMono
   have hφ0 : 0 < φ := by
     have := hmono hu0; simpa [Real.jacobiAmOfParameter_zero hm] using this
   have hφ1 : φ ≤ π / 2 := by

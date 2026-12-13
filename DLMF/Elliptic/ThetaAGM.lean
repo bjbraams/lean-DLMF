@@ -53,6 +53,8 @@ noncomputable section
 
 namespace DLMF.Elliptic
 
+open DLMF.EllipticIntegrals.Real
+
 /-- Real `θ₃(q) = ∑_{n∈ℤ} q^{n²}` for `0 < q < 1`. -/
 @[expose]
 def Real.jacobiThetaThreeNullQ (q : ℝ) : ℝ := ∑' n : ℤ, q ^ (n ^ 2)
@@ -361,7 +363,7 @@ theorem `K(m) = π/(2 M(1, √(1-m)))`. -/
 @[dlmf 20.9.E2]
 theorem Real.completeEllipticKOfParameter_eq_jacobiThetaThreeNullQ {q : ℝ} (hq0 : 0 < q)
     (hq1 : q < 1) :
-    Real.completeEllipticKOfParameter
+    completeEllipticKOfParameter
         (1 - (Real.jacobiThetaFourNullQ q / Real.jacobiThetaThreeNullQ q) ^ 4) =
       π / 2 * Real.jacobiThetaThreeNullQ q ^ 2 := by
   set a := Real.jacobiThetaThreeNullQ q
@@ -373,7 +375,7 @@ theorem Real.completeEllipticKOfParameter_eq_jacobiThetaThreeNullQ {q : ℝ} (hq
   have hm : 1 - (b / a) ^ 4 < 1 := by
     have : 0 < (b / a) ^ 4 := by positivity
     linarith
-  rw [Real.completeEllipticKOfParameter_eq_pi_div_agm hm]
+  rw [completeEllipticKOfParameter_eq_pi_div_agm hm]
   have hsq : NNReal.sqrt (1 - (1 - (b / a) ^ 4)).toNNReal = kp.toNNReal := by
     apply NNReal.eq
     rw [Real.coe_sqrt, Real.coe_toNNReal _ (by positivity), Real.coe_toNNReal _ hkp0.le,

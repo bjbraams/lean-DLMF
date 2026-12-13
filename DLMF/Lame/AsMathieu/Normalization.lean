@@ -28,6 +28,8 @@ open scoped Real Topology
 
 namespace DLMF.Lame
 
+open DLMF.EllipticIntegrals.Real
+
 /-- The integral fixing the amplitude of the reflected basic solution. -/
 private def limitNormalizationIntegral (θ : ℝ) (oddRight : Bool) (k a : ℝ) : ℝ :=
   ∫ x in (0 : ℝ)..limitEllipticK k, Real.jacobiDnOfParameter x (limitEllipticParameter k) *
@@ -102,7 +104,7 @@ private theorem lameEigenfunction_eq_limitNormalizedValue {θ ν k : ℝ}
   let a := limitEigenvalueTransform θ k h
   let y (t : ℝ) := w (limitCoordinate k t)
   let c := if oddRight then deriv y 0 else y 0
-  have hK : limitEllipticK k = Real.completeEllipticKOfParameter (k ^ 2) := by
+  have hK : limitEllipticK k = completeEllipticKOfParameter (k ^ 2) := by
     rw [limitEllipticK, limitEllipticParameter_eq hk]
   obtain ⟨⟨hw, hBC, -⟩, hNorm, hsign⟩ :=
     Real.isNormalizedLameEigenfunction_lameEigenfunction (ν := ν) hk0 hk1 oddLeft oddRight j

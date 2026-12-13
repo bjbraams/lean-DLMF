@@ -207,7 +207,7 @@ public theorem symmetricEllipticRF_zero_hasSum_log {w : ℂ}
       Gamma_one, div_one] at H
     simp only [Nat.cast_zero, add_zero, Finset.sum_range_zero, mul_zero, pow_zero,
       Gamma_one_half_mul_self, sub_sub_cancel] at H
-    have HK := DLMF.Elliptic.Real.completeEllipticKOfParameter_eq_ordinaryHypergeometric
+    have HK := Real.completeEllipticKOfParameter_eq_ordinaryHypergeometric
       (m := 1 - x) (by rw [abs_of_pos (by linarith : (0 : ℝ) < 1 - x)]; linarith)
     have hsqrt : (Real.sqrt (1 - x) : ℂ) ^ 2 = 1 - x := by
       rw [← ofReal_pow, Real.sq_sqrt (by linarith)]; push_cast; ring
@@ -450,7 +450,7 @@ private theorem symmetricEllipticRF_sub_RD_hasSum_log {w : ℂ}
       sub_zero, Nat.sub_zero, Nat.sub_self, add_zero, sub_sub_cancel,
       show (-(1 / 2) : ℂ) + 1 = 1 / 2 by norm_num,
       show (1 / 2 : ℂ) + 1 = 3 / 2 by norm_num, hgP, hgN] at H
-    have HE := DLMF.Elliptic.Real.completeEllipticEOfParameter_eq_ordinaryHypergeometric
+    have HE := Real.completeEllipticEOfParameter_eq_ordinaryHypergeometric
       (m := 1 - x) (by rw [abs_of_pos (by linarith : (0 : ℝ) < 1 - x)]; linarith)
     have hsqrt : (Real.sqrt (1 - x) : ℂ) ^ 2 = 1 - x := by
       rw [← ofReal_pow, Real.sq_sqrt (by linarith)]; push_cast; ring
@@ -555,7 +555,7 @@ public theorem completeEllipticE_hasSum_log {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPl
       dsimp only [ellipticSecondLogCorrection]
       ring
   · have HE := completeEllipticE_eq_ofReal (m := 1) hk (by norm_num)
-    rw [DLMF.Elliptic.Real.completeEllipticEOfParameter_one, ofReal_one] at HE
+    rw [Real.completeEllipticEOfParameter_one, ofReal_one] at HE
     have hkp : jacobiComodulus k = 0 := by
       norm_num [jacobiComodulus, hk]
     rw [HE, sub_self]

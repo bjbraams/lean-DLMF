@@ -50,6 +50,8 @@ open scoped Real Topology
 
 namespace DLMF.Lame
 
+open DLMF.EllipticIntegrals.Real
+
 /-! ### The eigenvalue problems (§29.3) -/
 
 /-- The boundary conditions of Table 29.3.2 on `[0, K]`, `K = K(k)`: at `x = 0`, `w(0) = 0` if
@@ -57,15 +59,15 @@ namespace DLMF.Lame
 @[expose]
 def Real.LameBoundary (k : ℝ) (odd0 oddK : Bool) (w : ℝ → ℝ) : Prop :=
   (if odd0 then w 0 = 0 else deriv w 0 = 0) ∧
-    (if oddK then w (Real.completeEllipticKOfParameter (k ^ 2)) = 0 else
-        deriv w (Real.completeEllipticKOfParameter (k ^ 2)) = 0)
+    (if oddK then w (completeEllipticKOfParameter (k ^ 2)) = 0 else
+        deriv w (completeEllipticKOfParameter (k ^ 2)) = 0)
 
 /-- `Real.LameBoundary` holds exactly when its defining condition holds. -/
 theorem Real.lameBoundary_iff (k : ℝ) (odd0 oddK : Bool) (w : ℝ → ℝ) :
     Real.LameBoundary k odd0 oddK w ↔
       (if odd0 then w 0 = 0 else deriv w 0 = 0) ∧
-        (if oddK then w (Real.completeEllipticKOfParameter (k ^ 2)) = 0 else
-            deriv w (Real.completeEllipticKOfParameter (k ^ 2)) = 0) := Iff.rfl
+        (if oddK then w (completeEllipticKOfParameter (k ^ 2)) = 0 else
+            deriv w (completeEllipticKOfParameter (k ^ 2)) = 0) := Iff.rfl
 
 /-- `w` is an eigenfunction of the Lamé problem with eigenvalue `h` and boundary types
 `odd0`, `oddK` (Table 29.3.2): a nonzero real solution of 29.2.1 satisfying the boundary
@@ -145,20 +147,20 @@ for `Real.lameEigenvalue ν k odd0 oddK j`, normalized by DLMF 29.3.18,
 def Real.IsNormalizedLameEigenfunction (ν k : ℝ) (odd0 oddK : Bool) (j : ℕ) (w : ℝ → ℝ) :
     Prop :=
   Real.IsLameEigenfunction (Real.lameEigenvalue ν k odd0 oddK j) ν k odd0 oddK w ∧
-    ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2), Real.jacobiDnOfParameter x (k ^ 2) *
+    ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2), Real.jacobiDnOfParameter x (k ^ 2) *
         w x ^ 2 = π / 4 ∧
-    (if oddK then deriv w (Real.completeEllipticKOfParameter (k ^ 2)) < 0 else 0 <
-        w (Real.completeEllipticKOfParameter (k ^ 2)))
+    (if oddK then deriv w (completeEllipticKOfParameter (k ^ 2)) < 0 else 0 <
+        w (completeEllipticKOfParameter (k ^ 2)))
 
 /-- `Real.IsNormalizedLameEigenfunction` holds exactly when its defining condition holds. -/
 theorem Real.isNormalizedLameEigenfunction_iff (ν k : ℝ) (odd0 oddK : Bool) (j : ℕ)
     (w : ℝ → ℝ) :
     Real.IsNormalizedLameEigenfunction ν k odd0 oddK j w ↔
       Real.IsLameEigenfunction (Real.lameEigenvalue ν k odd0 oddK j) ν k odd0 oddK w ∧
-        ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+        ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
             Real.jacobiDnOfParameter x (k ^ 2) * w x ^ 2 = π / 4 ∧
-        (if oddK then deriv w (Real.completeEllipticKOfParameter (k ^ 2)) < 0 else 0 <
-            w (Real.completeEllipticKOfParameter (k ^ 2))) := Iff.rfl
+        (if oddK then deriv w (completeEllipticKOfParameter (k ^ 2)) < 0 else 0 <
+            w (completeEllipticKOfParameter (k ^ 2))) := Iff.rfl
 
 /-- The normalized `j`th eigenfunction of the Lamé problem `odd0`, `oddK`, defined by choice
 (junk value `0` if it does not exist uniquely; see `Real.lameEigenfunction_spec`). -/

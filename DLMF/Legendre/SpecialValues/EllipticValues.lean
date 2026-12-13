@@ -166,12 +166,12 @@ theorem ferrersP_zero_order_sin_sq (ν : ℂ) {θ : ℝ} (h0 : 0 < θ) (hπ : θ
 @[dlmf 14.5.E20]
 theorem ferrersP_half_cos_eq_completeElliptic {θ : ℝ} (h0 : 0 < θ) (hπ : θ < π) :
     ferrersP (1/2) 0 (Real.cos
-        θ)=2/π*(2*(DLMF.Elliptic.Real.completeEllipticEOfParameter
-        ((Real.sin (θ/2))^2):ℂ)-(DLMF.Elliptic.Real.completeEllipticKOfParameter
+        θ)=2/π*(2*(EllipticIntegrals.Real.completeEllipticEOfParameter
+        ((Real.sin (θ/2))^2):ℂ)-(EllipticIntegrals.Real.completeEllipticKOfParameter
             ((Real.sin (θ/2))^2):ℂ)) := by
   obtain ⟨h, hm⟩ := ferrersP_zero_order_sin_sq (1/2) h0 hπ
-  rw [h, DLMF.Elliptic.Real.completeEllipticKOfParameter_eq_ordinaryHypergeometric hm,
-    DLMF.Elliptic.Real.completeEllipticEOfParameter_eq_ordinaryHypergeometric hm]
+  rw [h, EllipticIntegrals.Real.completeEllipticKOfParameter_eq_ordinaryHypergeometric hm,
+    EllipticIntegrals.Real.completeEllipticEOfParameter_eq_ordinaryHypergeometric hm]
   have hz : ‖(((Real.sin (θ/2))^2 : ℝ) : ℂ)‖ < 1 := by
                                                       rw [Complex.norm_real,
                                                         Real.norm_eq_abs]; exact hm
@@ -187,10 +187,10 @@ theorem ferrersP_half_cos_eq_completeElliptic {θ : ℝ} (h0 : 0 < θ) (hπ : θ
 /-- Complete elliptic integrals use parameter equal to the square of DLMF modulus. -/
 @[dlmf 14.5.E21]
 theorem ferrersP_neg_half_cos_eq_completeElliptic {θ : ℝ} (h0 : 0 < θ) (hπ : θ < π) :
-    ferrersP (-1/2) 0 (Real.cos θ)=2/π*(DLMF.Elliptic.Real.completeEllipticKOfParameter
+    ferrersP (-1/2) 0 (Real.cos θ)=2/π*(EllipticIntegrals.Real.completeEllipticKOfParameter
         ((Real.sin (θ/2))^2):ℂ) := by
   obtain ⟨h, hm⟩ := ferrersP_zero_order_sin_sq (-1/2) h0 hπ
-  rw [h, DLMF.Elliptic.Real.completeEllipticKOfParameter_eq_ordinaryHypergeometric hm]
+  rw [h, EllipticIntegrals.Real.completeEllipticKOfParameter_eq_ordinaryHypergeometric hm]
   have hπ0 : (π:ℂ) ≠ 0 := by exact_mod_cast Real.pi_pos.ne'
   field_simp
   norm_num
@@ -219,8 +219,8 @@ private lemma sin_half_pi_sub (θ : ℝ) : Real.sin ((π-θ)/2) = Real.cos (θ/2
 /-- Complete elliptic integrals use parameter equal to the square of DLMF modulus. -/
 @[dlmf 14.5.E22]
 theorem ferrersQ_half_cos_eq_completeElliptic {θ : ℝ} (h0 : 0 < θ) (hπ : θ < π) :
-    ferrersQ (1/2) 0 (Real.cos θ)=(DLMF.Elliptic.Real.completeEllipticKOfParameter
-        ((Real.cos (θ/2))^2):ℂ)-2*(DLMF.Elliptic.Real.completeEllipticEOfParameter
+    ferrersQ (1/2) 0 (Real.cos θ)=(EllipticIntegrals.Real.completeEllipticKOfParameter
+        ((Real.cos (θ/2))^2):ℂ)-2*(EllipticIntegrals.Real.completeEllipticEOfParameter
             ((Real.cos (θ/2))^2):ℂ) := by
   have hr : LegendreQRegular (1/2) 0 := by
     intro n h; have := congrArg Complex.re h; simp at this; linarith [(n.cast_nonneg : (0:ℝ) ≤ n)]
@@ -241,7 +241,7 @@ theorem ferrersQ_half_cos_eq_completeElliptic {θ : ℝ} (h0 : 0 < θ) (hπ : θ
 /-- Complete elliptic integrals use parameter equal to the square of DLMF modulus. -/
 @[dlmf 14.5.E23]
 theorem ferrersQ_neg_half_cos_eq_completeElliptic {θ : ℝ} (h0 : 0 < θ) (hπ : θ < π) :
-    ferrersQ (-1/2) 0 (Real.cos θ)=(DLMF.Elliptic.Real.completeEllipticKOfParameter
+    ferrersQ (-1/2) 0 (Real.cos θ)=(EllipticIntegrals.Real.completeEllipticKOfParameter
         ((Real.cos (θ/2))^2):ℂ) := by
   have hr : LegendreQRegular (-1/2) 0 := by
     intro n h; have := congrArg Complex.re h; simp at this; linarith [(n.cast_nonneg : (0:ℝ) ≤ n)]
@@ -263,7 +263,7 @@ theorem ferrersQ_neg_half_cos_eq_completeElliptic {θ : ℝ} (h0 : 0 < θ) (hπ 
 @[dlmf 14.5.E24]
 theorem associatedP_half_cosh_eq_completeElliptic {θ : ℝ} (h0 : 0 < θ) :
     associatedP (1/2) 0 (Real.cosh θ)=2/π*Real.exp
-        (θ/2)*(DLMF.Elliptic.Real.completeEllipticEOfParameter
+        (θ/2)*(EllipticIntegrals.Real.completeEllipticEOfParameter
             ((Real.sqrt (1-Real.exp (-2*θ)))^2):ℂ) := by
   have hc1 : 1 < Real.cosh θ := Real.one_lt_cosh.mpr h0.ne'
   have hsl : (Real.cosh θ : ℂ) - 1 ∈ slitPlane := Or.inl (by simp; linarith)
@@ -296,14 +296,14 @@ theorem associatedP_half_cosh_eq_completeElliptic {θ : ℝ} (h0 : 0 < θ) :
   rw [intervalIntegral.integral_ofReal, intervalIntegral.integral_const_mul,
     intervalIntegral.integral_comp_div (fun t => (1 - m * Real.sin t ^ 2) ^ (1/2:ℝ)) two_ne_zero,
     zero_div]
-  simp only [DLMF.Elliptic.Real.completeEllipticEOfParameter, smul_eq_mul]
+  simp only [EllipticIntegrals.Real.completeEllipticEOfParameter, smul_eq_mul]
   push_cast; ring
 
 /-- Complete elliptic integrals use parameter equal to the square of DLMF modulus. -/
 @[dlmf 14.5.E25]
 theorem associatedP_neg_half_cosh_eq_completeElliptic {θ : ℝ} (h0 : 0 < θ) :
     associatedP (-1/2) 0
-        (Real.cosh θ)=2/(π*Real.cosh (θ/2))*(DLMF.Elliptic.Real.completeEllipticKOfParameter
+        (Real.cosh θ)=2/(π*Real.cosh (θ/2))*(EllipticIntegrals.Real.completeEllipticKOfParameter
         ((Real.tanh (θ/2))^2):ℂ) := by
   set s := Real.sinh (θ/2)
   set c := Real.cosh (θ/2)
@@ -331,7 +331,7 @@ theorem associatedP_neg_half_cosh_eq_completeElliptic {θ : ℝ} (h0 : 0 < θ) :
       regularizedGaussHypergeometric_pfaff _ _ _ hcut, hq,
     regularizedGaussHypergeometric_eq_regularizedGaussHypergeometricFun _ _ _ hnorm,
         regularizedGaussHypergeometricFun_eq_div_Gamma hc1,
-    DLMF.Elliptic.Real.completeEllipticKOfParameter_eq_ordinaryHypergeometric hm]
+    EllipticIntegrals.Real.completeEllipticKOfParameter_eq_ordinaryHypergeometric hm]
   have h1 : (1:ℂ) - ((-s^2:ℝ):ℂ) = ((c^2:ℝ):ℂ) := by rw [hcs]; push_cast; ring
   have hcC : (c:ℂ) ≠ 0 := by exact_mod_cast hc0.ne'
   have hπ0 : (π:ℂ) ≠ 0 := by exact_mod_cast Real.pi_pos.ne'
@@ -346,20 +346,21 @@ theorem associatedP_neg_half_cosh_eq_completeElliptic {θ : ℝ} (h0 : 0 < θ) :
 /-- `₂F₁(1/2, 3/2; 2; q) = 4(K(q) - E(q))/(πq)`, from `dE/dm = (E-K)/(2m)` and DLMF 15.5.1. -/
 private lemma hyp_half_three_halves_two {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
     ₂F₁ (1/2:ℂ) (3/2) 2 (q:ℂ) = 4/π *
-        ((DLMF.Elliptic.Real.completeEllipticKOfParameter q:ℂ) -
-            DLMF.Elliptic.Real.completeEllipticEOfParameter q)/q := by
+        ((EllipticIntegrals.Real.completeEllipticKOfParameter q:ℂ) -
+            EllipticIntegrals.Real.completeEllipticEOfParameter q)/q := by
   have hqn : ‖(q:ℂ)‖ < 1 := by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hq0]; exact hq1
   have hc : ∀ k : ℕ, (1:ℂ) ≠ -k := fun k h => by
     have := congrArg Complex.re h; simp at this; linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
   have hd1 := (hasDerivAt_ordinaryHypergeometric (a := -(1/2)) (b := 1/2) hc hqn).comp_ofReal
-  have hd2 := (DLMF.Elliptic.Real.hasDerivAt_completeEllipticEOfParameter hq1 hq0.ne').ofReal_comp
-  have heq : (fun m : ℝ => (DLMF.Elliptic.Real.completeEllipticEOfParameter m : ℂ)) =ᶠ[𝓝 q]
+  have hd2 :=
+    (EllipticIntegrals.Real.hasDerivAt_completeEllipticEOfParameter hq1 hq0.ne').ofReal_comp
+  have heq : (fun m : ℝ => (EllipticIntegrals.Real.completeEllipticEOfParameter m : ℂ)) =ᶠ[𝓝 q]
       fun m : ℝ => (π/2:ℂ) * ₂F₁ (-(1/2):ℂ) (1/2) 1 (m:ℂ) := by
     have : ∀ᶠ m in 𝓝 q, |m| < 1 := by
       have : |q| < 1 := by rw [abs_of_pos hq0]; exact hq1
       exact (continuous_abs.tendsto q).eventually (gt_mem_nhds this)
     filter_upwards [this] with m hm
-    exact DLMF.Elliptic.Real.completeEllipticEOfParameter_eq_ordinaryHypergeometric hm
+    exact EllipticIntegrals.Real.completeEllipticEOfParameter_eq_ordinaryHypergeometric hm
   have hd3 := (hd1.const_mul (π/2:ℂ)).congr_of_eventuallyEq heq
   have hu := hd2.unique hd3
   rw [show -(1/2:ℂ)+1 = 1/2 by norm_num, show (1/2:ℂ)+1 = 3/2 by norm_num,
@@ -374,9 +375,9 @@ private lemma hyp_half_three_halves_two {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
 @[dlmf 14.5.E26]
 theorem olverQ_half_cosh_eq_completeElliptic {θ : ℝ} (h0 : 0 < θ) :
     olverQ (1/2) 0 (Real.cosh θ)=2/Real.sqrt π*Real.cosh θ/Real.cosh
-        (θ/2)*(DLMF.Elliptic.Real.completeEllipticKOfParameter
+        (θ/2)*(EllipticIntegrals.Real.completeEllipticKOfParameter
             ((1/Real.cosh (θ/2))^2):ℂ)-4/Real.sqrt π*Real.cosh
-        (θ/2)*(DLMF.Elliptic.Real.completeEllipticEOfParameter ((1/Real.cosh (θ/2))^2):ℂ) := by
+        (θ/2)*(EllipticIntegrals.Real.completeEllipticEOfParameter ((1/Real.cosh (θ/2))^2):ℂ) := by
   set Z := Real.cosh θ
   set k := Real.exp (-θ) with hkdef
   set q := k^2 with hqdef
@@ -437,8 +438,8 @@ theorem olverQ_half_cosh_eq_completeElliptic {θ : ℝ} (h0 : 0 < θ) :
   have hcu : Real.cosh (θ/2) = (u + u⁻¹)/2 := by rw [Real.cosh_eq, hu, Real.exp_neg]
   have hM : (2 * Real.sqrt (Real.sqrt q) / (1 + Real.sqrt q))^2 = (1/Real.cosh (θ/2))^2 := by
     rw [hsq, hsk, hcu, hku]; field_simp
-  have hKa := DLMF.Elliptic.Real.completeEllipticKOfParameter_landen_ascending hq0.le hq1
-  have hEa := DLMF.Elliptic.Real.completeEllipticEOfParameter_landen_ascending hq0.le hq1
+  have hKa := EllipticIntegrals.Real.completeEllipticKOfParameter_landen_ascending hq0.le hq1
+  have hEa := EllipticIntegrals.Real.completeEllipticEOfParameter_landen_ascending hq0.le hq1
   rw [hM, hsq] at hKa hEa
   have hZu : Z = (u^2 + (u⁻¹)^2)/2 := by
     show Real.cosh θ = _
@@ -446,10 +447,10 @@ theorem olverQ_half_cosh_eq_completeElliptic {θ : ℝ} (h0 : 0 < θ) :
         push_cast; ring_nf
   have he3 : Real.exp (-3*θ/2) = (u⁻¹)^3 := by
     rw [hu, ← Real.exp_neg, ← Real.exp_nat_mul]; push_cast; ring_nf
-  set A := DLMF.Elliptic.Real.completeEllipticKOfParameter ((1/Real.cosh (θ/2))^2)
-  set B := DLMF.Elliptic.Real.completeEllipticEOfParameter ((1/Real.cosh (θ/2))^2)
-  set Kq := DLMF.Elliptic.Real.completeEllipticKOfParameter q
-  set Eq := DLMF.Elliptic.Real.completeEllipticEOfParameter q
+  set A := EllipticIntegrals.Real.completeEllipticKOfParameter ((1/Real.cosh (θ/2))^2)
+  set B := EllipticIntegrals.Real.completeEllipticEOfParameter ((1/Real.cosh (θ/2))^2)
+  set Kq := EllipticIntegrals.Real.completeEllipticKOfParameter q
+  set Eq := EllipticIntegrals.Real.completeEllipticEOfParameter q
   have hK' : Kq = A / (1 + k) := hKa
   have hE' : Eq = (1 + k)/2 * B + (1 - q)/2 * Kq := hEa
   rw [hE', hK', he3, hcu, hZu, hqdef, hku]
@@ -467,7 +468,7 @@ theorem olverQ_half_cosh_eq_completeElliptic {θ : ℝ} (h0 : 0 < θ) :
 @[dlmf 14.5.E27]
 theorem olverQ_neg_half_cosh_eq_completeElliptic {θ : ℝ} (h0 : 0 < θ) :
     olverQ (-1/2) 0 (Real.cosh θ)=2/Real.sqrt π*Real.exp
-        (-θ/2)*(DLMF.Elliptic.Real.completeEllipticKOfParameter ((Real.exp (-θ))^2):ℂ) := by
+        (-θ/2)*(EllipticIntegrals.Real.completeEllipticKOfParameter ((Real.exp (-θ))^2):ℂ) := by
   set Z := Real.cosh θ
   set q := (Real.exp (-θ))^2 with hqdef
   have hZ0 : 0 < Z := Real.cosh_pos _
@@ -506,7 +507,7 @@ theorem olverQ_neg_half_cosh_eq_completeElliptic {θ : ℝ} (h0 : 0 < θ) :
     show (2*(3/4:ℂ))/2 = 3/4 by norm_num, show (1/2:ℂ)/2 = 1/4 by norm_num,
     show (-1/2:ℂ) + 3/2 = 1 by norm_num, Complex.Gamma_one, div_one,
     ordinaryHypergeometric_symm (3/4),
-        DLMF.Elliptic.Real.completeEllipticKOfParameter_eq_ordinaryHypergeometric hm]
+        EllipticIntegrals.Real.completeEllipticKOfParameter_eq_ordinaryHypergeometric hm]
   rw [hwp, legendreBranchPower, zero_div, zero_mul, exp_zero, mul_one]
   have h1q : 0 < 1 + q := by linarith
   have hpi : (Real.sqrt π : ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.2 Real.pi_pos).ne'

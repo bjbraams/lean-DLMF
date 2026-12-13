@@ -57,6 +57,8 @@ noncomputable section
 
 namespace DLMF.Lame
 
+open DLMF.EllipticIntegrals.Real
+
 /-- The boundary type at `0` of a Lamé polynomial type: odd (`w(0) = 0`) for a factor `sn`. -/
 @[expose]
 def lamePolyOddZero : LamePolynomialType → Bool
@@ -101,7 +103,7 @@ theorem lamePolynomialE_ofReal_eq {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
 
 /-- On `(0, K)`: `0 < sn, cn` and `am ∈ (0, π/2)`. -/
 private lemma jacobiAmOfParameter_mem_Ioo_of_mem_Ioo {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) {x : ℝ}
-    (hx : x ∈ Ioo 0 (Real.completeEllipticKOfParameter (k ^ 2))) :
+    (hx : x ∈ Ioo 0 (completeEllipticKOfParameter (k ^ 2))) :
     Real.jacobiAmOfParameter x (k ^ 2) ∈ Ioo 0 (π / 2) := by
   have hm : k ^ 2 < 1 := by nlinarith
   have hmono := strictMono_jacobiAmOfParameter hm
@@ -111,14 +113,14 @@ private lemma jacobiAmOfParameter_mem_Ioo_of_mem_Ioo {k : ℝ} (hk0 : 0 < k) (hk
 
 /-- For `0 < k < 1` and `0 < x < K`, `sn(x, k) > 0`. -/
 theorem jacobiSnOfParameter_pos_of_mem_Ioo {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) {x : ℝ}
-    (hx : x ∈ Ioo 0 (Real.completeEllipticKOfParameter (k ^ 2))) : 0 <
+    (hx : x ∈ Ioo 0 (completeEllipticKOfParameter (k ^ 2))) : 0 <
         Real.jacobiSnOfParameter x (k ^ 2) := by
   have h := jacobiAmOfParameter_mem_Ioo_of_mem_Ioo hk0 hk1 hx
   exact Real.sin_pos_of_pos_of_lt_pi h.1 (by linarith [h.2, Real.pi_pos])
 
 /-- For `0 < k < 1` and `0 < x < K`, `cn(x, k) > 0`. -/
 theorem jacobiCnOfParameter_pos_of_mem_Ioo {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) {x : ℝ}
-    (hx : x ∈ Ioo 0 (Real.completeEllipticKOfParameter (k ^ 2))) : 0 <
+    (hx : x ∈ Ioo 0 (completeEllipticKOfParameter (k ^ 2))) : 0 <
         Real.jacobiCnOfParameter x (k ^ 2) := by
   have h := jacobiAmOfParameter_mem_Ioo_of_mem_Ioo hk0 hk1 hx
   exact Real.cos_pos_of_mem_Ioo ⟨by linarith [h.1, Real.pi_pos], h.2⟩
@@ -126,7 +128,7 @@ theorem jacobiCnOfParameter_pos_of_mem_Ioo {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
 /-- `sn²` is injective on `(0, K)`. -/
 theorem injOn_jacobiSnOfParameter_sq {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
     InjOn (fun x => Real.jacobiSnOfParameter x (k ^ 2) ^ 2)
-        (Ioo 0 (Real.completeEllipticKOfParameter (k ^ 2))) := by
+        (Ioo 0 (completeEllipticKOfParameter (k ^ 2))) := by
   intro x hx y hy hxy
   have hm : k ^ 2 < 1 := by nlinarith
   have h1 : Real.jacobiSnOfParameter x (k ^ 2) = Real.jacobiSnOfParameter y (k ^ 2) := by
@@ -144,7 +146,7 @@ theorem injOn_jacobiSnOfParameter_sq {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
 /-- The prefactor is nonzero on `(0, K)`. -/
 private lemma lamePolyPrefactorReal_ne_zero {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
     (t : LamePolynomialType) {x : ℝ}
-    (hx : x ∈ Ioo 0 (Real.completeEllipticKOfParameter (k ^ 2))) : lamePolyPrefactorReal
+    (hx : x ∈ Ioo 0 (completeEllipticKOfParameter (k ^ 2))) : lamePolyPrefactorReal
         t x k ≠ 0 := by
   have hm : k ^ 2 < 1 := by nlinarith
   have hs := (jacobiSnOfParameter_pos_of_mem_Ioo hk0 hk1 hx).ne'
@@ -157,13 +159,13 @@ private lemma lamePolyPrefactorReal_ne_zero {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1
 theorem lamePolynomialE_zeros_finite_le {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
     (t : LamePolynomialType) {n m : ℕ}
     (hm : m ≤ n) :
-    {x | x ∈ Ioo 0 (Real.completeEllipticKOfParameter (k ^ 2)) ∧
+    {x | x ∈ Ioo 0 (completeEllipticKOfParameter (k ^ 2)) ∧
         (lamePolynomialE t n m x k).re = 0}.Finite ∧
-    {x | x ∈ Ioo 0 (Real.completeEllipticKOfParameter (k ^ 2)) ∧
+    {x | x ∈ Ioo 0 (completeEllipticKOfParameter (k ^ 2)) ∧
         (lamePolynomialE t n m x k).re = 0}.ncard ≤ n ∧
     (fun x : ℝ => (lamePolynomialE t n m x k).re) ≠ 0 := by
   obtain ⟨P, hP0, hPd, hE⟩ := lamePolynomialE_ofReal_eq hk0 hk1 t hm
-  set Z := {x | x ∈ Ioo 0 (Real.completeEllipticKOfParameter (k ^ 2)) ∧
+  set Z := {x | x ∈ Ioo 0 (completeEllipticKOfParameter (k ^ 2)) ∧
               (lamePolynomialE t n m x k).re = 0}
   have hmaps : ∀ x ∈ Z, (fun x => Real.jacobiSnOfParameter x (k ^ 2) ^ 2) x ∈
       (P.roots.toFinset : Set ℝ) := by
@@ -182,9 +184,9 @@ theorem lamePolynomialE_zeros_finite_le {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
       _ ≤ P.roots.card := Multiset.toFinset_card_le _
       _ ≤ P.natDegree := card_roots' P
       _ = n := hPd
-  · have hK : 0 < Real.completeEllipticKOfParameter (k ^ 2) :=
-        Real.completeEllipticKOfParameter_pos (by nlinarith)
-    have : Ioo 0 (Real.completeEllipticKOfParameter (k ^ 2)) ⊆ Z := fun x hx =>
+  · have hK : 0 < completeEllipticKOfParameter (k ^ 2) :=
+        completeEllipticKOfParameter_pos (by nlinarith)
+    have : Ioo 0 (completeEllipticKOfParameter (k ^ 2)) ⊆ Z := fun x hx =>
       ⟨hx, by simpa using congrFun h0 x⟩
     exact (Set.Ioo_infinite hK) (hfin.subset this)
 
@@ -281,8 +283,8 @@ theorem lameEigenvalue_lamePolynomialType_eq {k : ℝ} (hk0 : 0 < k) (hk1 : k < 
     Real.lameEigenvalue (t.order n : ℝ) k (lamePolyOddZero t) (lamePolyOddK t) m =
       (lamePolynomialH t n m k + (t.order n : ℝ) * ((t.order n : ℝ) + 1) * k ^ 2) / 2 := by
   have hk : k ^ 2 < 1 := by nlinarith
-  have hK : 0 < Real.completeEllipticKOfParameter (k ^ 2) :=
-      Real.completeEllipticKOfParameter_pos hk
+  have hK : 0 < completeEllipticKOfParameter (k ^ 2) :=
+      completeEllipticKOfParameter_pos hk
   set ν : ℝ := (t.order n : ℝ) with hνdef
   set hv : ℕ → ℝ := fun j => (lamePolynomialH t n j k + ν * (ν + 1) * k ^ 2) / 2 with hhv
   set S := Real.lameSpectrum ν k (lamePolyOddZero t) (lamePolyOddK t)
@@ -309,7 +311,7 @@ theorem lameEigenvalue_lamePolynomialType_eq {k : ℝ} (hk0 : 0 < k) (hk1 : k < 
           ((isLameSolution_iff_isSturmLiouvilleSolution).mp hre) hbc hne
     rw [← hS] at hosc
     have : (S ∩ Iio (hv j)).ncard =
-        {x | x ∈ Ioo 0 (Real.completeEllipticKOfParameter (k ^ 2)) ∧ w x = 0}.ncard := by
+        {x | x ∈ Ioo 0 (completeEllipticKOfParameter (k ^ 2)) ∧ w x = 0}.ncard := by
       rw [← Set.Finite.cast_ncard_eq (hfin _), ← Set.Finite.cast_ncard_eq hZf] at hosc
       exact_mod_cast hosc.symm
     rw [this]; exact hZn

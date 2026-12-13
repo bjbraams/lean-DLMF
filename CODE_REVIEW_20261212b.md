@@ -384,7 +384,6 @@ moved or deleted public declaration and module is recorded there.
 ### Not done
 
 - **Too large:**
-  - the Theta/Elliptic `Real` namespace move (about 730 call sites);
   - the non-`Fin 3` generalization of the rest of `ZonalTools`;
   - the `linear_combination` spacing in `SymmetricReductionIdentities` (the file would exceed
     1,500 lines);
@@ -407,3 +406,18 @@ moved or deleted public declaration and module is recorded there.
   - moving Ritt/Borel–Ritt and the ₀F̃₁ calculus;
   - lowering the 4,000,000 heartbeat limits;
   - a primed generalization of `hasSum_signedStirlingFirst_fwdDiff`.
+
+### Follow-up (2026-12-13)
+
+- The real Legendre integrals in the parameter (`completeEllipticKOfParameter`, …,
+  `incompleteEllipticPiOfParameter`) and their theory moved from `DLMF.Elliptic.Real` to
+  `DLMF.EllipticIntegrals.Real`; the helpers of the same files (`piIntegrand`, `agmIntegral`,
+  `legendre_relation`, …) moved to `DLMF.EllipticIntegrals`. The files stay in `DLMF/Elliptic/`,
+  because moving them under `EllipticIntegrals/` would create a new two-way area pair. The real
+  Jacobi functions and theta constants stay in `DLMF.Elliptic.Real`.
+- `completeEllipticKOfParameter_pos` moved down to `DLMF.Elliptic.Basic.Amplitude`.
+- The untagged duplicate `DLMF.Elliptic.ellipsePerimeter` was deleted; its two lemmas are restated
+  for the DLMF 19.9(i) definition in `DLMF.EllipticIntegrals.Inequalities`.
+- The duplicate bridge `DLMF.JacobiElliptic.Real.incompleteEllipticFOfParameter_sq_eq_legendreF`
+  was deleted in favor of the foundational one.
+- Four name clashes with TauCeti in `DLMFMathlib` were resolved by using TauCeti's lemmas.

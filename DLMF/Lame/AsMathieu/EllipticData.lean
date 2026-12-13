@@ -27,6 +27,8 @@ open scoped Real Topology
 
 namespace DLMF.Lame
 
+open DLMF.EllipticIntegrals.Real
+
 /-- Truncated elliptic parameter used in the Mathieu limit. -/
 private def limitEllipticParameter (k : ℝ) : ℝ := min (k ^ 2) (1 / 2)
 
@@ -48,22 +50,22 @@ private theorem continuous_limitEllipticParameter : Continuous limitEllipticPara
 
 /-- Complete elliptic integral for the truncated parameter. -/
 private def limitEllipticK (k : ℝ) : ℝ :=
-  Real.completeEllipticKOfParameter (limitEllipticParameter k)
+  completeEllipticKOfParameter (limitEllipticParameter k)
 
 /-- The complete integral is strictly positive. -/
 private theorem limitEllipticK_pos (k : ℝ) : 0 < limitEllipticK k :=
-  Real.completeEllipticKOfParameter_pos (limitEllipticParameter_lt_one k)
+  completeEllipticKOfParameter_pos (limitEllipticParameter_lt_one k)
 
 /-- The complete integral depends continuously on the modulus. -/
 private theorem continuous_limitEllipticK : Continuous limitEllipticK := by
   apply continuous_iff_continuousAt.mpr
   intro k
-  exact (Real.continuousAt_completeEllipticKOfParameter (limitEllipticParameter_lt_one k)).comp
+  exact (continuousAt_completeEllipticKOfParameter (limitEllipticParameter_lt_one k)).comp
     continuous_limitEllipticParameter.continuousAt
 
 /-- At zero modulus the complete integral is π/2. -/
 private theorem limitEllipticK_zero : limitEllipticK 0 = π / 2 := by
-  simp [limitEllipticK, limitEllipticParameter, Real.completeEllipticKOfParameter_zero]
+  simp [limitEllipticK, limitEllipticParameter, completeEllipticKOfParameter_zero]
 
 /-- Scale converting the trigonometric quarter period to the elliptic one. -/
 private def limitEllipticScale (k : ℝ) : ℝ := limitEllipticK k / (π / 2)
@@ -87,9 +89,9 @@ private theorem limitEllipticScale_mul_half_pi (k : ℝ) :
 
 /-- Joint continuity of the incomplete first integral with truncated parameter. -/
 private theorem continuous_uncurry_limitEllipticF :
-    Continuous (fun p : ℝ × ℝ => Real.incompleteEllipticFOfParameter p.2
+    Continuous (fun p : ℝ × ℝ => incompleteEllipticFOfParameter p.2
       (limitEllipticParameter p.1)) := by
-  simp only [Real.incompleteEllipticFOfParameter_def]
+  simp only [incompleteEllipticFOfParameter_def]
   apply intervalIntegral.continuous_parametric_primitive_of_continuous (μ := volume) (a₀ := 0)
     (f := fun k t => (1 - limitEllipticParameter k * Real.sin t ^ 2) ^ (-(1 / 2) : ℝ))
   apply Continuous.rpow_const
@@ -110,13 +112,13 @@ private theorem continuous_uncurry_limitEllipticAm :
   apply Metric.continuousAt_iff'.mpr
   intro ε hε
   let z := Real.jacobiAmOfParameter x (limitEllipticParameter k)
-  let F (k w : ℝ) := Real.incompleteEllipticFOfParameter w (limitEllipticParameter k)
+  let F (k w : ℝ) := incompleteEllipticFOfParameter w (limitEllipticParameter k)
   have hF (w : ℝ) : Continuous (fun p : ℝ × ℝ => F p.1 w) :=
     continuous_uncurry_limitEllipticF.comp (continuous_fst.prodMk continuous_const)
   have hAm (r u : ℝ) : F r (Real.jacobiAmOfParameter u (limitEllipticParameter r)) = u :=
     Real.incompleteEllipticFOfParameter_jacobiAmOfParameter (limitEllipticParameter_lt_one r) u
   have hmono (r : ℝ) : StrictMono (F r) :=
-    (Real.incompleteEllipticFOfParameterOrderIso (limitEllipticParameter_lt_one r)).strictMono
+    (incompleteEllipticFOfParameterOrderIso (limitEllipticParameter_lt_one r)).strictMono
   have hb : F k z = x := hAm k x
   have hlo : F k (z - ε) < x := (hmono k (sub_lt_self _ hε)).trans_eq hb
   have hhi : x < F k (z + ε) := hb.symm.trans_lt (hmono k (lt_add_of_pos_right _ hε))

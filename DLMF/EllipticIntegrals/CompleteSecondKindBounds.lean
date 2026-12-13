@@ -133,7 +133,7 @@ integrand. -/
 private lemma re_completeEllipticE_eq_integral_sqrt {k : ℝ} (hk : k ^ 2 ≤ 1) :
     (completeEllipticE k).re = ∫ θ in (0 : ℝ)..(π / 2), √(1 - k ^ 2 * Real.sin θ ^ 2) := by
   rw [completeEllipticE_eq_ofReal (m := k ^ 2) (by push_cast; ring) hk, ofReal_re,
-    DLMF.Elliptic.Real.completeEllipticEOfParameter]
+    Real.completeEllipticEOfParameter]
   simp_rw [← Real.sqrt_eq_rpow]
 
 /-- The arithmetic mean of the integrand's square gives an upper bound for the normalized
@@ -228,7 +228,7 @@ theorem re_ordinaryHypergeometric_neg_half_pair_eq_mul_normalized_completeEllipt
     rw [hroot, hargC] at H
     norm_num at H ⊢
     exact H
-  have hEc := DLMF.Elliptic.Real.completeEllipticEOfParameter_eq_ordinaryHypergeometric
+  have hEc := Real.completeEllipticEOfParameter_eq_ordinaryHypergeometric
     (m := k ^ 2) (by rw [abs_of_nonneg (sq_nonneg k)]; exact hk2)
   have hK : completeEllipticE k = (π / 2) * ₂F₁ (-(1 / 2) : ℂ) (1 / 2) 1 ((k ^ 2 : ℝ) : ℂ) :=
     (completeEllipticE_eq_ofReal (m := k ^ 2) (by push_cast; ring) hk2.le).trans hEc
@@ -268,7 +268,7 @@ theorem completeEllipticE_bounds {k : ℝ} (hk0 : 0 ≤ k) (hk1 : k ≤ 1) :
   · norm_num only [one_pow, sub_self, Real.sqrt_zero, Real.zero_rpow (by norm_num :
       (3 / 2 : ℝ) ≠ 0), add_zero, ofReal_one]
     rw [completeEllipticE_eq_ofReal (m := 1) (by norm_num) le_rfl, ofReal_re,
-      DLMF.Elliptic.Real.completeEllipticEOfParameter_one, mul_one]
+      Real.completeEllipticEOfParameter_one, mul_one]
     apply (pow_le_pow_iff_left₀ (by positivity) (by positivity) (by decide : (3 : ℕ) ≠ 0)).mp
     rw [← Real.rpow_natCast _ 3, ← Real.rpow_mul (by positivity),
       show (2 / 3 : ℝ) * (3 : ℕ) = (2 : ℕ) by norm_num, Real.rpow_natCast, div_pow (2 : ℝ) π]

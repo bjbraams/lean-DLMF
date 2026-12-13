@@ -50,7 +50,7 @@ the integral sign (`hasDerivAt_integral_mul_cpow` for real paths,
 `∫ Δ⁻³` (`integral_inv_ellipticDelta_cube`, `pathIntegral_inv_ellipticDeltaComplex_cube`); the
 second
 relations, 19.4.3 and the differential equations follow. The real-parameter forms (in `m = k²`)
-are `DLMF.Elliptic.Real.hasDerivAt_completeEllipticKOfParameter`,
+are `Real.hasDerivAt_completeEllipticKOfParameter`,
 `Real.hasDerivAt_completeEllipticEOfParameter`, `Real.hasDerivAt_completeEllipticKOfParameter_sq`
 and `Real.hasDerivAt_completeEllipticEOfParameter_sq` (tagged 19.4.E1–E2).
 

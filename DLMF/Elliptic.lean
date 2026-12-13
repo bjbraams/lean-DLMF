@@ -45,17 +45,17 @@ parameter `m = k² < 1`:
   `cn`, `dn`, the addition formulas (DLMF 22.8.1–3), the shift by `K` and the values at `K/2`,
   and the simple pendulum (Duverney Ch. 5).
 * `SpecialValues`: `∫₀ˣ dt/√((1-t²)(1-mt²)) = F(arcsin x|m)` and Jacobi's `arcsn`; `K(1/2)`,
-  `E(1/2)`, Gauss's constant `Γ(1/4)² M(1, 1/√2) = 2π^{3/2}`, the lemniscate integral, and the
-  perimeter of an ellipse as a `₂F₁` (Duverney Ch. 5).
+  `E(1/2)`, Gauss's constant `Γ(1/4)² M(1, 1/√2) = 2π^{3/2}` and the lemniscate integral
+  (Duverney Ch. 5).
 
 Names follow Miller's DLMF content dictionaries, with the argument convention as the last letter:
 `k` for the modulus, `m = k²` for the parameter, `Tau` or `Q` for the theta functions in `τ` or in
-the nome `q`. The real-variable functions live in `DLMF.Elliptic.Real`:
-`Real.completeEllipticKOfParameter`, `Real.completeEllipticEOfParameter`,
-`Real.completeEllipticPiOfParameter`, `Real.incompleteEllipticFOfParameter`,
-`Real.incompleteEllipticEOfParameter`, `Real.incompleteEllipticPiOfParameter`,
-`Real.jacobiAmOfParameter`, `Real.jacobiSnOfParameter`, `Real.jacobiCnOfParameter`,
-`Real.jacobiDnOfParameter`, `Real.jacobiArcsnOfParameter`, and the theta constants
-`Real.jacobiThetaThreeNullQ`, `Real.jacobiThetaFourNullQ`. The complex theta functions are
+the nome `q`. Legendre's real integrals in the parameter, which belong to DLMF chapter 19, live
+in `DLMF.EllipticIntegrals.Real` although their files are here: `completeEllipticKOfParameter`,
+`completeEllipticEOfParameter`, `completeEllipticPiOfParameter`, `incompleteEllipticFOfParameter`,
+`incompleteEllipticEOfParameter`, `incompleteEllipticPiOfParameter`. The other real-variable
+functions live in `DLMF.Elliptic.Real`: `Real.jacobiAmOfParameter`, `Real.jacobiSnOfParameter`,
+`Real.jacobiCnOfParameter`, `Real.jacobiDnOfParameter`, `Real.jacobiArcsnOfParameter`, and the theta
+constants `Real.jacobiThetaThreeNullQ`, `Real.jacobiThetaFourNullQ`. The complex theta functions are
 `jacobiThetaOneTau`, …, `jacobiThetaFourTau`. The argument order is DLMF's, e.g. `Π(φ, n, m)`.
 -/

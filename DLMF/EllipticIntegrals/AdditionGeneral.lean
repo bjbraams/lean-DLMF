@@ -255,8 +255,8 @@ theorem incompleteEllipticE_add' {k θ φ ψ : ℝ} (hk : k ^ 2 < 1) (hθ : θ �
   have hA := jacobiAmOfParameter_add_eq_of_additionCos hk hθ hφ hψ hc
   have hm : k ^ 2 < 1 := hk
   have H := DLMF.JacobiElliptic.Real.jacobiEpsilon_add hm
-    (DLMF.Elliptic.Real.incompleteEllipticFOfParameter θ (k ^ 2))
-        (DLMF.Elliptic.Real.incompleteEllipticFOfParameter φ (k ^ 2))
+    (Real.incompleteEllipticFOfParameter θ (k ^ 2))
+        (Real.incompleteEllipticFOfParameter φ (k ^ 2))
   rw [← DLMF.JacobiElliptic.Real.incompleteEllipticEOfParameter_jacobiAmOfParameter hm,
     ← DLMF.JacobiElliptic.Real.incompleteEllipticEOfParameter_jacobiAmOfParameter hm,
     ← DLMF.JacobiElliptic.Real.incompleteEllipticEOfParameter_jacobiAmOfParameter hm, hA,

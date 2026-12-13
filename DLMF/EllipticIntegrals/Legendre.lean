@@ -41,7 +41,7 @@ open DLMF.JacobiElliptic
 theorem incompleteEllipticF_ofReal {φ k : ℝ} (hk : k ^ 2 ≤ 1) :
     incompleteEllipticF φ k = (Carlson.Real.incEllIntFk φ k : ℂ) := by
   rw [incompleteEllipticF_eq_ofReal (m := k ^ 2) (by push_cast; ring) hk,
-      DLMF.Elliptic.Real.incompleteEllipticFOfParameter,
+      Real.incompleteEllipticFOfParameter,
     Carlson.Real.incEllIntFk]
   norm_num
 
@@ -50,7 +50,7 @@ theorem incompleteEllipticF_ofReal {φ k : ℝ} (hk : k ^ 2 ≤ 1) :
 theorem incompleteEllipticE_ofReal {φ k : ℝ} (hk : k ^ 2 ≤ 1) :
     incompleteEllipticE φ k = (Carlson.Real.incEllIntEk φ k : ℂ) := by
   rw [incompleteEllipticE_eq_ofReal (m := k ^ 2) (by push_cast; ring) hk,
-      DLMF.Elliptic.Real.incompleteEllipticEOfParameter,
+      Real.incompleteEllipticEOfParameter,
     Carlson.Real.incEllIntEk]
 
 /-- Bridge to `lean-codes`: `K(k) = Carlson.Real.compEllIntKk k` for real `k`, `k² ≤ 1`. -/
@@ -71,8 +71,8 @@ theorem completeEllipticE_ofReal {k : ℝ} (hk : k ^ 2 ≤ 1) :
 theorem incompleteEllipticPi_ofReal {φ α2 k : ℝ} (hα : α2 < 1) (hk : k ^ 2 ≤ 1) :
     incompleteEllipticPi φ α2 k = (Carlson.Real.incEllIntPik φ α2 k : ℂ) := by
   rw [incompleteEllipticPi_eq_ofReal (m := k ^ 2) (by push_cast; ring) hk hα,
-    DLMF.Elliptic.Real.incompleteEllipticPiOfParameter, Carlson.Real.incEllIntPik]
-  simp only [DLMF.Elliptic.piIntegrand]
+    Real.incompleteEllipticPiOfParameter, Carlson.Real.incEllIntPik]
+  simp only [DLMF.EllipticIntegrals.piIntegrand]
   norm_num
 
 end DLMF.EllipticIntegrals

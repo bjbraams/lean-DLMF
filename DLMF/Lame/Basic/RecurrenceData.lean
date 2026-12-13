@@ -33,6 +33,8 @@ public noncomputable section
 open Complex DLMF.JacobiElliptic DLMF.Elliptic Set Filter
 open scoped Real Topology
 
+open DLMF.EllipticIntegrals.Real
+
 namespace DLMF.Lame
 
 /-! ### Three-term recurrences and continued fractions (§§29.3(iii), 29.6) -/
@@ -144,14 +146,14 @@ of 29.2.5, `(4/π) ∫₀^K w(x) cos(jφ(x)) ρ(x) dx` with `ρ = dn(x, k)` (`we
 29.6.8 and 29.6.23, where `w/dn` is expanded). -/
 @[expose]
 def Real.lameCosCoeff (w : ℝ → ℝ) (k : ℝ) (weighted : Bool) (j : ℕ) : ℝ :=
-  4 / π * ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+  4 / π * ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
     w x * Real.cos (j * Real.lamePhi x k) *
         (if weighted then Real.jacobiDnOfParameter x (k ^ 2) else 1)
 
 /-- The defining formula of `Real.lameCosCoeff`. -/
 theorem Real.lameCosCoeff_def (w : ℝ → ℝ) (k : ℝ) (weighted : Bool) (j : ℕ) :
     Real.lameCosCoeff w k weighted j =
-      4 / π * ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+      4 / π * ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
         w x * Real.cos (j * Real.lamePhi x k) *
             (if weighted then Real.jacobiDnOfParameter x (k ^ 2) else 1) := rfl
 
@@ -159,14 +161,14 @@ theorem Real.lameCosCoeff_def (w : ℝ → ℝ) (k : ℝ) (weighted : Bool) (j :
 giving `B_j` in 29.6.31 and 29.6.46; `ρ = 1` giving `D_j` in 29.6.38 and 29.6.53). -/
 @[expose]
 def Real.lameSinCoeff (w : ℝ → ℝ) (k : ℝ) (weighted : Bool) (j : ℕ) : ℝ :=
-  4 / π * ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+  4 / π * ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
     w x * Real.sin (j * Real.lamePhi x k) *
         (if weighted then Real.jacobiDnOfParameter x (k ^ 2) else 1)
 
 /-- The defining formula of `Real.lameSinCoeff`. -/
 theorem Real.lameSinCoeff_def (w : ℝ → ℝ) (k : ℝ) (weighted : Bool) (j : ℕ) :
     Real.lameSinCoeff w k weighted j =
-      4 / π * ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+      4 / π * ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
         w x * Real.sin (j * Real.lamePhi x k) *
             (if weighted then Real.jacobiDnOfParameter x (k ^ 2) else 1) := rfl
 

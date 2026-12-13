@@ -38,7 +38,7 @@ theorem jacobiSn_sq_hasSum_fourier {κ : ℝ} (hk0 : 0 < κ) (hk1 : κ < 1) {z :
     HasSum (fun n : ℕ => 2 * π ^ 2 / ((κ : ℂ) ^ 2 * completeEllipticK κ ^ 2) * (n + 1) *
         jacobiNome κ ^ (n + 1) / (1 - jacobiNome κ ^ (2 * (n + 1))) *
           cos (2 * (n + 1) * jacobiThetaArgument z κ))
-      (1 / (κ : ℂ) ^ 2 * (1 - (DLMF.Elliptic.Real.completeEllipticEOfParameter (κ ^ 2) : ℂ) /
+      (1 / (κ : ℂ) ^ 2 * (1 - (EllipticIntegrals.Real.completeEllipticEOfParameter (κ ^ 2) : ℂ) /
           completeEllipticK κ) -
         jacobiSn z κ ^ 2) := by
   have hk := ofReal_mem_jacobiModulusDomain hk0 hk1
@@ -102,7 +102,7 @@ theorem jacobiSn_sq_hasSum_fourier {κ : ℝ} (hk0 : 0 < κ) (hk1 : κ < 1) {z :
   have hc := EpsilonTheta.thetaFour_second_deriv_zero_div_eq hk0 hk1
   have hc' : deriv (deriv (fun u => jacobiThetaFourTau u τ)) 0 /
       (A ^ 2 * jacobiThetaFourTau 0 τ) =
-      1 - (DLMF.Elliptic.Real.completeEllipticEOfParameter (κ ^ 2) : ℂ) /
+      1 - (EllipticIntegrals.Real.completeEllipticEOfParameter (κ ^ 2) : ℂ) /
         completeEllipticK κ := by
     convert hc using 1
     dsimp only [A, τ]

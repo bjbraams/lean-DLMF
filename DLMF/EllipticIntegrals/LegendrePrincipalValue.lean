@@ -591,26 +591,26 @@ namespace ThirdKindBounds
 /-- A lower bound for the increment in `Π` at a positive characteristic. -/
 theorem completeEllipticPiOfParameter_ge_add {m α : ℝ} (hm0 : 0 ≤ m) (hm : m < 1)
     (hα : 1 < α) :
-    DLMF.Elliptic.Real.completeEllipticKOfParameter m + (1 / α) *
-      (DLMF.Elliptic.Real.completeEllipticKOfParameter m -
-        DLMF.Elliptic.Real.completeEllipticEOfParameter m) ≤
-      DLMF.Elliptic.Real.completeEllipticPiOfParameter (m / α) m := by
+    Real.completeEllipticKOfParameter m + (1 / α) *
+      (Real.completeEllipticKOfParameter m -
+        Real.completeEllipticEOfParameter m) ≤
+      Real.completeEllipticPiOfParameter (m / α) m := by
   have hα0 : 0 < α := by linarith
   have hn : m / α < 1 := (div_lt_one hα0).mpr (by linarith)
   have hn0 : 0 ≤ m / α := div_nonneg hm0 hα0.le
-  have hK := (DLMF.Elliptic.continuous_one_sub_mul_sin_sq_rpow hm (-(1 / 2 : ℝ))).intervalIntegrable
+  have hK := (continuous_one_sub_mul_sin_sq_rpow hm (-(1 / 2 : ℝ))).intervalIntegrable
     (μ := volume) 0 (π / 2)
-  have hE := (DLMF.Elliptic.continuous_one_sub_mul_sin_sq_rpow hm (1 / 2 : ℝ)).intervalIntegrable
+  have hE := (continuous_one_sub_mul_sin_sq_rpow hm (1 / 2 : ℝ)).intervalIntegrable
     (μ := volume) 0 (π / 2)
-  rw [DLMF.Elliptic.Real.completeEllipticKOfParameter,
-    DLMF.Elliptic.Real.completeEllipticEOfParameter,
-    DLMF.Elliptic.Real.completeEllipticPiOfParameter,
-    DLMF.Elliptic.Real.incompleteEllipticPiOfParameter,
+  rw [Real.completeEllipticKOfParameter,
+    Real.completeEllipticEOfParameter,
+    Real.completeEllipticPiOfParameter,
+    Real.incompleteEllipticPiOfParameter,
     ← intervalIntegral.integral_sub hK hE, ← intervalIntegral.integral_const_mul,
     ← intervalIntegral.integral_add hK ((hK.sub hE).const_mul (1 / α))]
   apply intervalIntegral.integral_mono_on (by positivity)
     (hK.add ((hK.sub hE).const_mul (1 / α)))
-    ((DLMF.Elliptic.continuous_piIntegrand hn hm).intervalIntegrable _ _) fun θ _ => ?_
+    ((DLMF.EllipticIntegrals.continuous_piIntegrand hn hm).intervalIntegrable _ _) fun θ _ => ?_
   have hU := TauCeti.one_sub_mul_sin_sq_pos hm θ
   have hV := TauCeti.one_sub_mul_sin_sq_pos hn θ
   have hp : (1 - m * Real.sin θ ^ 2) ^ (1 / 2 : ℝ) =
@@ -622,17 +622,17 @@ theorem completeEllipticPiOfParameter_ge_add {m α : ℝ} (hm0 : 0 ≤ m) (hm : 
     nlinarith [sq_nonneg (m / α * Real.sin θ ^ 2)]
   have H := mul_le_mul_of_nonneg_right hInv
     (Real.rpow_nonneg hU.le (-(1 / 2 : ℝ)))
-  simp only [DLMF.Elliptic.piIntegrand, hp]
+  simp only [DLMF.EllipticIntegrals.piIntegrand, hp]
   have hEq : m / α = (1 / α) * m := by ring
   rw [hEq] at H
   linear_combination H
 
 /-- The second complete real integral is at most `π/2` for `0 ≤ m < 1`. -/
 theorem completeEllipticEOfParameter_le_pi_div_two {m : ℝ} (hm0 : 0 ≤ m) (hm : m < 1) :
-    DLMF.Elliptic.Real.completeEllipticEOfParameter m ≤ π / 2 := by
-  have hE := (DLMF.Elliptic.continuous_one_sub_mul_sin_sq_rpow hm (1 / 2 : ℝ)).intervalIntegrable
+    Real.completeEllipticEOfParameter m ≤ π / 2 := by
+  have hE := (continuous_one_sub_mul_sin_sq_rpow hm (1 / 2 : ℝ)).intervalIntegrable
     (μ := volume) 0 (π / 2)
-  calc DLMF.Elliptic.Real.completeEllipticEOfParameter m ≤
+  calc Real.completeEllipticEOfParameter m ≤
       ∫ θ in (0 : ℝ)..(π / 2), (1 : ℝ) := by
         apply intervalIntegral.integral_mono_on (by positivity) hE intervalIntegrable_const
         intro θ _

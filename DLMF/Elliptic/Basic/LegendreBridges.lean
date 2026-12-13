@@ -33,7 +33,7 @@ public section
 
 open Real
 
-namespace DLMF.Elliptic
+namespace DLMF.EllipticIntegrals
 
 /-- `F(φ | k²) = F(φ, k)`: the parameter form of the first kind is TauCeti's modulus form. -/
 theorem Real.incompleteEllipticFOfParameter_sq_eq_legendreF (φ k : ℝ) :
@@ -81,4 +81,4 @@ theorem Real.completeEllipticEOfParameter_eq_legendreEc_sqrt {m : ℝ} (hm : 0 �
     Real.completeEllipticEOfParameter m = TauCeti.Real.legendreEc (√m) := by
   rw [← Real.completeEllipticEOfParameter_sq_eq_legendreEc, Real.sq_sqrt hm]
 
-end DLMF.Elliptic
+end DLMF.EllipticIntegrals

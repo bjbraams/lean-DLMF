@@ -35,7 +35,7 @@ among the complete elliptic integrals `K`, `E`, with `k' = jacobiComodulus k` (p
 
 ## Implementation notes
 
-* Legendre's relation for real `0 < k < 1` comes from the real `DLMF.Elliptic.legendre_relation`.
+* Legendre's relation for real `0 < k < 1` comes from the real `legendre_relation`.
   On the complex domain it follows by the identity theorem on `Re k > 0`, by evenness in `k`
   for `Re k < 0`, and on the imaginary axis by a one-sided limit from `Re k > 0` (dominated
   convergence across the cut of `K(k')` and `E(k')`). DLMF 19.7.2 follows by the identity
@@ -74,7 +74,7 @@ theorem legendre_relation_ofReal {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
     completeEllipticK_eq_ofReal (m := k ^ 2) (by push_cast; ring) hk2.le,
         complementaryEllipticK_ofReal hk0,
     complementaryEllipticE_ofReal hk0]
-  have h := DLMF.Elliptic.legendre_relation (m := k ^ 2) (by positivity) hk2
+  have h := DLMF.EllipticIntegrals.legendre_relation (m := k ^ 2) (by positivity) hk2
   exact_mod_cast h
 
 /-! ### Helpers for 19.7.1 and 19.7.2 -/

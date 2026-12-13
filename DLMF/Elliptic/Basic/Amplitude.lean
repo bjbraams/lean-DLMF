@@ -50,7 +50,7 @@ public noncomputable section
 open Real Set Filter
 open scoped Topology
 
-namespace DLMF.Elliptic
+namespace DLMF.EllipticIntegrals
 
 /-- The integrand `(1 - m sin²θ)^p` is `π`-periodic and even, so its integral over a period is
 twice the integral over `[0, π/2]`. -/
@@ -176,22 +176,37 @@ theorem Real.surjective_incompleteEllipticFOfParameter {m : ℝ} (hm : m < 1) :
     rw [div_lt_iff₀ (by positivity)] at hn
     linarith
 
+/-- `K(m) > 0` for `m < 1`. -/
+theorem Real.completeEllipticKOfParameter_pos {m : ℝ} (hm : m < 1) : 0 <
+    Real.completeEllipticKOfParameter m := by
+  have h := Real.strictMono_incompleteEllipticFOfParameter hm (show (0 : ℝ) < π / 2 by positivity)
+  have h0 : Real.incompleteEllipticFOfParameter 0 m = 0 := by
+      simp [Real.incompleteEllipticFOfParameter]
+  simp only at h
+  rwa [h0, Real.incompleteEllipticFOfParameter_pi_div_two] at h
+
 /-- For `m < 1`, `φ ↦ F(φ|m)` as an order isomorphism of `ℝ`. -/
 @[expose]
 def Real.incompleteEllipticFOfParameterOrderIso {m : ℝ} (hm : m < 1) : ℝ ≃o ℝ :=
   StrictMono.orderIsoOfSurjective _ (Real.strictMono_incompleteEllipticFOfParameter hm)
       (Real.surjective_incompleteEllipticFOfParameter hm)
 
+end DLMF.EllipticIntegrals
+
+open DLMF.EllipticIntegrals.Real
+
+namespace DLMF.Elliptic
+
 /-- Jacobi's amplitude `am(u|m)`, the inverse of `φ ↦ F(φ|m)` for `m < 1` (Temme (12.21),
 DLMF §22.16(i)); it is set to `u` for `m ≥ 1`. -/
 @[expose]
 def Real.jacobiAmOfParameter (u m : ℝ) : ℝ := if h : m < 1 then
-    (Real.incompleteEllipticFOfParameterOrderIso h).symm u else u
+    (incompleteEllipticFOfParameterOrderIso h).symm u else u
 
 /-- The defining equation of `jacobiAmOfParameter`. -/
 theorem Real.jacobiAmOfParameter_def (u m : ℝ) :
     jacobiAmOfParameter u m =
-      if h : m < 1 then (Real.incompleteEllipticFOfParameterOrderIso h).symm u else u := rfl
+      if h : m < 1 then (incompleteEllipticFOfParameterOrderIso h).symm u else u := rfl
 
 /-- Jacobi's elliptic function `sn(u|m) = sin am(u|m)`. -/
 @[expose]

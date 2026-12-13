@@ -35,17 +35,17 @@ namespace DLMF.EllipticIntegrals.Real
 private theorem eventually_norm_jacobiNome_le_sq :
     ∀ᶠ k : ℝ in 𝓝[>] 0, ‖DLMF.JacobiElliptic.jacobiNome k‖ ≤ k ^ 2 := by
   let F : ℝ → ℝ := fun k =>
-    (2 / π * DLMF.Elliptic.Real.completeEllipticKOfParameter (k ^ 2)) ^ 2
+    (2 / π * Real.completeEllipticKOfParameter (k ^ 2)) ^ 2
   have hsq : ContinuousAt (fun k : ℝ => k ^ 2) 0 := by fun_prop
   have hK : ContinuousAt
-      (fun k : ℝ => DLMF.Elliptic.Real.completeEllipticKOfParameter (k ^ 2)) 0 :=
-    (DLMF.Elliptic.Real.continuousAt_completeEllipticKOfParameter
+      (fun k : ℝ => Real.completeEllipticKOfParameter (k ^ 2)) 0 :=
+    (Real.continuousAt_completeEllipticKOfParameter
       (by norm_num : (0 : ℝ) < 1)).comp_of_eq hsq (by norm_num)
   have hc : ContinuousAt F 0 := (continuousAt_const.mul hK).pow 2
   have hz : F 0 = 1 := by
     dsimp only [F]
     rw [zero_pow (by decide : (2 : ℕ) ≠ 0),
-      DLMF.Elliptic.Real.completeEllipticKOfParameter_zero]
+      Real.completeEllipticKOfParameter_zero]
     field_simp
   have hl := (hc.tendsto.mono_left (nhdsWithin_le_nhds (s := Ioi (0 : ℝ))))
   rw [hz] at hl

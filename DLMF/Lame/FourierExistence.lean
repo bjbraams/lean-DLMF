@@ -51,6 +51,8 @@ noncomputable section
 
 namespace DLMF.Lame
 
+open DLMF.EllipticIntegrals.Real
+
 open DLMF.Legendre DLMF.Elliptic DLMF.JacobiElliptic
 
 /-- The paired exponential Fourier series of a `2π`-periodic `C²` function. -/
@@ -226,12 +228,12 @@ theorem fourierWeight_def (k : ℝ) (weighted : Bool) (φ : ℝ) :
 `F(φ) = w(F(π/2 - φ | k²)) / ρ(φ)`, so that `F(φ(x)) = w(x)/ρ`. -/
 @[expose]
 def phiTransform (w : ℝ → ℝ) (k : ℝ) (weighted : Bool) (φ : ℝ) : ℝ :=
-  w (Real.incompleteEllipticFOfParameter (π / 2 - φ) (k ^ 2)) / fourierWeight k weighted φ
+  w (incompleteEllipticFOfParameter (π / 2 - φ) (k ^ 2)) / fourierWeight k weighted φ
 
 /-- The defining formula of `phiTransform`. -/
 theorem phiTransform_def (w : ℝ → ℝ) (k : ℝ) (weighted : Bool) (φ : ℝ) :
     phiTransform w k weighted φ =
-      w (Real.incompleteEllipticFOfParameter (π / 2 - φ) (k ^ 2)) / fourierWeight k weighted φ :=
+      w (incompleteEllipticFOfParameter (π / 2 - φ) (k ^ 2)) / fourierWeight k weighted φ :=
   rfl
 
 /-- For `k² < 1`, `1 - k² cos²φ > 0`. -/
@@ -257,15 +259,15 @@ private lemma contDiff_two_fourierWeight (hk : k ^ 2 < 1) (weighted : Bool) : Co
 
 /-- For `k² < 1`, the incomplete elliptic integral `ψ ↦ F(ψ, k)` is `C²`. -/
 private lemma contDiff_two_incompleteEllipticFOfParameter (hk : k ^ 2 < 1) :
-    ContDiff ℝ 2 (fun ψ => Real.incompleteEllipticFOfParameter ψ (k ^ 2)) := by
-  have hd : deriv (fun ψ => Real.incompleteEllipticFOfParameter ψ (k ^ 2)) =
+    ContDiff ℝ 2 (fun ψ => incompleteEllipticFOfParameter ψ (k ^ 2)) := by
+  have hd : deriv (fun ψ => incompleteEllipticFOfParameter ψ (k ^ 2)) =
       fun ψ => (1 - k ^ 2 * Real.sin ψ ^ 2) ^ (-(1 / 2) : ℝ) :=
-    funext fun ψ => (Real.hasDerivAt_incompleteEllipticFOfParameter hk ψ).deriv
+    funext fun ψ => (hasDerivAt_incompleteEllipticFOfParameter hk ψ).deriv
   have hpos : ∀ ψ, 0 < 1 - k ^ 2 * Real.sin ψ ^ 2 := fun ψ => by
     have := Real.sin_sq_le_one ψ
     nlinarith [sq_nonneg k, sq_nonneg (Real.sin ψ)]
   rw [show (2 : WithTop ℕ∞) = 1 + 1 from rfl, contDiff_succ_iff_deriv]
-  refine ⟨fun ψ => (Real.hasDerivAt_incompleteEllipticFOfParameter hk
+  refine ⟨fun ψ => (hasDerivAt_incompleteEllipticFOfParameter hk
       ψ).differentiableAt, by simp, ?_⟩
   rw [hd]
   exact (contDiff_const.sub (contDiff_const.mul (Real.contDiff_sin.pow 2))).rpow_const_of_ne
@@ -298,11 +300,11 @@ private lemma contDiff_two_phiTransform (hk : k ^ 2 < 1) (hw : ContDiff ℝ 2 w)
 
 /-- `F(ψ - 2π, k) = F(ψ, k) - 4K(k)` for `k² < 1`. -/
 private lemma incompleteEllipticFOfParameter_sub_two_pi (hk : k ^ 2 < 1) (ψ : ℝ) :
-    Real.incompleteEllipticFOfParameter (ψ - 2 * π) (k ^ 2) =
-      Real.incompleteEllipticFOfParameter ψ (k ^ 2) - 4 *
-          Real.completeEllipticKOfParameter (k ^ 2) := by
-  have h1 := Real.incompleteEllipticFOfParameter_add_pi hk (ψ - 2 * π)
-  have h2 := Real.incompleteEllipticFOfParameter_add_pi hk (ψ - 2 * π + π)
+    incompleteEllipticFOfParameter (ψ - 2 * π) (k ^ 2) =
+      incompleteEllipticFOfParameter ψ (k ^ 2) - 4 *
+          completeEllipticKOfParameter (k ^ 2) := by
+  have h1 := incompleteEllipticFOfParameter_add_pi hk (ψ - 2 * π)
+  have h2 := incompleteEllipticFOfParameter_add_pi hk (ψ - 2 * π + π)
   rw [show ψ - 2 * π + π + π = ψ by ring] at h2
   linarith
 
@@ -323,28 +325,28 @@ private lemma fourierWeight_add_two_pi (φ : ℝ) : fourierWeight k weighted (φ
 
 /-- If `w` has period `4K`, then `φ ↦ w(F(π/2 - φ, k))/ρ(φ)` has period `2π`. -/
 theorem phiTransform_periodic (hk : k ^ 2 < 1)
-    (h4 : ∀ x, w (x + 4 * Real.completeEllipticKOfParameter (k ^ 2)) = w x) :
+    (h4 : ∀ x, w (x + 4 * completeEllipticKOfParameter (k ^ 2)) = w x) :
     Function.Periodic (phiTransform w k weighted) (2 * π) := fun φ => by
   simp only [phiTransform, fourierWeight_add_two_pi]
   rw [show π / 2 - (φ + 2 * π) = (π / 2 - φ) - 2 * π by ring,
                                                           incompleteEllipticFOfParameter_sub_two_pi
                                                           hk]
   congr 1
-  have := h4 (Real.incompleteEllipticFOfParameter (π / 2 - φ) (k ^ 2) - 4 *
-      Real.completeEllipticKOfParameter (k ^ 2))
+  have := h4 (incompleteEllipticFOfParameter (π / 2 - φ) (k ^ 2) - 4 *
+      completeEllipticKOfParameter (k ^ 2))
   rw [sub_add_cancel] at this
   exact this.symm
 
 /-- If `w(2K - x) = σ w(x)`, then `F(-φ) = σ F(φ)` for `F(φ) = w(F(π/2 - φ, k))/ρ(φ)`. -/
 theorem phiTransform_neg (hk : k ^ 2 < 1) {σ : ℝ}
-    (hσ : ∀ x, w (2 * Real.completeEllipticKOfParameter (k ^ 2) - x) = σ * w x) (φ : ℝ) :
+    (hσ : ∀ x, w (2 * completeEllipticKOfParameter (k ^ 2) - x) = σ * w x) (φ : ℝ) :
     phiTransform w k weighted (-φ) = σ * phiTransform w k weighted φ := by
   simp only [phiTransform, fourierWeight_neg]
-  have : Real.incompleteEllipticFOfParameter (π / 2 - -φ) (k ^ 2) =
-      2 * Real.completeEllipticKOfParameter (k ^ 2) -
-          Real.incompleteEllipticFOfParameter (π / 2 - φ) (k ^ 2) := by
-    rw [show π / 2 - -φ = -(π / 2 - φ) + π by ring, Real.incompleteEllipticFOfParameter_add_pi hk,
-      Real.incompleteEllipticFOfParameter_neg]
+  have : incompleteEllipticFOfParameter (π / 2 - -φ) (k ^ 2) =
+      2 * completeEllipticKOfParameter (k ^ 2) -
+          incompleteEllipticFOfParameter (π / 2 - φ) (k ^ 2) := by
+    rw [show π / 2 - -φ = -(π / 2 - φ) + π by ring, incompleteEllipticFOfParameter_add_pi hk,
+      incompleteEllipticFOfParameter_neg]
     ring
   rw [this, hσ, mul_div_assoc]
 
@@ -352,7 +354,7 @@ theorem phiTransform_neg (hk : k ^ 2 < 1) {σ : ℝ}
 private lemma phiTransform_pi_sub {δ : ℝ} (hδ : ∀ x, w (-x) = δ * w x) (φ : ℝ) :
     phiTransform w k weighted (π - φ) = δ * phiTransform w k weighted φ := by
   simp only [phiTransform, fourierWeight_pi_sub]
-  rw [show π / 2 - (π - φ) = -(π / 2 - φ) by ring, Real.incompleteEllipticFOfParameter_neg,
+  rw [show π / 2 - (π - φ) = -(π / 2 - φ) by ring, incompleteEllipticFOfParameter_neg,
                                                hδ, mul_div_assoc]
 
 /-- `cos φ(x) = sn(x, k)` for `φ(x) = π/2 - am(x, k)`. -/
@@ -377,7 +379,7 @@ private lemma phiTransform_lamePhi (hk : k ^ 2 < 1) (x : ℝ) :
 `∫₀^K w(x) τ(φ(x)) ρ(x) dx = ∫₀^{π/2} F(t) τ(t) dt`. -/
 private lemma integral_comp_lamePhi (hk0 : 0 < k) (hk1 : k < 1) (hw : Continuous w) {τ : ℝ → ℝ}
     (hτ : Continuous τ) :
-    ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+    ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
       w x * τ (Real.lamePhi x k) * (if weighted then Real.jacobiDnOfParameter x (k ^ 2) else 1) =
       ∫ t in (0 : ℝ)..π / 2, phiTransform w k weighted t * τ t := by
   have hk := modulus_sq_lt_one hk0 hk1
@@ -388,16 +390,16 @@ private lemma integral_comp_lamePhi (hk0 : 0 < k) (hk1 : k < 1) (hw : Continuous
   have hdn : Continuous fun x => Real.jacobiDnOfParameter x (k ^ 2) :=
     continuous_iff_continuousAt.2 fun x => (Real.hasDerivAt_jacobiDnOfParameter hk x).continuousAt
   have hsub := intervalIntegral.integral_comp_mul_deriv (a := 0)
-      (b := Real.completeEllipticKOfParameter (k ^ 2))
+      (b := completeEllipticKOfParameter (k ^ 2))
     (f := fun x => Real.lamePhi x k) (f' := fun x => -Real.jacobiDnOfParameter x (k ^ 2))
     (g := fun t => phiTransform w k weighted t * τ t) (fun x _ => hasDerivAt_lamePhi hk x)
     hdn.neg.continuousOn (hF.mul hτ)
   have h0 : Real.lamePhi 0 k = π / 2 := by simp [Real.lamePhi, Real.jacobiAmOfParameter_zero hk]
-  have hK : Real.lamePhi (Real.completeEllipticKOfParameter (k ^ 2)) k = 0 := by
+  have hK : Real.lamePhi (completeEllipticKOfParameter (k ^ 2)) k = 0 := by
     rw [Real.lamePhi, Real.jacobiAmOfParameter_completeEllipticKOfParameter hk, sub_self]
   rw [h0, hK] at hsub
   have hsub' : ∫ t in (0 : ℝ)..π / 2, phiTransform w k weighted t * τ t =
-      -∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+      -∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
         ((fun t => phiTransform w k weighted t * τ t) ∘ fun x => Real.lamePhi x k) x *
           -Real.jacobiDnOfParameter x (k ^ 2) := by
     rw [hsub, intervalIntegral.integral_symm]
@@ -427,8 +429,8 @@ period `4K`, `w(2K - x) = w(x)` and `w(-x) = δ w(x)`, then
 `w(x)/ρ(x) = ∑ⱼ c_j ((1 + δ(-1)^j)/2) C_j cos(jφ)` with `c₀ = 1/2`, `cⱼ = 1` otherwise, the
 coefficients `C_j = Real.lameCosCoeff w k weighted j` and `ρ = 1` (`weighted`) or `dn`. -/
 theorem hasSum_lameCosCoeff (hk0 : 0 < k) (hk1 : k < 1) (hw : ContDiff ℝ 2 w)
-    (h4 : ∀ x, w (x + 4 * Real.completeEllipticKOfParameter (k ^ 2)) = w x)
-    (hσ : ∀ x, w (2 * Real.completeEllipticKOfParameter (k ^ 2) - x) = w x) {δ : ℝ}
+    (h4 : ∀ x, w (x + 4 * completeEllipticKOfParameter (k ^ 2)) = w x)
+    (hσ : ∀ x, w (2 * completeEllipticKOfParameter (k ^ 2) - x) = w x) {δ : ℝ}
     (hδ : ∀ x, w (-x) = δ * w x) (weighted : Bool) (x : ℝ) :
     HasSum (fun j : ℕ => (if j = 0 then 1 / 2 else 1) *
       ((1 + δ * (-1) ^ j) / 2 * Real.lameCosCoeff w k weighted j) *
@@ -436,7 +438,7 @@ theorem hasSum_lameCosCoeff (hk0 : 0 < k) (hk1 : k < 1) (hw : ContDiff ℝ 2 w)
       (w x / (if weighted then 1 else Real.jacobiDnOfParameter x (k ^ 2))) := by
   have hk := modulus_sq_lt_one hk0 hk1
   have hF := contDiff_two_phiTransform (weighted := weighted) hk hw
-  have hσ' : ∀ x, w (2 * Real.completeEllipticKOfParameter (k ^ 2) - x) = 1 * w x := fun x => by
+  have hσ' : ∀ x, w (2 * completeEllipticKOfParameter (k ^ 2) - x) = 1 * w x := fun x => by
     rw [one_mul]; exact hσ x
   have hev : ∀ t, phiTransform w k weighted (-t) = phiTransform w k weighted t := fun t => by
     have := phiTransform_neg (weighted := weighted) hk hσ' t
@@ -455,15 +457,15 @@ theorem hasSum_lameCosCoeff (hk0 : 0 < k) (hk1 : k < 1) (hw : ContDiff ℝ 2 w)
 `w(2K - x) = -w(x)` and `w(-x) = δ w(x)`, then
 `w(x)/ρ(x) = ∑ⱼ ((1 - δ(-1)^j)/2) S_j sin(jφ)` with `S_j = Real.lameSinCoeff w k weighted j`. -/
 theorem hasSum_lameSinCoeff (hk0 : 0 < k) (hk1 : k < 1) (hw : ContDiff ℝ 2 w)
-    (h4 : ∀ x, w (x + 4 * Real.completeEllipticKOfParameter (k ^ 2)) = w x)
-    (hσ : ∀ x, w (2 * Real.completeEllipticKOfParameter (k ^ 2) - x) = -w x) {δ : ℝ}
+    (h4 : ∀ x, w (x + 4 * completeEllipticKOfParameter (k ^ 2)) = w x)
+    (hσ : ∀ x, w (2 * completeEllipticKOfParameter (k ^ 2) - x) = -w x) {δ : ℝ}
     (hδ : ∀ x, w (-x) = δ * w x) (weighted : Bool) (x : ℝ) :
     HasSum (fun j : ℕ => ((1 - δ * (-1) ^ j) / 2 * Real.lameSinCoeff w k weighted j) *
         Real.sin (j * Real.lamePhi x k))
       (w x / (if weighted then 1 else Real.jacobiDnOfParameter x (k ^ 2))) := by
   have hk := modulus_sq_lt_one hk0 hk1
   have hF := contDiff_two_phiTransform (weighted := weighted) hk hw
-  have hσ' : ∀ x, w (2 * Real.completeEllipticKOfParameter (k ^ 2) - x) = -1 * w x := fun x => by
+  have hσ' : ∀ x, w (2 * completeEllipticKOfParameter (k ^ 2) - x) = -1 * w x := fun x => by
     rw [neg_one_mul]; exact hσ x
   have hodd : ∀ t, phiTransform w k weighted (-t) = -phiTransform w k weighted t := fun t => by
     have := phiTransform_neg (weighted := weighted) hk hσ' t
@@ -571,13 +573,13 @@ theorem lameSinCoeff_eq_integral (hk0 : 0 < k) (hk1 : k < 1) (hw : ContDiff ℝ 
 
 /-- Absolute summability of the Lamé cosine coefficients. -/
 theorem summable_abs_lameCosCoeff (hk0 : 0 < k) (hk1 : k < 1) (hw : ContDiff ℝ 2 w)
-    (h4 : ∀ x, w (x + 4 * Real.completeEllipticKOfParameter (k ^ 2)) = w x)
-    (hσ : ∀ x, w (2 * Real.completeEllipticKOfParameter (k ^ 2) - x) = w x) {δ : ℝ}
+    (h4 : ∀ x, w (x + 4 * completeEllipticKOfParameter (k ^ 2)) = w x)
+    (hσ : ∀ x, w (2 * completeEllipticKOfParameter (k ^ 2) - x) = w x) {δ : ℝ}
     (hδ : ∀ x, w (-x) = δ * w x) (weighted : Bool) :
     Summable fun j : ℕ => |(if j = 0 then 1 / 2 else 1) *
       ((1 + δ * (-1) ^ j) / 2 * Real.lameCosCoeff w k weighted j)| := by
   have hk := modulus_sq_lt_one hk0 hk1
-  have hσ' : ∀ x, w (2 * Real.completeEllipticKOfParameter (k ^ 2) - x) = 1 * w x := fun x => by
+  have hσ' : ∀ x, w (2 * completeEllipticKOfParameter (k ^ 2) - x) = 1 * w x := fun x => by
     rw [one_mul]; exact hσ x
   have hev : ∀ t, phiTransform w k weighted (-t) = phiTransform w k weighted t := fun t => by
     have := phiTransform_neg (weighted := weighted) hk hσ' t
@@ -591,12 +593,12 @@ theorem summable_abs_lameCosCoeff (hk0 : 0 < k) (hk1 : k < 1) (hw : ContDiff ℝ
 
 /-- Absolute summability of the Lamé sine coefficients. -/
 theorem summable_abs_lameSinCoeff (hk0 : 0 < k) (hk1 : k < 1) (hw : ContDiff ℝ 2 w)
-    (h4 : ∀ x, w (x + 4 * Real.completeEllipticKOfParameter (k ^ 2)) = w x)
-    (hσ : ∀ x, w (2 * Real.completeEllipticKOfParameter (k ^ 2) - x) = -w x) {δ : ℝ}
+    (h4 : ∀ x, w (x + 4 * completeEllipticKOfParameter (k ^ 2)) = w x)
+    (hσ : ∀ x, w (2 * completeEllipticKOfParameter (k ^ 2) - x) = -w x) {δ : ℝ}
     (hδ : ∀ x, w (-x) = δ * w x) (weighted : Bool) :
     Summable fun j : ℕ => |(1 - δ * (-1) ^ j) / 2 * Real.lameSinCoeff w k weighted j| := by
   have hk := modulus_sq_lt_one hk0 hk1
-  have hσ' : ∀ x, w (2 * Real.completeEllipticKOfParameter (k ^ 2) - x) = -1 * w x := fun x => by
+  have hσ' : ∀ x, w (2 * completeEllipticKOfParameter (k ^ 2) - x) = -1 * w x := fun x => by
     rw [neg_one_mul]; exact hσ x
   have hodd : ∀ t, phiTransform w k weighted (-t) = -phiTransform w k weighted t := fun t => by
     have := phiTransform_neg (weighted := weighted) hk hσ' t

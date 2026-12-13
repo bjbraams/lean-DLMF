@@ -39,17 +39,19 @@ open DLMF.EllipticIntegrals (completeEllipticK completeEllipticKPrime)
 
 namespace DLMF.Lame
 
+open DLMF.EllipticIntegrals.Real
+
 /-- For real `0 < k < 1`, a point other than `2pK + (2q+1)iK'` is not a pole of `sn, cn, dn`. -/
 lemma isJacobiRegular_of_ne_pole {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) {z : ℂ}
     (hz : ∀ p q : ℤ,
-      z ≠ 2 * p * Real.completeEllipticKOfParameter (k ^ 2) + (2 * q + 1) * I *
-          Real.completeEllipticKOfParameter (1 - k ^ 2)) :
+      z ≠ 2 * p * completeEllipticKOfParameter (k ^ 2) + (2 * q + 1) * I *
+          completeEllipticKOfParameter (1 - k ^ 2)) :
     IsJacobiRegular .n z k := by
   have hkD : (k : ℂ) ∈ jacobiModulusDomain := ofReal_mem_jacobiModulusDomain hk0 hk1
   have hτ := jacobiTau_im_pos hkD
-  have hK : completeEllipticK (k : ℂ) = (Real.completeEllipticKOfParameter (k ^ 2) : ℂ) :=
+  have hK : completeEllipticK (k : ℂ) = (completeEllipticKOfParameter (k ^ 2) : ℂ) :=
     completeEllipticK_ofReal (by nlinarith)
-  have hK' : completeEllipticKPrime (k : ℂ) = (Real.completeEllipticKOfParameter (1 - k ^ 2) : ℂ) :=
+  have hK' : completeEllipticKPrime (k : ℂ) = (completeEllipticKOfParameter (1 - k ^ 2) : ℂ) :=
     completeEllipticKPrime_ofReal (by positivity)
   have hK0 := completeEllipticK_ne_zero hkD
   intro h0
@@ -67,8 +69,8 @@ lemma isJacobiRegular_of_ne_pole {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) {z : ℂ}
 theorem isJacobiRegular_ofReal {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (x : ℝ) :
     IsJacobiRegular .n (x : ℂ) k := by
   refine isJacobiRegular_of_ne_pole hk0 hk1 fun p q h => ?_
-  have hK' : 0 < Real.completeEllipticKOfParameter (1 - k ^ 2) :=
-      Real.completeEllipticKOfParameter_pos (by nlinarith)
+  have hK' : 0 < completeEllipticKOfParameter (1 - k ^ 2) :=
+      completeEllipticKOfParameter_pos (by nlinarith)
   have := congrArg Complex.im h
   simp at this
   have hq : (2 * (q : ℝ) + 1) ≠ 0 := by
@@ -81,18 +83,18 @@ theorem isJacobiRegular_ofReal {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (x : ℝ) :
 
 /-- The points `K + iτ`, `τ` real, are regular. -/
 theorem isJacobiRegular_K_add_I_mul {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (τ : ℝ) :
-    IsJacobiRegular .n ((Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * τ) k := by
+    IsJacobiRegular .n ((completeEllipticKOfParameter (k ^ 2) : ℂ) + I * τ) k := by
   refine isJacobiRegular_of_ne_pole hk0 hk1 fun p q h => ?_
-  have hK : 0 < Real.completeEllipticKOfParameter (k ^ 2) :=
-      Real.completeEllipticKOfParameter_pos (by nlinarith)
-  have hK' : 0 < Real.completeEllipticKOfParameter (1 - k ^ 2) :=
-      Real.completeEllipticKOfParameter_pos (by nlinarith)
+  have hK : 0 < completeEllipticKOfParameter (k ^ 2) :=
+      completeEllipticKOfParameter_pos (by nlinarith)
+  have hK' : 0 < completeEllipticKOfParameter (1 - k ^ 2) :=
+      completeEllipticKOfParameter_pos (by nlinarith)
   have hre := congrArg Complex.re h
   have him := congrArg Complex.im h
   simp at hre him
   have hp : (1 : ℝ) = 2 * p := by
-    have := mul_right_cancel₀ hK.ne' (show 1 * Real.completeEllipticKOfParameter (k ^ 2) =
-      (2 * p) * Real.completeEllipticKOfParameter (k ^ 2) by linarith)
+    have := mul_right_cancel₀ hK.ne' (show 1 * completeEllipticKOfParameter (k ^ 2) =
+      (2 * p) * completeEllipticKOfParameter (k ^ 2) by linarith)
     exact this
   have : (1 : ℤ) = 2 * p := by exact_mod_cast hp
   omega
@@ -237,15 +239,15 @@ theorem lameInner_lameProduct_eq {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) {t t' : L
     {n m n' m' : ℕ} (hm : m ≤ n) (hm' : m' ≤ n') (a b : ℝ) :
     lameInner k a b (lameProduct t n m k) (lameProduct t' n' m' k) =
       (∫ x in (0 : ℝ)..a, lamePolynomialE t n m x k * lamePolynomialE t' n' m' x k) *
-        (∫ x in (0 : ℝ)..b, jacobiSn (Real.completeEllipticKOfParameter (k ^ 2) + I * x) k ^ 2 *
-          (lamePolynomialE t n m (Real.completeEllipticKOfParameter (k ^ 2) + I * x) k *
-            lamePolynomialE t' n' m' (Real.completeEllipticKOfParameter (k ^ 2) + I * x) k)) -
+        (∫ x in (0 : ℝ)..b, jacobiSn (completeEllipticKOfParameter (k ^ 2) + I * x) k ^ 2 *
+          (lamePolynomialE t n m (completeEllipticKOfParameter (k ^ 2) + I * x) k *
+            lamePolynomialE t' n' m' (completeEllipticKOfParameter (k ^ 2) + I * x) k)) -
       (∫ x in (0 : ℝ)..a, jacobiSn x k ^ 2 *
           (lamePolynomialE t n m x k * lamePolynomialE t' n' m' x k)) *
         (∫ x in (0 : ℝ)..b, lamePolynomialE t n m
-            (Real.completeEllipticKOfParameter (k ^ 2) + I * x) k *
-            lamePolynomialE t' n' m' (Real.completeEllipticKOfParameter (k ^ 2) + I * x) k) := by
-  set K := Real.completeEllipticKOfParameter (k ^ 2)
+            (completeEllipticKOfParameter (k ^ 2) + I * x) k *
+            lamePolynomialE t' n' m' (completeEllipticKOfParameter (k ^ 2) + I * x) k) := by
+  set K := completeEllipticKOfParameter (k ^ 2)
   have hk := ofReal_mem_jacobiModulusDomain hk0 hk1
   have S1 := lamePolynomialE_isLameSolutionOn hk0 hk1 t hm
   have S2 := lamePolynomialE_isLameSolutionOn hk0 hk1 t' hm'
@@ -283,15 +285,15 @@ theorem lameInner_lameProduct_eq {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) {t t' : L
 theorem lameInner_lameProduct_eq_zero_of_wronskian {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
     {t t' : LamePolynomialType}
     {n m n' m' : ℕ} (hm : m ≤ n) (hm' : m' ≤ n') (a b : ℝ)
-    (hW : ∀ z ∈ ({0, (a : ℂ), (Real.completeEllipticKOfParameter (k ^ 2) : ℂ),
-        (Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * b} : Set ℂ),
+    (hW : ∀ z ∈ ({0, (a : ℂ), (completeEllipticKOfParameter (k ^ 2) : ℂ),
+        (completeEllipticKOfParameter (k ^ 2) : ℂ) + I * b} : Set ℂ),
       deriv (fun z => lamePolynomialE t n m z k) z * lamePolynomialE t' n' m' z k -
         lamePolynomialE t n m z k * deriv (fun z => lamePolynomialE t' n' m' z k) z = 0)
     (hD : (lamePolynomialH t' n' m' k + t'.order n' * (t'.order n' + 1) * k ^ 2 : ℂ) / 2 -
         (lamePolynomialH t n m k + t.order n * (t.order n + 1) * k ^ 2) / 2 ≠ 0 ∨
       ((t'.order n' : ℂ) * (t'.order n' + 1) - t.order n * (t.order n + 1)) * k ^ 2 ≠ 0) :
     lameInner k a b (lameProduct t n m k) (lameProduct t' n' m' k) = 0 := by
-  set K := Real.completeEllipticKOfParameter (k ^ 2) with hKdef
+  set K := completeEllipticKOfParameter (k ^ 2) with hKdef
   have hk := ofReal_mem_jacobiModulusDomain hk0 hk1
   have S1 := lamePolynomialE_isLameSolutionOn hk0 hk1 t hm
   have S2 := lamePolynomialE_isLameSolutionOn hk0 hk1 t' hm'
@@ -367,8 +369,8 @@ theorem lamePolySign_eq_one_or_neg_one (t : LamePolynomialType) :
 /-- Reflection symmetries and periods of a Lamé polynomial used for the boundary terms. -/
 theorem lamePolynomialE_reflection_period {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
     (t : LamePolynomialType) (n m : ℕ) :
-    let K : ℂ := Real.completeEllipticKOfParameter (k ^ 2)
-    let K' : ℂ := Real.completeEllipticKOfParameter (1 - k ^ 2)
+    let K : ℂ := completeEllipticKOfParameter (k ^ 2)
+    let K' : ℂ := completeEllipticKOfParameter (1 - k ^ 2)
     let E := fun z => lamePolynomialE t n m z k
     (∀ z, E (0 - z) = lamePolySignSn t * E (0 + z)) ∧
         (∀ z, E (K - z) = lamePolySignCn t * E (K + z)) ∧
@@ -474,14 +476,14 @@ theorem sign_mul_eq_neg_one_of_ne {σ σ' : ℂ} (h : σ = 1 ∨ σ = -1) (h' : 
 integrals over `[0, 4K]` against `1` and `sn²` vanish. -/
 theorem integral_lamePolynomialE_mul_eq_zero_of_odd {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
     {t t' : LamePolynomialType}
-    {n m n' m' : ℕ} (c : ℝ) (hc : c = 0 ∨ c = Real.completeEllipticKOfParameter (k ^ 2))
+    {n m n' m' : ℕ} (c : ℝ) (hc : c = 0 ∨ c = completeEllipticKOfParameter (k ^ 2))
     (hodd : ∀ z : ℂ, lamePolynomialE t n m (c - z) k * lamePolynomialE t' n' m' (c - z) k =
       -(lamePolynomialE t n m (c + z) k * lamePolynomialE t' n' m' (c + z) k)) :
-    (∫ x in (0 : ℝ)..4 * Real.completeEllipticKOfParameter (k ^ 2),
+    (∫ x in (0 : ℝ)..4 * completeEllipticKOfParameter (k ^ 2),
         lamePolynomialE t n m x k * lamePolynomialE t' n' m' x k) = 0 ∧
-      (∫ x in (0 : ℝ)..4 * Real.completeEllipticKOfParameter (k ^ 2),
+      (∫ x in (0 : ℝ)..4 * completeEllipticKOfParameter (k ^ 2),
         jacobiSn x k ^ 2 * (lamePolynomialE t n m x k * lamePolynomialE t' n' m' x k)) = 0 := by
-  set K := Real.completeEllipticKOfParameter (k ^ 2)
+  set K := completeEllipticKOfParameter (k ^ 2)
   obtain ⟨-, -, -, p1, -, -⟩ := lamePolynomialE_reflection_period hk0 hk1 t n m
   obtain ⟨-, -, -, p2, -, -⟩ := lamePolynomialE_reflection_period hk0 hk1 t' n' m'
   have sh := jacobiSn_cnk_dnk_add_periods hk0 hk1

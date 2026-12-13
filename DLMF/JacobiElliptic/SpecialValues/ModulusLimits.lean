@@ -54,6 +54,8 @@ noncomputable section
 
 namespace DLMF.JacobiElliptic
 
+open DLMF.EllipticIntegrals.Real
+
 section ModulusLimits
 variable {α : Type*} {l : Filter α} {w τ : α → ℂ} {w0 : ℂ}
 
@@ -265,37 +267,37 @@ end ModulusLimits
 /-- The map `(fun k : ℝ => (jacobiTau (k : ℂ)).im)` tends to `atTop` along `(𝓝[>] 0)`. -/
 private lemma tendsto_im_jacobiTau_atTop :
     Tendsto (fun k : ℝ => (jacobiTau (k : ℂ)).im) (𝓝[>] 0) atTop := by
-  have hc : Tendsto (fun k : ℝ => Real.completeEllipticKOfParameter (k ^ 2)) (𝓝 0) (𝓝 (π / 2)) := by
-    have h1 : ContinuousAt Real.completeEllipticKOfParameter ((0 : ℝ) ^ 2) :=
-      Real.continuousAt_completeEllipticKOfParameter (by norm_num)
+  have hc : Tendsto (fun k : ℝ => completeEllipticKOfParameter (k ^ 2)) (𝓝 0) (𝓝 (π / 2)) := by
+    have h1 : ContinuousAt completeEllipticKOfParameter ((0 : ℝ) ^ 2) :=
+      continuousAt_completeEllipticKOfParameter (by norm_num)
     have := (h1.comp (f := fun k : ℝ => k ^ 2) (continuous_pow 2).continuousAt).tendsto
-    simpa [Real.completeEllipticKOfParameter_zero, Function.comp_def] using this
-  have hev : ∀ᶠ k : ℝ in 𝓝[>] 0, Real.completeEllipticKOfParameter (k ^ 2) < 2 :=
+    simpa [completeEllipticKOfParameter_zero, Function.comp_def] using this
+  have hev : ∀ᶠ k : ℝ in 𝓝[>] 0, completeEllipticKOfParameter (k ^ 2) < 2 :=
     nhdsWithin_le_nhds (hc.eventually (gt_mem_nhds (by linarith [Real.pi_lt_four])))
   have hlog : Tendsto (fun k : ℝ => Real.log (π / 2 / k) / √2 / 2) (𝓝[>] 0) atTop :=
     tendsto_log_pi_div_two_div_div_sqrt_two.atTop_div_const (by norm_num)
   refine tendsto_atTop_mono' _ ?_ hlog
   filter_upwards [hev, Ioo_mem_nhdsGT (show (0 : ℝ) < 1 by norm_num)] with k hK hk
   have hk2 : k ^ 2 < 1 := by nlinarith [hk.1, hk.2]
-  have hKpos := Real.completeEllipticKOfParameter_pos hk2
-  have hτ : jacobiTau (k : ℂ) = I * ((Real.completeEllipticKOfParameter (1 - k ^ 2) /
-      Real.completeEllipticKOfParameter (k ^ 2) : ℝ) : ℂ) := by
+  have hKpos := completeEllipticKOfParameter_pos hk2
+  have hτ : jacobiTau (k : ℂ) = I * ((completeEllipticKOfParameter (1 - k ^ 2) /
+      completeEllipticKOfParameter (k ^ 2) : ℝ) : ℂ) := by
     rw [jacobiTau, completeEllipticK_ofReal hk2,
         completeEllipticKPrime_ofReal (by nlinarith [hk.1])]
     push_cast; ring
   rw [hτ, Complex.mul_im, I_re, I_im, ofReal_re, ofReal_im, zero_mul, one_mul, zero_add]
   have hge := log_div_sqrt_two_le_completeEllipticKOfParameter hk.1
       (by linarith [hk.2, Real.pi_gt_three])
-  have hKp : 0 ≤ Real.completeEllipticKOfParameter (1 - k ^ 2) := by
-    rw [Real.completeEllipticKOfParameter]
+  have hKp : 0 ≤ completeEllipticKOfParameter (1 - k ^ 2) := by
+    rw [completeEllipticKOfParameter]
     exact intervalIntegral.integral_nonneg (by positivity) fun θ _ =>
       Real.rpow_nonneg (TauCeti.one_sub_mul_sin_sq_pos (by nlinarith [hk.1]) θ).le _
   rw [le_div_iff₀ hKpos]
-  calc Real.log (π / 2 / k) / √2 / 2 * Real.completeEllipticKOfParameter (k ^ 2)
-      ≤ Real.completeEllipticKOfParameter (1 - k ^ 2) / 2 *
-          Real.completeEllipticKOfParameter (k ^ 2) := by
+  calc Real.log (π / 2 / k) / √2 / 2 * completeEllipticKOfParameter (k ^ 2)
+      ≤ completeEllipticKOfParameter (1 - k ^ 2) / 2 *
+          completeEllipticKOfParameter (k ^ 2) := by
         gcongr
-    _ ≤ Real.completeEllipticKOfParameter (1 - k ^ 2) := by nlinarith
+    _ ≤ completeEllipticKOfParameter (1 - k ^ 2) := by nlinarith
 
 /-- The map `(fun k : ℝ => jacobiThetaArgument z k)` tends to `(𝓝 z)` along `(𝓝[>] 0)`. -/
 private lemma tendsto_jacobiThetaArgument_modulus_zero (z : ℂ) :

@@ -9,20 +9,21 @@ public import Mathlib.Analysis.InnerProductSpace.Harmonic.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import TauCeti.RingTheory.MvPolynomial.Harmonic
 import Mathlib.Algebra.MvPolynomial.PDeriv
-import TauCeti.Analysis.InnerProductSpace.Laplacian.Comparison
+import TauCeti.Analysis.MvPolynomial.Laplacian
 
 /-!
 # Polynomial functions on Euclidean space
 
 Evaluation of a real multivariate polynomial on `EuclideanSpace ℝ (Fin n)` is smooth; its
 derivative is given by the partial derivatives `MvPolynomial.pderiv`, and its Laplacian is the
-evaluation of TauCeti's polynomial Laplacian `MvPolynomial.laplacian`.
+evaluation of TauCeti's polynomial Laplacian `MvPolynomial.laplacian`. The coordinate
+derivative `MvPolynomial.fderiv_eval_euclidean_single` and the Laplacian identity
+`MvPolynomial.laplacian_eval_euclidean` are TauCeti's.
 
 ## Main results
 
-* `MvPolynomial.contDiff_eval_euclidean`, `MvPolynomial.hasFDerivAt_eval_euclidean`,
-  `MvPolynomial.fderiv_eval_euclidean_single`: smoothness and derivatives.
-* `MvPolynomial.laplacian_eval_euclidean`: `Δ (eval · P) = eval · (laplacian P)`.
+* `MvPolynomial.contDiff_eval_euclidean`, `MvPolynomial.hasFDerivAt_eval_euclidean`:
+  smoothness and the derivative.
 * `MvPolynomial.harmonicOnNhd_eval_euclidean`: polynomials annihilated by `laplacian` are
   harmonic functions.
 -/
@@ -72,48 +73,10 @@ theorem hasFDerivAt_eval_euclidean (P : MvPolynomial (Fin n) ℝ) (y : Euclidean
       · refine Finset.sum_congr rfl fun j _ => ?_
         ring
 
-/-- Directional derivatives along coordinate vectors are evaluations of `pderiv`. -/
-theorem fderiv_eval_euclidean_single (P : MvPolynomial (Fin n) ℝ) (y : EuclideanSpace ℝ
-    (Fin n))
-    (i : Fin n) :
-    fderiv ℝ (fun z : EuclideanSpace ℝ (Fin n) => eval (fun i => z i) P) y
-      (EuclideanSpace.single i 1) = eval (fun i => y i) (pderiv i P) := by
-  classical
-  rw [(hasFDerivAt_eval_euclidean P y).fderiv]
-  simp
-
-/-- The Laplacian of a polynomial function is the evaluation of `laplacian`. -/
-theorem laplacian_eval_euclidean (P : MvPolynomial (Fin n) ℝ) (x : EuclideanSpace ℝ
-    (Fin n)) :
-    Δ (fun z : EuclideanSpace ℝ (Fin n) => eval (fun i => z i) P) x =
-      eval (fun i => x i) (laplacian P) := by
-  have hd : DifferentiableAt ℝ
-      (fderiv ℝ (fun z : EuclideanSpace ℝ (Fin n) => eval (fun i => z i) P)) x := by
-    have : fderiv ℝ (fun z : EuclideanSpace ℝ (Fin n) => eval (fun i => z i) P) = fun y =>
-        ∑ j, eval (fun i => y i) (pderiv j P) •
-          (EuclideanSpace.proj j : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) :=
-      funext fun y => (hasFDerivAt_eval_euclidean P y).fderiv
-    rw [this]
-    refine DifferentiableAt.fun_sum fun j _ => ?_
-    exact (((contDiff_eval_euclidean (pderiv j P)).differentiable (by simp))
-        x).smul_const _
-  rw [TauCeti.laplacian_eq_sum_fderiv_fderiv_apply (EuclideanSpace.basisFun (Fin n) ℝ) hd]
-  simp only [EuclideanSpace.basisFun_apply]
-  have : ∀ j, (fun y => fderiv ℝ (fun z : EuclideanSpace ℝ (Fin n) => eval (fun i => z i) P) y
-      (EuclideanSpace.single j 1)) = fun z => eval (fun i => z i) (pderiv j P) :=
-    fun j => funext fun y => fderiv_eval_euclidean_single P y j
-  simp only [fderiv_eval_euclidean_single, laplacian_apply, map_sum]
-
 /-- Harmonic polynomials give harmonic functions on Euclidean space. -/
-theorem harmonicOnNhd_eval_euclidean {P : MvPolynomial (Fin n) ℝ} (hP :
-    laplacian P = 0)
+theorem harmonicOnNhd_eval_euclidean {P : MvPolynomial (Fin n) ℝ} (hP : laplacian P = 0)
     (s : Set (EuclideanSpace ℝ (Fin n))) :
-    HarmonicOnNhd (fun z : EuclideanSpace ℝ (Fin n) => eval (fun i => z i) P) s := by
-  intro x _
-  refine ⟨((contDiff_eval_euclidean P).of_le (by simp)).contDiffAt,
-      Filter.Eventually.of_forall
-    fun y => ?_⟩
-  rw [laplacian_eval_euclidean, hP, map_zero]
-  rfl
+    HarmonicOnNhd (fun z : EuclideanSpace ℝ (Fin n) => eval (fun i => z i) P) s :=
+  fun x _ => (harmonicOnNhd_eval_euclidean_iff P).2 hP x (Set.mem_univ x)
 
 end MvPolynomial

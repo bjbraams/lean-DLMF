@@ -55,7 +55,7 @@ parameters `p, q` real and nonzero (Cauchy principal values when negative). The 
 19.21.ii.p2 (connection formulas for `R_{-a}` in Carlson (1977b)) is bibliographic.
 
 The analytic composition lemmas use `lean-codes`' `Carlson.analyticAt_carlsonR_comp`; the
-symmetric Legendre relation uses `DLMF.Elliptic.legendre_relation` and analytic continuation.
+symmetric Legendre relation uses `legendre_relation` and analytic continuation.
 
 ## References
 
@@ -95,7 +95,7 @@ private lemma legendreRelation_symmetricElliptic_ofReal {x : ℝ} (hx : 0 < x) :
   have hK' := completeEllipticK_eq_symmetricEllipticRF hlm
   rw [hk] at hE hK
   rw [hl] at hE' hK'
-  have hL := DLMF.Elliptic.legendre_relation hm0 hm1
+  have hL := DLMF.EllipticIntegrals.legendre_relation hm0 hm1
   have hLc : completeEllipticE k * completeEllipticK l + completeEllipticE l *
       completeEllipticK k - completeEllipticK k * completeEllipticK l = π / 2 := by
     rw [completeEllipticK_eq_ofReal hk hm1.le, completeEllipticE_eq_ofReal hk hm1.le,

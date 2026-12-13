@@ -53,7 +53,7 @@ open scoped Topology
 
 noncomputable section
 
-namespace DLMF.Elliptic
+namespace DLMF.EllipticIntegrals
 
 /-- `x^{-1/2} = (√x)⁻¹` for `x ≥ 0`. -/
 theorem rpow_neg_half_eq_recip_sqrt {x : ℝ} (hx : 0 ≤ x) : x ^ (-(1 / 2) : ℝ) = (√x)⁻¹ := by
@@ -477,4 +477,4 @@ theorem Real.completeEllipticEOfParameter_landen_ascending {m : ℝ} (hm0 : 0 �
   field_simp
   ring
 
-end DLMF.Elliptic
+end DLMF.EllipticIntegrals

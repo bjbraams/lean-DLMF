@@ -536,7 +536,7 @@ theorem jacobiArcpq_eq_symmetricEllipticRF {m x : ℝ} (hm0 : 0 < m) (hm : m < 1
     rw [Real.sq_sqrt hw, show (1 + -1 * (1 - x ^ 2) : ℝ) = x ^ 2 by ring,
       show (1 + -m * (1 - x ^ 2) : ℝ) = 1 - m * (1 - x ^ 2) by ring] at hB
     rw [symmetricEllipticRF_comm_left, hB, Real.jacobiArccn, Real.arccos_eq_arcsin hx0,
-      ← DLMF.Elliptic.Real.integral_recip_sqrt_eq_incompleteEllipticFOfParameter hm
+      ← Real.integral_recip_sqrt_eq_incompleteEllipticFOfParameter hm
           (Real.sqrt_nonneg _)
         (Real.sqrt_le_one.mpr (by nlinarith))]
     congr 1
@@ -570,7 +570,7 @@ theorem jacobiArcpq_eq_symmetricEllipticRF {m x : ℝ} (hm0 : 0 < m) (hm : m < 1
     rw [Real.sq_sqrt hw, show (1 + -m * ((1 - x ^ 2) / m) : ℝ) = x ^ 2 by field_simp; ring,
       show (1 + -1 * ((1 - x ^ 2) / m) : ℝ) = 1 - (1 - x ^ 2) / m by ring] at hB
     rw [symmetricEllipticRF_comm_left, hB, Real.jacobiArcdn,
-      ← DLMF.Elliptic.Real.integral_recip_sqrt_eq_incompleteEllipticFOfParameter hm
+      ← Real.integral_recip_sqrt_eq_incompleteEllipticFOfParameter hm
           (Real.sqrt_nonneg _)
         (Real.sqrt_le_one.mpr hw1)]
     congr 1

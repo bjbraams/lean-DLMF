@@ -68,6 +68,8 @@ noncomputable section
 
 namespace DLMF.JacobiElliptic
 
+open DLMF.EllipticIntegrals.Real
+
 open DLMF.EllipticIntegrals (completeEllipticK completeEllipticKPrime)
 
 /-- `k + k' ≠ -1`, so `1 + k + k' ≠ 0`. -/
@@ -494,14 +496,14 @@ theorem jacobiSnCnDn_three_halves_completeEllipticK_add_I_mul_completeEllipticKP
 @[dlmf 22.5.ii]
 theorem tendsto_completeEllipticK_zero :
     Tendsto (fun k : ℝ => completeEllipticK k) (𝓝[>] 0) (𝓝 (π / 2)) := by
-  have hc : ContinuousAt (fun k : ℝ => (Real.completeEllipticKOfParameter (k ^ 2) : ℂ)) 0 := by
+  have hc : ContinuousAt (fun k : ℝ => (completeEllipticKOfParameter (k ^ 2) : ℂ)) 0 := by
     refine Complex.continuous_ofReal.continuousAt.comp ?_
-    have h1 : ContinuousAt Real.completeEllipticKOfParameter ((0 : ℝ) ^ 2) :=
-      Real.continuousAt_completeEllipticKOfParameter (by norm_num)
+    have h1 : ContinuousAt completeEllipticKOfParameter ((0 : ℝ) ^ 2) :=
+      continuousAt_completeEllipticKOfParameter (by norm_num)
     exact h1.comp (f := fun k : ℝ => k ^ 2) (continuous_pow 2).continuousAt
   have h := hc.tendsto
   simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
-      Real.completeEllipticKOfParameter_zero,
+      completeEllipticKOfParameter_zero,
     ofReal_div, ofReal_ofNat] at h
   refine (h.mono_left nhdsWithin_le_nhds).congr' ?_
   filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < 1 by norm_num)] with k hk
@@ -511,14 +513,14 @@ theorem tendsto_completeEllipticK_zero :
 @[dlmf 22.5.ii]
 theorem tendsto_completeEllipticKPrime_one :
     Tendsto (fun k : ℝ => completeEllipticKPrime k) (𝓝[<] 1) (𝓝 (π / 2)) := by
-  have hc : ContinuousAt (fun k : ℝ => (Real.completeEllipticKOfParameter (1 - k ^ 2) : ℂ)) 1 := by
+  have hc : ContinuousAt (fun k : ℝ => (completeEllipticKOfParameter (1 - k ^ 2) : ℂ)) 1 := by
     refine Complex.continuous_ofReal.continuousAt.comp ?_
-    have h1 : ContinuousAt Real.completeEllipticKOfParameter (1 - (1 : ℝ) ^ 2) :=
-      Real.continuousAt_completeEllipticKOfParameter (by norm_num)
+    have h1 : ContinuousAt completeEllipticKOfParameter (1 - (1 : ℝ) ^ 2) :=
+      continuousAt_completeEllipticKOfParameter (by norm_num)
     exact h1.comp (f := fun k : ℝ => 1 - k ^ 2)
         (continuous_const.sub (continuous_pow 2)).continuousAt
   have h := hc.tendsto
-  simp only [one_pow, sub_self, Real.completeEllipticKOfParameter_zero, ofReal_div,
+  simp only [one_pow, sub_self, completeEllipticKOfParameter_zero, ofReal_div,
       ofReal_ofNat] at h
   refine (h.mono_left nhdsWithin_le_nhds).congr' ?_
   filter_upwards [Ioo_mem_nhdsLT (show (0 : ℝ) < 1 by norm_num)] with k hk
@@ -526,15 +528,15 @@ theorem tendsto_completeEllipticKPrime_one :
 
 /-- Logarithmic lower bound `K(1 - δ²) ≥ log(π/(2δ))/√2` for `0 < δ < π/2`. -/
 lemma log_div_sqrt_two_le_completeEllipticKOfParameter {δ : ℝ} (h0 : 0 < δ) (h1 : δ < π / 2) :
-    Real.log (π / 2 / δ) / √2 ≤ Real.completeEllipticKOfParameter (1 - δ ^ 2) := by
+    Real.log (π / 2 / δ) / √2 ≤ completeEllipticKOfParameter (1 - δ ^ 2) := by
   have hm : 1 - δ ^ 2 < 1 := by nlinarith
   set f : ℝ → ℝ := fun θ => (1 - (1 - δ ^ 2) * Real.sin θ ^ 2) ^ (-(1 / 2) : ℝ) with hf
-  have hfc : Continuous f := continuous_one_sub_mul_sin_sq_rpow hm _
+  have hfc : Continuous f := EllipticIntegrals.continuous_one_sub_mul_sin_sq_rpow hm _
   have hfpos : ∀ θ, 0 ≤ f θ := fun θ => Real.rpow_nonneg (TauCeti.one_sub_mul_sin_sq_pos hm θ).le _
   have hs2 : 0 < √2 := by positivity
   -- restrict to `[0, π/2 - δ]`
-  have hsub : ∫ θ in (0 : ℝ)..(π / 2 - δ), f θ ≤ Real.completeEllipticKOfParameter (1 - δ ^ 2) := by
-    rw [Real.completeEllipticKOfParameter]
+  have hsub : ∫ θ in (0 : ℝ)..(π / 2 - δ), f θ ≤ completeEllipticKOfParameter (1 - δ ^ 2) := by
+    rw [completeEllipticKOfParameter]
     have := intervalIntegral.integral_add_adjacent_intervals (μ := MeasureTheory.volume)
       (hfc.intervalIntegrable 0 (π / 2 - δ)) (hfc.intervalIntegrable (π / 2 - δ) (π / 2))
     rw [← this]

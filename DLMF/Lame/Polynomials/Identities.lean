@@ -48,6 +48,8 @@ noncomputable section
 
 namespace DLMF.Lame
 
+open DLMF.EllipticIntegrals.Real
+
 /-- `normForm` depends only on the coefficients `c₀, …, cₙ`. -/
 private lemma lamePolynomialType_normForm_congr (t : LamePolynomialType) (k : ℝ)
     (n : ℕ) {c c' : ℕ → ℝ}
@@ -136,19 +138,19 @@ the Lamé polynomial is `π/4` times `t.normForm` of its coefficients and its va
 theorem lamePolynomialE_re_eq_lameEigenfunction {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
     (t : LamePolynomialType)
     {n m : ℕ} (hm : m ≤ n)
-    (hN : ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+    (hN : ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
         Real.jacobiDnOfParameter x (k ^ 2) * (lamePolynomialE t n m x k).re ^ 2 =
       π / 4 * t.normForm k n (lamePolynomialCoeff t n m k))
     {σ : ℝ} (hσ : 0 < σ)
     (hS : (if lamePolyOddK t then -deriv (fun x : ℝ => (lamePolynomialE t n m x k).re)
-        (Real.completeEllipticKOfParameter (k ^ 2)) else
-            (lamePolynomialE t n m (Real.completeEllipticKOfParameter (k ^ 2)) k).re) =
+        (completeEllipticKOfParameter (k ^ 2)) else
+            (lamePolynomialE t n m (completeEllipticKOfParameter (k ^ 2)) k).re) =
       σ * t.signForm n (lamePolynomialCoeff t n m k)) :
     (fun x : ℝ => (lamePolynomialE t n m x k).re) =
       Real.lameEigenfunction (t.order n : ℝ) k (lamePolyOddZero t) (lamePolyOddK t) m := by
   have hk : k ^ 2 < 1 := by nlinarith
   set w := fun x : ℝ => (lamePolynomialE t n m x k).re with hw
-  set K := Real.completeEllipticKOfParameter (k ^ 2)
+  set K := completeEllipticKOfParameter (k ^ 2)
   have hE := isLameEigenfunction_lamePolynomialE_re hk0 hk1 t hm
   rw [← lameEigenvalue_lamePolynomialType_eq hk0 hk1 t hm] at hE
   obtain ⟨hre, hbc, hne⟩ := hE
@@ -189,23 +191,23 @@ theorem lamePolynomialE_re_eq_lameEigenfunction {k : ℝ} (hk0 : 0 < k) (hk1 : k
 theorem integral_jacobiDnOfParameter_mul_comp_lamePhi {k : ℝ} (hk0 : 0 < k)
     (hk1 : k < 1) {g : ℝ → ℝ}
     (hg : Continuous g) :
-    ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2), Real.jacobiDnOfParameter x (k ^ 2) *
+    ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2), Real.jacobiDnOfParameter x (k ^ 2) *
         g (Real.lamePhi x k) =
       ∫ t in (0 : ℝ)..π / 2, g t := by
   have hk : k ^ 2 < 1 := by nlinarith
   have hdn : Continuous fun x => Real.jacobiDnOfParameter x (k ^ 2) :=
     continuous_iff_continuousAt.2 fun x => (Real.hasDerivAt_jacobiDnOfParameter hk x).continuousAt
   have hsub := intervalIntegral.integral_comp_mul_deriv (a := 0)
-      (b := Real.completeEllipticKOfParameter (k ^ 2))
+      (b := completeEllipticKOfParameter (k ^ 2))
     (f := fun x => Real.lamePhi x k) (f' := fun x => -Real.jacobiDnOfParameter x (k ^ 2))
     (g := g) (fun x _ => hasDerivAt_lamePhi hk x) hdn.neg.continuousOn hg
   have h0 : Real.lamePhi 0 k = π / 2 := by simp [Real.lamePhi, Real.jacobiAmOfParameter_zero hk]
-  have hK : Real.lamePhi (Real.completeEllipticKOfParameter (k ^ 2)) k = 0 := by
+  have hK : Real.lamePhi (completeEllipticKOfParameter (k ^ 2)) k = 0 := by
     rw [Real.lamePhi, Real.jacobiAmOfParameter_completeEllipticKOfParameter hk, sub_self]
   rw [h0, hK] at hsub
-  have e : ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+  have e : ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
       Real.jacobiDnOfParameter x (k ^ 2) * g (Real.lamePhi x k) =
-      -∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+      -∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
         (g ∘ fun x => Real.lamePhi x k) x * -Real.jacobiDnOfParameter x (k ^ 2) := by
     rw [← intervalIntegral.integral_neg]
     refine intervalIntegral.integral_congr fun x _ => ?_
@@ -319,7 +321,7 @@ theorem integral_cos_series_lamePhi_sq {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (N 
     (b : ℕ → ℝ) {e : ℕ → ℕ}
     (he : Function.Injective e) (hpar : ∀ p q, Even (e p + e q)) {w : ℝ → ℝ}
     (hw : ∀ y, w y = ∑ p ∈ Finset.range N, b p * Real.cos (e p * Real.lamePhi y k)) :
-    ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+    ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
         Real.jacobiDnOfParameter x (k ^ 2) * w x ^ 2 =
       ∑ p ∈ Finset.range N, b p ^ 2 * (if e p = 0 then π / 2 else π / 4) := by
   simp_rw [hw]
@@ -337,7 +339,7 @@ theorem integral_sin_series_lamePhi_sq {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (N 
     (b : ℕ → ℝ) {e : ℕ → ℕ}
     (he : Function.Injective e) (hpar : ∀ p q, Even (e p + e q)) {w : ℝ → ℝ}
     (hw : ∀ y, w y = ∑ p ∈ Finset.range N, b p * Real.sin (e p * Real.lamePhi y k)) :
-    ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+    ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
         Real.jacobiDnOfParameter x (k ^ 2) * w x ^ 2 =
       ∑ p ∈ Finset.range N, b p ^ 2 * (if e p = 0 then 0 else π / 4) := by
   simp_rw [hw]
@@ -355,7 +357,7 @@ theorem cos_series_lamePhi_eval_K {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (N : ℕ
     (b : ℕ → ℝ) (e : ℕ → ℝ)
     {w : ℝ → ℝ}
     (hw : ∀ y, w y = ∑ p ∈ Finset.range N, b p * Real.cos (e p * Real.lamePhi y k)) :
-    w (Real.completeEllipticKOfParameter (k ^ 2)) = ∑ p ∈ Finset.range N, b p := by
+    w (completeEllipticKOfParameter (k ^ 2)) = ∑ p ∈ Finset.range N, b p := by
   rw [hw, lamePhi_K hk0 hk1]; simp
 
 /-- Minus the derivative at `K` of a finite sine series in `φ`: `dn(K) ∑ eₚ bₚ`. -/
@@ -363,13 +365,13 @@ theorem deriv_sin_series_lamePhi_K {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (N : �
     (b : ℕ → ℝ) (e : ℕ → ℝ)
     {w : ℝ → ℝ}
     (hw : ∀ y, w y = ∑ p ∈ Finset.range N, b p * Real.sin (e p * Real.lamePhi y k)) :
-    -deriv w (Real.completeEllipticKOfParameter (k ^ 2)) =
-      Real.jacobiDnOfParameter (Real.completeEllipticKOfParameter (k ^ 2)) (k ^ 2) * ∑ p ∈
+    -deriv w (completeEllipticKOfParameter (k ^ 2)) =
+      Real.jacobiDnOfParameter (completeEllipticKOfParameter (k ^ 2)) (k ^ 2) * ∑ p ∈
           Finset.range N, e p * b p := by
   have hk : k ^ 2 < 1 := by nlinarith
   have hw' : w = fun y => ∑ p ∈ Finset.range N, b p * Real.sin (e p * Real.lamePhi y k) :=
     funext hw
-  set K := Real.completeEllipticKOfParameter (k ^ 2)
+  set K := completeEllipticKOfParameter (k ^ 2)
   have hd : HasDerivAt w (∑ p ∈ Finset.range N, b p * (Real.cos (e p * Real.lamePhi K k) *
       (e p * -Real.jacobiDnOfParameter K (k ^ 2)))) K := by
     rw [hw']
@@ -474,7 +476,7 @@ private lemma integral_dn_series_lamePhi_sq {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1
     (hf : ∀ p, Continuous (f p)) {w : ℝ → ℝ}
     (hw : ∀ y, w y = Real.jacobiDnOfParameter y (k ^ 2) *
       ∑ p ∈ Finset.range N, b p * f p (Real.lamePhi y k)) :
-    ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+    ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
         Real.jacobiDnOfParameter x (k ^ 2) * w x ^ 2 =
       ∑ p ∈ Finset.range N, ∑ q ∈ Finset.range N, b p * b q *
         ((1 - k ^ 2 / 2) * ∫ t in (0 : ℝ)..π / 2, f p t * f q t) -
@@ -562,7 +564,7 @@ theorem integral_dn_cos_series_lamePhi_sq {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) 
     (hb : b N = 0) {w : ℝ → ℝ}
     (hw : ∀ y, w y = Real.jacobiDnOfParameter y (k ^ 2) *
       ∑ p ∈ Finset.range N, b p * Real.cos (((2 * p + δ : ℕ) : ℝ) * Real.lamePhi y k)) :
-    ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+    ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
         Real.jacobiDnOfParameter x (k ^ 2) * w x ^ 2 =
       (1 - k ^ 2 / 2) * ∑ p ∈ Finset.range N, b p ^ 2 * (if 2 * p + δ = 0 then π / 2 else π / 4)
       - k ^ 2 / 2 * (π / 8) * (2 * ∑ p ∈ Finset.range N, b p * b (p + 1) +
@@ -596,7 +598,7 @@ theorem integral_dn_sin_series_lamePhi_sq {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) 
     (hb : b N = 0) {w : ℝ → ℝ}
     (hw : ∀ y, w y = Real.jacobiDnOfParameter y (k ^ 2) *
       ∑ p ∈ Finset.range N, b p * Real.sin (((2 * p + δ : ℕ) : ℝ) * Real.lamePhi y k)) :
-    ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+    ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
         Real.jacobiDnOfParameter x (k ^ 2) * w x ^ 2 =
       (1 - k ^ 2 / 2) * ∑ p ∈ Finset.range N, b p ^ 2 * (if 2 * p + δ = 0 then 0 else π / 4)
       - k ^ 2 / 2 * (π / 8) * (2 * ∑ p ∈ Finset.range N, b p * b (p + 1) +
@@ -661,8 +663,8 @@ theorem dn_cos_series_lamePhi_eval_K {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (N : 
     {w : ℝ → ℝ}
     (hw : ∀ y, w y = Real.jacobiDnOfParameter y (k ^ 2) *
       ∑ p ∈ Finset.range N, b p * Real.cos (e p * Real.lamePhi y k)) :
-    w (Real.completeEllipticKOfParameter (k ^ 2)) =
-      Real.jacobiDnOfParameter (Real.completeEllipticKOfParameter (k ^ 2)) (k ^ 2) * ∑ p ∈
+    w (completeEllipticKOfParameter (k ^ 2)) =
+      Real.jacobiDnOfParameter (completeEllipticKOfParameter (k ^ 2)) (k ^ 2) * ∑ p ∈
           Finset.range N, b p := by
   rw [hw, lamePhi_K hk0 hk1]; simp
 
@@ -672,11 +674,11 @@ theorem deriv_dn_sin_series_lamePhi_K {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (N :
     {w : ℝ → ℝ}
     (hw : ∀ y, w y = Real.jacobiDnOfParameter y (k ^ 2) *
       ∑ p ∈ Finset.range N, b p * Real.sin (e p * Real.lamePhi y k)) :
-    -deriv w (Real.completeEllipticKOfParameter (k ^ 2)) =
-      Real.jacobiDnOfParameter (Real.completeEllipticKOfParameter (k ^ 2)) (k ^ 2) ^ 2 *
+    -deriv w (completeEllipticKOfParameter (k ^ 2)) =
+      Real.jacobiDnOfParameter (completeEllipticKOfParameter (k ^ 2)) (k ^ 2) ^ 2 *
         ∑ p ∈ Finset.range N, e p * b p := by
   have hk : k ^ 2 < 1 := by nlinarith
-  set K := Real.completeEllipticKOfParameter (k ^ 2)
+  set K := completeEllipticKOfParameter (k ^ 2)
   set v := fun y => ∑ p ∈ Finset.range N, b p * Real.sin (e p * Real.lamePhi y k) with hv
   have hdv := deriv_sin_series_lamePhi_K hk0 hk1 N b e (w := v) fun y => rfl
   have hvd : DifferentiableAt ℝ v K := by

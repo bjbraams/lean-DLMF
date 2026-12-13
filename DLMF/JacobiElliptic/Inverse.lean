@@ -50,6 +50,8 @@ noncomputable section
 
 namespace DLMF.JacobiElliptic
 
+open DLMF.EllipticIntegrals.Real
+
 /-! ### §22.15(i): the general solutions for `sn, cn, dn` -/
 
 section Principal
@@ -60,18 +62,18 @@ variable {m : ℝ}
 `F(φ + nπ, m) = F(φ, m) + 2nK(m)` for `m < 1` and integer `n`. -/
 private lemma incompleteEllipticFOfParameter_add_intCast_mul_pi {m : ℝ} (hm : m < 1)
     (φ : ℝ) (n : ℤ) :
-    Real.incompleteEllipticFOfParameter (φ + n * π) m = Real.incompleteEllipticFOfParameter φ m +
-        2 * n * Real.completeEllipticKOfParameter m := by
+    incompleteEllipticFOfParameter (φ + n * π) m = incompleteEllipticFOfParameter φ m +
+        2 * n * completeEllipticKOfParameter m := by
   induction n using Int.induction_on with
   | zero => simp
   | succ n ih =>
     push_cast at ih ⊢
     rw [show φ + (n + 1) * π = φ + n * π + π by ring,
-                                                  Real.incompleteEllipticFOfParameter_add_pi hm,
+                                                  incompleteEllipticFOfParameter_add_pi hm,
                                                   ih]; ring
   | pred n ih =>
     push_cast at ih ⊢
-    have h := Real.incompleteEllipticFOfParameter_add_pi hm (φ + (-(n : ℝ) - 1) * π)
+    have h := incompleteEllipticFOfParameter_add_pi hm (φ + (-(n : ℝ) - 1) * π)
     rw [show φ + (-(n : ℝ) - 1) * π + π = φ + -(n : ℝ) * π by ring, ih] at h
     linarith
 
@@ -79,7 +81,7 @@ private lemma incompleteEllipticFOfParameter_add_intCast_mul_pi {m : ℝ} (hm : 
 incomplete integral of the first kind. -/
 private lemma eq_incompleteEllipticFOfParameter_iff_jacobiAmOfParameter_eq {m : ℝ}
     (hm : m < 1) (ξ B : ℝ) :
-    ξ = Real.incompleteEllipticFOfParameter B m ↔ Real.jacobiAmOfParameter ξ m = B := by
+    ξ = incompleteEllipticFOfParameter B m ↔ Real.jacobiAmOfParameter ξ m = B := by
   constructor
   · rintro rfl; exact Real.jacobiAmOfParameter_incompleteEllipticFOfParameter hm B
   · rintro rfl; exact (Real.incompleteEllipticFOfParameter_jacobiAmOfParameter hm ξ).symm
@@ -87,11 +89,11 @@ private lemma eq_incompleteEllipticFOfParameter_iff_jacobiAmOfParameter_eq {m : 
 /-- Oddness of the real incomplete integral of the first kind in the form
 `F((-1)^n a, m) = (-1)^n F(a, m)`. -/
 private lemma incompleteEllipticFOfParameter_neg_one_zpow_mul {m : ℝ} (n : ℤ) (a : ℝ) :
-    Real.incompleteEllipticFOfParameter ((-1) ^ n * a) m = (-1) ^ n *
-        Real.incompleteEllipticFOfParameter a m := by
+    incompleteEllipticFOfParameter ((-1) ^ n * a) m = (-1) ^ n *
+        incompleteEllipticFOfParameter a m := by
   rcases Int.even_or_odd n with h | h
   · simp [h.neg_one_zpow]
-  · simp [h.neg_one_zpow, Real.incompleteEllipticFOfParameter_neg]
+  · simp [h.neg_one_zpow, incompleteEllipticFOfParameter_neg]
 
 /-- For real `A`, `a`: `sin A = sin a` if and only if `A = (-1)^n a + nπ` for an integer `n`. -/
 private lemma sin_eq_sin_iff_neg_one_zpow (A a : ℝ) :
@@ -113,10 +115,10 @@ private lemma sin_eq_sin_iff_neg_one_zpow (A a : ℝ) :
 theorem Real.jacobiSnOfParameter_eq_iff (hm : m < 1) {x ξ : ℝ} (hx0 : -1 ≤ x) (hx1 : x ≤ 1) :
     Real.jacobiSnOfParameter ξ m = x ↔
       ∃ n : ℤ, ξ = (-1) ^ n * Real.jacobiArcsnOfParameter x m + 2 * n *
-          Real.completeEllipticKOfParameter m := by
+          completeEllipticKOfParameter m := by
   have key : ∀ n : ℤ, (-1) ^ n * Real.jacobiArcsnOfParameter x m + 2 * n *
-      Real.completeEllipticKOfParameter m =
-      Real.incompleteEllipticFOfParameter ((-1) ^ n * arcsin x + n * π) m := by
+      completeEllipticKOfParameter m =
+      incompleteEllipticFOfParameter ((-1) ^ n * arcsin x + n * π) m := by
     intro n; rw [incompleteEllipticFOfParameter_add_intCast_mul_pi hm,
         incompleteEllipticFOfParameter_neg_one_zpow_mul, Real.jacobiArcsnOfParameter]
   simp only [key, eq_incompleteEllipticFOfParameter_iff_jacobiAmOfParameter_eq hm]
@@ -127,15 +129,15 @@ theorem Real.jacobiSnOfParameter_eq_iff (hm : m < 1) {x ξ : ℝ} (hx0 : -1 ≤ 
 @[dlmf 22.15.E9 "special case: real parameter k² < 1"]
 theorem Real.jacobiCnOfParameter_eq_iff (hm : m < 1) {x η : ℝ} (hx0 : -1 ≤ x) (hx1 : x ≤ 1) :
     Real.jacobiCnOfParameter η m = x ↔ ∃ n : ℤ, ∃ σ : ℝ, (σ = 1 ∨ σ = -1) ∧
-      η = σ * Real.jacobiArccn x m + 4 * n * Real.completeEllipticKOfParameter m := by
+      η = σ * Real.jacobiArccn x m + 4 * n * completeEllipticKOfParameter m := by
   have key : ∀ (n : ℤ) (σ : ℝ), (σ = 1 ∨ σ = -1) →
-      σ * Real.jacobiArccn x m + 4 * n * Real.completeEllipticKOfParameter m =
-      Real.incompleteEllipticFOfParameter (σ * arccos x + ((2 * n : ℤ) : ℝ) * π) m := by
+      σ * Real.jacobiArccn x m + 4 * n * completeEllipticKOfParameter m =
+      incompleteEllipticFOfParameter (σ * arccos x + ((2 * n : ℤ) : ℝ) * π) m := by
     intro n σ hσ
     rw [incompleteEllipticFOfParameter_add_intCast_mul_pi hm, Real.jacobiArccn]
     rcases hσ with rfl | rfl
     · push_cast; ring
-    · simp only [neg_one_mul, Real.incompleteEllipticFOfParameter_neg]; push_cast; ring
+    · simp only [neg_one_mul, incompleteEllipticFOfParameter_neg]; push_cast; ring
   constructor
   · intro h
     rw [Real.jacobiCnOfParameter, ← Real.cos_arccos hx0 hx1, Real.cos_eq_cos_iff] at h
@@ -162,7 +164,7 @@ theorem Real.jacobiCnOfParameter_eq_iff (hm : m < 1) {x η : ℝ} (hx0 : -1 ≤ 
 theorem Real.jacobiDnOfParameter_eq_iff (hm0 : 0 < m) (hm : m < 1) {x ζ : ℝ} (hx0 : √(1 - m) ≤ x)
     (hx1 : x ≤ 1) :
     Real.jacobiDnOfParameter ζ m = x ↔ ∃ n : ℤ, ∃ σ : ℝ, (σ = 1 ∨ σ = -1) ∧
-      ζ = σ * Real.jacobiArcdn x m + 2 * n * Real.completeEllipticKOfParameter m := by
+      ζ = σ * Real.jacobiArcdn x m + 2 * n * completeEllipticKOfParameter m := by
   have hx : 0 ≤ x := le_trans (Real.sqrt_nonneg _) hx0
   have h1 : 1 - m ≤ x ^ 2 := by
     have := Real.sq_sqrt (show (0 : ℝ) ≤ 1 - m by linarith)
@@ -175,13 +177,13 @@ theorem Real.jacobiDnOfParameter_eq_iff (hm0 : 0 < m) (hm : m < 1) {x ζ : ℝ} 
   have hsn : sin (arcsin s0) = s0 :=
       Real.sin_arcsin (by linarith [Real.sqrt_nonneg ((1 - x ^ 2) / m)]) hs1
   have key : ∀ (n : ℤ) (σ : ℝ), (σ = 1 ∨ σ = -1) →
-      σ * Real.jacobiArcdn x m + 2 * n * Real.completeEllipticKOfParameter m =
-      Real.incompleteEllipticFOfParameter (σ * arcsin s0 + n * π) m := by
+      σ * Real.jacobiArcdn x m + 2 * n * completeEllipticKOfParameter m =
+      incompleteEllipticFOfParameter (σ * arcsin s0 + n * π) m := by
     intro n σ hσ
     rw [incompleteEllipticFOfParameter_add_intCast_mul_pi hm, Real.jacobiArcdn]
     rcases hσ with rfl | rfl
     · simp [hs0]
-    · simp [Real.incompleteEllipticFOfParameter_neg, hs0]
+    · simp [incompleteEllipticFOfParameter_neg, hs0]
   -- dn ζ = x ↔ sin² am = s0²
   have hdn : Real.jacobiDnOfParameter ζ m = x ↔
       sin (Real.jacobiAmOfParameter ζ m) ^ 2 = s0 ^ 2 := by
@@ -242,11 +244,11 @@ variable {m : ℝ}
 theorem Real.jacobiArcsnOfParameter_eq_integral (hm : m < 1) {x : ℝ} (hx0 : -1 ≤ x) (hx1 : x ≤ 1) :
     Real.jacobiArcsnOfParameter x m = ∫ t in (0 : ℝ)..x, 1 / √((1 - t ^ 2) * (1 - m * t ^ 2)) := by
   rcases le_total 0 x with hx | hx
-  · rw [Real.integral_recip_sqrt_eq_incompleteEllipticFOfParameter hm hx hx1,
+  · rw [integral_recip_sqrt_eq_incompleteEllipticFOfParameter hm hx hx1,
         Real.jacobiArcsnOfParameter]
-  · have h := Real.integral_recip_sqrt_eq_incompleteEllipticFOfParameter hm
+  · have h := integral_recip_sqrt_eq_incompleteEllipticFOfParameter hm
         (neg_nonneg.mpr hx) (by linarith)
-    rw [Real.arcsin_neg, Real.incompleteEllipticFOfParameter_neg] at h
+    rw [Real.arcsin_neg, incompleteEllipticFOfParameter_neg] at h
     have hneg : (∫ t in (0 : ℝ)..x, 1 / √((1 - t ^ 2) * (1 - m * t ^ 2))) =
         -∫ t in (0 : ℝ)..-x, 1 / √((1 - t ^ 2) * (1 - m * t ^ 2)) := by
       have hc := intervalIntegral.integral_comp_neg (a := 0) (b := -x)
@@ -259,7 +261,7 @@ theorem Real.jacobiArcsnOfParameter_eq_integral (hm : m < 1) {x : ℝ} (hx0 : -1
 (stronger than DLMF's `-1 ≤ x ≤ 1`, since `K ≥ π/2 > 1`). -/
 @[dlmf 22.15.E11 "stronger than DLMF: -K ≤ x ≤ K; real parameter m = k² < 1"]
 theorem Real.eq_integral_jacobiSnOfParameter (hm : m < 1) {x : ℝ}
-    (hx : |x| ≤ Real.completeEllipticKOfParameter m) :
+    (hx : |x| ≤ completeEllipticKOfParameter m) :
     x = ∫ t in (0 : ℝ)..Real.jacobiSnOfParameter x m, 1 / √((1 - t ^ 2) * (1 - m * t ^ 2)) := by
   have hs := (abs_jacobiSnOfParameter_le_one_and_abs_jacobiCnOfParameter_le_one (m := m) x).1
   rw [← Real.jacobiArcsnOfParameter_eq_integral hm (neg_le_of_abs_le hs) (le_of_abs_le hs),
@@ -295,7 +297,7 @@ theorem Real.jacobiArccn_eq_integral (hm : m < 1) {x : ℝ} (hx0 : -1 ≤ x) (hx
     (Real.strictAntiOn_cos.mono (Set.Icc_subset_Icc le_rfl hbπ))
     (fun θ _ => Real.hasDerivAt_cos θ) (fun θ hθ => ?_)
   · rw [Real.cos_arccos hx0 hx1, Real.cos_zero] at h
-    rw [h, Real.jacobiArccn, Real.incompleteEllipticFOfParameter]
+    rw [h, Real.jacobiArccn, incompleteEllipticFOfParameter]
   · have hs : 0 < sin θ := Real.sin_pos_of_pos_of_lt_pi hθ.1 (lt_of_lt_of_le hθ.2 hbπ)
     have hp := TauCeti.one_sub_mul_sin_sq_pos hm θ
     rw [abs_neg, abs_of_pos hs,
@@ -345,7 +347,7 @@ theorem Real.jacobiArcdn_eq_integral (hm0 : 0 < m) (hm : m < 1) {x : ℝ} (hx0 :
     rw [show 1 - m * ((1 - x ^ 2) / m) = x ^ 2 by field_simp; ring, Real.sqrt_sq hx] at h
     simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero, sub_zero,
       Real.sqrt_one] at h
-    rw [h, Real.jacobiArcdn, Real.incompleteEllipticFOfParameter]
+    rw [h, Real.jacobiArcdn, incompleteEllipticFOfParameter]
   · have hd := ((Real.hasDerivAt_sin θ).pow 2).const_mul m |>.const_sub 1
     convert hd.sqrt (hpos θ).ne' using 1
     simp; ring
@@ -371,12 +373,12 @@ private lemma integral_eq_incompleteEllipticFOfParameter_of_subst {m : ℝ}
     (hd : ∀ θ ∈ Ioo a b, HasDerivAt f (f' θ) θ) (hpos : ∀ θ ∈ Ioo a b, 0 < f' θ)
     {t0 : ℝ} (f0 : f 0 = t0)
     (hg : ∀ θ ∈ Ioo a b, f' θ * g (f θ) = (1 - m * sin θ ^ 2) ^ (-(1 / 2) : ℝ)) :
-    ∫ t in t0..f φ, g t = Real.incompleteEllipticFOfParameter φ m := by
+    ∫ t in t0..f φ, g t = incompleteEllipticFOfParameter φ m := by
   have mono : StrictMonoOn f (Icc a b) := strictMonoOn_of_deriv_pos (convex_Icc a b) hc
     (fun x hx => by rw [interior_Icc] at hx; rw [(hd x hx).deriv]; exact hpos x hx)
   have hg' : ∀ θ ∈ Ioo a b, |f' θ| * g (f θ) = (1 - m * sin θ ^ 2) ^ (-(1 / 2) : ℝ) :=
     fun θ hθ => by rw [abs_of_pos (hpos θ hθ)]; exact hg θ hθ
-  rw [Real.incompleteEllipticFOfParameter]
+  rw [incompleteEllipticFOfParameter]
   rcases le_total 0 φ with h | h
   · have hs : Icc 0 φ ⊆ Icc a b := Icc_subset_Icc ha hφ.2
     have hs' : Ioo 0 φ ⊆ Ioo a b := Ioo_subset_Ioo ha hφ.2
@@ -397,14 +399,14 @@ theorem Real.jacobiCdm_jacobiArccd (hm : m < 1) {x : ℝ} (hx0 : -1 ≤ x) (hx1 
     Real.jacobiCnOfParameter (Real.jacobiArccd x m) m /
         Real.jacobiDnOfParameter (Real.jacobiArccd x m) m = x := by
   set g : ℝ → ℝ := fun t => 1 / √((1 - t ^ 2) * (1 - m * t ^ 2)) with hg
-  have hK := Real.completeEllipticKOfParameter_pos hm
-  have I1 : ∫ t in (0 : ℝ)..1, g t = Real.completeEllipticKOfParameter m :=
-    (Real.completeEllipticKOfParameter_eq_integral_algebraic hm).symm
-  have I2 : ∫ t in (0 : ℝ)..(-1), g t = -Real.completeEllipticKOfParameter m := by
+  have hK := completeEllipticKOfParameter_pos hm
+  have I1 : ∫ t in (0 : ℝ)..1, g t = completeEllipticKOfParameter m :=
+    (completeEllipticKOfParameter_eq_integral_algebraic hm).symm
+  have I2 : ∫ t in (0 : ℝ)..(-1), g t = -completeEllipticKOfParameter m := by
     rw [← Real.jacobiArcsnOfParameter_eq_integral hm le_rfl (by norm_num),
         Real.jacobiArcsnOfParameter,
-      Real.arcsin_neg_one, Real.incompleteEllipticFOfParameter_neg,
-          Real.incompleteEllipticFOfParameter_pi_div_two]
+      Real.arcsin_neg_one, incompleteEllipticFOfParameter_neg,
+          incompleteEllipticFOfParameter_pi_div_two]
   have h1 : IntervalIntegrable g MeasureTheory.volume 0 1 :=
     intervalIntegral.intervalIntegrable_of_integral_ne_zero (by rw [I1]; exact hK.ne')
   have h2 : IntervalIntegrable g MeasureTheory.volume 0 (-1) :=
@@ -414,15 +416,15 @@ theorem Real.jacobiCdm_jacobiArccd (hm : m < 1) {x : ℝ} (hx0 : -1 ≤ x) (hx1 
     h3.mono_set (by
       rw [Set.uIcc_of_le (by norm_num : (-1 : ℝ) ≤ 1)]
       exact Set.uIcc_subset_Icc ⟨by norm_num, by norm_num⟩ ⟨hx0, hx1⟩)
-  have harc : Real.jacobiArccd x m = Real.completeEllipticKOfParameter m -
+  have harc : Real.jacobiArccd x m = completeEllipticKOfParameter m -
       Real.jacobiArcsnOfParameter x m := by
     rw [Real.jacobiArccd, ← intervalIntegral.integral_interval_sub_left h1 hx, I1,
       Real.jacobiArcsnOfParameter_eq_integral hm hx0 hx1]
   set a := Real.jacobiArcsnOfParameter x m
   obtain ⟨-, hc, hd⟩ := Real.jacobi_add_completeEllipticKOfParameter hm (-a)
   obtain ⟨ns, nc, nd⟩ := jacobi_neg hm a
-  rw [harc, show Real.completeEllipticKOfParameter m - a = -a +
-      Real.completeEllipticKOfParameter m by ring, hc, hd, ns, nd]
+  rw [harc, show completeEllipticKOfParameter m - a = -a +
+      completeEllipticKOfParameter m by ring, hc, hd, ns, nd]
   have hdn := (Real.jacobiDnOfParameter_pos hm a).ne'
   have hk : (1 - m) ^ (1 / 2 : ℝ) ≠ 0 := (Real.rpow_pos_of_pos (by linarith) _).ne'
   rw [← Real.jacobiSnOfParameter_jacobiArcsnOfParameter hm hx0 hx1]
@@ -781,8 +783,8 @@ theorem Real.jacobiCsm_jacobiArccs (hm : m < 1) (x : ℝ) :
       · exact absurd hab (hanti a b ha.1 h (by linarith [hb.2])).ne'
       · exact absurd hab (hanti b a hb.1 h (by linarith [ha.2])).ne)
     (fun t => 1 / √((1 + t ^ 2) * (t ^ 2 + (1 - m))))
-  have hF : Real.jacobiArccs x m = Real.incompleteEllipticFOfParameter φ0 m := by
-    rw [Real.jacobiArccs, ← himg, hcv, Real.incompleteEllipticFOfParameter,
+  have hF : Real.jacobiArccs x m = incompleteEllipticFOfParameter φ0 m := by
+    rw [Real.jacobiArccs, ← himg, hcv, incompleteEllipticFOfParameter,
         intervalIntegral.integral_of_le hφpos.le,
       integral_Ioc_eq_integral_Ioo]
     refine setIntegral_congr_fun measurableSet_Ioo fun φ hφ => ?_

@@ -55,7 +55,7 @@ complete integrals (DLMF §19.8(i)) and the descending Landen transformation (DL
 * The sequences `agmSeqA`, `agmSeqG` are read off Mathlib's `NNReal.agmSequences` (which lists
   `(g_{n+1}, a_{n+1})`), and `M(a₀, g₀)` is Mathlib's `NNReal.agm`.
 * DLMF 19.8.5 for complex `k` with real `k² < 1` follows from the real
-  `DLMF.Elliptic.Real.completeEllipticKOfParameter_eq_pi_div_agm`. DLMF 19.8.6 is proved from
+  `Real.completeEllipticKOfParameter_eq_pi_div_agm`. DLMF 19.8.6 is proved from
   `lean-codes`' `Carlson.hasSum_agmA_zero` and `Carlson.carlsonRE_eq_agm` (Carlson, Exercises
   9.5-3/9.5-4), with `E(k) = (π/2) R_E(1, k'²)` and `K(k) = (π/2) R_K(1, k'²)` from 19.25.1, for all
   real `k² < 1`.
@@ -171,7 +171,7 @@ theorem agmSeqC_succ {a₀ g₀ : ℝ≥0} (hg : 0 < g₀) (h : g₀ ≤ a₀) (
 /-- DLMF 19.8.4 (second form): for `a₀, g₀ > 0`,
 `1/M(a₀, g₀) = (1/π) ∫₀^∞ dt/√(t(t + a₀²)(t + g₀²))`. The first form,
 `1/M = (2/π) ∫₀^{π/2} dθ/√(a₀² cos²θ + g₀² sin²θ)`, is the existing
-`DLMF.Elliptic.agmIntegral_eq_pi_div_two_div_agm`. The proof goes through
+`DLMF.EllipticIntegrals.agmIntegral_eq_pi_div_two_div_agm`. The proof goes through
 `Carlson.TwoVariable.carlsonRK_sq_eq_inv_agm` from lean-codes. -/
 @[dlmf 19.8.E4]
 theorem inv_agm_eq_integral {a₀ g₀ : ℝ≥0} (ha : 0 < a₀) (hg : 0 < g₀) :
@@ -223,7 +223,7 @@ theorem inv_agm_eq_integral {a₀ g₀ : ℝ≥0} (ha : 0 < a₀) (hg : 0 < g₀
 theorem completeEllipticK_eq_pi_div_agm {k : ℂ} {m : ℝ} (hk : k ^ 2 = m) (hm : m < 1) :
     completeEllipticK k = π / (2 * (NNReal.agm 1 (NNReal.sqrt (1 - m).toNNReal) : ℝ)) := by
   rw [completeEllipticK_eq_ofReal hk hm.le,
-      DLMF.Elliptic.Real.completeEllipticKOfParameter_eq_pi_div_agm hm]
+      Real.completeEllipticKOfParameter_eq_pi_div_agm hm]
   push_cast; rfl
 
 /-- Bridge between lean-codes' `Carlson.agmSeq` and DLMF's `agmSeqA`, `agmSeqG`. -/
@@ -551,8 +551,8 @@ theorem completeElliptic_landen_descending_ofReal {k : ℝ} (hk : k ^ 2 < 1) :
     completeEllipticK_eq_ofReal (m := ((1 - s) / (1 + s)) ^ 2) (by push_cast; ring) hr,
     completeEllipticE_eq_ofReal (m := k ^ 2) (by push_cast; ring) hk.le,
     completeEllipticE_eq_ofReal (m := ((1 - s) / (1 + s)) ^ 2) (by push_cast; ring) hr]
-  have h1 := DLMF.Elliptic.Real.completeEllipticKOfParameter_landen_descending hk
-  have h2 := DLMF.Elliptic.Real.completeEllipticEOfParameter_landen_descending hk
+  have h1 := Real.completeEllipticKOfParameter_landen_descending hk
+  have h2 := Real.completeEllipticEOfParameter_landen_descending hk
   rw [hsq] at h1 h2
   constructor
   · rw [h1]; push_cast; ring
@@ -615,24 +615,24 @@ namespace Real
 /-- The real Landen identities after parameterizing the original parameter by `1 - r²`. -/
 private lemma incompleteElliptic_landen_descending {r φ : ℝ} (hr : 0 < r)
     (hφ : φ ∈ Ioo (-(π / 2)) (π / 2)) :
-    DLMF.Elliptic.Real.incompleteEllipticFOfParameter φ (1 - r ^ 2) =
-      (1 + r)⁻¹ * DLMF.Elliptic.Real.incompleteEllipticFOfParameter
+    Real.incompleteEllipticFOfParameter φ (1 - r ^ 2) =
+      (1 + r)⁻¹ * Real.incompleteEllipticFOfParameter
         (φ + _root_.Real.arctan (r * _root_.Real.tan φ)) (((1 - r)/(1 + r))^ 2) ∧
-    DLMF.Elliptic.Real.incompleteEllipticEOfParameter φ (1 - r ^ 2) =
-      (1 + r) / 2 * DLMF.Elliptic.Real.incompleteEllipticEOfParameter
+    Real.incompleteEllipticEOfParameter φ (1 - r ^ 2) =
+      (1 + r) / 2 * Real.incompleteEllipticEOfParameter
         (φ + _root_.Real.arctan (r * _root_.Real.tan φ)) (((1 - r)/(1 + r))^ 2) -
-      r * DLMF.Elliptic.Real.incompleteEllipticFOfParameter φ (1 - r ^ 2) +
+      r * Real.incompleteEllipticFOfParameter φ (1 - r ^ 2) +
       (1 - r) / 2 * _root_.Real.sin (φ + _root_.Real.arctan (r * _root_.Real.tan φ)) := by
   let l : ℝ := (1 - r)/(1 + r)
   let A : ℝ → ℝ := fun t => t + _root_.Real.arctan (r * _root_.Real.tan t)
   let D : ℝ → ℝ := fun t => _root_.Real.sqrt (_root_.Real.cos t ^ 2 + r ^ 2 * _root_.Real.sin t ^ 2)
-  let F₁ : ℝ → ℝ := fun t => DLMF.Elliptic.Real.incompleteEllipticFOfParameter t (1 - r ^ 2)
+  let F₁ : ℝ → ℝ := fun t => Real.incompleteEllipticFOfParameter t (1 - r ^ 2)
   let F₂ : ℝ → ℝ := fun t =>
-    (1 + r)⁻¹ * DLMF.Elliptic.Real.incompleteEllipticFOfParameter (A t) (l ^ 2)
-  let E₁ : ℝ → ℝ := fun t => DLMF.Elliptic.Real.incompleteEllipticEOfParameter t (1 - r ^ 2)
+    (1 + r)⁻¹ * Real.incompleteEllipticFOfParameter (A t) (l ^ 2)
+  let E₁ : ℝ → ℝ := fun t => Real.incompleteEllipticEOfParameter t (1 - r ^ 2)
   let E₂ : ℝ → ℝ := fun t =>
-    (1 + r) / 2 * DLMF.Elliptic.Real.incompleteEllipticEOfParameter (A t) (l ^ 2) -
-    r * DLMF.Elliptic.Real.incompleteEllipticFOfParameter t (1 - r ^ 2) +
+    (1 + r) / 2 * Real.incompleteEllipticEOfParameter (A t) (l ^ 2) -
+    r * Real.incompleteEllipticFOfParameter t (1 - r ^ 2) +
       (1 - r) / 2 * _root_.Real.sin (A t)
   have hm : 1 - r ^ 2 < 1 := by nlinarith [sq_pos_of_pos hr]
   have hp : 0 < 1 + r := by linarith
@@ -641,16 +641,16 @@ private lemma incompleteElliptic_landen_descending {r φ : ℝ} (hr : 0 < r)
     rw [div_pow, div_lt_one (by positivity)]
     nlinarith [hr]
   have hDF (m : ℝ) (hm : m < 1) (t : ℝ) :
-      HasDerivAt (fun t => DLMF.Elliptic.Real.incompleteEllipticFOfParameter t m)
+      HasDerivAt (fun t => Real.incompleteEllipticFOfParameter t m)
         (_root_.Real.sqrt (1-m*_root_.Real.sin t ^ 2))⁻¹ t := by
-    have h := DLMF.Elliptic.Real.hasDerivAt_incompleteEllipticFOfParameter hm t
+    have h := Real.hasDerivAt_incompleteEllipticFOfParameter hm t
     rwa [_root_.Real.rpow_neg (TauCeti.one_sub_mul_sin_sq_pos hm t).le,
       ← _root_.Real.sqrt_eq_rpow] at h
   have hDE (m : ℝ) (hm : m < 1) (t : ℝ) :
-      HasDerivAt (fun t => DLMF.Elliptic.Real.incompleteEllipticEOfParameter t m)
+      HasDerivAt (fun t => Real.incompleteEllipticEOfParameter t m)
         (_root_.Real.sqrt (1-m*_root_.Real.sin t ^ 2)) t := by
     simpa only [← _root_.Real.sqrt_eq_rpow] using
-      DLMF.Elliptic.Real.hasDerivAt_incompleteEllipticEOfParameter hm t
+      Real.hasDerivAt_incompleteEllipticEOfParameter hm t
   have hd (t : ℝ) (ht : t ∈ Ioo (-(π / 2)) (π / 2)) :
       HasDerivAt F₁ (D t)⁻¹ t ∧ HasDerivAt F₂ (D t)⁻¹ t ∧
       HasDerivAt E₁ (D t) t ∧ HasDerivAt E₂ (D t) t := by
@@ -691,13 +691,13 @@ private lemma incompleteElliptic_landen_descending {r φ : ℝ} (hr : 0 < r)
     (fun t ht => (hd t ht).1.differentiableAt.differentiableWithinAt)
     (fun t ht => (hd t ht).2.1.differentiableAt.differentiableWithinAt)
     (fun t ht => (hd t ht).1.deriv.trans (hd t ht).2.1.deriv.symm) hzero (by
-      simp [F₁, F₂, A, DLMF.Elliptic.Real.incompleteEllipticFOfParameter]) hφ
+      simp [F₁, F₂, A, Real.incompleteEllipticFOfParameter]) hφ
   have hEeq := isOpen_Ioo.eqOn_of_deriv_eq isPreconnected_Ioo
     (fun t ht => (hd t ht).2.2.1.differentiableAt.differentiableWithinAt)
     (fun t ht => (hd t ht).2.2.2.differentiableAt.differentiableWithinAt)
     (fun t ht => (hd t ht).2.2.1.deriv.trans (hd t ht).2.2.2.deriv.symm) hzero (by
-      simp [E₁, E₂, A, DLMF.Elliptic.Real.incompleteEllipticEOfParameter,
-        DLMF.Elliptic.Real.incompleteEllipticFOfParameter]) hφ
+      simp [E₁, E₂, A, Real.incompleteEllipticEOfParameter,
+        Real.incompleteEllipticFOfParameter]) hφ
   exact ⟨hFeq, hEeq⟩
 
 end Real
@@ -735,17 +735,17 @@ theorem incompleteElliptic_landen_descending {k φ : ℝ} (hk0 : 0 < k) (hk1 : k
   constructor
   · rw [incompleteEllipticF_eq_ofReal (m := k ^ 2) (by push_cast; rfl) hk2.le,
       incompleteEllipticF_eq_ofReal (m := l ^ 2) (by dsimp only [l, r]; push_cast; rfl) hl.le]
-    have hFr : DLMF.Elliptic.Real.incompleteEllipticFOfParameter φ (k ^ 2) =
-        (1+l)/2 * DLMF.Elliptic.Real.incompleteEllipticFOfParameter A (l ^ 2) := by
+    have hFr : Real.incompleteEllipticFOfParameter φ (k ^ 2) =
+        (1+l)/2 * Real.incompleteEllipticFOfParameter A (l ^ 2) := by
       rw [hkr, hc]
       exact hh.1
     exact_mod_cast hFr
   · rw [incompleteEllipticE_eq_ofReal (m := k ^ 2) (by push_cast; rfl) hk2.le,
       incompleteEllipticE_eq_ofReal (m := l ^ 2) (by dsimp only [l, r]; push_cast; rfl) hl.le,
       incompleteEllipticF_eq_ofReal (m := k ^ 2) (by push_cast; rfl) hk2.le]
-    have hEr : DLMF.Elliptic.Real.incompleteEllipticEOfParameter φ (k ^ 2) =
-        (1 + r)/2 * DLMF.Elliptic.Real.incompleteEllipticEOfParameter A (l ^ 2) -
-        r * DLMF.Elliptic.Real.incompleteEllipticFOfParameter φ (k ^ 2) +
+    have hEr : Real.incompleteEllipticEOfParameter φ (k ^ 2) =
+        (1 + r)/2 * Real.incompleteEllipticEOfParameter A (l ^ 2) -
+        r * Real.incompleteEllipticFOfParameter φ (k ^ 2) +
         (1 - r) / 2 * _root_.Real.sin A := by
       rw [hkr]
       exact hh.2

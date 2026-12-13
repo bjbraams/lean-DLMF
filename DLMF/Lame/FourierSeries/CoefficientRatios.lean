@@ -45,6 +45,8 @@ open scoped Real Topology
 
 noncomputable section
 
+open DLMF.EllipticIntegrals.Real
+
 namespace DLMF.Lame
 
 namespace CoefficientRatios
@@ -137,7 +139,7 @@ theorem LamePolynomialType.injective_order (t : LamePolynomialType) :
 /-- The Fourier coefficients `lameCosCoeff w k b j` of a continuous `w` are bounded in `j`. -/
 theorem abs_lameCosCoeff_le {k : ℝ} (hk : k ^ 2 < 1) {w : ℝ → ℝ} (hw : Continuous w)
     (b : Bool) : ∃ C, ∀ j, |Real.lameCosCoeff w k b j| ≤ C := by
-  set K := Real.completeEllipticKOfParameter (k ^ 2)
+  set K := completeEllipticKOfParameter (k ^ 2)
   set ρ : ℝ → ℝ := fun x => if b then Real.jacobiDnOfParameter x (k ^ 2) else 1
   have hρ : Continuous ρ := by
     simp only [ρ]; split_ifs
@@ -160,7 +162,7 @@ theorem abs_lameCosCoeff_le {k : ℝ} (hk : k ^ 2 < 1) {w : ℝ → ℝ} (hw : C
 /-- The Fourier coefficients `lameSinCoeff w k b j` of a continuous `w` are bounded in `j`. -/
 theorem abs_lameSinCoeff_le {k : ℝ} (hk : k ^ 2 < 1) {w : ℝ → ℝ} (hw : Continuous w)
     (b : Bool) : ∃ C, ∀ j, |Real.lameSinCoeff w k b j| ≤ C := by
-  set K := Real.completeEllipticKOfParameter (k ^ 2)
+  set K := completeEllipticKOfParameter (k ^ 2)
   set ρ : ℝ → ℝ := fun x => if b then Real.jacobiDnOfParameter x (k ^ 2) else 1
   have hρ : Continuous ρ := by
     simp only [ρ]; split_ifs

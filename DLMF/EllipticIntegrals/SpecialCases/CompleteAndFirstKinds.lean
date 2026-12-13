@@ -111,7 +111,7 @@ theorem completeElliptic_eq_pi_div_two :
 theorem completeElliptic_eq_one : completeEllipticE 1 = 1 ∧ complementaryEllipticE 0 = 1 := by
   have h1 : completeEllipticE 1 = 1 := by
     rw [completeEllipticE_eq_ofReal (m := 1) (by simp) le_rfl,
-        DLMF.Elliptic.Real.completeEllipticEOfParameter_one,
+        Real.completeEllipticEOfParameter_one,
       ofReal_one]
   refine ⟨h1, ?_⟩
   rw [(complementaryEllipticK_of_re_pos (k := 0) (Or.inr (by simp))).2, jacobiComodulus_zero, h1]
@@ -420,13 +420,13 @@ theorem completeEllipticPi_neg_self {k : ℝ} (hk : k ^ 2 < 1) :
   rw [completeEllipticPi, show (π : ℂ) / 2 = ((π / 2 : ℝ) : ℂ) by push_cast; ring, ← ofReal_neg,
     incompleteEllipticPi_eq_ofReal (m := k ^ 2) (by push_cast; rfl) hk.le hk1,
         completeEllipticK_ofReal hk]
-  have e : DLMF.Elliptic.Real.incompleteEllipticPiOfParameter (π / 2) (-k) (k ^ 2) =
+  have e : Real.incompleteEllipticPiOfParameter (π / 2) (-k) (k ^ 2) =
       ∫ θ in (0 : ℝ)..(π / 2), ((1 / 2) * (1 - k ^ 2 * Real.sin θ ^ 2) ^ (-(1 / 2) : ℝ) +
         (1 / 2) * ((1 - k * Real.sin θ ^ 2) /
           ((1 + k * Real.sin θ ^ 2) * √(1 - k ^ 2 * Real.sin θ ^ 2)))) := by
-    rw [DLMF.Elliptic.Real.incompleteEllipticPiOfParameter]
+    rw [Real.incompleteEllipticPiOfParameter]
     refine intervalIntegral.integral_congr fun θ _ => ?_
-    simp only [DLMF.Elliptic.piIntegrand]
+    simp only [DLMF.EllipticIntegrals.piIntegrand]
     rw [Real.rpow_neg (hD θ).le, ← Real.sqrt_eq_rpow]
     have := one_add_mul_sin_sq_pos hk θ
     have := Real.sqrt_pos.mpr (hD θ)
@@ -436,7 +436,7 @@ theorem completeEllipticPi_neg_self {k : ℝ} (hk : k ^ 2 < 1) :
   rw [e, intervalIntegral.integral_add ((hc1.const_mul _).intervalIntegrable _ _)
     ((hc2.const_mul _).intervalIntegrable _ _), intervalIntegral.integral_const_mul,
     intervalIntegral.integral_const_mul, integral_one_sub_mul_sin_sq_div_one_add_mul_sin_sq hk,
-    ← DLMF.Elliptic.Real.completeEllipticKOfParameter]
+    ← Real.completeEllipticKOfParameter]
   have h1k : (1 + (k : ℂ)) ≠ 0 := by
     rw [← ofReal_one, ← ofReal_add]; exact ofReal_ne_zero.mpr (by nlinarith)
   push_cast
@@ -459,15 +459,15 @@ theorem completeEllipticPi_special {α2 : ℝ} (hα : α2 < 1) (k : ℂ) :
   constructor
   · rw [completeEllipticPi, show ((π : ℂ) / 2) = ((π / 2 : ℝ) : ℂ) by push_cast; ring,
       incompleteEllipticPi_eq_ofReal (m := 0) (by simp) zero_le_one hα,
-      ← DLMF.Elliptic.Real.completeEllipticPiOfParameter,
-          DLMF.Elliptic.Real.completeEllipticPiOfParameter_param_zero hα]
+      ← Real.completeEllipticPiOfParameter,
+          Real.completeEllipticPiOfParameter_param_zero hα]
     push_cast; ring
   · rw [completeEllipticPi, incompleteEllipticPi_zero, completeEllipticK_eq_incompleteEllipticF]
 
 /-- On real characteristics below one and real modulus with `k²<1`, the real part
 of the complex complete integral is the real integral in parameter `k²`. -/
 private lemma completeEllipticPi_re_ofReal {n k : ℝ} (hn : n < 1) (hk : k ^ 2 < 1) :
-    (completeEllipticPi n k).re = DLMF.Elliptic.Real.completeEllipticPiOfParameter n (k ^ 2) := by
+    (completeEllipticPi n k).re = Real.completeEllipticPiOfParameter n (k ^ 2) := by
   rw [completeEllipticPi, show (π : ℂ) / 2 = ((π / 2 : ℝ) : ℂ) by push_cast; ring,
     incompleteEllipticPi_eq_ofReal (m:=k ^ 2) (by push_cast; rfl) hk.le hn, ofReal_re]
   rfl
@@ -492,8 +492,8 @@ theorem tendsto_completeEllipticPi {k α2 : ℝ} (hk : k ^ 2 < 1) (hα : α2 < 1
     refine tendsto_atTop_mono' _ ?_ hlim
     filter_upwards [self_mem_nhdsWithin] with a (ha : a < 1)
     rw [completeEllipticPi_re_ofReal ha hk]
-    have hb := DLMF.Elliptic.Real.completeEllipticPiOfParameter_param_zero_le ha (sq_nonneg k) hk
-    rw [DLMF.Elliptic.Real.completeEllipticPiOfParameter_param_zero ha] at hb
+    have hb := Real.completeEllipticPiOfParameter_param_zero_le ha (sq_nonneg k) hk
+    rw [Real.completeEllipticPiOfParameter_param_zero ha] at hb
     convert hb using 1
     dsimp only [Function.comp_def]
     rw [show (-1 / 2 : ℝ)=-(1 / 2) by norm_num, Real.rpow_neg (by linarith : 0 ≤ 1 - a),
@@ -506,8 +506,8 @@ theorem tendsto_completeEllipticPi {k α2 : ℝ} (hk : k ^ 2 < 1) (hα : α2 < 1
     filter_upwards [Ioo_mem_nhdsLT (show (0 : ℝ) < 1 by norm_num)] with r hr
     have hr2 : r ^ 2 < 1 := by nlinarith [hr.1, hr.2]
     rw [completeEllipticPi_re_ofReal hα hr2, completeEllipticK_ofReal hr2, Complex.norm_real,
-      Real.norm_of_nonneg (DLMF.Elliptic.Real.completeEllipticKOfParameter_pos hr2).le]
-    exact DLMF.Elliptic.Real.completeEllipticPiOfParameter_ge_min_mul_completeEllipticKOfParameter
+      Real.norm_of_nonneg (Real.completeEllipticKOfParameter_pos hr2).le]
+    exact Real.completeEllipticPiOfParameter_ge_min_mul_completeEllipticKOfParameter
         hα hr2
 
 /-- DLMF 19.6.5: for real `1 < α²` and real `k` with `k² < 1`, the Cauchy principal
@@ -572,7 +572,7 @@ theorem completeEllipticPi_of_one_lt_special {α2 k : ℝ} (hα : 1 < α2) (hk :
       have hk2 : k ^ 2 < 1 := by nlinarith [hk.1, hk.2]
       rw [completeEllipticK_eq_ofReal (m := k ^ 2) (by push_cast; rfl) hk2.le,
         Complex.norm_real, Real.norm_of_nonneg
-          (DLMF.Elliptic.Real.completeEllipticKOfParameter_pos hk2).le, ofReal_re]
+          (Real.completeEllipticKOfParameter_pos hk2).le, ofReal_re]
     have H := (tendsto_atBot_add_const_right _ (π / 2)
       (tendsto_neg_atTop_atBot.comp hKlim)).const_mul_atBot (inv_pos.mpr hα0)
     refine tendsto_atBot_mono' _ ?_ H
@@ -605,7 +605,7 @@ DLMF's definition 4.23.41 of `gd⁻¹`). -/
 theorem incompleteEllipticF_one_eq_integral_sec {φ : ℝ} (hφ : |φ| < π / 2) :
     incompleteEllipticF φ 1 = ((∫ θ in (0 : ℝ)..φ, (Real.cos θ)⁻¹ : ℝ) : ℂ) := by
   rw [incompleteEllipticF_eq_ofReal (m := 1) (by simp) le_rfl,
-      DLMF.Elliptic.Real.incompleteEllipticFOfParameter]
+      Real.incompleteEllipticFOfParameter]
   congr 1
   refine intervalIntegral.integral_congr fun θ hθ => ?_
   have hθ' : |θ| < π / 2 := by
@@ -690,7 +690,7 @@ theorem incompleteEllipticE_special (φ k : ℂ) :
 theorem incompleteEllipticE_one {φ : ℝ} (hφ : |φ| ≤ π / 2) : incompleteEllipticE φ 1 =
     Real.sin φ := by
   rw [incompleteEllipticE_eq_ofReal (m := 1) (by simp) le_rfl,
-      DLMF.Elliptic.Real.incompleteEllipticEOfParameter]
+      Real.incompleteEllipticEOfParameter]
   have h : ∀ θ ∈ uIcc (0 : ℝ) φ, (1 - 1 * Real.sin θ ^ 2) ^ (1 / 2 : ℝ) = Real.cos θ := by
     intro θ hθ
     have hθ' : |θ| ≤ π / 2 := by

@@ -39,6 +39,8 @@ open Complex Filter DLMF.EllipticIntegrals DLMF.Elliptic DLMF.Theta
 open scoped Real Topology
 namespace DLMF.JacobiElliptic.EpsilonTheta
 
+open DLMF.EllipticIntegrals.Real
+
 /-- The second derivative of theta addition at a zero increment. -/
 lemma thetaFour_second_relation {τ : ℂ} (hτ : 0 < τ.im) (z : ℂ) :
     jacobiThetaFourTau 0 τ ^ 2 *
@@ -185,12 +187,12 @@ lemma epsilon_eq_theta {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (x : ℝ) :
           (x / jacobiThetaThreeTau 0 (jacobiTau k) ^ 2) /
         (jacobiThetaThreeTau 0 (jacobiTau k) ^ 2 *
           jacobiThetaFourTau (x / jacobiThetaThreeTau 0 (jacobiTau k) ^ 2) (jacobiTau k)) +
-      (Real.completeEllipticEOfParameter (k ^ 2) /
-        Real.completeEllipticKOfParameter (k ^ 2) * x : ℝ) := by
+      (completeEllipticEOfParameter (k ^ 2) /
+        completeEllipticKOfParameter (k ^ 2) * x : ℝ) := by
   let τ := jacobiTau (k : ℂ)
   let A := jacobiThetaThreeTau 0 τ ^ 2
-  let K := Real.completeEllipticKOfParameter (k ^ 2)
-  let E := Real.completeEllipticEOfParameter (k ^ 2)
+  let K := completeEllipticKOfParameter (k ^ 2)
+  let E := completeEllipticEOfParameter (k ^ 2)
   let Γ : ℂ → ℂ := fun z => deriv (fun w => jacobiThetaFourTau w τ) (z / A) /
     (A * jacobiThetaFourTau (z / A) τ)
   let C := deriv (deriv (fun w => jacobiThetaFourTau w τ)) 0 /
@@ -198,7 +200,7 @@ lemma epsilon_eq_theta {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (x : ℝ) :
   have hm : k ^ 2 < 1 := by nlinarith [hk0, hk1]
   have hk := ofReal_mem_jacobiModulusDomain hk0 hk1
   have hτ : 0 < τ.im := jacobiTau_im_pos hk
-  have hKpos : 0 < K := Real.completeEllipticKOfParameter_pos hm
+  have hKpos : 0 < K := completeEllipticKOfParameter_pos hm
   have hscale : A = ((2 * K / π : ℝ) : ℂ) := by
     have h := (jacobi_inversion_k hk).2.2
     rw [completeEllipticKOfTau, completeEllipticK_ofReal hm] at h
@@ -289,7 +291,7 @@ lemma epsilon_eq_theta {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (x : ℝ) :
 lemma thetaFour_second_deriv_zero_div_eq {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
     deriv (deriv (fun w => jacobiThetaFourTau w (jacobiTau k))) 0 /
         (jacobiThetaThreeTau 0 (jacobiTau k) ^ 4 * jacobiThetaFourTau 0 (jacobiTau k)) =
-      1 - (Real.completeEllipticEOfParameter (k ^ 2) : ℂ) /
+      1 - (completeEllipticEOfParameter (k ^ 2) : ℂ) /
         completeEllipticK (k : ℂ) := by
   have hm : k ^ 2 < 1 := by nlinarith [hk0, hk1]
   have hk := ofReal_mem_jacobiModulusDomain hk0 hk1
@@ -301,16 +303,16 @@ lemma thetaFour_second_deriv_zero_div_eq {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
   simp only [jacobiSn_zero hk, zero_pow (by decide : (2 : ℕ) ≠ 0), mul_zero,
     sub_zero] at hd
   have hl := ((hasDerivAt_id (0 : ℝ)).ofReal_comp).const_mul
-    ((Real.completeEllipticEOfParameter (k ^ 2) : ℂ) /
-      (Real.completeEllipticKOfParameter (k ^ 2) : ℂ))
+    ((completeEllipticEOfParameter (k ^ 2) : ℂ) /
+      (completeEllipticKOfParameter (k ^ 2) : ℂ))
   have he := (Real.hasDerivAt_jacobiEpsilon hm 0).ofReal_comp
   have heq : (fun x : ℝ => (Real.jacobiEpsilon x k : ℂ)) = fun x : ℝ =>
       deriv (fun ξ => jacobiThetaFourTau ξ (jacobiTau k))
           (x / jacobiThetaThreeTau 0 (jacobiTau k) ^ 2) /
         (jacobiThetaThreeTau 0 (jacobiTau k) ^ 2 *
           jacobiThetaFourTau (x / jacobiThetaThreeTau 0 (jacobiTau k) ^ 2) (jacobiTau k)) +
-      ((Real.completeEllipticEOfParameter (k ^ 2) : ℂ) /
-        (Real.completeEllipticKOfParameter (k ^ 2) : ℂ)) * x := by
+      ((completeEllipticEOfParameter (k ^ 2) : ℂ) /
+        (completeEllipticKOfParameter (k ^ 2) : ℂ)) * x := by
     funext x
     simpa only [ofReal_mul, ofReal_div] using epsilon_eq_theta hk0 hk1 x
   rw [heq] at he

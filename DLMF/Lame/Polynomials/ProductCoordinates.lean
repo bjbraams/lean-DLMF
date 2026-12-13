@@ -28,6 +28,8 @@ public noncomputable section
 
 open Complex DLMF.Elliptic DLMF.JacobiElliptic Set Polynomial
 
+open DLMF.EllipticIntegrals.Real
+
 namespace DLMF.Lame
 
 namespace Real
@@ -39,13 +41,13 @@ abbrev productVertical (k τ : ℝ) : ℝ := (Real.jacobiDnOfParameter τ (1 - k
 
 /-- The closed rectangle `[0,K(k)] × [0,K(k')]` for Lamé product orthogonality. -/
 abbrev productRectangle (k : ℝ) : Set (ℝ × ℝ) :=
-  Icc 0 (Real.completeEllipticKOfParameter (k ^ 2)) ×ˢ
-    Icc 0 (Real.completeEllipticKOfParameter (1 - k ^ 2))
+  Icc 0 (completeEllipticKOfParameter (k ^ 2)) ×ˢ
+    Icc 0 (completeEllipticKOfParameter (1 - k ^ 2))
 
 /-- The open rectangle `(0,K(k)) × (0,K(k'))` for the two Lamé coordinates. -/
 abbrev productOpenRectangle (k : ℝ) : Set (ℝ × ℝ) :=
-  Ioo 0 (Real.completeEllipticKOfParameter (k ^ 2)) ×ˢ
-    Ioo 0 (Real.completeEllipticKOfParameter (1 - k ^ 2))
+  Ioo 0 (completeEllipticKOfParameter (k ^ 2)) ×ˢ
+    Ioo 0 (completeEllipticKOfParameter (1 - k ^ 2))
 
 /-- The two squared Jacobi sine coordinates, in increasing order. -/
 @[expose]
@@ -74,7 +76,7 @@ lemma continuous_productCoordinates {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
 
 /-- The horizontal coordinate increases strictly on `[0,K(k)]` for `0 < k < 1`. -/
 lemma strictMonoOn_productHorizontal {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
-    StrictMonoOn (productHorizontal k) (Icc 0 (Real.completeEllipticKOfParameter (k ^ 2))) := by
+    StrictMonoOn (productHorizontal k) (Icc 0 (completeEllipticKOfParameter (k ^ 2))) := by
   have hm : k ^ 2 < 1 := by nlinarith
   refine strictMonoOn_of_deriv_pos (convex_Icc _ _)
     (continuous_productHorizontal hk0 hk1).continuousOn fun s hs => ?_
@@ -85,16 +87,16 @@ lemma strictMonoOn_productHorizontal {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
 
 /-- The vertical coordinate increases strictly on `[0,K(k')]` for `0 < k < 1`. -/
 lemma strictMonoOn_productVertical {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
-    StrictMonoOn (productVertical k) (Icc 0 (Real.completeEllipticKOfParameter (1 - k ^ 2))) := by
+    StrictMonoOn (productVertical k) (Icc 0 (completeEllipticKOfParameter (1 - k ^ 2))) := by
   obtain ⟨hl, hh, hsq⟩ := comodulus_mem_Ioo hk0 hk1
   have hm : 1 - k ^ 2 < 1 := by nlinarith
   have hc : Continuous (fun τ => Real.jacobiDnOfParameter τ (1 - k ^ 2) ^ 2) :=
     (Real.continuous_jacobiDnOfParameter hm).pow 2
   have hanti : StrictAntiOn (fun τ => Real.jacobiDnOfParameter τ (1 - k ^ 2) ^ 2)
-      (Icc 0 (Real.completeEllipticKOfParameter (1 - k ^ 2))) := by
+      (Icc 0 (completeEllipticKOfParameter (1 - k ^ 2))) := by
     refine strictAntiOn_of_deriv_neg (convex_Icc _ _) hc.continuousOn fun τ hτ => ?_
     rw [interior_Icc] at hτ
-    have hτ' : τ ∈ Ioo 0 (Real.completeEllipticKOfParameter (Real.sqrt (1 - k ^ 2) ^ 2)) := by
+    have hτ' : τ ∈ Ioo 0 (completeEllipticKOfParameter (Real.sqrt (1 - k ^ 2) ^ 2)) := by
       rwa [hsq]
     have hs := jacobiSnOfParameter_pos_of_mem_Ioo hl hh hτ'
     have hn := jacobiCnOfParameter_pos_of_mem_Ioo hl hh hτ'
@@ -126,7 +128,7 @@ lemma one_le_productVertical {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (τ : ℝ) :
 
 /-- The horizontal coordinate is strictly below one on `(0,K(k))` for `0 < k < 1`. -/
 lemma productHorizontal_lt_one {k s : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
-    (hs : s ∈ Ioo 0 (Real.completeEllipticKOfParameter (k ^ 2))) : productHorizontal k s < 1 := by
+    (hs : s ∈ Ioo 0 (completeEllipticKOfParameter (k ^ 2))) : productHorizontal k s < 1 := by
   nlinarith [Real.jacobiSnOfParameter_sq_add_jacobiCnOfParameter_sq s (k ^ 2),
     pow_pos (jacobiCnOfParameter_pos_of_mem_Ioo hk0 hk1 hs) 2]
 
@@ -156,7 +158,7 @@ lemma continuous_lameOrthWeight_uncurry {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
 /-- The factor, common to a fixed type, accompanying the two polynomial evaluations. -/
 def productPrefactor (t : LamePolynomialType) (k : ℝ) (p : ℝ × ℝ) : ℂ :=
   let a := (p.1 : ℂ)
-  let b := (Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * p.2
+  let b := (completeEllipticKOfParameter (k ^ 2) : ℂ) + I * p.2
   t.prefactor a k * (if t = .sE ∨ t = .scE ∨ t = .sdE ∨ t = .scdE then jacobiSn a k else 1) *
     (t.prefactor b k * (if t = .sE ∨ t = .scE ∨ t = .sdE ∨ t = .scdE then jacobiSn b k else 1))
 
@@ -164,7 +166,7 @@ def productPrefactor (t : LamePolynomialType) (k : ℝ) (p : ℝ × ℝ) : ℂ :
 lemma continuous_productPrefactor {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
     (t : LamePolynomialType) : Continuous (productPrefactor t k) := by
   let a (p : ℝ × ℝ) := (p.1 : ℂ)
-  let b (p : ℝ × ℝ) := (Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * p.2
+  let b (p : ℝ × ℝ) := (completeEllipticKOfParameter (k ^ 2) : ℂ) + I * p.2
   have ha : Continuous a := continuous_ofReal.comp continuous_fst
   have hb : Continuous b :=
     continuous_const.add ((continuous_ofReal.comp continuous_snd).const_mul I)
@@ -194,14 +196,14 @@ lemma productPrefactor_sq_signed {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
     let A := (productPrefactorSign t : ℂ) * productPrefactor t k p ^ 2
     A = (A.re : ℂ) ∧ 0 < A.re := by
   let a := (p.1 : ℂ)
-  let b := (Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * p.2
+  let b := (completeEllipticKOfParameter (k ^ 2) : ℂ) + I * p.2
   let x := productHorizontal k p.1
   let y := productVertical k p.2
   have hx : 0 < x := pow_pos (jacobiSnOfParameter_pos_of_mem_Ioo hk0 hk1 hp.1) 2
   have hx₁ : x < 1 := productHorizontal_lt_one hk0 hk1 hp.1
   have hy₁ : 1 < y := by
     have hmono := strictMonoOn_productVertical hk0 hk1
-    have h := hmono (show 0 ∈ Icc 0 (Real.completeEllipticKOfParameter (1 - k ^ 2)) from
+    have h := hmono (show 0 ∈ Icc 0 (completeEllipticKOfParameter (1 - k ^ 2)) from
       ⟨le_rfl, (hp.2.1.trans hp.2.2).le⟩) (Ioo_subset_Icc_self hp.2) hp.2.1
     simpa [productVertical, (jacobi_zero (by nlinarith : 1 - k ^ 2 < 1)).2.2] using h
   have hy : 0 < y := zero_lt_one.trans hy₁
@@ -210,7 +212,7 @@ lemma productPrefactor_sq_signed {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
     nlinarith
   have hky : 0 < 1 - k ^ 2 * y := by
     obtain ⟨hl, hh, hsq⟩ := comodulus_mem_Ioo hk0 hk1
-    have hhτ : p.2 ∈ Ioo 0 (Real.completeEllipticKOfParameter (Real.sqrt (1 - k ^ 2) ^ 2)) := by
+    have hhτ : p.2 ∈ Ioo 0 (completeEllipticKOfParameter (Real.sqrt (1 - k ^ 2) ^ 2)) := by
       rw [hsq]
       exact hp.2
     have hc := jacobiCnOfParameter_pos_of_mem_Ioo hl hh hhτ

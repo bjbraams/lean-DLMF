@@ -65,6 +65,8 @@ noncomputable section
 
 namespace DLMF.Lame
 
+open DLMF.EllipticIntegrals.Real
+
 variable {h ν k : ℝ} {w : ℝ → ℝ}
 
 /-! ### Zeros (Table 29.3.2) -/
@@ -73,10 +75,10 @@ variable {h ν k : ℝ} {w : ℝ → ℝ}
 type has exactly `j` zeros in `(0, K)`. -/
 private lemma encard_zeros_lameEigenfunction (hk0 : 0 < k) (hk1 : k < 1)
     (odd0 oddK : Bool) (j : ℕ) :
-    {x | x ∈ Ioo 0 (Real.completeEllipticKOfParameter (k ^ 2)) ∧
+    {x | x ∈ Ioo 0 (completeEllipticKOfParameter (k ^ 2)) ∧
       Real.lameEigenfunction ν k odd0 oddK j x = 0}.encard = j := by
   have hk := modulus_sq_lt_one hk0 hk1
-  have hK := Real.completeEllipticKOfParameter_pos hk
+  have hK := completeEllipticKOfParameter_pos hk
   obtain ⟨⟨hw, hbc, hne⟩, -, -⟩ :=
     Real.isNormalizedLameEigenfunction_lameEigenfunction hk0 hk1 odd0 oddK j
   have hN := Real.isNthLameEigenvalue_lameEigenvalue (ν := ν) hk0 hk1 odd0 oddK j
@@ -149,8 +151,8 @@ private lemma lameEigenvalue_interlace (hk0 : 0 < k) (hk1 : k < 1) (odd0 : Bool)
     Real.lameEigenvalue ν k odd0 false j < Real.lameEigenvalue ν k odd0 true j ∧
       Real.lameEigenvalue ν k odd0 true j < Real.lameEigenvalue ν k odd0 false (j + 1) := by
   have hk := modulus_sq_lt_one hk0 hk1
-  have hK := Real.completeEllipticKOfParameter_pos hk
-  set K := Real.completeEllipticKOfParameter (k ^ 2)
+  have hK := completeEllipticKOfParameter_pos hk
+  set K := completeEllipticKOfParameter (k ^ 2)
   set V := lamePotential ν k
   have hV : Continuous V := continuous_lamePotential hk
   have hB : ∀ x, |V x| ≤ |ν * (ν + 1)| * k ^ 2 := abs_lamePotential_le
@@ -295,15 +297,15 @@ private lemma deriv_neg_eq_zero_of_parity {w : ℝ → ℝ} {K s : ℝ} (hw : Di
 `a^m_ν` is an eigenvalue with exactly `m` smaller eigenvalues. -/
 private lemma lameA_mem_separatedSpectrum_shift (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ) :
     Real.lameA ν m k ∈ ODE.separatedSpectrum
-        (fun x => lamePotential ν k (x - Real.completeEllipticKOfParameter (k ^ 2)))
-      (2 * Real.completeEllipticKOfParameter (k ^ 2)) false false ∧
+        (fun x => lamePotential ν k (x - completeEllipticKOfParameter (k ^ 2)))
+      (2 * completeEllipticKOfParameter (k ^ 2)) false false ∧
     (ODE.separatedSpectrum
-        (fun x => lamePotential ν k (x - Real.completeEllipticKOfParameter (k ^ 2)))
-      (2 * Real.completeEllipticKOfParameter (k ^ 2)) false false ∩ Iio
+        (fun x => lamePotential ν k (x - completeEllipticKOfParameter (k ^ 2)))
+      (2 * completeEllipticKOfParameter (k ^ 2)) false false ∩ Iio
           (Real.lameA ν m k)).encard = m := by
   have hk := modulus_sq_lt_one hk0 hk1
-  have hK := Real.completeEllipticKOfParameter_pos hk
-  set K := Real.completeEllipticKOfParameter (k ^ 2)
+  have hK := completeEllipticKOfParameter_pos hk
+  set K := completeEllipticKOfParameter (k ^ 2)
   set E := fun x => Real.lameEc ν m x k with hE
   obtain ⟨hw, hb, hne⟩ := Real.lameEc_isLameEigenfunction hk0 hk1 m
   rw [isLameSolution_iff_isSturmLiouvilleSolution] at hw
@@ -351,15 +353,15 @@ private lemma lameA_mem_separatedSpectrum_shift (hk0 : 0 < k) (hk1 : k < 1) (m :
 `b^m_ν` (`m ≥ 1`) is an eigenvalue with exactly `m - 1` smaller eigenvalues. -/
 private lemma lameB_mem_separatedSpectrum_shift (hk0 : 0 < k) (hk1 : k < 1) {m : ℕ} (hm : 1 ≤ m) :
     Real.lameB ν m k ∈ ODE.separatedSpectrum
-        (fun x => lamePotential ν k (x - Real.completeEllipticKOfParameter (k ^ 2)))
-      (2 * Real.completeEllipticKOfParameter (k ^ 2)) true true ∧
+        (fun x => lamePotential ν k (x - completeEllipticKOfParameter (k ^ 2)))
+      (2 * completeEllipticKOfParameter (k ^ 2)) true true ∧
     (ODE.separatedSpectrum
-        (fun x => lamePotential ν k (x - Real.completeEllipticKOfParameter (k ^ 2)))
-      (2 * Real.completeEllipticKOfParameter (k ^ 2)) true true ∩ Iio (Real.lameB ν m k)).encard =
+        (fun x => lamePotential ν k (x - completeEllipticKOfParameter (k ^ 2)))
+      (2 * completeEllipticKOfParameter (k ^ 2)) true true ∩ Iio (Real.lameB ν m k)).encard =
         (m - 1 : ℕ) := by
   have hk := modulus_sq_lt_one hk0 hk1
-  have hK := Real.completeEllipticKOfParameter_pos hk
-  set K := Real.completeEllipticKOfParameter (k ^ 2)
+  have hK := completeEllipticKOfParameter_pos hk
+  set K := completeEllipticKOfParameter (k ^ 2)
   set E := fun x => Real.lameEs ν m x k with hE
   obtain ⟨hw, hb, hne⟩ := Real.lameEs_isLameEigenfunction hk0 hk1 m
   rw [isLameSolution_iff_isSturmLiouvilleSolution] at hw
@@ -409,28 +411,28 @@ private lemma lameB_mem_separatedSpectrum_shift (hk0 : 0 < k) (hk1 : k < 1) {m :
 integer `m`" of the table for `Ec^{2m}`, `Ec^{2m+1}`). -/
 @[dlmf 29.3.iv]
 theorem Real.lameEc_zeros_Ioo (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ) :
-    {x ∈ Set.Ioo 0 (Real.completeEllipticKOfParameter (k ^ 2)) | Real.lameEc ν m x k = 0}.Finite ∧
-      {x ∈ Set.Ioo 0 (Real.completeEllipticKOfParameter (k ^ 2)) | Real.lameEc ν m x k =
+    {x ∈ Set.Ioo 0 (completeEllipticKOfParameter (k ^ 2)) | Real.lameEc ν m x k = 0}.Finite ∧
+      {x ∈ Set.Ioo 0 (completeEllipticKOfParameter (k ^ 2)) | Real.lameEc ν m x k =
           0}.ncard = m / 2 :=
   finite_and_ncard_of_encard_eq (encard_zeros_lameEigenfunction hk0 hk1 _ _ _)
 
 /-- Table 29.3.2: `Es^m_ν(x, k²)` (`m ≥ 1`) has exactly `⌊(m - 1)/2⌋` zeros in `(0, K)`. -/
 @[dlmf 29.3.iv]
 theorem Real.lameEs_zeros_Ioo (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ) :
-    {x ∈ Set.Ioo 0 (Real.completeEllipticKOfParameter (k ^ 2)) | Real.lameEs ν m x k = 0}.Finite ∧
-      {x ∈ Set.Ioo 0 (Real.completeEllipticKOfParameter (k ^ 2)) | Real.lameEs ν m x k = 0}.ncard =
+    {x ∈ Set.Ioo 0 (completeEllipticKOfParameter (k ^ 2)) | Real.lameEs ν m x k = 0}.Finite ∧
+      {x ∈ Set.Ioo 0 (completeEllipticKOfParameter (k ^ 2)) | Real.lameEs ν m x k = 0}.ncard =
         (m - 1) / 2 :=
   finite_and_ncard_of_encard_eq (encard_zeros_lameEigenfunction hk0 hk1 _ _ _)
 
 /-- §29.3(iv): the superscript `m` of `Ec^m_ν` is the number of zeros in `[0, 2K)`. -/
 @[dlmf 29.3.iv]
 theorem Real.lameEc_zeros_Ico (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ) :
-    {x ∈ Set.Ico 0 (2 * Real.completeEllipticKOfParameter (k ^ 2)) | Real.lameEc ν m x
+    {x ∈ Set.Ico 0 (2 * completeEllipticKOfParameter (k ^ 2)) | Real.lameEc ν m x
         k = 0}.Finite ∧
-      {x ∈ Set.Ico 0 (2 * Real.completeEllipticKOfParameter (k ^ 2)) | Real.lameEc ν m x k =
+      {x ∈ Set.Ico 0 (2 * completeEllipticKOfParameter (k ^ 2)) | Real.lameEc ν m x k =
           0}.ncard = m := by
   have hk := modulus_sq_lt_one hk0 hk1
-  have hK := Real.completeEllipticKOfParameter_pos hk
+  have hK := completeEllipticKOfParameter_pos hk
   obtain ⟨hw, hb, hne⟩ := Real.lameEc_isLameEigenfunction hk0 hk1 m
   rw [isLameSolution_iff_isSturmLiouvilleSolution] at hw
   have hnz : ∀ x, deriv (fun x => Real.lameEc ν m x k) x = 0 → Real.lameEc ν m x k ≠ 0 :=
@@ -455,12 +457,12 @@ theorem Real.lameEc_zeros_Ico (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ) :
 @[dlmf 29.3.iv]
 theorem Real.lameEs_zeros_Ico (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ)
     (hm : 1 ≤ m) :
-    {x ∈ Set.Ico 0 (2 * Real.completeEllipticKOfParameter (k ^ 2)) | Real.lameEs ν m x
+    {x ∈ Set.Ico 0 (2 * completeEllipticKOfParameter (k ^ 2)) | Real.lameEs ν m x
         k = 0}.Finite ∧
-      {x ∈ Set.Ico 0 (2 * Real.completeEllipticKOfParameter (k ^ 2)) | Real.lameEs ν m x k =
+      {x ∈ Set.Ico 0 (2 * completeEllipticKOfParameter (k ^ 2)) | Real.lameEs ν m x k =
           0}.ncard = m := by
   have hk := modulus_sq_lt_one hk0 hk1
-  have hK := Real.completeEllipticKOfParameter_pos hk
+  have hK := completeEllipticKOfParameter_pos hk
   obtain ⟨hw, hb, hne⟩ := Real.lameEs_isLameEigenfunction hk0 hk1 m
   rw [isLameSolution_iff_isSturmLiouvilleSolution] at hw
   have hnz : ∀ x, deriv (fun x => Real.lameEs ν m x k) x = 0 → Real.lameEs ν m x k ≠ 0 :=
@@ -494,8 +496,8 @@ theorem Real.lameA_lt_lameA_succ (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ) :
   push Not at hle
   have := Set.encard_le_encard (Set.inter_subset_inter_right
     (ODE.separatedSpectrum
-        (fun x => lamePotential ν k (x - Real.completeEllipticKOfParameter (k ^ 2)))
-      (2 * Real.completeEllipticKOfParameter (k ^ 2)) false false) (Set.Iio_subset_Iio hle))
+        (fun x => lamePotential ν k (x - completeEllipticKOfParameter (k ^ 2)))
+      (2 * completeEllipticKOfParameter (k ^ 2)) false false) (Set.Iio_subset_Iio hle))
   rw [h1, h2] at this
   norm_cast at this
   omega
@@ -519,8 +521,8 @@ theorem Real.lameB_lt_lameB_succ (hk0 : 0 < k) (hk1 : k < 1) {m : ℕ}
   push Not at hle
   have := Set.encard_le_encard (Set.inter_subset_inter_right
     (ODE.separatedSpectrum
-        (fun x => lamePotential ν k (x - Real.completeEllipticKOfParameter (k ^ 2)))
-      (2 * Real.completeEllipticKOfParameter (k ^ 2)) true true) (Set.Iio_subset_Iio hle))
+        (fun x => lamePotential ν k (x - completeEllipticKOfParameter (k ^ 2)))
+      (2 * completeEllipticKOfParameter (k ^ 2)) true true) (Set.Iio_subset_Iio hle))
   rw [h1, h2] at this
   norm_cast at this
   omega
@@ -893,7 +895,7 @@ theorem lameMatrix_A0_charpoly_eq_C0 {k : ℝ} (hk : k ≠ 0) (N : ℕ) :
 /-- Orthogonality of eigenfunctions of one boundary type for distinct indices. -/
 theorem Real.lameEigenfunction_orthogonal (hk0 : 0 < k) (hk1 : k < 1)
     (odd0 oddK : Bool) {i j : ℕ} (hij : i ≠ j) :
-    ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+    ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
       Real.lameEigenfunction ν k odd0 oddK i x * Real.lameEigenfunction ν k odd0 oddK j x = 0 := by
   have hi := (Real.isNormalizedLameEigenfunction_lameEigenfunction (ν := ν) hk0 hk1 odd0 oddK i).1
   have hj := (Real.isNormalizedLameEigenfunction_lameEigenfunction (ν := ν) hk0 hk1 odd0 oddK j).1
@@ -906,7 +908,7 @@ theorem Real.lameEigenfunction_orthogonal (hk0 : 0 < k) (hk1 : k < 1)
 @[dlmf 29.3.E19]
 theorem Real.lameEc_even_orthogonal (hk0 : 0 < k) (hk1 : k < 1) {m p : ℕ}
     (hmp : m ≠ p) :
-    ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+    ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
       Real.lameEc ν (2 * m) x k * Real.lameEc ν (2 * p) x k = 0 := by
   have := Real.lameEigenfunction_orthogonal (ν := ν) hk0 hk1 false false hmp
   simpa [Real.lameEc, Nat.bodd_mul] using this
@@ -915,7 +917,7 @@ theorem Real.lameEc_even_orthogonal (hk0 : 0 < k) (hk1 : k < 1) {m p : ℕ}
 @[dlmf 29.3.E19]
 theorem Real.lameEc_odd_orthogonal (hk0 : 0 < k) (hk1 : k < 1) {m p : ℕ}
     (hmp : m ≠ p) :
-    ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+    ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
       Real.lameEc ν (2 * m + 1) x k * Real.lameEc ν (2 * p + 1) x k = 0 := by
   have := Real.lameEigenfunction_orthogonal (ν := ν) hk0 hk1 true false hmp
   simpa [Real.lameEc, Nat.bodd_mul, Nat.bodd_add, Nat.mul_add_div] using this
@@ -924,7 +926,7 @@ theorem Real.lameEc_odd_orthogonal (hk0 : 0 < k) (hk1 : k < 1) {m p : ℕ}
 @[dlmf 29.3.E19]
 theorem Real.lameEs_odd_orthogonal (hk0 : 0 < k) (hk1 : k < 1) {m p : ℕ}
     (hmp : m ≠ p) :
-    ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+    ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
       Real.lameEs ν (2 * m + 1) x k * Real.lameEs ν (2 * p + 1) x k = 0 := by
   have := Real.lameEigenfunction_orthogonal (ν := ν) hk0 hk1 false true hmp
   simpa [Real.lameEs, Nat.bodd_mul, Nat.bodd_add] using this
@@ -933,7 +935,7 @@ theorem Real.lameEs_odd_orthogonal (hk0 : 0 < k) (hk1 : k < 1) {m p : ℕ}
 @[dlmf 29.3.E19]
 theorem Real.lameEs_even_orthogonal (hk0 : 0 < k) (hk1 : k < 1) {m p : ℕ}
     (hmp : m ≠ p) :
-    ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+    ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
       Real.lameEs ν (2 * m + 2) x k * Real.lameEs ν (2 * p + 2) x k = 0 := by
   have := Real.lameEigenfunction_orthogonal (ν := ν) hk0 hk1 true true hmp
   have e : ∀ q : ℕ, (2 * q + 2 - 1) / 2 = q := fun q => by omega

@@ -55,6 +55,8 @@ noncomputable section
 
 namespace DLMF.Lame
 
+open DLMF.EllipticIntegrals.Real
+
 variable {k : ℝ}
 
 /-- The regular set of the Jacobi functions is open. -/
@@ -66,8 +68,8 @@ private theorem isOpen_jacobiRegular {k : ℂ} (hk : k ∈ jacobiModulusDomain) 
 /-- Avoiding the Jacobi poles implies regularity. -/
 private theorem isJacobiRegular_of_avoids_poles {k : ℝ} (hk₀ : 0 < k) (hk₁ : k < 1)
     {z : ℂ} (hz : ∀ p q : ℤ,
-      z ≠ 2 * p * Real.completeEllipticKOfParameter (k ^ 2) + (2 * q + 1) * I *
-        Real.completeEllipticKOfParameter (1 - k ^ 2)) : IsJacobiRegular .n z k := by
+      z ≠ 2 * p * completeEllipticKOfParameter (k ^ 2) + (2 * q + 1) * I *
+        completeEllipticKOfParameter (1 - k ^ 2)) : IsJacobiRegular .n z k := by
   have hk := ofReal_mem_jacobiModulusDomain hk₀ hk₁
   have hK := completeEllipticK_ofReal (k := k) (by nlinarith)
   have hK' := completeEllipticKPrime_ofReal (k := k) (by positivity)
@@ -102,7 +104,7 @@ private theorem exists_polynomial_lamePolynomialE_basis (t : LamePolynomialType)
 private theorem exists_analytic_reciprocal_lamePolynomialE_near_pole {k : ℝ}
     (hk₀ : 0 < k) (hk₁ : k < 1) (t : LamePolynomialType) {n m : ℕ}
     (hE : ∃ z, lamePolynomialE t n m z k ≠ 0) :
-    let ζ := I * Real.completeEllipticKOfParameter (1 - k ^ 2)
+    let ζ := I * completeEllipticKOfParameter (1 - k ^ 2)
     ∃ φ : ℂ → ℂ, AnalyticAt ℂ φ 0 ∧
       (fun w : ℂ => 1 / lamePolynomialE t n m (ζ + w) k ^ 2) =ᶠ[𝓝[≠] (0 : ℂ)] φ := by
   intro ζ
@@ -236,34 +238,34 @@ private theorem starConvex_segment_reaches (V : Set ℂ) :
 theorem lamePolynomialE_second_solution (hk0 : 0 < k) (hk1 : k < 1) (t : LamePolynomialType)
     {n m : ℕ} (hm : m ≤ n) {U : Set ℂ} (hU : IsOpen U)
     (hseg : ∀ z ∈ U, ∀ s ∈ Ioc (0 : ℝ) 1,
-      let u := I * Real.completeEllipticKOfParameter (1 - k ^ 2) + s *
-          (z - I * Real.completeEllipticKOfParameter (1 - k ^ 2))
+      let u := I * completeEllipticKOfParameter (1 - k ^ 2) + s *
+          (z - I * completeEllipticKOfParameter (1 - k ^ 2))
       lamePolynomialE t n m u k ≠ 0 ∧ ∀ p q : ℤ,
-        u ≠ 2 * p * Real.completeEllipticKOfParameter (k ^ 2) + (2 * q + 1) * I *
-            Real.completeEllipticKOfParameter (1 - k ^ 2)) :
+        u ≠ 2 * p * completeEllipticKOfParameter (k ^ 2) + (2 * q + 1) * I *
+            completeEllipticKOfParameter (1 - k ^ 2)) :
     IsLameSolutionOn ((lamePolynomialH t n m k + t.order n * (t.order n + 1) * k ^ 2) / 2)
         (t.order n) k
         (fun z => lamePolynomialE t n m z k * ∫ s in (0 : ℝ)..1,
-          (z - I * Real.completeEllipticKOfParameter (1 - k ^ 2)) /
-            lamePolynomialE t n m (I * Real.completeEllipticKOfParameter (1 - k ^ 2) +
-              s * (z - I * Real.completeEllipticKOfParameter (1 - k ^ 2))) k ^ 2) U ∧
+          (z - I * completeEllipticKOfParameter (1 - k ^ 2)) /
+            lamePolynomialE t n m (I * completeEllipticKOfParameter (1 - k ^ 2) +
+              s * (z - I * completeEllipticKOfParameter (1 - k ^ 2))) k ^ 2) U ∧
       ∀ z ∈ U, lamePolynomialE t n m z k *
           deriv (fun z => lamePolynomialE t n m z k * ∫ s in (0 : ℝ)..1,
-          (z - I * Real.completeEllipticKOfParameter (1 - k ^ 2)) /
-            lamePolynomialE t n m (I * Real.completeEllipticKOfParameter (1 - k ^ 2) +
-              s * (z - I * Real.completeEllipticKOfParameter (1 - k ^ 2))) k ^ 2) z -
+          (z - I * completeEllipticKOfParameter (1 - k ^ 2)) /
+            lamePolynomialE t n m (I * completeEllipticKOfParameter (1 - k ^ 2) +
+              s * (z - I * completeEllipticKOfParameter (1 - k ^ 2))) k ^ 2) z -
         deriv (fun z => lamePolynomialE t n m z k) z *
             (lamePolynomialE t n m z k * ∫ s in (0 : ℝ)..1,
-          (z - I * Real.completeEllipticKOfParameter (1 - k ^ 2)) /
-            lamePolynomialE t n m (I * Real.completeEllipticKOfParameter (1 - k ^ 2) +
-              s * (z - I * Real.completeEllipticKOfParameter (1 - k ^ 2))) k ^ 2) = 1 := by
+          (z - I * completeEllipticKOfParameter (1 - k ^ 2)) /
+            lamePolynomialE t n m (I * completeEllipticKOfParameter (1 - k ^ 2) +
+              s * (z - I * completeEllipticKOfParameter (1 - k ^ 2))) k ^ 2) = 1 := by
   classical
   by_cases hU₀ : U.Nonempty
   swap
   · have hFalse {z : ℂ} (hz : z ∈ U) : False := hU₀ ⟨z, hz⟩
     exact ⟨⟨fun _ hz => (hFalse hz).elim, fun _ hz => (hFalse hz).elim⟩,
       fun _ hz => (hFalse hz).elim⟩
-  let ζ := I * Real.completeEllipticKOfParameter (1 - k ^ 2)
+  let ζ := I * completeEllipticKOfParameter (1 - k ^ 2)
   let E := fun z : ℂ => lamePolynomialE t n m z k
   let A := fun z : ℂ => ∫ s in (0 : ℝ)..1, (z - ζ) / E (ζ + s * (z - ζ)) ^ 2
   let F := fun z : ℂ => E z * A z

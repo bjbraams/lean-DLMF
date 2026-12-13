@@ -15,7 +15,7 @@ import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
 /-!
 # Series comparisons for the first complete elliptic integral
 
-For real `0 < m < 1`, write `K(√m)` for `DLMF.Elliptic.Real.completeEllipticKOfParameter m`
+For real `0 < m < 1`, write `K(√m)` for `Real.completeEllipticKOfParameter m`
 and `L(m) = log 4 - log(1 - m)/2`. This module compares their power-series coefficients
 using Mathlib's Wallis product recurrence and limit.
 
@@ -80,7 +80,7 @@ private lemma ofReal_completeEllipticKCoefficient (n : ℕ) :
 /-- The first-kind complete integral has its Wallis-coefficient power series for `0 ≤ m < 1`. -/
 private lemma hasSum_completeEllipticKCoefficient {m : ℝ} (hm0 : 0 ≤ m) (hm1 : m < 1) :
     HasSum (fun n => completeEllipticKCoefficient n * m ^ n)
-      (DLMF.Elliptic.Real.completeEllipticKOfParameter m) := by
+      (Real.completeEllipticKOfParameter m) := by
   have hnorm : ‖((√m : ℝ) : ℂ)‖ < 1 := by
     rw [norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
     simpa only [Real.sqrt_one] using Real.sqrt_lt_sqrt hm0 hm1
@@ -314,7 +314,7 @@ private lemma logCoefficient_quarter_le_completeEllipticKCoefficient {n : ℕ} (
 
 /-- The difference between the complete first-kind integral and its logarithmic comparison. -/
 private def completeEllipticKLogDifference (w m : ℝ) : ℝ :=
-  DLMF.Elliptic.Real.completeEllipticKOfParameter m -
+  Real.completeEllipticKOfParameter m -
     (1 + (1 - m) * w) * (Real.log 4 - Real.log (1 - m) / 2)
 
 /-- The first-kind logarithmic difference as a series of coefficient differences. -/
@@ -331,7 +331,7 @@ private lemma hasSum_completeEllipticKLogDifference (w : ℝ) {m : ℝ} (hm0 : 0
 /-- Dividing the first-kind difference from the logarithmic coefficient `1/8` by `m²` gives a
 strictly decreasing function on `0 < m < 1`. -/
 theorem Real.strictAntiOn_completeEllipticKOfParameter_sub_log_div_sq :
-    StrictAntiOn (fun m : ℝ => (DLMF.Elliptic.Real.completeEllipticKOfParameter m -
+    StrictAntiOn (fun m : ℝ => (Real.completeEllipticKOfParameter m -
       (1 + (1 - m) / 8) * (Real.log 4 - Real.log (1 - m) / 2)) / m ^ 2) (Ioo 0 1) := by
   let c (n : ℕ) := completeEllipticKCoefficient n - completeEllipticKLogCoefficient (1 / 8) n
   have hc0 : 0 < c 0 := by
@@ -380,7 +380,7 @@ theorem Real.strictAntiOn_completeEllipticKOfParameter_sub_log_div_sq :
 /-- The first-kind difference from the logarithmic comparison with coefficient `1/4` is
 strictly increasing on `0 < m < 1`. -/
 theorem Real.strictMonoOn_completeEllipticKOfParameter_sub_log :
-    StrictMonoOn (fun m : ℝ => DLMF.Elliptic.Real.completeEllipticKOfParameter m -
+    StrictMonoOn (fun m : ℝ => Real.completeEllipticKOfParameter m -
       (1 + (1 - m) / 4) * (Real.log 4 - Real.log (1 - m) / 2)) (Ioo 0 1) := by
   let c (n : ℕ) := completeEllipticKCoefficient n - completeEllipticKLogCoefficient (1 / 4) n
   have hc1 : 0 < c 1 := by
@@ -527,10 +527,10 @@ private lemma completeEllipticKCoefficient_pair_le {n : ℕ} (hn : 2 ≤ n) :
 
 /-- The coefficient comparison with the rational ceiling `9.096` for `(8 + m)K(√m)/L(m)`. -/
 theorem Real.mul_completeEllipticKOfParameter_lt_mul_log {m : ℝ} (hm0 : 0 < m) (hm1 : m < 1) :
-    (8 + m) * DLMF.Elliptic.Real.completeEllipticKOfParameter m <
+    (8 + m) * Real.completeEllipticKOfParameter m <
       9.096 * (Real.log 4 - Real.log (1 - m) / 2) := by
   let L := Real.log 4 - Real.log (1 - m) / 2
-  let K := DLMF.Elliptic.Real.completeEllipticKOfParameter m
+  let K := Real.completeEllipticKOfParameter m
   let s : ℕ → ℝ
     | 0 => 0
     | n + 1 => completeEllipticKCoefficient n

@@ -60,6 +60,8 @@ open scoped Real
 
 noncomputable section
 
+open DLMF.EllipticIntegrals.Real
+
 namespace DLMF.Lame
 
 /-- The eight types of Lamé polynomials of DLMF Table 29.12.1. -/
@@ -297,12 +299,12 @@ and nonnegative on `[0, K] × [0, K']`). -/
 @[expose,
   dlmf 29.14.E3]
 def lameOrthWeight (k s t : ℝ) : ℂ :=
-  jacobiSn ((Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * t) k ^ 2 - jacobiSn s k ^ 2
+  jacobiSn ((completeEllipticKOfParameter (k ^ 2) : ℂ) + I * t) k ^ 2 - jacobiSn s k ^ 2
 
 /-- The defining formula of `lameOrthWeight`. -/
 theorem lameOrthWeight_def (k s t : ℝ) :
     lameOrthWeight k s t =
-      jacobiSn ((Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * t) k ^ 2 - jacobiSn s k ^ 2 :=
+      jacobiSn ((completeEllipticKOfParameter (k ^ 2) : ℂ) + I * t) k ^ 2 - jacobiSn s k ^ 2 :=
   rfl
 
 /-- The inner product `⟨g, h⟩ = ∫₀^a ∫₀^b w(s, t) g(s, t) h(s, t) dt ds` of DLMF 29.14.2
@@ -324,12 +326,12 @@ theorem lameInner_def (k a b : ℝ) (g h : ℝ → ℝ → ℂ) :
   dlmf 29.14.E9, dlmf 29.14.E10]
 def lameProduct (t : LamePolynomialType) (n m : ℕ) (k : ℝ) (s τ : ℝ) : ℂ :=
   lamePolynomialE t n m s k *
-      lamePolynomialE t n m ((Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * τ) k
+      lamePolynomialE t n m ((completeEllipticKOfParameter (k ^ 2) : ℂ) + I * τ) k
 
 /-- The defining formula of `lameProduct`. -/
 theorem lameProduct_def (t : LamePolynomialType) (n m : ℕ) (k : ℝ) (s τ : ℝ) :
     lameProduct t n m k s τ =
       lamePolynomialE t n m s k *
-          lamePolynomialE t n m ((Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * τ) k := rfl
+          lamePolynomialE t n m ((completeEllipticKOfParameter (k ^ 2) : ℂ) + I * τ) k := rfl
 
 end DLMF.Lame

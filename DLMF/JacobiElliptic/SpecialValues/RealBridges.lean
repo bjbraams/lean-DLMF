@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Analysis.SpecialFunctions.JacobiElliptic.Basic
 public import DLMF.Elliptic.Basic.Amplitude
+import DLMF.Elliptic.Basic.LegendreBridges
 public import DLMF.JacobiElliptic.Basic.Definitions
 public import Mathlib.Analysis.CStarAlgebra.Classes
 import DLMF.JacobiElliptic.SpecialValues.ThetaValues
@@ -60,6 +61,8 @@ noncomputable section
 
 namespace DLMF.JacobiElliptic
 
+open DLMF.EllipticIntegrals.Real
+
 open DLMF.EllipticIntegrals (completeEllipticK completeEllipticKPrime)
 
 /-! ### Real bridges (DLMF 22.2.4–22.2.6 on the real line)
@@ -75,10 +78,10 @@ theorem jacobiLetterTheta_n_ne_zero_of_real {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1
   have hk := ofReal_mem_jacobiModulusDomain hk0 hk1
   have hτ := jacobiTau_im_pos hk
   have hK := completeEllipticK_ofReal (k := k) (by nlinarith)
-  have hKpos : 0 < Real.completeEllipticKOfParameter (k ^ 2) :=
-      Real.completeEllipticKOfParameter_pos (by nlinarith)
+  have hKpos : 0 < completeEllipticKOfParameter (k ^ 2) :=
+      completeEllipticKOfParameter_pos (by nlinarith)
   have hz : jacobiThetaArgument u k =
-      ((u / (2 * Real.completeEllipticKOfParameter (k ^ 2)) : ℝ) : ℂ) * π := by
+      ((u / (2 * completeEllipticKOfParameter (k ^ 2)) : ℝ) : ℂ) * π := by
     rw [jacobiThetaArgument, hK]; push_cast; field_simp
   rw [hz, jacobiLetterTheta]
   exact div_ne_zero (jacobiThetaTau_real_mul_pi_ne_zero hτ _).1
@@ -168,17 +171,11 @@ TauCeti defines the real `am`, `sn`, `cn`, `dn` with the modulus first (`TauCeti
 for `k² < 1`) as the inverse of Legendre's `F(φ, k)`; the parameter forms
 `Real.jacobiAmOfParameter u m` of `DLMF.Elliptic` invert `F(φ|m)`. The two agree at `m = k²`. -/
 
-/-- Legendre's incomplete integral of the first kind in the parameter, `F(φ|k²)`, is TauCeti's
-`F(φ, k)` in the modulus, for all real `φ` and `k`. -/
-theorem Real.incompleteEllipticFOfParameter_sq_eq_legendreF (φ k : ℝ) :
-    DLMF.Elliptic.Real.incompleteEllipticFOfParameter φ (k ^ 2) = TauCeti.Real.legendreF φ k := by
-  rw [DLMF.Elliptic.Real.incompleteEllipticFOfParameter, TauCeti.Real.legendreF_def]; norm_num
-
 /-- For `k² < 1`, the amplitude `am(u|k²)` is TauCeti's `am(u, k)`. -/
 theorem Real.jacobiAmOfParameter_sq_eq_jacobiAm {k : ℝ} (hk : k ^ 2 < 1) (u : ℝ) :
     DLMF.Elliptic.Real.jacobiAmOfParameter u (k ^ 2) = TauCeti.Real.jacobiAm k u := by
   refine ((TauCeti.Real.jacobiAm_eq_iff hk).2 ?_).symm
-  rw [← Real.incompleteEllipticFOfParameter_sq_eq_legendreF,
+  rw [← incompleteEllipticFOfParameter_sq_eq_legendreF,
     DLMF.Elliptic.Real.incompleteEllipticFOfParameter_jacobiAmOfParameter hk]
 
 /-- For `k² < 1`, `sn(u|k²)` is TauCeti's `sn(u, k)`. -/
@@ -324,7 +321,7 @@ private lemma jacobiLetterTheta_pi_div_four_ne_zero {τ : ℂ} (hτ : 0 < τ.im)
 theorem strictMono_jacobiAmOfParameter {m : ℝ} (hm : m < 1) : StrictMono fun u =>
     Real.jacobiAmOfParameter u m := by
   simp only [Real.jacobiAmOfParameter, hm, ↓reduceDIte]
-  exact (Real.incompleteEllipticFOfParameterOrderIso hm).symm.strictMono
+  exact (incompleteEllipticFOfParameterOrderIso hm).symm.strictMono
 
 /-- The values at `K/2` up to the choice of square roots. -/
 lemma jacobi_completeEllipticK_div_two_relations {k : ℂ} (hk : k ∈ jacobiModulusDomain) :
@@ -380,22 +377,22 @@ theorem jacobiSnCnDn_half_completeEllipticK {k : ℂ} (hk : k ∈ jacobiModulusD
   -- real positivity of the left-hand sides
   have hreal : ∀ x : ℝ, 0 < x → x < 1 → ∀ p : JacobiLetter, p ≠ .s → ∀ q : JacobiLetter,
       jacobiPQ q .n (completeEllipticK x / 2) x = jacobiPQ q .n
-        ((Real.completeEllipticKOfParameter (x ^ 2) / 2 : ℝ) : ℂ) x := by
+        ((completeEllipticKOfParameter (x ^ 2) / 2 : ℝ) : ℂ) x := by
     intro x h0 h1 _ _ q
     rw [completeEllipticK_ofReal (by nlinarith)]; push_cast; rfl
   have hm : ∀ x : ℝ, 0 < x → x < 1 → x ^ 2 < 1 := fun x h0 h1 => by nlinarith
   have hamm : ∀ x : ℝ, 0 < x → x < 1 →
-      0 < Real.jacobiAmOfParameter (Real.completeEllipticKOfParameter (x ^ 2) / 2) (x ^ 2) ∧
-        Real.jacobiAmOfParameter (Real.completeEllipticKOfParameter (x ^ 2) / 2)
+      0 < Real.jacobiAmOfParameter (completeEllipticKOfParameter (x ^ 2) / 2) (x ^ 2) ∧
+        Real.jacobiAmOfParameter (completeEllipticKOfParameter (x ^ 2) / 2)
             (x ^ 2) < π / 2 := by
     intro x h0 h1
-    have hK := Real.completeEllipticKOfParameter_pos (hm x h0 h1)
+    have hK := completeEllipticKOfParameter_pos (hm x h0 h1)
     have a := strictMono_jacobiAmOfParameter (hm x h0 h1)
-        (show 0 < Real.completeEllipticKOfParameter (x ^ 2) / 2 by
+        (show 0 < completeEllipticKOfParameter (x ^ 2) / 2 by
       positivity)
     have b := strictMono_jacobiAmOfParameter (hm x h0 h1)
-      (show Real.completeEllipticKOfParameter (x ^ 2) / 2 <
-          Real.completeEllipticKOfParameter (x ^ 2) by linarith)
+      (show completeEllipticKOfParameter (x ^ 2) / 2 <
+          completeEllipticKOfParameter (x ^ 2) by linarith)
     simp only [Real.jacobiAmOfParameter_zero (hm x h0 h1),
         Real.jacobiAmOfParameter_completeEllipticKOfParameter (hm x h0 h1)] at a b
     exact ⟨a, b⟩

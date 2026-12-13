@@ -67,6 +67,8 @@ noncomputable section
 
 namespace DLMF.JacobiElliptic
 
+open DLMF.EllipticIntegrals.Real
+
 /-! ### Helper facts about the real amplitude and `sn, cn, dn` -/
 
 section Helpers
@@ -77,17 +79,17 @@ variable {m : ℝ}
 theorem strictMono_jacobiAmOfParameter' (hm : m < 1) : StrictMono fun u =>
     Real.jacobiAmOfParameter u m := by
   simp only [Real.jacobiAmOfParameter, hm, ↓reduceDIte]
-  exact (Real.incompleteEllipticFOfParameterOrderIso hm).symm.strictMono
+  exact (incompleteEllipticFOfParameterOrderIso hm).symm.strictMono
 
 /-- `am(2K) = π` (helper). -/
 private lemma jacobiAmOfParameter_two_completeEllipticKOfParameter (hm : m < 1) :
-    Real.jacobiAmOfParameter (2 * Real.completeEllipticKOfParameter m) m = π := by
+    Real.jacobiAmOfParameter (2 * completeEllipticKOfParameter m) m = π := by
   have h := Real.jacobiAmOfParameter_add_two_completeEllipticKOfParameter hm 0
   rwa [zero_add, Real.jacobiAmOfParameter_zero hm, zero_add] at h
 
 /-- `sn x > 0` for `0 < x < 2K` (helper). -/
 lemma jacobiSnOfParameter_pos (hm : m < 1) {x : ℝ} (hx0 : 0 < x)
-    (hx1 : x < 2 * Real.completeEllipticKOfParameter m) : 0 < Real.jacobiSnOfParameter x m := by
+    (hx1 : x < 2 * completeEllipticKOfParameter m) : 0 < Real.jacobiSnOfParameter x m := by
   have h0 := strictMono_jacobiAmOfParameter' hm hx0
   have h1 := strictMono_jacobiAmOfParameter' hm hx1
   simp only [Real.jacobiAmOfParameter_zero hm,
@@ -96,8 +98,8 @@ lemma jacobiSnOfParameter_pos (hm : m < 1) {x : ℝ} (hx0 : 0 < x)
 
 /-- `cn x > 0` for `-K < x < K` (helper). -/
 private lemma jacobiCnOfParameter_pos (hm : m < 1) {x : ℝ}
-    (hx0 : -Real.completeEllipticKOfParameter m < x)
-    (hx1 : x < Real.completeEllipticKOfParameter m) : 0 < Real.jacobiCnOfParameter x m := by
+    (hx0 : -completeEllipticKOfParameter m < x)
+    (hx1 : x < completeEllipticKOfParameter m) : 0 < Real.jacobiCnOfParameter x m := by
   have h0 := strictMono_jacobiAmOfParameter' hm hx0
   have h1 := strictMono_jacobiAmOfParameter' hm hx1
   simp only [Real.jacobiAmOfParameter_neg hm,
@@ -142,7 +144,7 @@ theorem Real.hasDerivAt_primitive_jacobiSn (hk0 : 0 < k) (hk1 : k < 1) (x : ℝ)
 `0 < x < 2K` (where `sn x > 0`). -/
 @[dlmf 22.14.E2 "special case: real x, 0 < k < 1, principal arccos on 0 < x < 2K"]
 theorem Real.hasDerivAt_primitive_jacobiCn (hk0 : 0 < k) (hk1 : k < 1) {x : ℝ} (hx0 : 0 < x)
-    (hx1 : x < 2 * Real.completeEllipticKOfParameter (k ^ 2)) :
+    (hx1 : x < 2 * completeEllipticKOfParameter (k ^ 2)) :
     HasDerivAt (fun x => k⁻¹ * Real.arccos (Real.jacobiDnOfParameter x (k ^ 2)))
       (Real.jacobiCnOfParameter x (k ^ 2)) x := by
   have hm : k ^ 2 < 1 := by nlinarith
@@ -168,8 +170,8 @@ theorem Real.hasDerivAt_primitive_jacobiCn (hk0 : 0 < k) (hk1 : k < 1) {x : ℝ}
 on `-K < x < K`. -/
 @[dlmf 22.14.E3 "special case: real x, real parameter m = k² < 1, principal arcsin on |x| < K"]
 theorem Real.hasDerivAt_arcsin_jacobiSnOfParameter {m : ℝ} (hm : m < 1) {x : ℝ}
-    (hx0 : -Real.completeEllipticKOfParameter m < x)
-        (hx1 : x < Real.completeEllipticKOfParameter m) :
+    (hx0 : -completeEllipticKOfParameter m < x)
+        (hx1 : x < completeEllipticKOfParameter m) :
     HasDerivAt (fun x => Real.arcsin (Real.jacobiSnOfParameter x m))
         (Real.jacobiDnOfParameter x m) x := by
   obtain ⟨h1, h2⟩ := jacobiSnOfParameter_sq_add_jacobiCnOfParameter_sq_and hm x
@@ -253,7 +255,7 @@ theorem Real.hasDerivAt_primitive_jacobiSd (hk0 : 0 < k) (hk1 : k < 1) (x : ℝ)
 /-- DLMF 22.14.6: `∫ nd(x,k) dx = k'⁻¹ Arccos(cd(x,k))`, principal `arccos`, on `0 < x < 2K`. -/
 @[dlmf 22.14.E6 "special case: real x, 0 < k < 1, principal arccos on 0 < x < 2K"]
 theorem Real.hasDerivAt_primitive_jacobiNd (hk0 : 0 < k) (hk1 : k < 1) {x : ℝ} (hx0 : 0 < x)
-    (hx1 : x < 2 * Real.completeEllipticKOfParameter (k ^ 2)) :
+    (hx1 : x < 2 * completeEllipticKOfParameter (k ^ 2)) :
     HasDerivAt (fun x => (√(1 - k ^ 2))⁻¹ *
         Real.arccos (Real.jacobiCnOfParameter x (k ^ 2) / Real.jacobiDnOfParameter x (k ^ 2)))
       (1 / Real.jacobiDnOfParameter x (k ^ 2)) x := by
@@ -295,8 +297,8 @@ theorem Real.hasDerivAt_primitive_jacobiNd (hk0 : 0 < k) (hk1 : k < 1) {x : ℝ}
 /-- DLMF 22.14.7: `∫ dc(x,k) dx = ln(nc(x,k) + sc(x,k))` for `-K < x < K`. -/
 @[dlmf 22.14.E7 "special case: real x, 0 < k < 1"]
 theorem Real.hasDerivAt_primitive_jacobiDc (hk0 : 0 < k) (hk1 : k < 1) {x : ℝ}
-    (hx0 : -Real.completeEllipticKOfParameter (k ^ 2) < x)
-        (hx1 : x < Real.completeEllipticKOfParameter (k ^ 2)) :
+    (hx0 : -completeEllipticKOfParameter (k ^ 2) < x)
+        (hx1 : x < completeEllipticKOfParameter (k ^ 2)) :
     HasDerivAt (fun x => Real.log (1 / Real.jacobiCnOfParameter x (k ^ 2) +
         Real.jacobiSnOfParameter x (k ^ 2) / Real.jacobiCnOfParameter x (k ^ 2)))
       (Real.jacobiDnOfParameter x (k ^ 2) / Real.jacobiCnOfParameter x (k ^ 2)) x := by
@@ -317,8 +319,8 @@ theorem Real.hasDerivAt_primitive_jacobiDc (hk0 : 0 < k) (hk1 : k < 1) {x : ℝ}
 /-- DLMF 22.14.8: `∫ nc(x,k) dx = k'⁻¹ ln(dc(x,k) + k' sc(x,k))` for `-K < x < K`. -/
 @[dlmf 22.14.E8 "special case: real x, 0 < k < 1"]
 theorem Real.hasDerivAt_primitive_jacobiNc (hk0 : 0 < k) (hk1 : k < 1) {x : ℝ}
-    (hx0 : -Real.completeEllipticKOfParameter (k ^ 2) < x)
-        (hx1 : x < Real.completeEllipticKOfParameter (k ^ 2)) :
+    (hx0 : -completeEllipticKOfParameter (k ^ 2) < x)
+        (hx1 : x < completeEllipticKOfParameter (k ^ 2)) :
     HasDerivAt (fun x => (√(1 - k ^ 2))⁻¹ * Real.log (Real.jacobiDnOfParameter x (k ^ 2) /
         Real.jacobiCnOfParameter x (k ^ 2) + √(1 - k ^ 2) * (Real.jacobiSnOfParameter x (k ^ 2) /
           Real.jacobiCnOfParameter x (k ^ 2))))
@@ -352,8 +354,8 @@ theorem Real.hasDerivAt_primitive_jacobiNc (hk0 : 0 < k) (hk1 : k < 1) {x : ℝ}
 /-- DLMF 22.14.9: `∫ sc(x,k) dx = k'⁻¹ ln(dc(x,k) + k' nc(x,k))` for `-K < x < K`. -/
 @[dlmf 22.14.E9 "special case: real x, 0 < k < 1"]
 theorem Real.hasDerivAt_primitive_jacobiSc (hk0 : 0 < k) (hk1 : k < 1) {x : ℝ}
-    (hx0 : -Real.completeEllipticKOfParameter (k ^ 2) < x)
-        (hx1 : x < Real.completeEllipticKOfParameter (k ^ 2)) :
+    (hx0 : -completeEllipticKOfParameter (k ^ 2) < x)
+        (hx1 : x < completeEllipticKOfParameter (k ^ 2)) :
     HasDerivAt (fun x => (√(1 - k ^ 2))⁻¹ * Real.log (Real.jacobiDnOfParameter x (k ^ 2) /
         Real.jacobiCnOfParameter x (k ^ 2) + √(1 - k ^ 2) *
             (1 / Real.jacobiCnOfParameter x (k ^ 2))))
@@ -377,7 +379,7 @@ theorem Real.hasDerivAt_primitive_jacobiSc (hk0 : 0 < k) (hk1 : k < 1) {x : ℝ}
 /-- DLMF 22.14.10: `∫ ns(x,k) dx = ln(ds(x,k) - cs(x,k))` for `0 < x < 2K`. -/
 @[dlmf 22.14.E10 "special case: real x, 0 < k < 1"]
 theorem Real.hasDerivAt_primitive_jacobiNs (hk0 : 0 < k) (hk1 : k < 1) {x : ℝ} (hx0 : 0 < x)
-    (hx1 : x < 2 * Real.completeEllipticKOfParameter (k ^ 2)) :
+    (hx1 : x < 2 * completeEllipticKOfParameter (k ^ 2)) :
     HasDerivAt (fun x =>
         Real.log (Real.jacobiDnOfParameter x (k ^ 2) / Real.jacobiSnOfParameter x (k ^ 2) -
         Real.jacobiCnOfParameter x (k ^ 2) / Real.jacobiSnOfParameter x (k ^ 2)))
@@ -407,7 +409,7 @@ theorem Real.hasDerivAt_primitive_jacobiNs (hk0 : 0 < k) (hk1 : k < 1) {x : ℝ}
 /-- DLMF 22.14.11: `∫ ds(x,k) dx = ln(ns(x,k) - cs(x,k))` for `0 < x < 2K`. -/
 @[dlmf 22.14.E11 "special case: real x, 0 < k < 1"]
 theorem Real.hasDerivAt_primitive_jacobiDs (hk0 : 0 < k) (hk1 : k < 1) {x : ℝ} (hx0 : 0 < x)
-    (hx1 : x < 2 * Real.completeEllipticKOfParameter (k ^ 2)) :
+    (hx1 : x < 2 * completeEllipticKOfParameter (k ^ 2)) :
     HasDerivAt (fun x => Real.log (1 / Real.jacobiSnOfParameter x (k ^ 2) -
         Real.jacobiCnOfParameter x (k ^ 2) / Real.jacobiSnOfParameter x (k ^ 2)))
       (Real.jacobiDnOfParameter x (k ^ 2) / Real.jacobiSnOfParameter x (k ^ 2)) x := by
@@ -428,7 +430,7 @@ theorem Real.hasDerivAt_primitive_jacobiDs (hk0 : 0 < k) (hk1 : k < 1) {x : ℝ}
 /-- DLMF 22.14.12: `∫ cs(x,k) dx = ln(ns(x,k) - ds(x,k))` for `0 < x < 2K`. -/
 @[dlmf 22.14.E12 "special case: real x, 0 < k < 1"]
 theorem Real.hasDerivAt_primitive_jacobiCs (hk0 : 0 < k) (hk1 : k < 1) {x : ℝ} (hx0 : 0 < x)
-    (hx1 : x < 2 * Real.completeEllipticKOfParameter (k ^ 2)) :
+    (hx1 : x < 2 * completeEllipticKOfParameter (k ^ 2)) :
     HasDerivAt (fun x => Real.log (1 / Real.jacobiSnOfParameter x (k ^ 2) -
         Real.jacobiDnOfParameter x (k ^ 2) / Real.jacobiSnOfParameter x (k ^ 2)))
       (Real.jacobiCnOfParameter x (k ^ 2) / Real.jacobiSnOfParameter x (k ^ 2)) x := by
@@ -460,7 +462,7 @@ variable {k : ℝ}
 /-- DLMF 22.14.13: `∫ dx/sn(x,k) = ln(sn(x,k)/(cn(x,k) + dn(x,k)))` for `0 < x < 2K`. -/
 @[dlmf 22.14.E13 "special case: real x, 0 < k < 1"]
 theorem Real.hasDerivAt_primitive_inv_jacobiSn (hk0 : 0 < k) (hk1 : k < 1) {x : ℝ}
-    (hx0 : 0 < x) (hx1 : x < 2 * Real.completeEllipticKOfParameter (k ^ 2)) :
+    (hx0 : 0 < x) (hx1 : x < 2 * completeEllipticKOfParameter (k ^ 2)) :
     HasDerivAt (fun x => Real.log (Real.jacobiSnOfParameter x (k ^ 2) /
         (Real.jacobiCnOfParameter x (k ^ 2) + Real.jacobiDnOfParameter x (k ^ 2))))
       (1 / Real.jacobiSnOfParameter x (k ^ 2)) x := by
@@ -490,7 +492,7 @@ theorem Real.hasDerivAt_primitive_inv_jacobiSn (hk0 : 0 < k) (hk1 : k < 1) {x : 
 `0 < x < 2K`. -/
 @[dlmf 22.14.E14 "special case: real x, 0 < k < 1"]
 theorem Real.hasDerivAt_primitive_jacobiCn_div_jacobiSn (hk0 : 0 < k) (hk1 : k < 1) {x : ℝ}
-    (hx0 : 0 < x) (hx1 : x < 2 * Real.completeEllipticKOfParameter (k ^ 2)) :
+    (hx0 : 0 < x) (hx1 : x < 2 * completeEllipticKOfParameter (k ^ 2)) :
     HasDerivAt (fun x => 1 / 2 * Real.log ((1 - Real.jacobiDnOfParameter x (k ^ 2)) /
         (1 + Real.jacobiDnOfParameter x (k ^ 2))))
       (Real.jacobiCnOfParameter x (k ^ 2) / Real.jacobiSnOfParameter x (k ^ 2)) x := by
@@ -516,7 +518,7 @@ theorem Real.hasDerivAt_primitive_jacobiCn_div_jacobiSn (hk0 : 0 < k) (hk1 : k <
 /-- DLMF 22.14.15: `∫ cn(x,k)/sn²(x,k) dx = -dn(x,k)/sn(x,k)` for `0 < x < 2K`. -/
 @[dlmf 22.14.E15 "special case: real x, 0 < k < 1"]
 theorem Real.hasDerivAt_primitive_jacobiCn_div_jacobiSn_sq (hk0 : 0 < k) (hk1 : k < 1) {x : ℝ}
-    (hx0 : 0 < x) (hx1 : x < 2 * Real.completeEllipticKOfParameter (k ^ 2)) :
+    (hx0 : 0 < x) (hx1 : x < 2 * completeEllipticKOfParameter (k ^ 2)) :
     HasDerivAt (fun x => -(Real.jacobiDnOfParameter x (k ^ 2) / Real.jacobiSnOfParameter x (k ^ 2)))
       (Real.jacobiCnOfParameter x (k ^ 2) / Real.jacobiSnOfParameter x (k ^ 2) ^ 2) x := by
   have hm : k ^ 2 < 1 := by nlinarith
@@ -539,11 +541,11 @@ variable {k : ℝ}
 /-- DLMF 22.14.18: `∫₀^K ln dn(t,k) dt = K(k) ln(k')/2`, `0 < k < 1`. -/
 @[dlmf 22.14.E18 "special case: 0 < k < 1"]
 theorem Real.integral_log_jacobiDnOfParameter (hk0 : 0 < k) (hk1 : k < 1) :
-    ∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+    ∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
         Real.log (Real.jacobiDnOfParameter t (k ^ 2)) =
-      1 / 2 * Real.completeEllipticKOfParameter (k ^ 2) * Real.log (√(1 - k ^ 2)) := by
+      1 / 2 * completeEllipticKOfParameter (k ^ 2) * Real.log (√(1 - k ^ 2)) := by
   have hm : k ^ 2 < 1 := by nlinarith
-  let K := Real.completeEllipticKOfParameter (k ^ 2)
+  let K := completeEllipticKOfParameter (k ^ 2)
   have hc : Continuous (fun t => Real.log (Real.jacobiDnOfParameter t (k ^ 2))) := by
     apply Continuous.log
     · exact continuous_iff_continuousAt.mpr fun t =>
@@ -573,20 +575,20 @@ open Complex MeasureTheory DLMF.Theta DLMF.EllipticIntegrals in
 private lemma integral_log_jacobiSnOfParameter_two_completeEllipticKOfParameter (hk0 : 0 < k)
     (hk1 : k < 1) :
     IntervalIntegrable (fun t => Real.log (Real.jacobiSnOfParameter t (k ^ 2))) volume 0
-        (2 * Real.completeEllipticKOfParameter (k ^ 2)) ∧
-      ∫ t in (0 : ℝ)..2 * Real.completeEllipticKOfParameter (k ^ 2),
+        (2 * completeEllipticKOfParameter (k ^ 2)) ∧
+      ∫ t in (0 : ℝ)..2 * completeEllipticKOfParameter (k ^ 2),
           Real.log (Real.jacobiSnOfParameter t (k ^ 2)) =
-        -(Real.completeEllipticKOfParameter (k ^ 2) * Real.log k) - π *
-            Real.completeEllipticKOfParameter (1 - k ^ 2) / 2 := by
+        -(completeEllipticKOfParameter (k ^ 2) * Real.log k) - π *
+            completeEllipticKOfParameter (1 - k ^ 2) / 2 := by
   have hm : k ^ 2 < 1 := by nlinarith
   have hdom : (k : ℂ) ∈ jacobiModulusDomain := ⟨by simpa using hk0, fun _ => by simpa using hk1⟩
   set τ := jacobiTau k with hτdef
   have hτ : 0 < τ.im := jacobiTau_im_pos hdom
-  set K := Real.completeEllipticKOfParameter (k ^ 2) with hKdef
-  set K' := Real.completeEllipticKOfParameter (1 - k ^ 2) with hK'def
+  set K := completeEllipticKOfParameter (k ^ 2) with hKdef
+  set K' := completeEllipticKOfParameter (1 - k ^ 2) with hK'def
   have hK : completeEllipticK k = (K : ℂ) := completeEllipticK_ofReal hm
   have hK' : completeEllipticKPrime k = (K' : ℂ) := completeEllipticKPrime_ofReal (by positivity)
-  have hKpos : 0 < K := Real.completeEllipticKOfParameter_pos hm
+  have hKpos : 0 < K := completeEllipticKOfParameter_pos hm
   have hK0 : (K : ℂ) ≠ 0 := ofReal_ne_zero.mpr hKpos.ne'
   have hτim : τ.im = K' / K := by
     rw [hτdef, jacobiTau, hK, hK']
@@ -657,15 +659,15 @@ open Complex MeasureTheory DLMF.Theta DLMF.EllipticIntegrals in
 private lemma integral_log_jacobiSnOfParameter_completeEllipticKOfParameter (hk0 : 0 < k)
     (hk1 : k < 1) :
     IntervalIntegrable (fun t => Real.log (Real.jacobiSnOfParameter t (k ^ 2))) volume 0
-        (Real.completeEllipticKOfParameter (k ^ 2)) ∧
-      ∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+        (completeEllipticKOfParameter (k ^ 2)) ∧
+      ∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
           Real.log (Real.jacobiSnOfParameter t (k ^ 2)) =
-        -(π / 4) * Real.completeEllipticKOfParameter (1 - k ^ 2) -
-          1 / 2 * Real.completeEllipticKOfParameter (k ^ 2) * Real.log k := by
+        -(π / 4) * completeEllipticKOfParameter (1 - k ^ 2) -
+          1 / 2 * completeEllipticKOfParameter (k ^ 2) * Real.log k := by
   have hm : k ^ 2 < 1 := by nlinarith
   obtain ⟨hint, hval⟩ := integral_log_jacobiSnOfParameter_two_completeEllipticKOfParameter hk0 hk1
-  set K := Real.completeEllipticKOfParameter (k ^ 2) with hKdef
-  have hKpos : 0 < K := Real.completeEllipticKOfParameter_pos hm
+  set K := completeEllipticKOfParameter (k ^ 2) with hKdef
+  have hKpos : 0 < K := completeEllipticKOfParameter_pos hm
   set g := fun t => Real.log (Real.jacobiSnOfParameter t (k ^ 2)) with hg
   have h1 : IntervalIntegrable g volume 0 K := hint.mono_set (by
     rw [Set.uIcc_of_le hKpos.le, Set.uIcc_of_le (by linarith)]
@@ -697,10 +699,10 @@ private lemma integral_log_jacobiSnOfParameter_completeEllipticKOfParameter (hk0
 `K = K(k²)`, `K' = K(1 - k²)` in the parameter convention. -/
 @[dlmf 22.14.E16 "special case: 0 < k < 1"]
 theorem Real.integral_log_jacobiSnOfParameter (hk0 : 0 < k) (hk1 : k < 1) :
-    ∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+    ∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
         Real.log (Real.jacobiSnOfParameter t (k ^ 2)) =
-      -(π / 4) * Real.completeEllipticKOfParameter (1 - k ^ 2) - 1 / 2 *
-          Real.completeEllipticKOfParameter (k ^ 2) * Real.log k :=
+      -(π / 4) * completeEllipticKOfParameter (1 - k ^ 2) - 1 / 2 *
+          completeEllipticKOfParameter (k ^ 2) * Real.log k :=
           by
   exact (integral_log_jacobiSnOfParameter_completeEllipticKOfParameter hk0 hk1).2
 
@@ -708,15 +710,15 @@ open MeasureTheory in
 /-- DLMF 22.14.17: `∫₀^K ln cn(t,k) dt = -π K'(k)/4 + K(k) ln(k'/k)/2`, `0 < k < 1`. -/
 @[dlmf 22.14.E17 "special case: 0 < k < 1"]
 theorem Real.integral_log_jacobiCnOfParameter (hk0 : 0 < k) (hk1 : k < 1) :
-    ∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+    ∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
         Real.log (Real.jacobiCnOfParameter t (k ^ 2)) =
-      -(π / 4) * Real.completeEllipticKOfParameter (1 - k ^ 2) +
-        1 / 2 * Real.completeEllipticKOfParameter (k ^ 2) * Real.log (√(1 - k ^ 2) / k) := by
+      -(π / 4) * completeEllipticKOfParameter (1 - k ^ 2) +
+        1 / 2 * completeEllipticKOfParameter (k ^ 2) * Real.log (√(1 - k ^ 2) / k) := by
   have hm : k ^ 2 < 1 := by nlinarith
   obtain ⟨h1, hs⟩ := integral_log_jacobiSnOfParameter_completeEllipticKOfParameter hk0 hk1
   have hd := Real.integral_log_jacobiDnOfParameter hk0 hk1
-  set K := Real.completeEllipticKOfParameter (k ^ 2) with hKdef
-  have hKpos : 0 < K := Real.completeEllipticKOfParameter_pos hm
+  set K := completeEllipticKOfParameter (k ^ 2) with hKdef
+  have hKpos : 0 < K := completeEllipticKOfParameter_pos hm
   have hc : Continuous (fun t => Real.log (Real.jacobiDnOfParameter t (k ^ 2))) := by
     apply Continuous.log
     · exact continuous_iff_continuousAt.mpr fun t =>

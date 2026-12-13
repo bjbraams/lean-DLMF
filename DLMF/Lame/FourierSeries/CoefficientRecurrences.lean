@@ -53,6 +53,8 @@ noncomputable section
 
 namespace DLMF.Lame
 
+open DLMF.EllipticIntegrals.Real
+
 variable {ν k : ℝ}
 
 /-! ### Fourier recurrences from Green's identity (helpers) -/
@@ -95,12 +97,12 @@ private lemma lamePhi_zero (hk : k ^ 2 < 1) : Real.lamePhi 0 k = π / 2 := by
 
 /-- `φ(K) = 0`, since `am(K, k) = π/2`. -/
 private lemma lamePhi_K_of_sq_lt_one (hk : k ^ 2 < 1) : Real.lamePhi
-    (Real.completeEllipticKOfParameter (k ^ 2)) k = 0 := by
+    (completeEllipticKOfParameter (k ^ 2)) k = 0 := by
   rw [Real.lamePhi, Real.jacobiAmOfParameter_completeEllipticKOfParameter hk, sub_self]
 
 /-- `cn(K, k) = 0` for `k² < 1`. -/
 private lemma jacobiCnOfParameter_K (hk : k ^ 2 < 1) : Real.jacobiCnOfParameter
-    (Real.completeEllipticKOfParameter (k ^ 2))
+    (completeEllipticKOfParameter (k ^ 2))
     (k ^ 2) = 0 := by
   simp [Real.jacobiCnOfParameter, Real.jacobiAmOfParameter_completeEllipticKOfParameter hk]
 
@@ -111,19 +113,19 @@ lemma integral_lame_kernel {h j : ℝ} {w g g1 : ℝ → ℝ} (hk : k ^ 2 < 1)
     (hg : ∀ t, HasDerivAt g (g1 t) t) (hg1 : ∀ t, HasDerivAt g1 (-g t) t)
     (hadd : ∀ a b, g (a + b) = g a * Real.cos b + g1 a * Real.sin b)
     (h0 : w 0 * g1 (j * (π / 2)) = 0) (h0' : deriv w 0 * g (j * (π / 2)) = 0)
-    (hK : w (Real.completeEllipticKOfParameter (k ^ 2)) * g1 0 = 0)
-    (hK' : deriv w (Real.completeEllipticKOfParameter (k ^ 2)) * g 0 = 0) :
+    (hK : w (completeEllipticKOfParameter (k ^ 2)) * g1 0 = 0)
+    (hK' : deriv w (completeEllipticKOfParameter (k ^ 2)) * g 0 = 0) :
     (j ^ 2 * (2 - k ^ 2) - (2 * h - ν * (ν + 1) * k ^ 2)) *
-        (∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2), w x *
+        (∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2), w x *
             g (j * Real.lamePhi x k)) +
       k ^ 2 / 2 * (ν - j) * (ν + j + 1) *
-        (∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2), w x *
+        (∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2), w x *
             g ((j + 2) * Real.lamePhi x k)) +
       k ^ 2 / 2 * (ν - j + 1) * (ν + j) *
-        (∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2), w x *
+        (∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2), w x *
             g ((j - 2) * Real.lamePhi x k)) =
       0 := by
-  set K := Real.completeEllipticKOfParameter (k ^ 2)
+  set K := completeEllipticKOfParameter (k ^ 2)
   set S := fun x => Real.jacobiSnOfParameter x (k ^ 2)
   set Cn := fun x => Real.jacobiCnOfParameter x (k ^ 2)
   set D := fun x => Real.jacobiDnOfParameter x (k ^ 2)
@@ -184,19 +186,19 @@ lemma integral_lame_weighted_kernel {h j : ℝ} {w g g1 : ℝ → ℝ} (hk : k ^
     (hg : ∀ t, HasDerivAt g (g1 t) t) (hg1 : ∀ t, HasDerivAt g1 (-g t) t)
     (hadd : ∀ a b, g (a + b) = g a * Real.cos b + g1 a * Real.sin b)
     (h0 : w 0 * g1 (j * (π / 2)) = 0) (h0' : deriv w 0 * g (j * (π / 2)) = 0)
-    (hK : w (Real.completeEllipticKOfParameter (k ^ 2)) * g1 0 = 0)
-    (hK' : deriv w (Real.completeEllipticKOfParameter (k ^ 2)) * g 0 = 0) :
+    (hK : w (completeEllipticKOfParameter (k ^ 2)) * g1 0 = 0)
+    (hK' : deriv w (completeEllipticKOfParameter (k ^ 2)) * g 0 = 0) :
     (j ^ 2 * (2 - k ^ 2) - (2 * h - ν * (ν + 1) * k ^ 2)) *
-        (∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+        (∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
           w x * g (j * Real.lamePhi x k) * Real.jacobiDnOfParameter x (k ^ 2)) +
       k ^ 2 / 2 * (ν - j - 1) * (ν + j + 2) *
-        (∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+        (∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
           w x * g ((j + 2) * Real.lamePhi x k) * Real.jacobiDnOfParameter x (k ^ 2)) +
       k ^ 2 / 2 * (ν - j + 2) * (ν + j - 1) *
-        (∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+        (∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
           w x * g ((j - 2) * Real.lamePhi x k) * Real.jacobiDnOfParameter x (k ^ 2)) =
       0 := by
-  set K := Real.completeEllipticKOfParameter (k ^ 2)
+  set K := completeEllipticKOfParameter (k ^ 2)
   set S := fun x => Real.jacobiSnOfParameter x (k ^ 2)
   set Cn := fun x => Real.jacobiCnOfParameter x (k ^ 2)
   set D := fun x => Real.jacobiDnOfParameter x (k ^ 2)
@@ -277,17 +279,17 @@ lemma integral_cos_lamePhi_recurrence {h j : ℝ} {w : ℝ → ℝ} (hk : k ^ 2 
     (hw : Real.IsLameSolution h ν k w)
     (b : Bool) (h0 : w 0 * Real.sin (j * (π / 2)) = 0)
     (h0' : deriv w 0 * Real.cos (j * (π / 2)) = 0)
-    (hK' : deriv w (Real.completeEllipticKOfParameter (k ^ 2)) = 0) :
+    (hK' : deriv w (completeEllipticKOfParameter (k ^ 2)) = 0) :
     (j ^ 2 * (2 - k ^ 2) - (2 * h - ν * (ν + 1) * k ^ 2)) *
-        (4 / π * ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2), w x *
+        (4 / π * ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2), w x *
             Real.cos (j * Real.lamePhi x k) *
           (if b then Real.jacobiDnOfParameter x (k ^ 2) else 1)) +
       (if b then k ^ 2 / 2 * (ν - j - 1) * (ν + j + 2) else k ^ 2 / 2 * (ν - j) * (ν + j + 1)) *
-        (4 / π * ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+        (4 / π * ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
           w x * Real.cos ((j + 2) * Real.lamePhi x k) *
             (if b then Real.jacobiDnOfParameter x (k ^ 2) else 1)) +
       (if b then k ^ 2 / 2 * (ν - j + 2) * (ν + j - 1) else k ^ 2 / 2 * (ν - j + 1) * (ν + j)) *
-        (4 / π * ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+        (4 / π * ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
           w x * Real.cos ((j - 2) * Real.lamePhi x k) *
             (if b then Real.jacobiDnOfParameter x (k ^ 2) else 1)) = 0 := by
   have hg : ∀ t, HasDerivAt Real.cos (-Real.sin t) t := Real.hasDerivAt_cos
@@ -296,8 +298,8 @@ lemma integral_cos_lamePhi_recurrence {h j : ℝ} {w : ℝ → ℝ} (hk : k ^ 2 
   have hadd : ∀ a b, Real.cos (a + b) = Real.cos a * Real.cos b + -Real.sin a * Real.sin b :=
     fun a b => by rw [Real.cos_add]; ring
   have h0n : w 0 * -Real.sin (j * (π / 2)) = 0 := by rw [mul_neg, h0, neg_zero]
-  have hKn : w (Real.completeEllipticKOfParameter (k ^ 2)) * -Real.sin 0 = 0 := by simp
-  have hK'' : deriv w (Real.completeEllipticKOfParameter (k ^ 2)) * Real.cos 0 = 0 := by simp [hK']
+  have hKn : w (completeEllipticKOfParameter (k ^ 2)) * -Real.sin 0 = 0 := by simp
+  have hK'' : deriv w (completeEllipticKOfParameter (k ^ 2)) * Real.cos 0 = 0 := by simp [hK']
   cases b
   · have := integral_lame_kernel hk hw hg hg1 hadd h0n h0' hKn hK''
     simp only [Bool.false_eq_true, ite_false, mul_one]
@@ -311,25 +313,25 @@ lemma integral_sin_lamePhi_recurrence {h j : ℝ} {w : ℝ → ℝ} (hk : k ^ 2 
     (hw : Real.IsLameSolution h ν k w)
     (b : Bool) (h0 : w 0 * Real.cos (j * (π / 2)) = 0)
     (h0' : deriv w 0 * Real.sin (j * (π / 2)) = 0)
-    (hK : w (Real.completeEllipticKOfParameter (k ^ 2)) = 0) :
+    (hK : w (completeEllipticKOfParameter (k ^ 2)) = 0) :
     (j ^ 2 * (2 - k ^ 2) - (2 * h - ν * (ν + 1) * k ^ 2)) *
-        (4 / π * ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2), w x *
+        (4 / π * ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2), w x *
             Real.sin (j * Real.lamePhi x k) *
           (if b then Real.jacobiDnOfParameter x (k ^ 2) else 1)) +
       (if b then k ^ 2 / 2 * (ν - j - 1) * (ν + j + 2) else k ^ 2 / 2 * (ν - j) * (ν + j + 1)) *
-        (4 / π * ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+        (4 / π * ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
           w x * Real.sin ((j + 2) * Real.lamePhi x k) *
             (if b then Real.jacobiDnOfParameter x (k ^ 2) else 1)) +
       (if b then k ^ 2 / 2 * (ν - j + 2) * (ν + j - 1) else k ^ 2 / 2 * (ν - j + 1) * (ν + j)) *
-        (4 / π * ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+        (4 / π * ∫ x in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
           w x * Real.sin ((j - 2) * Real.lamePhi x k) *
             (if b then Real.jacobiDnOfParameter x (k ^ 2) else 1)) = 0 := by
   have hg : ∀ t, HasDerivAt Real.sin (Real.cos t) t := Real.hasDerivAt_sin
   have hg1 : ∀ t, HasDerivAt Real.cos (-Real.sin t) t := Real.hasDerivAt_cos
   have hadd : ∀ a b, Real.sin (a + b) = Real.sin a * Real.cos b + Real.cos a * Real.sin b :=
     fun a b => Real.sin_add a b
-  have hKn : w (Real.completeEllipticKOfParameter (k ^ 2)) * Real.cos 0 = 0 := by simp [hK]
-  have hK'' : deriv w (Real.completeEllipticKOfParameter (k ^ 2)) * Real.sin 0 = 0 := by simp
+  have hKn : w (completeEllipticKOfParameter (k ^ 2)) * Real.cos 0 = 0 := by simp [hK]
+  have hK'' : deriv w (completeEllipticKOfParameter (k ^ 2)) * Real.sin 0 = 0 := by simp
   cases b
   · have := integral_lame_kernel hk hw hg hg1 hadd h0 h0' hKn hK''
     simp only [Bool.false_eq_true, ite_false, mul_one]
@@ -418,9 +420,9 @@ theorem Real.lameEc_even_fourierA_normalization
     (g := fun x => Real.lameEc ν (2 * m) x k * Real.jacobiDnOfParameter x (k ^ 2))
     ((continuous_lameEc hk0 hk1 _).mul (Real.continuous_jacobiDnOfParameter hk))
   simp only [↓reduceIte, div_one, integral_cos_lamePhi_mul_dn] at h
-  rw [show (∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2), Real.lameEc ν (2 * m) t k *
+  rw [show (∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2), Real.lameEc ν (2 * m) t k *
       (Real.lameEc ν (2 * m) t k * Real.jacobiDnOfParameter t (k ^ 2))) =
-      ∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+      ∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
           Real.jacobiDnOfParameter t (k ^ 2) *
         Real.lameEc ν (2 * m) t k ^ 2 by congr 1; funext t; ring,
     Real.lameEc_normalization (ν := ν) hk0 hk1] at h
@@ -443,7 +445,7 @@ theorem Real.lameEc_even_fourierA_pos
     ∃ S, HasSum (fun p => (if p = 0 then 1 / 2 else 1) * A p) S ∧ 0 < S := by
   intro A
   have hs := Real.lameEc_even_hasSum_fourierA (ν := ν) hk0 hk1 m
-      (Real.completeEllipticKOfParameter (k ^ 2))
+      (completeEllipticKOfParameter (k ^ 2))
   simp only [lamePhi_K hk0 hk1, mul_zero, Real.cos_zero, mul_one] at hs
   exact ⟨_, hs, Real.lameEc_K_pos (ν := ν) hk0 hk1 _⟩
 
@@ -561,10 +563,10 @@ theorem Real.lameEc_even_fourierC_normalization
     (g := fun x => Real.lameEc ν (2 * m) x k * Real.jacobiDnOfParameter x (k ^ 2) ^ 2)
     (hE.mul ((Real.continuous_jacobiDnOfParameter hk).pow 2))
   simp only [Bool.false_eq_true, ↓reduceIte, integral_cos_lamePhi_mul_dn_sq hk hE] at h
-  rw [show (∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2), Real.lameEc ν (2 * m) t k /
+  rw [show (∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2), Real.lameEc ν (2 * m) t k /
       Real.jacobiDnOfParameter t (k ^ 2) *
           (Real.lameEc ν (2 * m) t k * Real.jacobiDnOfParameter t (k ^ 2) ^ 2)) =
-      ∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+      ∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
           Real.jacobiDnOfParameter t (k ^ 2) *
         Real.lameEc ν (2 * m) t k ^ 2 by
       congr 1; funext t; field_simp [(Real.jacobiDnOfParameter_pos hk t).ne'],
@@ -609,14 +611,14 @@ theorem Real.lameEc_even_fourierC_pos
     ∃ S, HasSum (fun p => (if p = 0 then 1 / 2 else 1) * C p) S ∧ 0 < S := by
   intro C
   have hs := Real.lameEc_even_hasSum_fourierC (ν := ν) hk0 hk1 m
-      (Real.completeEllipticKOfParameter (k ^ 2))
+      (completeEllipticKOfParameter (k ^ 2))
   simp only [lamePhi_K hk0 hk1, mul_zero, Real.cos_zero, mul_one] at hs
   have hd := Real.jacobiDnOfParameter_pos (modulus_sq_lt_one hk0 hk1)
-      (Real.completeEllipticKOfParameter (k ^ 2))
-  rw [show Real.lameEc ν (2 * m) (Real.completeEllipticKOfParameter (k ^ 2)) k =
-      Real.jacobiDnOfParameter (Real.completeEllipticKOfParameter (k ^ 2)) (k ^ 2) *
-        (Real.lameEc ν (2 * m) (Real.completeEllipticKOfParameter (k ^ 2)) k /
-          Real.jacobiDnOfParameter (Real.completeEllipticKOfParameter (k ^ 2))
+      (completeEllipticKOfParameter (k ^ 2))
+  rw [show Real.lameEc ν (2 * m) (completeEllipticKOfParameter (k ^ 2)) k =
+      Real.jacobiDnOfParameter (completeEllipticKOfParameter (k ^ 2)) (k ^ 2) *
+        (Real.lameEc ν (2 * m) (completeEllipticKOfParameter (k ^ 2)) k /
+          Real.jacobiDnOfParameter (completeEllipticKOfParameter (k ^ 2))
               (k ^ 2)) by field_simp,
     hasSum_mul_left_iff hd.ne'] at hs
   exact ⟨_, hs, div_pos (Real.lameEc_K_pos (ν := ν) hk0 hk1 _) hd⟩

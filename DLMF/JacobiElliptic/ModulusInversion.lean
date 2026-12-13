@@ -53,6 +53,8 @@ noncomputable section
 
 namespace DLMF.JacobiElliptic
 
+open DLMF.EllipticIntegrals.Real
+
 open DLMF.EllipticIntegrals (completeEllipticK completeEllipticKPrime)
 
 /-! ### DLMF 22.2.2: the inversion `k = θ₂²/θ₃²(iK'/K)`
@@ -490,9 +492,9 @@ theorem jacobiModulusImag_spec {t : ℝ} (ht : 0 < t) :
       jacobiModulusOfTau (I * t) = jacobiModulusImag t ∧
       jacobiComodulusOfTau (I * t) = jacobiComodulus (jacobiModulusImag t) ∧
       completeEllipticKOfTau (I * t) = completeEllipticK (jacobiModulusImag t) ∧
-      Real.completeEllipticKOfParameter (jacobiModulusImag t ^ 2) = π / 2 *
+      completeEllipticKOfParameter (jacobiModulusImag t ^ 2) = π / 2 *
           jacobiThetaThreeImag t ^ 2 ∧
-      Real.completeEllipticKOfParameter (1 - jacobiModulusImag t ^ 2) = π / 2 * t *
+      completeEllipticKOfParameter (1 - jacobiModulusImag t ^ 2) = π / 2 * t *
           jacobiThetaThreeImag t ^ 2 := by
   set k := jacobiModulusImag t with hk
   have hρ : jacobiModulusImag t = k := rfl
@@ -512,7 +514,7 @@ theorem jacobiModulusImag_spec {t : ℝ} (ht : 0 < t) :
       rw [hk2]; have : 0 < (jacobiThetaFourImag t / jacobiThetaThreeImag t) ^ 4 := by positivity
       linarith
     nlinarith
-  have hKm (s : ℝ) (hs : 0 < s) : Real.completeEllipticKOfParameter
+  have hKm (s : ℝ) (hs : 0 < s) : completeEllipticKOfParameter
       (1 - (jacobiThetaFourImag s / jacobiThetaThreeImag s) ^ 4) =
       π / 2 * jacobiThetaThreeImag s ^ 2 :=
     Real.completeEllipticKOfParameter_eq_jacobiThetaThreeNullQ (exp_neg_pi_mul_mem_Ioo hs).1
@@ -520,9 +522,9 @@ theorem jacobiModulusImag_spec {t : ℝ} (ht : 0 < t) :
   have hKk : completeEllipticK k = π / 2 * (jacobiThetaThreeImag t : ℂ) ^ 2 := by
     rw [completeEllipticK_ofReal (by nlinarith), hk2, hKm t ht]
     push_cast; ring
-  have hKmk : Real.completeEllipticKOfParameter (k ^ 2) = π / 2 * jacobiThetaThreeImag t ^ 2 :=
+  have hKmk : completeEllipticKOfParameter (k ^ 2) = π / 2 * jacobiThetaThreeImag t ^ 2 :=
       by rw [hk2, hKm t ht]
-  have hKmk' : Real.completeEllipticKOfParameter (1 - k ^ 2) = π / 2 * t *
+  have hKmk' : completeEllipticKOfParameter (1 - k ^ 2) = π / 2 * t *
       jacobiThetaThreeImag t ^ 2 := by
     have ht' : (0 : ℝ) < 1 / t := by positivity
     have e : 1 - k ^ 2 = 1 - (jacobiThetaFourImag (1 / t) / jacobiThetaThreeImag (1 / t)) ^ 4 := by
@@ -587,7 +589,7 @@ factor, on `0 < k < 1`. -/
 theorem Real.norm_jacobiNome_le_sq_mul_completeEllipticKOfParameter_sq {k : ℝ}
     (hk0 : 0 < k) (hk1 : k < 1) :
     ‖jacobiNome k‖ ≤ k ^ 2 / 16 *
-      (2 / π * DLMF.Elliptic.Real.completeEllipticKOfParameter (k ^ 2)) ^ 2 := by
+      (2 / π * EllipticIntegrals.Real.completeEllipticKOfParameter (k ^ 2)) ^ 2 := by
   obtain ⟨t, ht, hρ⟩ := exists_jacobiModulusImag_eq hk0 hk1
   obtain ⟨-, -, hτ, -, -, -, hKr, -⟩ := jacobiModulusImag_spec ht
   rw [hρ] at hτ hKr

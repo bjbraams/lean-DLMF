@@ -95,18 +95,18 @@ lemma inv_one_sub_mul_sin_sq_pos {n : ℝ} (hn : n < 1) (θ : ℝ) : 0 <
 
 /-- `Re F(φ, k) = F(φ | k²)` for real `φ` and `k² ≤ 1`. -/
 lemma re_incompleteEllipticF_ofReal {φ k : ℝ} (hk : k ^ 2 ≤ 1) :
-    (incompleteEllipticF φ k).re = DLMF.Elliptic.Real.incompleteEllipticFOfParameter φ (k ^ 2) := by
+    (incompleteEllipticF φ k).re = Real.incompleteEllipticFOfParameter φ (k ^ 2) := by
   rw [incompleteEllipticF_eq_ofReal (m := k ^ 2) (by push_cast; ring) hk φ, ofReal_re]
 
 /-- `Re E(φ, k) = E(φ | k²)` for real `φ` and `k² ≤ 1`. -/
 lemma re_incompleteEllipticE_ofReal {φ k : ℝ} (hk : k ^ 2 ≤ 1) :
-    (incompleteEllipticE φ k).re = DLMF.Elliptic.Real.incompleteEllipticEOfParameter φ (k ^ 2) := by
+    (incompleteEllipticE φ k).re = Real.incompleteEllipticEOfParameter φ (k ^ 2) := by
   rw [incompleteEllipticE_eq_ofReal (m := k ^ 2) (by push_cast; ring) hk φ, ofReal_re]
 
 /-- `Re Π(φ, α², k) = Π(φ, α² | k²)` for real `φ`, `α² < 1` and `k² ≤ 1`. -/
 lemma re_incompleteEllipticPi_ofReal {φ α2 k : ℝ} (hα : α2 < 1) (hk : k ^ 2 ≤ 1) :
     (incompleteEllipticPi φ α2 k).re =
-        DLMF.Elliptic.Real.incompleteEllipticPiOfParameter φ α2 (k ^ 2) := by
+        Real.incompleteEllipticPiOfParameter φ α2 (k ^ 2) := by
   rw [incompleteEllipticPi_eq_ofReal (m := k ^ 2) (by push_cast; ring) hk hα φ, ofReal_re]
 
 /-- `E(k) = E(π/2, k)` with a real amplitude cast. -/
@@ -267,9 +267,9 @@ private lemma integral_cos_mul_rpow {a : ℝ} (ha : 0 < a) (ha1 : a < 1) :
 
 /-- `K(m) = ∫₀^{π/2} (sin² φ + (1 - m) cos² φ)^{-1/2} dφ`. -/
 private lemma completeEllipticKOfParameter_eq_integral_sin_sq_add (m : ℝ) :
-    DLMF.Elliptic.Real.completeEllipticKOfParameter m = ∫ φ in (0 : ℝ)..(π / 2),
+    Real.completeEllipticKOfParameter m = ∫ φ in (0 : ℝ)..(π / 2),
       (Real.sin φ ^ 2 + (1 - m) * Real.cos φ ^ 2) ^ (-(1 / 2) : ℝ) := by
-  rw [DLMF.Elliptic.Real.completeEllipticKOfParameter]
+  rw [Real.completeEllipticKOfParameter]
   have h := intervalIntegral.integral_comp_sub_left
     (fun θ : ℝ => (1 - m * Real.sin θ ^ 2) ^ (-(1 / 2) : ℝ)) (π / 2) (a := 0) (b := π / 2)
   simp only [sub_self, sub_zero, Real.sin_pi_div_two_sub] at h
@@ -281,7 +281,7 @@ private lemma completeEllipticKOfParameter_eq_integral_sin_sq_add (m : ℝ) :
 /-- The sharp limit `K(m) + ½ ln(1 - m) → ln 4` as `m → 1-`, i.e. `K(k) - ln(4/k') → 0` as
 `k → 1-`. -/
 theorem tendsto_completeEllipticKOfParameter_add_log :
-    Tendsto (fun m : ℝ => DLMF.Elliptic.Real.completeEllipticKOfParameter m + 1 / 2 *
+    Tendsto (fun m : ℝ => Real.completeEllipticKOfParameter m + 1 / 2 *
         Real.log (1 - m))
       (𝓝[<] 1) (𝓝 (Real.log 4)) := by
   -- the explicit part `P(a) + ½ ln a`
@@ -343,15 +343,15 @@ theorem tendsto_completeEllipticKOfParameter_add_log :
 /-- `E(m) - (1 - m) K(m) ≤ m` for `0 ≤ m < 1`. -/
 private lemma completeEllipticEOfParameter_sub_mul_completeEllipticKOfParameter_le {m : ℝ}
     (hm0 : 0 ≤ m) (hm1 : m < 1) :
-    DLMF.Elliptic.Real.completeEllipticEOfParameter m - (1 - m) *
-        DLMF.Elliptic.Real.completeEllipticKOfParameter m ≤ m := by
+    Real.completeEllipticEOfParameter m - (1 - m) *
+        Real.completeEllipticKOfParameter m ≤ m := by
   have hpos : ∀ θ, 0 < 1 - m * Real.sin θ ^ 2 := fun θ => by
     nlinarith [Real.sin_sq_le_one θ, sq_nonneg (Real.sin θ)]
   have hc : ∀ p : ℝ, Continuous fun θ : ℝ => (1 - m * Real.sin θ ^ 2) ^ p := fun p =>
     (by fun_prop : Continuous fun θ : ℝ => 1 - m * Real.sin θ ^ 2).rpow_const
       fun θ => Or.inl (hpos θ).ne'
-  rw [DLMF.Elliptic.Real.completeEllipticEOfParameter,
-      DLMF.Elliptic.Real.completeEllipticKOfParameter,
+  rw [Real.completeEllipticEOfParameter,
+      Real.completeEllipticKOfParameter,
     ← intervalIntegral.integral_const_mul,
     ← intervalIntegral.integral_sub (f := fun θ => (1 - m * Real.sin θ ^ 2) ^ (1 / 2 : ℝ))
       (g := fun θ => (1 - m) * (1 - m * Real.sin θ ^ 2) ^ (-(1 / 2) : ℝ))
@@ -385,25 +385,25 @@ private lemma completeEllipticEOfParameter_sub_mul_completeEllipticKOfParameter_
 /-- `ln 4 ≤ K(m) + ½ ln(1 - m) ≤ π/2` for `0 ≤ m < 1` (DLMF 19.9.1 in the parameter `m`):
 the middle term decreases from `π/2` at `m = 0` to its limit `ln 4` at `m = 1`. -/
 lemma completeEllipticKOfParameter_add_log_bounds {m : ℝ} (hm0 : 0 ≤ m) (hm1 : m < 1) :
-    Real.log 4 ≤ DLMF.Elliptic.Real.completeEllipticKOfParameter m + 1 / 2 * Real.log (1 - m) ∧
-      DLMF.Elliptic.Real.completeEllipticKOfParameter m + 1 / 2 * Real.log (1 - m) ≤ π / 2 := by
-  set f : ℝ → ℝ := fun m => DLMF.Elliptic.Real.completeEllipticKOfParameter m + 1 / 2 *
+    Real.log 4 ≤ Real.completeEllipticKOfParameter m + 1 / 2 * Real.log (1 - m) ∧
+      Real.completeEllipticKOfParameter m + 1 / 2 * Real.log (1 - m) ≤ π / 2 := by
+  set f : ℝ → ℝ := fun m => Real.completeEllipticKOfParameter m + 1 / 2 *
       Real.log (1 - m)
     with hf
   have hderiv : ∀ x ∈ Ioo (0 : ℝ) 1, HasDerivAt f
-      ((DLMF.Elliptic.Real.completeEllipticEOfParameter x - (1 - x) *
-          DLMF.Elliptic.Real.completeEllipticKOfParameter x) /
+      ((Real.completeEllipticEOfParameter x - (1 - x) *
+          Real.completeEllipticKOfParameter x) /
         (2 * x * (1 - x)) + 1 / 2 * (-1 / (1 - x))) x := by
     intro x hx
     have h1 : (1 : ℝ) - x ≠ 0 := by linarith [hx.2]
     have hl := ((hasDerivAt_id x).const_sub 1).log h1
     simp only [id] at hl
-    exact (DLMF.Elliptic.Real.hasDerivAt_completeEllipticKOfParameter hx.2 hx.1.ne').add
+    exact (Real.hasDerivAt_completeEllipticKOfParameter hx.2 hx.1.ne').add
         (hl.const_mul (1 / 2))
   have hanti : AntitoneOn f (Ico 0 1) := by
     refine antitoneOn_of_deriv_nonpos (convex_Ico 0 1) (fun x hx => ?_) ?_ ?_
     · have h1 : (1 : ℝ) - x ≠ 0 := by linarith [hx.2]
-      exact ((DLMF.Elliptic.Real.continuousAt_completeEllipticKOfParameter hx.2).add
+      exact ((Real.continuousAt_completeEllipticKOfParameter hx.2).add
         (((continuousAt_const.sub continuousAt_id).log h1).const_mul _)).continuousWithinAt
     · rw [interior_Ico]
       exact fun x hx => (hderiv x hx).differentiableAt.differentiableWithinAt
@@ -424,7 +424,7 @@ lemma completeEllipticKOfParameter_add_log_bounds {m : ℝ} (hm0 : 0 ≤ m) (hm1
     filter_upwards [Ioo_mem_nhdsLT hm1] with x hx
     exact hanti hmem ⟨hm0.trans hx.1.le, hx.2⟩ hx.1.le
   · have h := hanti ⟨le_rfl, one_pos⟩ hmem hm0
-    simp only [hf, DLMF.Elliptic.Real.completeEllipticKOfParameter_zero, sub_zero,
+    simp only [hf, Real.completeEllipticKOfParameter_zero, sub_zero,
         Real.log_one, mul_zero,
       add_zero] at h
     exact h

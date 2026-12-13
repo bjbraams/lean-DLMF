@@ -46,28 +46,30 @@ noncomputable section
 
 namespace DLMF.JacobiElliptic
 
+open DLMF.EllipticIntegrals.Real
+
 /-! ### Definitions -/
 
 /-- `arccn(x, k) = F(arccos x | k²)`: the solution `η ∈ [0, 2K]` of `cn(η, k) = x`,
 `-1 ≤ x ≤ 1` (DLMF 22.15.2, 22.15.4, 22.15.6). -/
 @[expose,
   dlmf 22.15.E4]
-def Real.jacobiArccn (x m : ℝ) : ℝ := Real.incompleteEllipticFOfParameter (Real.arccos x) m
+def Real.jacobiArccn (x m : ℝ) : ℝ := incompleteEllipticFOfParameter (Real.arccos x) m
 
 /-- The defining equation of `Real.jacobiArccn`. -/
 theorem Real.jacobiArccn_def (x m : ℝ) :
-    Real.jacobiArccn x m = Real.incompleteEllipticFOfParameter (Real.arccos x) m := rfl
+    Real.jacobiArccn x m = incompleteEllipticFOfParameter (Real.arccos x) m := rfl
 
 /-- `arcdn(x, k) = F(arcsin √((1 - x²)/k²) | k²)`: the solution `ζ ∈ [0, K]` of `dn(ζ, k) = x`,
 `k' ≤ x ≤ 1` (DLMF 22.15.3, 22.15.4, 22.15.7); meaningful for `0 < m < 1`. -/
 @[expose,
   dlmf 22.15.E4]
 def Real.jacobiArcdn (x m : ℝ) : ℝ :=
-    Real.incompleteEllipticFOfParameter (Real.arcsin (√((1 - x ^ 2) / m))) m
+    incompleteEllipticFOfParameter (Real.arcsin (√((1 - x ^ 2) / m))) m
 
 /-- The defining equation of `Real.jacobiArcdn`. -/
 theorem Real.jacobiArcdn_def (x m : ℝ) :
-    Real.jacobiArcdn x m = Real.incompleteEllipticFOfParameter (Real.arcsin (√((1 - x ^ 2) / m))) m
+    Real.jacobiArcdn x m = incompleteEllipticFOfParameter (Real.arcsin (√((1 - x ^ 2) / m))) m
         := rfl
 
 /-- `arccd(x, k) = ∫ₓ¹ dt/√((1 - t²)(1 - k²t²))`, `-1 ≤ x ≤ 1` (DLMF 22.15.15). -/
@@ -190,30 +192,30 @@ theorem Real.jacobiDnm_jacobiArcdn (hm0 : 0 < m) (hm : m < 1) {x : ℝ} (hx0 : �
 @[dlmf 22.15.E5 "special case: real parameter m = k² < 1"]
 theorem Real.jacobiArcsnOfParameter_mem_Icc (hm : m < 1) (x : ℝ) :
     Real.jacobiArcsnOfParameter x m ∈
-        Set.Icc (-Real.completeEllipticKOfParameter m) (Real.completeEllipticKOfParameter m) := by
-  have hmono := (Real.strictMono_incompleteEllipticFOfParameter hm).monotone
+        Set.Icc (-completeEllipticKOfParameter m) (completeEllipticKOfParameter m) := by
+  have hmono := (strictMono_incompleteEllipticFOfParameter hm).monotone
   refine ⟨?_, ?_⟩
   · have := hmono (Real.neg_pi_div_two_le_arcsin x)
     dsimp only at this
-    rw [Real.incompleteEllipticFOfParameter_neg,
-        Real.incompleteEllipticFOfParameter_pi_div_two] at this
+    rw [incompleteEllipticFOfParameter_neg,
+        incompleteEllipticFOfParameter_pi_div_two] at this
     exact this
   · have := hmono (Real.arcsin_le_pi_div_two x)
     dsimp only at this
-    rw [Real.incompleteEllipticFOfParameter_pi_div_two] at this
+    rw [incompleteEllipticFOfParameter_pi_div_two] at this
     exact this
 
 /-- DLMF 22.15.6: `0 ≤ arccn(x, k) ≤ 2K`. -/
 @[dlmf 22.15.E6 "special case: real parameter m = k² < 1"]
 theorem Real.jacobiArccn_mem_Icc (hm : m < 1) (x : ℝ) :
-    Real.jacobiArccn x m ∈ Set.Icc 0 (2 * Real.completeEllipticKOfParameter m) := by
-  have hmono := (Real.strictMono_incompleteEllipticFOfParameter hm).monotone
+    Real.jacobiArccn x m ∈ Set.Icc 0 (2 * completeEllipticKOfParameter m) := by
+  have hmono := (strictMono_incompleteEllipticFOfParameter hm).monotone
   refine ⟨?_, ?_⟩
   · have := hmono (Real.arccos_nonneg x)
-    simpa [Real.incompleteEllipticFOfParameter, Real.jacobiArccn] using this
-  · have h := Real.incompleteEllipticFOfParameter_add_pi hm 0
-    rw [zero_add, show Real.incompleteEllipticFOfParameter 0 m = 0 by
-        simp [Real.incompleteEllipticFOfParameter], zero_add] at h
+    simpa [incompleteEllipticFOfParameter, Real.jacobiArccn] using this
+  · have h := incompleteEllipticFOfParameter_add_pi hm 0
+    rw [zero_add, show incompleteEllipticFOfParameter 0 m = 0 by
+        simp [incompleteEllipticFOfParameter], zero_add] at h
     have := hmono (Real.arccos_le_pi x)
     dsimp only at this
     rw [h] at this
@@ -222,14 +224,14 @@ theorem Real.jacobiArccn_mem_Icc (hm : m < 1) (x : ℝ) :
 /-- DLMF 22.15.7: `0 ≤ arcdn(x, k) ≤ K`. -/
 @[dlmf 22.15.E7 "special case: real parameter m = k² < 1"]
 theorem Real.jacobiArcdn_mem_Icc (hm : m < 1) (x : ℝ) :
-    Real.jacobiArcdn x m ∈ Set.Icc 0 (Real.completeEllipticKOfParameter m) := by
-  have hmono := (Real.strictMono_incompleteEllipticFOfParameter hm).monotone
+    Real.jacobiArcdn x m ∈ Set.Icc 0 (completeEllipticKOfParameter m) := by
+  have hmono := (strictMono_incompleteEllipticFOfParameter hm).monotone
   refine ⟨?_, ?_⟩
   · have := hmono (Real.arcsin_nonneg.mpr (Real.sqrt_nonneg ((1 - x ^ 2) / m)))
-    simpa [Real.incompleteEllipticFOfParameter, Real.jacobiArcdn] using this
+    simpa [incompleteEllipticFOfParameter, Real.jacobiArcdn] using this
   · have := hmono (Real.arcsin_le_pi_div_two (√((1 - x ^ 2) / m)))
     dsimp only at this
-    rw [Real.incompleteEllipticFOfParameter_pi_div_two] at this
+    rw [incompleteEllipticFOfParameter_pi_div_two] at this
     exact this
 
 end Principal

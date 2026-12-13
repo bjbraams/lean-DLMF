@@ -46,7 +46,7 @@ open scoped Topology
 
 noncomputable section
 
-namespace DLMF.Elliptic
+namespace DLMF.EllipticIntegrals
 
 /-- For `n, m < 1` the integrand of the third kind is continuous. -/
 theorem continuous_piIntegrand {n m : ℝ} (hn : n < 1) (hm : m < 1) :
@@ -201,6 +201,6 @@ theorem Real.completeEllipticPiOfParameter_ge_min_mul_completeEllipticKOfParamet
       nlinarith [Real.sin_sq_le_one θ]
   exact mul_le_mul_of_nonneg_right hc (Real.rpow_nonneg (TauCeti.one_sub_mul_sin_sq_pos hm θ).le _)
 
-end DLMF.Elliptic
+end DLMF.EllipticIntegrals
 
 end

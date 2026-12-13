@@ -48,7 +48,7 @@ integrals and Bulirsch's integrals, and bridges them to the real integrals.
   `complementaryEllipticK_of_re_neg_of_im_neg`: the three cases of DLMF 19.2.9.
 * `incompleteEllipticF_eq_ofReal`, `incompleteEllipticE_eq_ofReal`,
   `incompleteEllipticPi_eq_ofReal`, `completeEllipticK_eq_ofReal`, `completeEllipticE_eq_ofReal`:
-  bridges to the real integrals of `DLMF.Elliptic.Real`.
+  bridges to the real integrals of `DLMF.EllipticIntegrals.Real`.
 
 ## Implementation notes
 
@@ -75,7 +75,7 @@ integrals and Bulirsch's integrals, and bridges them to the real integrals.
   definition is continuous across the imaginary axis and satisfies Legendre's relation
   (19.7.1) at complex `k` with `Re k < 0`.
 * **Bridges.** For real `φ` and real `k` with `k² ≤ 1` the complex integrals are the real
-  `DLMF.Elliptic.Real.incompleteEllipticFOfParameter/Em/Pim` (parameter `m = k²`); the complete
+  `Real.incompleteEllipticFOfParameter/Em/Pim` (parameter `m = k²`); the complete
   integrals are `Real.completeEllipticKOfParameter/Em`. The bridges to the real integrals of
   `lean-codes` (Carlson) are in `DLMF.EllipticIntegrals.Legendre`.
 
@@ -436,8 +436,8 @@ private lemma one_sub_sq_mul_sin_sq_eq_ofReal {k : ℂ} {m : ℝ} (hk : k ^ 2 = 
 /-- Bridge to the real integral of the first kind: if `k² = m` is real with `m ≤ 1` and `φ` is
 real, `F(φ, k) = Real.incompleteEllipticFOfParameter φ m`. -/
 theorem incompleteEllipticF_eq_ofReal {k : ℂ} {m : ℝ} (hk : k ^ 2 = m) (hm : m ≤ 1) (φ : ℝ) :
-    incompleteEllipticF φ k = (DLMF.Elliptic.Real.incompleteEllipticFOfParameter φ m : ℂ) := by
-  rw [incompleteEllipticF_ofReal_eq_integral, DLMF.Elliptic.Real.incompleteEllipticFOfParameter,
+    incompleteEllipticF φ k = (Real.incompleteEllipticFOfParameter φ m : ℂ) := by
+  rw [incompleteEllipticF_ofReal_eq_integral, Real.incompleteEllipticFOfParameter,
     ← intervalIntegral.integral_ofReal]
   refine intervalIntegral.integral_congr fun θ _ => ?_
   have hpos : 0 ≤ 1 - m * Real.sin θ ^ 2 := by
@@ -449,8 +449,8 @@ theorem incompleteEllipticF_eq_ofReal {k : ℂ} {m : ℝ} (hk : k ^ 2 = m) (hm :
 /-- Bridge to the real integral of the second kind: if `k² = m` is real with `m ≤ 1` and `φ` is
 real, `E(φ, k) = Real.incompleteEllipticEOfParameter φ m`. -/
 theorem incompleteEllipticE_eq_ofReal {k : ℂ} {m : ℝ} (hk : k ^ 2 = m) (hm : m ≤ 1) (φ : ℝ) :
-    incompleteEllipticE φ k = (DLMF.Elliptic.Real.incompleteEllipticEOfParameter φ m : ℂ) := by
-  rw [incompleteEllipticE_ofReal_eq_integral, DLMF.Elliptic.Real.incompleteEllipticEOfParameter,
+    incompleteEllipticE φ k = (Real.incompleteEllipticEOfParameter φ m : ℂ) := by
+  rw [incompleteEllipticE_ofReal_eq_integral, Real.incompleteEllipticEOfParameter,
     ← intervalIntegral.integral_ofReal]
   refine intervalIntegral.integral_congr fun θ _ => ?_
   have hpos : 0 ≤ 1 - m * Real.sin θ ^ 2 := by
@@ -461,19 +461,19 @@ theorem incompleteEllipticE_eq_ofReal {k : ℂ} {m : ℝ} (hk : k ^ 2 = m) (hm :
 /-- Bridge for the complete integral of the first kind: if `k² = m` is real, `m ≤ 1`,
 `K(k) = Real.completeEllipticKOfParameter m`. -/
 theorem completeEllipticK_eq_ofReal {k : ℂ} {m : ℝ} (hk : k ^ 2 = m) (hm : m ≤ 1) :
-    completeEllipticK k = (DLMF.Elliptic.Real.completeEllipticKOfParameter m : ℂ) := by
+    completeEllipticK k = (Real.completeEllipticKOfParameter m : ℂ) := by
   rw [completeEllipticK_eq_incompleteEllipticF, show ((π : ℂ) / 2) = ((π / 2 : ℝ) : ℂ) by
       push_cast; ring,
     incompleteEllipticF_eq_ofReal hk hm,
-        DLMF.Elliptic.Real.incompleteEllipticFOfParameter_pi_div_two]
+        Real.incompleteEllipticFOfParameter_pi_div_two]
 
 /-- Bridge for the complete integral of the second kind: if `k² = m` is real, `m ≤ 1`,
 `E(k) = Real.completeEllipticEOfParameter m`. -/
 theorem completeEllipticE_eq_ofReal {k : ℂ} {m : ℝ} (hk : k ^ 2 = m) (hm : m ≤ 1) :
-    completeEllipticE k = (DLMF.Elliptic.Real.completeEllipticEOfParameter m : ℂ) := by
+    completeEllipticE k = (Real.completeEllipticEOfParameter m : ℂ) := by
   rw [completeEllipticE, show ((π : ℂ) / 2) = ((π / 2 : ℝ) : ℂ) by push_cast; ring,
     incompleteEllipticE_eq_ofReal hk hm,
-        DLMF.Elliptic.Real.incompleteEllipticEOfParameter_pi_div_two]
+        Real.incompleteEllipticEOfParameter_pi_div_two]
 
 /-- `Π(φ, α², k)` is the ordinary segment integral when `1 - α² sin²θ` is bounded away from `0`
 on the path. -/
@@ -511,14 +511,14 @@ with `m ≤ 1`, `Π(φ, α², k) = Real.incompleteEllipticPiOfParameter φ α² 
 theorem incompleteEllipticPi_eq_ofReal {k : ℂ} {m α2 : ℝ} (hk : k ^ 2 = m)
     (hm : m ≤ 1) (hα : α2 < 1)
     (φ : ℝ) : incompleteEllipticPi φ α2 k =
-        (DLMF.Elliptic.Real.incompleteEllipticPiOfParameter φ α2 m : ℂ) := by
+        (Real.incompleteEllipticPiOfParameter φ α2 m : ℂ) := by
   rw [incompleteEllipticPi_ofReal_eq_integral φ hα,
-      DLMF.Elliptic.Real.incompleteEllipticPiOfParameter,
+      Real.incompleteEllipticPiOfParameter,
     ← intervalIntegral.integral_ofReal]
   refine intervalIntegral.integral_congr fun θ _ => ?_
   have hpos : 0 ≤ 1 - m * Real.sin θ ^ 2 := by
     nlinarith [Real.sin_sq_le_one θ, sq_nonneg (Real.sin θ)]
-  simp only [DLMF.Elliptic.piIntegrand]
+  simp only [DLMF.EllipticIntegrals.piIntegrand]
   rw [one_sub_sq_mul_sin_sq_eq_ofReal hk,
     show (-(1 / 2 : ℂ)) = ((-(1 / 2) : ℝ) : ℂ) by push_cast; ring,
     ← ofReal_cpow hpos]

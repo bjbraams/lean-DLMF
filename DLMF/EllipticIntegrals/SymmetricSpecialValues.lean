@@ -288,7 +288,7 @@ theorem not_integrableOn_symmetricEllipticRF_zero_zero {z : ℂ} (hz : z ∈ sli
 theorem lemniscate_first_symmetricEllipticRF :
     ((∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4) : ℝ) : ℂ) = symmetricEllipticRF 0 1 2 ∧
       symmetricEllipticRF 0 1 2 = ((Real.Gamma (1 / 4) ^ 2 / (4 * Real.sqrt (2 * π)) : ℝ) : ℂ) := by
-  rw [symmetricEllipticRF_zero_one_two, DLMF.Elliptic.integral_recip_sqrt_one_sub_pow_four]
+  rw [symmetricEllipticRF_zero_one_two, DLMF.EllipticIntegrals.integral_recip_sqrt_one_sub_pow_four]
   exact ⟨rfl, rfl⟩
 
 /-- DLMF 19.20.3 (general lemniscatic case), **domain-restricted** to real `x, y > 0`:

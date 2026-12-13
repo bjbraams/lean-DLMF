@@ -71,6 +71,8 @@ noncomputable section
 
 namespace DLMF.Lame
 
+open DLMF.EllipticIntegrals.Real
+
 variable {k : ℝ}
 
 /-! ### Chebyshev identities (§29.15(ii)) -/
@@ -267,7 +269,7 @@ theorem Real.lameCE_eq (hk0 : 0 < k) (hk1 : k < 1) {n m : ℕ} (hm : m ≤ n) (x
         Complex.ofReal_re]
       push_cast; rfl
   have hid := lamePolynomialE_re_eq_lameEigenfunction hk0 hk1 .cE hm
-    (σ := Real.jacobiDnOfParameter (Real.completeEllipticKOfParameter (k ^ 2)) (k ^ 2)) ?_
+    (σ := Real.jacobiDnOfParameter (completeEllipticKOfParameter (k ^ 2)) (k ^ 2)) ?_
         (Real.jacobiDnOfParameter_pos hk _) ?_
   · have hreal : lameCE n m x k = ((lamePolynomialE .cE n m x k).re : ℂ) := by
       rw [show lamePolynomialE .cE n m x k = lameCE n m x k from rfl, Real.lameCE_fourier hk0 hk1,
@@ -333,7 +335,7 @@ theorem Real.lameDE_eq (hk0 : 0 < k) (hk1 : k < 1) {n m : ℕ} (hm : m ≤ n) (x
       Complex.ofReal_re]
     push_cast; simp
   have hid := lamePolynomialE_re_eq_lameEigenfunction hk0 hk1 .dE hm
-    (σ := Real.jacobiDnOfParameter (Real.completeEllipticKOfParameter (k ^ 2)) (k ^ 2)) ?_
+    (σ := Real.jacobiDnOfParameter (completeEllipticKOfParameter (k ^ 2)) (k ^ 2)) ?_
         (Real.jacobiDnOfParameter_pos hk _) ?_
   · have hreal : lameDE n m x k = ((lamePolynomialE .dE n m x k).re : ℂ) := by
       rw [show lamePolynomialE .dE n m x k = lameDE n m x k from rfl, Real.lameDE_fourier hk0 hk1,
@@ -411,7 +413,7 @@ theorem Real.lameSCE_eq (hk0 : 0 < k) (hk1 : k < 1) {n m : ℕ} (hm : m ≤ n) (
         Real.lameSCE_fourier hk0 hk1, Complex.ofReal_re]
       push_cast; rfl
   have hid := lamePolynomialE_re_eq_lameEigenfunction hk0 hk1 .scE hm
-    (σ := Real.jacobiDnOfParameter (Real.completeEllipticKOfParameter (k ^ 2)) (k ^ 2)) ?_
+    (σ := Real.jacobiDnOfParameter (completeEllipticKOfParameter (k ^ 2)) (k ^ 2)) ?_
         (Real.jacobiDnOfParameter_pos hk _) ?_
   · have hreal : lameSCE n m x k = ((lamePolynomialE .scE n m x k).re : ℂ) := by
       rw [show lamePolynomialE .scE n m x k = lameSCE n m x k from rfl,
@@ -477,7 +479,7 @@ theorem Real.lameSDE_eq (hk0 : 0 < k) (hk1 : k < 1) {n m : ℕ} (hm : m ≤ n) (
       Real.lameSDE_fourier hk0 hk1, Complex.ofReal_re]
     push_cast; simp
   have hid := lamePolynomialE_re_eq_lameEigenfunction hk0 hk1 .sdE hm
-    (σ := Real.jacobiDnOfParameter (Real.completeEllipticKOfParameter (k ^ 2)) (k ^ 2)) ?_
+    (σ := Real.jacobiDnOfParameter (completeEllipticKOfParameter (k ^ 2)) (k ^ 2)) ?_
         (Real.jacobiDnOfParameter_pos hk _) ?_
   · have hreal : lameSDE n m x k = ((lamePolynomialE .sdE n m x k).re : ℂ) := by
       rw [show lamePolynomialE .sdE n m x k = lameSDE n m x k from rfl,
@@ -546,7 +548,7 @@ theorem Real.lameCDE_eq (hk0 : 0 < k) (hk1 : k < 1) {n m : ℕ} (hm : m ≤ n) (
       Real.lameCDE_fourier hk0 hk1, Complex.ofReal_re]
     push_cast; simp
   have hid := lamePolynomialE_re_eq_lameEigenfunction hk0 hk1 .cdE hm
-    (σ := Real.jacobiDnOfParameter (Real.completeEllipticKOfParameter (k ^ 2)) (k ^ 2) ^ 2) ?_
+    (σ := Real.jacobiDnOfParameter (completeEllipticKOfParameter (k ^ 2)) (k ^ 2) ^ 2) ?_
     (pow_pos (Real.jacobiDnOfParameter_pos hk _) 2) ?_
   · have hreal : lameCDE n m x k = ((lamePolynomialE .cdE n m x k).re : ℂ) := by
       rw [show lamePolynomialE .cdE n m x k = lameCDE n m x k from rfl,
@@ -617,7 +619,7 @@ theorem Real.lameSCDE_eq (hk0 : 0 < k) (hk1 : k < 1) {n m : ℕ} (hm : m ≤ n) 
       Real.lameSCDE_fourier hk0 hk1, Complex.ofReal_re]
     push_cast; simp
   have hid := lamePolynomialE_re_eq_lameEigenfunction hk0 hk1 .scdE hm
-    (σ := Real.jacobiDnOfParameter (Real.completeEllipticKOfParameter (k ^ 2)) (k ^ 2) ^ 2) ?_
+    (σ := Real.jacobiDnOfParameter (completeEllipticKOfParameter (k ^ 2)) (k ^ 2) ^ 2) ?_
     (pow_pos (Real.jacobiDnOfParameter_pos hk _) 2) ?_
   · have hreal : lameSCDE n m x k = ((lamePolynomialE .scdE n m x k).re : ℂ) := by
       rw [show lamePolynomialE .scdE n m x k = lameSCDE n m x k from rfl,
@@ -661,10 +663,10 @@ on both sides (`ncard_zeros_lamePolynomialE_real`, `ncard_zeros_lamePolynomialE_
 @[dlmf 29.12.i]
 theorem lamePolynomialE_zeros (hk0 : 0 < k) (hk1 : k < 1) (t : LamePolynomialType) {n m : ℕ}
     (hm : m ≤ n) :
-    {x : ℝ | x ∈ Ioo 0 (Real.completeEllipticKOfParameter (k ^ 2)) ∧
+    {x : ℝ | x ∈ Ioo 0 (completeEllipticKOfParameter (k ^ 2)) ∧
         lamePolynomialE t n m x k = 0}.ncard = m ∧
-      {y : ℝ | y ∈ Ioo 0 (Real.completeEllipticKOfParameter (1 - k ^ 2)) ∧
-        lamePolynomialE t n m (Real.completeEllipticKOfParameter (k ^ 2) + I * y) k =
+      {y : ℝ | y ∈ Ioo 0 (completeEllipticKOfParameter (1 - k ^ 2)) ∧
+        lamePolynomialE t n m (completeEllipticKOfParameter (k ^ 2) + I * y) k =
             0}.ncard = n - m :=
   ⟨ncard_zeros_lamePolynomialE_real hk0 hk1 t hm, ncard_zeros_lamePolynomialE_vertical hk0 hk1 t hm⟩
 

@@ -119,13 +119,13 @@ and `0 ≤ φ < π/2`. -/
 private lemma incompleteEllipticFOfParameter_eq_completeEllipticKOfParameter_sub {m φ : ℝ}
     (hm : m < 1) (hφ0 : 0 ≤ φ)
     (hφ : φ < π / 2) :
-    DLMF.Elliptic.Real.incompleteEllipticFOfParameter φ m =
-        DLMF.Elliptic.Real.completeEllipticKOfParameter m -
-      DLMF.Elliptic.Real.incompleteEllipticFOfParameter
+    Real.incompleteEllipticFOfParameter φ m =
+        Real.completeEllipticKOfParameter m -
+      Real.incompleteEllipticFOfParameter
           (π / 2 - Real.arctan (Real.sqrt (1 - m) * Real.tan φ)) m := by
   set c := Real.sqrt (1 - m) with hcdef
   set G : ℝ → ℝ := fun θ => (1 - m * Real.sin θ ^ 2) ^ (-(1 / 2) : ℝ) with hG
-  have hGc : Continuous G := DLMF.Elliptic.continuous_one_sub_mul_sin_sq_rpow hm _
+  have hGc : Continuous G := continuous_one_sub_mul_sin_sq_rpow hm _
   set f : ℝ → ℝ := fun θ => π / 2 - Real.arctan (c * Real.tan θ) with hf
   set f' : ℝ → ℝ := fun θ => -(c * (1 / Real.cos θ ^ 2)) / (1 + (c * Real.tan θ) ^ 2) with hf'
   have hcos : ∀ θ ∈ uIcc 0 φ, 0 < Real.cos θ := by
@@ -155,8 +155,8 @@ private lemma incompleteEllipticFOfParameter_eq_completeEllipticKOfParameter_sub
   have hf0 : f 0 = π / 2 := by simp [hf]
   rw [hf0, ← intervalIntegral.integral_interval_sub_left (hGc.intervalIntegrable 0 (f φ))
     (hGc.intervalIntegrable 0 (π / 2))] at hsub
-  unfold DLMF.Elliptic.Real.incompleteEllipticFOfParameter
-      DLMF.Elliptic.Real.completeEllipticKOfParameter
+  unfold Real.incompleteEllipticFOfParameter
+      Real.completeEllipticKOfParameter
   simp only [hG, hf] at hsub ⊢
   linarith
 
@@ -229,7 +229,7 @@ private lemma hasDerivAt_mul_sin_mul_cos_div_sqrt {m : ℝ} (hm : m < 1) (θ : �
 /-- `∫₀^φ (1 - m)/Δ³ = E(φ | m) - m sin φ cos φ/Δ(φ)`, `m < 1`. -/
 private lemma integral_one_sub_div_sqrt_cube {m : ℝ} (hm : m < 1) (φ : ℝ) :
     ∫ θ in (0 : ℝ)..φ, (1 - m) * (Real.sqrt (1 - m * Real.sin θ ^ 2))⁻¹ / (1 - m * Real.sin θ ^ 2) =
-      DLMF.Elliptic.Real.incompleteEllipticEOfParameter φ m -
+      Real.incompleteEllipticEOfParameter φ m -
         m * Real.sin φ * Real.cos φ * (Real.sqrt (1 - m * Real.sin φ ^ 2))⁻¹ := by
   have hpos := TauCeti.one_sub_mul_sin_sq_pos hm
   have hc1 : Continuous fun θ : ℝ => Real.sqrt (1 - m * Real.sin θ ^ 2) := by fun_prop
@@ -242,8 +242,8 @@ private lemma integral_one_sub_div_sqrt_cube {m : ℝ} (hm : m < 1) (φ : ℝ) :
   rw [intervalIntegral.integral_sub (hc1.intervalIntegrable 0 φ) (hc2.intervalIntegrable 0 φ)]
     at hftc
   have hE : ∫ θ in (0 : ℝ)..φ, Real.sqrt (1 - m * Real.sin θ ^ 2) =
-      DLMF.Elliptic.Real.incompleteEllipticEOfParameter φ m := by
-    unfold DLMF.Elliptic.Real.incompleteEllipticEOfParameter
+      Real.incompleteEllipticEOfParameter φ m := by
+    unfold Real.incompleteEllipticEOfParameter
     exact intervalIntegral.integral_congr fun θ _ => Real.sqrt_eq_rpow _
   simp only [Real.sin_zero, mul_zero, zero_mul, sub_zero] at hftc
   linarith
@@ -253,14 +253,14 @@ private lemma integral_one_sub_div_sqrt_cube {m : ℝ} (hm : m < 1) (φ : ℝ) :
 private lemma incompleteEllipticEOfParameter_eq_completeEllipticEOfParameter_sub {m φ : ℝ}
     (hm : m < 1) (hφ0 : 0 ≤ φ)
     (hφ : φ < π / 2) :
-    DLMF.Elliptic.Real.incompleteEllipticEOfParameter φ m =
-        DLMF.Elliptic.Real.completeEllipticEOfParameter m -
-      DLMF.Elliptic.Real.incompleteEllipticEOfParameter
+    Real.incompleteEllipticEOfParameter φ m =
+        Real.completeEllipticEOfParameter m -
+      Real.incompleteEllipticEOfParameter
           (π / 2 - Real.arctan (Real.sqrt (1 - m) * Real.tan φ)) m +
       m * Real.sin (π / 2 - Real.arctan (Real.sqrt (1 - m) * Real.tan φ)) * Real.sin φ := by
   set c := Real.sqrt (1 - m) with hcdef
   set G : ℝ → ℝ := fun θ => (1 - m * Real.sin θ ^ 2) ^ (1 / 2 : ℝ) with hG
-  have hGc : Continuous G := DLMF.Elliptic.continuous_one_sub_mul_sin_sq_rpow hm _
+  have hGc : Continuous G := continuous_one_sub_mul_sin_sq_rpow hm _
   set f : ℝ → ℝ := fun θ => π / 2 - Real.arctan (c * Real.tan θ) with hf
   set f' : ℝ → ℝ := fun θ => -(c * (1 / Real.cos θ ^ 2)) / (1 + (c * Real.tan θ) ^ 2) with hf'
   have hcos : ∀ θ ∈ uIcc 0 φ, 0 < Real.cos θ := by
@@ -308,9 +308,9 @@ private lemma incompleteEllipticEOfParameter_eq_completeEllipticEOfParameter_sub
     rw [Real.sin_pi_div_two_sub, Real.cos_arctan, hx2, Real.sqrt_div' _ (by positivity),
       Real.sqrt_sq hcφ.le]
     field_simp
-  unfold DLMF.Elliptic.Real.incompleteEllipticEOfParameter
-      DLMF.Elliptic.Real.completeEllipticEOfParameter
-  unfold DLMF.Elliptic.Real.incompleteEllipticEOfParameter at hsub
+  unfold Real.incompleteEllipticEOfParameter
+      Real.completeEllipticEOfParameter
+  unfold Real.incompleteEllipticEOfParameter at hsub
   rw [hsinθ]
   simp only [hG, hf] at hsub ⊢
   linarith

@@ -38,11 +38,13 @@ noncomputable section
 
 namespace DLMF.Lame
 
+open DLMF.EllipticIntegrals.Real
+
 variable {ν k : ℝ}
 
 /-- `φ(K) = π/2 - am(K, k) = 0`. -/
 theorem lamePhi_K (hk0 : 0 < k) (hk1 : k < 1) :
-    Real.lamePhi (Real.completeEllipticKOfParameter (k ^ 2)) k = 0 := by
+    Real.lamePhi (completeEllipticKOfParameter (k ^ 2)) k = 0 := by
   rw [Real.lamePhi, Real.jacobiAmOfParameter_completeEllipticKOfParameter
       (modulus_sq_lt_one hk0 hk1), sub_self]
 
@@ -109,9 +111,9 @@ lemma hasSum_lameEc_cos_integral (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ)
     HasSum (fun j : ℕ => (if j = 0 then 1 / 2 else 1) *
       ((1 + (-1) ^ m * (-1) ^ j) / 2 *
         Real.lameCosCoeff (fun x => Real.lameEc ν m x k) k weighted j) *
-        ∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+        ∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
             Real.cos (j * Real.lamePhi t k) * g t)
-      (∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+      (∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
         Real.lameEc ν m t k /
             (if weighted then 1 else Real.jacobiDnOfParameter t (k ^ 2)) * g t) := by
   have hk := modulus_sq_lt_one hk0 hk1
@@ -127,9 +129,9 @@ lemma hasSum_lameEs_sin_integral (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ)
     (weighted : Bool) {g : ℝ → ℝ} (hg : Continuous g) :
     HasSum (fun j : ℕ => ((1 - (-1) ^ (m + 1) * (-1) ^ j) / 2 *
         Real.lameSinCoeff (fun x => Real.lameEs ν m x k) k weighted j) *
-        ∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+        ∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
             Real.sin (j * Real.lamePhi t k) * g t)
-      (∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+      (∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
         Real.lameEs ν m t k /
             (if weighted then 1 else Real.jacobiDnOfParameter t (k ^ 2)) * g t) := by
   have hk := modulus_sq_lt_one hk0 hk1
@@ -142,14 +144,14 @@ lemma hasSum_lameEs_sin_integral (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ)
 
 /-- `∫₀^K cos(jφ) w dn = (π/4) A_j`. -/
 lemma integral_cos_lamePhi_mul_dn (w : ℝ → ℝ) (j : ℕ) :
-    ∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2), Real.cos (j * Real.lamePhi t k) *
+    ∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2), Real.cos (j * Real.lamePhi t k) *
       (w t * Real.jacobiDnOfParameter t (k ^ 2)) = π / 4 * Real.lameCosCoeff w k true j := by
   rw [Real.lameCosCoeff, ← mul_assoc, show π / 4 * (4 / π) = 1 by field_simp, one_mul]
   congr 1; funext t; simp only [↓reduceIte]; ring
 
 /-- `∫₀^K cos(jφ) w = (π/4) C_j`. -/
 lemma integral_cos_lamePhi_mul (w : ℝ → ℝ) (j : ℕ) :
-    ∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+    ∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
         Real.cos (j * Real.lamePhi t k) * w t =
       π / 4 * Real.lameCosCoeff w k false j := by
   rw [Real.lameCosCoeff, ← mul_assoc, show π / 4 * (4 / π) = 1 by field_simp, one_mul]
@@ -157,14 +159,14 @@ lemma integral_cos_lamePhi_mul (w : ℝ → ℝ) (j : ℕ) :
 
 /-- `∫₀^K sin(jφ) w dn = (π/4) B_j`. -/
 lemma integral_sin_lamePhi_mul_dn (w : ℝ → ℝ) (j : ℕ) :
-    ∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2), Real.sin (j * Real.lamePhi t k) *
+    ∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2), Real.sin (j * Real.lamePhi t k) *
       (w t * Real.jacobiDnOfParameter t (k ^ 2)) = π / 4 * Real.lameSinCoeff w k true j := by
   rw [Real.lameSinCoeff, ← mul_assoc, show π / 4 * (4 / π) = 1 by field_simp, one_mul]
   congr 1; funext t; simp only [↓reduceIte]; ring
 
 /-- `∫₀^K sin(jφ) w = (π/4) D_j`. -/
 lemma integral_sin_lamePhi_mul (w : ℝ → ℝ) (j : ℕ) :
-    ∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+    ∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2),
         Real.sin (j * Real.lamePhi t k) * w t =
       π / 4 * Real.lameSinCoeff w k false j := by
   rw [Real.lameSinCoeff, ← mul_assoc, show π / 4 * (4 / π) = 1 by field_simp, one_mul]
@@ -233,13 +235,13 @@ private lemma sin_natAbs_sub_two_mul (j : ℕ) (φ : ℝ) :
 
 /-- `∫₀^K cos(jφ) w dn² = (π/4)((1 - k²/2) C_j - (k²/4)(C_{j+2} + C_{|j-2|}))`. -/
 lemma integral_cos_lamePhi_mul_dn_sq (hk : k ^ 2 < 1) {w : ℝ → ℝ} (hw : Continuous w) (j : ℕ) :
-    ∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2), Real.cos (j * Real.lamePhi t k) *
+    ∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2), Real.cos (j * Real.lamePhi t k) *
       (w t * Real.jacobiDnOfParameter t (k ^ 2) ^ 2) =
       π / 4 * ((1 - k ^ 2 / 2) * Real.lameCosCoeff w k false j - k ^ 2 / 4 *
         (Real.lameCosCoeff w k false (j + 2) +
           Real.lameCosCoeff w k false (Int.natAbs ((j : ℤ) - 2)))) := by
   have hi : ∀ i : ℕ, IntervalIntegrable (fun t => Real.cos (i * Real.lamePhi t k) * w t)
-      MeasureTheory.volume 0 (Real.completeEllipticKOfParameter (k ^ 2)) := fun i =>
+      MeasureTheory.volume 0 (completeEllipticKOfParameter (k ^ 2)) := fun i =>
     ((continuous_cos_mul_lamePhi hk i).mul hw).intervalIntegrable _ _
   rw [intervalIntegral.integral_congr (g := fun t => (1 - k ^ 2 / 2) *
       (Real.cos (j * Real.lamePhi t k) * w t) - k ^ 2 / 4 *
@@ -265,13 +267,13 @@ lemma integral_cos_lamePhi_mul_dn_sq (hk : k ^ 2 < 1) {w : ℝ → ℝ} (hw : Co
 
 /-- `∫₀^K sin(jφ) w dn² = (π/4)((1 - k²/2) D_j - (k²/4)(D_{j+2} ± D_{|j-2|}))`. -/
 lemma integral_sin_lamePhi_mul_dn_sq (hk : k ^ 2 < 1) {w : ℝ → ℝ} (hw : Continuous w) (j : ℕ) :
-    ∫ t in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2), Real.sin (j * Real.lamePhi t k) *
+    ∫ t in (0 : ℝ)..completeEllipticKOfParameter (k ^ 2), Real.sin (j * Real.lamePhi t k) *
       (w t * Real.jacobiDnOfParameter t (k ^ 2) ^ 2) =
       π / 4 * ((1 - k ^ 2 / 2) * Real.lameSinCoeff w k false j - k ^ 2 / 4 *
         (Real.lameSinCoeff w k false (j + 2) + (if j < 2 then -1 else 1) *
           Real.lameSinCoeff w k false (Int.natAbs ((j : ℤ) - 2)))) := by
   have hi : ∀ i : ℕ, IntervalIntegrable (fun t => Real.sin (i * Real.lamePhi t k) * w t)
-      MeasureTheory.volume 0 (Real.completeEllipticKOfParameter (k ^ 2)) := fun i =>
+      MeasureTheory.volume 0 (completeEllipticKOfParameter (k ^ 2)) := fun i =>
     ((continuous_sin_mul_lamePhi hk i).mul hw).intervalIntegrable _ _
   rw [intervalIntegral.integral_congr (g := fun t => (1 - k ^ 2 / 2) *
       (Real.sin (j * Real.lamePhi t k) * w t) - k ^ 2 / 4 *
@@ -323,15 +325,15 @@ private lemma contDiff_three_of_isLameSolution {h : ℝ} {w : ℝ → ℝ} (hk :
 
 /-- For `k² < 1`, the incomplete elliptic integral `ψ ↦ F(ψ, k)` is `C³`. -/
 private lemma contDiff_three_incompleteEllipticFOfParameter (hk : k ^ 2 < 1) :
-    ContDiff ℝ 3 (fun ψ => Real.incompleteEllipticFOfParameter ψ (k ^ 2)) := by
-  have hd : deriv (fun ψ => Real.incompleteEllipticFOfParameter ψ (k ^ 2)) =
+    ContDiff ℝ 3 (fun ψ => incompleteEllipticFOfParameter ψ (k ^ 2)) := by
+  have hd : deriv (fun ψ => incompleteEllipticFOfParameter ψ (k ^ 2)) =
       fun ψ => (1 - k ^ 2 * Real.sin ψ ^ 2) ^ (-(1 / 2) : ℝ) :=
-    funext fun ψ => (Real.hasDerivAt_incompleteEllipticFOfParameter hk ψ).deriv
+    funext fun ψ => (hasDerivAt_incompleteEllipticFOfParameter hk ψ).deriv
   have hpos : ∀ ψ, 0 < 1 - k ^ 2 * Real.sin ψ ^ 2 := fun ψ => by
     have := Real.sin_sq_le_one ψ
     nlinarith [sq_nonneg k, sq_nonneg (Real.sin ψ)]
   rw [show (3 : WithTop ℕ∞) = 2 + 1 from rfl, contDiff_succ_iff_deriv]
-  refine ⟨fun ψ => (Real.hasDerivAt_incompleteEllipticFOfParameter hk
+  refine ⟨fun ψ => (hasDerivAt_incompleteEllipticFOfParameter hk
       ψ).differentiableAt, by simp, ?_⟩
   rw [hd]
   exact (contDiff_const.sub (contDiff_const.mul (Real.contDiff_sin.pow 2))).rpow_const_of_ne
@@ -357,8 +359,8 @@ private lemma contDiff_three_phiTransform (hk : k ^ 2 < 1) {w : ℝ → ℝ} (hw
 `w(2K - x) = -w(x)`: `∑ j b_j = F'(0)`. -/
 lemma hasSum_mul_lameSinCoeff (hk0 : 0 < k) (hk1 : k < 1) {h : ℝ} {w : ℝ → ℝ}
     (hw : Real.IsLameSolution h ν k w)
-    (h4 : ∀ x, w (x + 4 * Real.completeEllipticKOfParameter (k ^ 2)) = w x)
-    (hσ : ∀ x, w (2 * Real.completeEllipticKOfParameter (k ^ 2) - x) = -w x) {δ : ℝ}
+    (h4 : ∀ x, w (x + 4 * completeEllipticKOfParameter (k ^ 2)) = w x)
+    (hσ : ∀ x, w (2 * completeEllipticKOfParameter (k ^ 2) - x) = -w x) {δ : ℝ}
     (hδ : ∀ x, w (-x) = δ * w x) (weighted : Bool) :
     HasSum (fun j : ℕ => (j : ℝ) * ((1 - δ * (-1) ^ j) / 2 * Real.lameSinCoeff w k weighted j))
       (deriv (phiTransform w k weighted) 0) := by
@@ -369,7 +371,7 @@ lemma hasSum_mul_lameSinCoeff (hk0 : 0 < k) (hk1 : k < 1) {h : ℝ} {w : ℝ →
   have hG : ContDiff ℝ 2 (deriv F) := by
     rw [show (3 : WithTop ℕ∞) = 2 + 1 from rfl, contDiff_succ_iff_deriv] at hF3
     exact hF3.2.2
-  have hσ' : ∀ x, w (2 * Real.completeEllipticKOfParameter (k ^ 2) - x) = -1 * w x := fun x => by
+  have hσ' : ∀ x, w (2 * completeEllipticKOfParameter (k ^ 2) - x) = -1 * w x := fun x => by
     rw [hσ, neg_one_mul]
   have hodd : ∀ t, F (-t) = -F t := fun t => by
     rw [hFdef, phiTransform_neg hk hσ', neg_one_mul]
@@ -415,21 +417,21 @@ lemma hasSum_mul_lameSinCoeff (hk0 : 0 < k) (hk1 : k < 1) {h : ℝ} {w : ℝ →
 
 /-- `F'(0) > 0` for `F = w(x(φ))/ρ(φ)` when `w(K) = 0` and `w'(K) < 0`. -/
 lemma deriv_phiTransform_pos (hk : k ^ 2 < 1) {w : ℝ → ℝ} (hw : Differentiable ℝ w)
-    (hK : w (Real.completeEllipticKOfParameter (k ^ 2)) = 0)
-        (hd : deriv w (Real.completeEllipticKOfParameter (k ^ 2)) < 0)
+    (hK : w (completeEllipticKOfParameter (k ^ 2)) = 0)
+        (hd : deriv w (completeEllipticKOfParameter (k ^ 2)) < 0)
     (weighted : Bool) : 0 < deriv (phiTransform w k weighted) 0 := by
   set c := (1 - k ^ 2 * Real.sin (π / 2 - 0) ^ 2) ^ (-(1 / 2) : ℝ) with hc
   have hc0 : 0 < c := Real.rpow_pos_of_pos (by
     have := Real.sin_sq_le_one (π / 2 - 0)
     nlinarith [sq_nonneg k, sq_nonneg (Real.sin (π / 2 - 0))]) _
   have hg : HasDerivAt
-      (fun φ => Real.incompleteEllipticFOfParameter (π / 2 - φ) (k ^ 2)) (c * -1) 0 :=
-    (Real.hasDerivAt_incompleteEllipticFOfParameter hk (π / 2 - 0)).comp (0 : ℝ)
+      (fun φ => incompleteEllipticFOfParameter (π / 2 - φ) (k ^ 2)) (c * -1) 0 :=
+    (hasDerivAt_incompleteEllipticFOfParameter hk (π / 2 - 0)).comp (0 : ℝ)
       ((hasDerivAt_id (0 : ℝ)).const_sub (π / 2))
-  have hg0 : Real.incompleteEllipticFOfParameter (π / 2 - 0) (k ^ 2) =
-      Real.completeEllipticKOfParameter (k ^ 2) := by
-    rw [sub_zero, Real.incompleteEllipticFOfParameter_pi_div_two]
-  have hwg := (hw (Real.incompleteEllipticFOfParameter (π / 2 - 0)
+  have hg0 : incompleteEllipticFOfParameter (π / 2 - 0) (k ^ 2) =
+      completeEllipticKOfParameter (k ^ 2) := by
+    rw [sub_zero, incompleteEllipticFOfParameter_pi_div_two]
+  have hwg := (hw (incompleteEllipticFOfParameter (π / 2 - 0)
       (k ^ 2))).hasDerivAt.comp (0 : ℝ) hg
   have hρ := ((contDiff_three_fourierWeight hk weighted).differentiable (by norm_num) 0).hasDerivAt
   have hρ0 := fourierWeight_pos hk weighted 0

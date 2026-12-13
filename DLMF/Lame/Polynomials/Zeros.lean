@@ -68,6 +68,8 @@ open scoped Topology Real
 
 namespace DLMF.Lame
 
+open DLMF.EllipticIntegrals.Real
+
 open DLMF.EllipticIntegrals (completeEllipticK completeEllipticKPrime)
 
 /-- The real part of a differentiable curve in `ℂ`. -/
@@ -193,11 +195,11 @@ variable {k : ℝ}
 /-- **`sn` on the vertical side**: `sn(K + iy, k) = 1/dn(y, k')` (DLMF 22.4.3 and Jacobi's
 imaginary transformation 22.6.1). -/
 lemma jacobiSn_K_add_I_mul (hk0 : 0 < k) (hk1 : k < 1) (y : ℝ) :
-    jacobiSn ((Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k =
+    jacobiSn ((completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k =
       ((Real.jacobiDnOfParameter y (1 - k ^ 2))⁻¹ : ℝ) := by
   obtain ⟨h0, h1, h2⟩ := comodulus_mem_Ioo hk0 hk1
   have hkD := ofReal_mem_jacobiModulusDomain hk0 hk1
-  have hK : completeEllipticK (k : ℂ) = Real.completeEllipticKOfParameter (k ^ 2) :=
+  have hK : completeEllipticK (k : ℂ) = completeEllipticKOfParameter (k ^ 2) :=
     completeEllipticK_ofReal (by nlinarith)
   have e1 := (jacobiSn_shift hkD (I * y)).1
   rw [hK, add_comm] at e1
@@ -222,12 +224,12 @@ private lemma jacobiDnOfParameter_comodulus_bounds (hk0 : 0 < k) (hk1 : k < 1) (
 
 /-- Strict bounds `k < dn(y, k') < 1` on `(0, K')`. -/
 private lemma jacobiDnOfParameter_comodulus_strict_bounds (hk0 : 0 < k) (hk1 : k < 1) {y : ℝ}
-    (hy : y ∈ Ioo 0 (Real.completeEllipticKOfParameter (1 - k ^ 2))) :
+    (hy : y ∈ Ioo 0 (completeEllipticKOfParameter (1 - k ^ 2))) :
     k ^ 2 < Real.jacobiDnOfParameter y (1 - k ^ 2) ^ 2 ∧
         Real.jacobiDnOfParameter y (1 - k ^ 2) ^ 2 < 1 := by
   obtain ⟨h0, h1, h2⟩ := comodulus_mem_Ioo hk0 hk1
   have hy' : y ∈ Ioo 0
-      (Real.completeEllipticKOfParameter (Real.sqrt (1 - k ^ 2) ^ 2)) := by rwa [h2]
+      (completeEllipticKOfParameter (Real.sqrt (1 - k ^ 2) ^ 2)) := by rwa [h2]
   have hs := jacobiSnOfParameter_pos_of_mem_Ioo h0 h1 hy'
   have hc := jacobiCnOfParameter_pos_of_mem_Ioo h0 h1 hy'
   rw [h2] at hs hc
@@ -242,7 +244,7 @@ private lemma jacobiDnOfParameter_comodulus_strict_bounds (hk0 : 0 < k) (hk1 : k
 /-- `dn(·, k')²` is injective on `(0, K')`. -/
 private lemma injOn_jacobiDnOfParameter_comodulus_sq (hk0 : 0 < k) (hk1 : k < 1) :
     InjOn (fun y => Real.jacobiDnOfParameter y (1 - k ^ 2) ^ 2)
-        (Ioo 0 (Real.completeEllipticKOfParameter (1 - k ^ 2))) := by
+        (Ioo 0 (completeEllipticKOfParameter (1 - k ^ 2))) := by
   obtain ⟨h0, h1, h2⟩ := comodulus_mem_Ioo hk0 hk1
   have hinj := injOn_jacobiSnOfParameter_sq h0 h1
   rw [h2] at hinj
@@ -295,20 +297,20 @@ def lamePolyOddKiK : LamePolynomialType → Bool
 private lemma lamePolynomialE_vertical_ode (hk0 : 0 < k) (hk1 : k < 1) (t : LamePolynomialType)
     {n j : ℕ} (hj : j ≤ n) :
     Differentiable ℝ (fun y : ℝ =>
-        lamePolynomialE t n j ((Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k) ∧
+        lamePolynomialE t n j ((completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k) ∧
       (∀ y : ℝ, deriv (fun y : ℝ =>
-        lamePolynomialE t n j ((Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k) y =
+        lamePolynomialE t n j ((completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k) y =
         deriv (fun z => lamePolynomialE t n j z k)
-            ((Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) * I) ∧
+            ((completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) * I) ∧
       ∀ y : ℝ, HasDerivAt (deriv (fun y : ℝ =>
-        lamePolynomialE t n j ((Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k))
+        lamePolynomialE t n j ((completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k))
         (((verticalPotential (t.order n : ℝ) k y -
           -((lamePolynomialH t n j k + (t.order n : ℝ) * ((t.order n : ℝ) + 1) * k ^ 2) / 2) : ℝ) :
             ℂ) * lamePolynomialE t n j
-                ((Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k) y := by
+                ((completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k) y := by
   have hsol := lamePolynomialE_isLameSolutionOn hk0 hk1 t hj
   set E := fun z => lamePolynomialE t n j z k
-  set K : ℂ := (Real.completeEllipticKOfParameter (k ^ 2) : ℂ)
+  set K : ℂ := (completeEllipticKOfParameter (k ^ 2) : ℂ)
   have hγ : ∀ y : ℝ, HasDerivAt (fun y : ℝ => K + I * y) I y := fun y => by
     have := ((hasDerivAt_id y).ofReal_comp.const_mul I).const_add K
     simpa using this
@@ -338,16 +340,16 @@ private lemma lamePolynomialE_vertical_boundary (hk0 : 0 < k) (hk1 : k < 1) (t :
     {n j : ℕ} (hj : j ≤ n) :
     (if lamePolyOddK t then
         (fun y : ℝ => lamePolynomialE t n j
-            ((Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k) 0 = 0
+            ((completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k) 0 = 0
       else deriv (fun y : ℝ =>
-        lamePolynomialE t n j ((Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k) 0 = 0) ∧
+        lamePolynomialE t n j ((completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k) 0 = 0) ∧
     (if lamePolyOddKiK t then
         (fun y : ℝ => lamePolynomialE t n j
-            ((Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k)
-          (Real.completeEllipticKOfParameter (1 - k ^ 2)) = 0
+            ((completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k)
+          (completeEllipticKOfParameter (1 - k ^ 2)) = 0
       else deriv (fun y : ℝ =>
-        lamePolynomialE t n j ((Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k)
-          (Real.completeEllipticKOfParameter (1 - k ^ 2)) = 0) := by
+        lamePolynomialE t n j ((completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k)
+          (completeEllipticKOfParameter (1 - k ^ 2)) = 0) := by
   have hsol := lamePolynomialE_isLameSolutionOn hk0 hk1 t hj
   obtain ⟨-, hde, -⟩ := lamePolynomialE_vertical_ode hk0 hk1 t hj
   obtain ⟨-, s2, s3, -⟩ := lamePolynomialE_reflection_period hk0 hk1 t n j
@@ -356,7 +358,7 @@ private lemma lamePolynomialE_vertical_boundary (hk0 : 0 < k) (hk1 : k < 1) (t :
   simp only [Complex.ofReal_zero, mul_zero, add_zero] at r0
   have v2 := eq_zero_or_deriv_eq_zero_of_reflection (hsol.differentiableAt _ r0) s2
   have v3 := eq_zero_or_deriv_eq_zero_of_reflection
-      (hsol.differentiableAt _ (reg (Real.completeEllipticKOfParameter (1 - k ^ 2)))) s3
+      (hsol.differentiableAt _ (reg (completeEllipticKOfParameter (1 - k ^ 2)))) s3
   have eK : lamePolySignCn t = if lamePolyOddK t then -1 else 1 := by cases t <;> rfl
   have eD : lamePolySignDn t = if lamePolyOddKiK t then -1 else 1 := by cases t <;> rfl
   refine ⟨?_, ?_⟩
@@ -385,26 +387,26 @@ root of the polynomial `P` of 29.12.10; there are at most `n` zeros, and `E` doe
 identically there. -/
 private lemma lamePolynomialE_vertical_zeros (hk0 : 0 < k) (hk1 : k < 1) (t : LamePolynomialType)
     {n j : ℕ} (hj : j ≤ n) :
-    {y | y ∈ Ioo 0 (Real.completeEllipticKOfParameter (1 - k ^ 2)) ∧
-        lamePolynomialE t n j ((Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y)
+    {y | y ∈ Ioo 0 (completeEllipticKOfParameter (1 - k ^ 2)) ∧
+        lamePolynomialE t n j ((completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y)
             k = 0}.Finite ∧
-      {y | y ∈ Ioo 0 (Real.completeEllipticKOfParameter (1 - k ^ 2)) ∧
-        lamePolynomialE t n j ((Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k
+      {y | y ∈ Ioo 0 (completeEllipticKOfParameter (1 - k ^ 2)) ∧
+        lamePolynomialE t n j ((completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k
             = 0}.ncard ≤ n ∧
       (fun y : ℝ => lamePolynomialE t n j
-          ((Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k) ≠ 0 := by
+          ((completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k) ≠ 0 := by
   obtain ⟨P, hP, hE⟩ := lamePolynomialE_eq_prefactor_mul_eval hk0 hk1 t hj
   have hP0 : P ≠ 0 := fun h0 => by simp [h0] at hP
   have hPd : P.natDegree = n := natDegree_eq_of_degree_eq_some hP
   have hkD := ofReal_mem_jacobiModulusDomain hk0 hk1
-  set Z := {y | y ∈ Ioo 0 (Real.completeEllipticKOfParameter (1 - k ^ 2)) ∧
-    lamePolynomialE t n j ((Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k = 0}
+  set Z := {y | y ∈ Ioo 0 (completeEllipticKOfParameter (1 - k ^ 2)) ∧
+    lamePolynomialE t n j ((completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k = 0}
   set φ : ℝ → ℝ := fun y => (Real.jacobiDnOfParameter y (1 - k ^ 2) ^ 2)⁻¹
   have hmaps : ∀ y ∈ Z, φ y ∈ (P.roots.toFinset : Set ℝ) := by
     rintro y ⟨hy, h0⟩
     obtain ⟨hp, -, -⟩ := jacobiDnOfParameter_comodulus_bounds hk0 hk1 y
     obtain ⟨hl, hu⟩ := jacobiDnOfParameter_comodulus_strict_bounds hk0 hk1 hy
-    set z : ℂ := (Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y
+    set z : ℂ := (completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y
     have hsn := jacobiSn_K_add_I_mul hk0 hk1 y
     obtain ⟨sc, sd⟩ := jacobi_sq_sum hkD (isJacobiRegular_K_add_I_mul hk0 hk1 y)
     have hs : jacobiSn z k ≠ 0 := by
@@ -446,9 +448,9 @@ private lemma lamePolynomialE_vertical_zeros (hk0 : 0 < k) (hk1 : k < 1) (t : La
       _ ≤ P.roots.card := Multiset.toFinset_card_le _
       _ ≤ P.natDegree := card_roots' P
       _ = n := hPd
-  · have hK' : 0 < Real.completeEllipticKOfParameter (1 - k ^ 2) :=
-        Real.completeEllipticKOfParameter_pos (by nlinarith)
-    have : Ioo 0 (Real.completeEllipticKOfParameter (1 - k ^ 2)) ⊆ Z := fun y hy =>
+  · have hK' : 0 < completeEllipticKOfParameter (1 - k ^ 2) :=
+        completeEllipticKOfParameter_pos (by nlinarith)
+    have : Ioo 0 (completeEllipticKOfParameter (1 - k ^ 2)) ⊆ Z := fun y hy =>
       ⟨hy, by simpa using congrFun h0 y⟩
     exact (Set.Ioo_infinite hK') (hfin.subset this)
 
@@ -459,12 +461,12 @@ type `t` have at most `n` zeros there and strictly decreasing parameters, so by 
 oscillation theorem the `m`th has `n - m` zeros. -/
 theorem ncard_zeros_lamePolynomialE_vertical (hk0 : 0 < k) (hk1 : k < 1) (t : LamePolynomialType)
     {n m : ℕ} (hm : m ≤ n) :
-    {y : ℝ | y ∈ Ioo 0 (Real.completeEllipticKOfParameter (1 - k ^ 2)) ∧
-      lamePolynomialE t n m ((Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k =
+    {y : ℝ | y ∈ Ioo 0 (completeEllipticKOfParameter (1 - k ^ 2)) ∧
+      lamePolynomialE t n m ((completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k =
           0}.ncard = n - m := by
   set ν : ℝ := (t.order n : ℝ)
-  set L := Real.completeEllipticKOfParameter (1 - k ^ 2)
-  have hL : 0 < L := Real.completeEllipticKOfParameter_pos (by nlinarith)
+  set L := completeEllipticKOfParameter (1 - k ^ 2)
+  have hL : 0 < L := completeEllipticKOfParameter_pos (by nlinarith)
   have hV := continuous_verticalPotential hk0 ν
   have hB := abs_verticalPotential_le hk0 hk1 ν
   set hv : ℕ → ℝ := fun j => (lamePolynomialH t n j k + ν * (ν + 1) * k ^ 2) / 2
@@ -472,7 +474,7 @@ theorem ncard_zeros_lamePolynomialE_vertical (hk0 : 0 < k) (hk1 : k < 1) (t : La
   have hfin : ∀ c, (Sp ∩ Iio c).Finite := fun c =>
       ODE.separatedSpectrum_inter_Iio_finite hV hB hL _ _ c
   have key : ∀ j ≤ n, -hv j ∈ Sp ∧ {y : ℝ | y ∈ Ioo 0 L ∧
-      lamePolynomialE t n j ((Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k = 0}.ncard =
+      lamePolynomialE t n j ((completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k = 0}.ncard =
         (Sp ∩ Iio (-hv j)).ncard := by
     intro j hj
     obtain ⟨hd, -, hode⟩ := lamePolynomialE_vertical_ode hk0 hk1 t hj
@@ -503,14 +505,14 @@ theorem lamePolynomialE_vertical_spectrum (hk0 : 0 < k) (hk1 : k < 1) (t : LameP
     {n j : ℕ} (hj : j ≤ n) :
     -((lamePolynomialH t n j k + (t.order n : ℝ) * ((t.order n : ℝ) + 1) * k ^ 2) / 2) ∈
         ODE.separatedSpectrum (verticalPotential (t.order n : ℝ) k)
-          (Real.completeEllipticKOfParameter (1 - k ^ 2)) (lamePolyOddK t) (lamePolyOddKiK t) ∧
+          (completeEllipticKOfParameter (1 - k ^ 2)) (lamePolyOddK t) (lamePolyOddKiK t) ∧
       (ODE.separatedSpectrum (verticalPotential (t.order n : ℝ) k)
-          (Real.completeEllipticKOfParameter (1 - k ^ 2)) (lamePolyOddK t) (lamePolyOddKiK t) ∩
+          (completeEllipticKOfParameter (1 - k ^ 2)) (lamePolyOddK t) (lamePolyOddKiK t) ∩
         Iio (-((lamePolynomialH t n j k + (t.order n : ℝ) * ((t.order n : ℝ) + 1) *
             k ^ 2) / 2))).ncard =
         n - j := by
-  have hL : 0 < Real.completeEllipticKOfParameter (1 - k ^ 2) :=
-      Real.completeEllipticKOfParameter_pos (by nlinarith)
+  have hL : 0 < completeEllipticKOfParameter (1 - k ^ 2) :=
+      completeEllipticKOfParameter_pos (by nlinarith)
   have hV := continuous_verticalPotential hk0 (t.order n : ℝ)
   have hB := abs_verticalPotential_le hk0 hk1 (t.order n : ℝ)
   obtain ⟨hd, -, hode⟩ := lamePolynomialE_vertical_ode hk0 hk1 t hj
@@ -526,11 +528,11 @@ theorem lamePolynomialE_vertical_spectrum (hk0 : 0 < k) (hk1 : k < 1) (t : LameP
 /-- **Zeros on `(0, K)`** (§29.12(i)): `lamePolynomialE t n m` has exactly `m` zeros in `(0, K)`. -/
 theorem ncard_zeros_lamePolynomialE_real (hk0 : 0 < k) (hk1 : k < 1) (t : LamePolynomialType)
     {n m : ℕ} (hm : m ≤ n) :
-    {x : ℝ | x ∈ Ioo 0 (Real.completeEllipticKOfParameter (k ^ 2)) ∧ lamePolynomialE t n m x k =
+    {x : ℝ | x ∈ Ioo 0 (completeEllipticKOfParameter (k ^ 2)) ∧ lamePolynomialE t n m x k =
         0}.ncard = m := by
   have hk : k ^ 2 < 1 := by nlinarith
-  have hK : 0 < Real.completeEllipticKOfParameter (k ^ 2) :=
-      Real.completeEllipticKOfParameter_pos hk
+  have hK : 0 < completeEllipticKOfParameter (k ^ 2) :=
+      completeEllipticKOfParameter_pos hk
   set ν : ℝ := (t.order n : ℝ)
   have hS := lameSpectrum_eq_separatedSpectrum (ν := ν) (k := k) (lamePolyOddZero t)
       (lamePolyOddK t)
@@ -547,9 +549,9 @@ theorem ncard_zeros_lamePolynomialE_real (hk0 : 0 < k) (hk1 : k < 1) (t : LamePo
       (lamePolyOddK t) m
   rw [lameEigenvalue_lamePolynomialType_eq hk0 hk1 t hm] at hnth
   obtain ⟨-, hfin, hcard⟩ := hnth
-  have hset : {x : ℝ | x ∈ Ioo 0 (Real.completeEllipticKOfParameter (k ^ 2)) ∧
+  have hset : {x : ℝ | x ∈ Ioo 0 (completeEllipticKOfParameter (k ^ 2)) ∧
                  lamePolynomialE t n m x k = 0} =
-      {x | x ∈ Ioo 0 (Real.completeEllipticKOfParameter (k ^ 2)) ∧
+      {x | x ∈ Ioo 0 (completeEllipticKOfParameter (k ^ 2)) ∧
           (lamePolynomialE t n m x k).re = 0} := by
     obtain ⟨P, -, -, hE⟩ := lamePolynomialE_ofReal_eq hk0 hk1 t hm
     ext x
@@ -600,7 +602,7 @@ theorem roots_of_lamePolynomialE_eq (hk0 : 0 < k) (hk1 : k < 1) (t : LamePolynom
     simp [R, Multiset.mem_toFinset, mem_roots hP0, h1]
   -- `m` roots in `(0, 1)`
   have hA : m ≤ A.card := by
-    set Z := {x : ℝ | x ∈ Ioo 0 (Real.completeEllipticKOfParameter (k ^ 2)) ∧
+    set Z := {x : ℝ | x ∈ Ioo 0 (completeEllipticKOfParameter (k ^ 2)) ∧
                 lamePolynomialE t n m x k = 0}
     have hmaps : ∀ x ∈ Z, (fun x => Real.jacobiSnOfParameter x (k ^ 2) ^ 2) x ∈ (A : Set ℝ) := by
       rintro x ⟨hx, h0⟩
@@ -621,15 +623,15 @@ theorem roots_of_lamePolynomialE_eq (hk0 : 0 < k) (hk1 : k < 1) (t : LamePolynom
       _ = A.card := Set.ncard_coe_finset _
   -- `n - m` roots in `(1, k⁻²)`
   have hB : n - m ≤ B.card := by
-    set Z := {y : ℝ | y ∈ Ioo 0 (Real.completeEllipticKOfParameter (1 - k ^ 2)) ∧
-      lamePolynomialE t n m ((Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k = 0}
+    set Z := {y : ℝ | y ∈ Ioo 0 (completeEllipticKOfParameter (1 - k ^ 2)) ∧
+      lamePolynomialE t n m ((completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k = 0}
     set φ : ℝ → ℝ := fun y => (Real.jacobiDnOfParameter y (1 - k ^ 2) ^ 2)⁻¹
     have hkD := ofReal_mem_jacobiModulusDomain hk0 hk1
     have hmaps : ∀ y ∈ Z, φ y ∈ (B : Set ℝ) := by
       rintro y ⟨hy, h0⟩
       obtain ⟨hp, -, -⟩ := jacobiDnOfParameter_comodulus_bounds hk0 hk1 y
       obtain ⟨hl, hu⟩ := jacobiDnOfParameter_comodulus_strict_bounds hk0 hk1 hy
-      set z : ℂ := (Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y
+      set z : ℂ := (completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y
       have hsn := jacobiSn_K_add_I_mul hk0 hk1 y
       obtain ⟨sc, sd⟩ := jacobi_sq_sum hkD (isJacobiRegular_K_add_I_mul hk0 hk1 y)
       have hs : jacobiSn z k ≠ 0 := by

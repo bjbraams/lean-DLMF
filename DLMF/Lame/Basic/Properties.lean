@@ -47,6 +47,8 @@ noncomputable section
 
 namespace DLMF.Lame
 
+open DLMF.EllipticIntegrals.Real
+
 /-! ### The case `k = 0` -/
 
 /-- `w'' = -h w` on `ℝ` (Lamé's equation at `k = 0`). -/
@@ -249,9 +251,9 @@ private lemma cos_two_mul_nat_add_one_mul_pi_div_two (q : ℕ) : Real.cos
     Real.cos_add_pi_div_two, Real.sin_nat_mul_pi, neg_zero]
 
 /-- At `k = 0` the complete elliptic integral is `K(0) = π/2`. -/
-private lemma completeEllipticKOfParameter_modulus_zero : Real.completeEllipticKOfParameter
+private lemma completeEllipticKOfParameter_modulus_zero : completeEllipticKOfParameter
     ((0 : ℝ) ^ 2) = π / 2 := by
-  simp [Real.completeEllipticKOfParameter]
+  simp [completeEllipticKOfParameter]
 
 /-- `zeroModulusEigenfunction (2j + [odd0] + [oddK]) oddK` is an eigenfunction at `k = 0`. -/
 private lemma isLameEigenfunction_zeroModulusEigenfunction (ν : ℝ) (odd0 oddK : Bool) (j : ℕ) :
@@ -442,8 +444,8 @@ private lemma lameEigenfunction_modulus_zero_eq {ν : ℝ} {odd0 oddK : Bool} {j
     obtain ⟨c, rfl⟩ := isZeroModulusSolution_eq_const_mul hws hψs hψne hw0 hψ0
     simp only [jacobiDnOfParameter_modulus_zero, one_mul] at hwi hψi
     have hc2 : c ^ 2 = 1 := by
-      have : ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter ((0 : ℝ) ^ 2), (c * ψ x) ^ 2 =
-          c ^ 2 * ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter ((0 : ℝ) ^ 2), ψ x ^ 2 := by
+      have : ∫ x in (0 : ℝ)..completeEllipticKOfParameter ((0 : ℝ) ^ 2), (c * ψ x) ^ 2 =
+          c ^ 2 * ∫ x in (0 : ℝ)..completeEllipticKOfParameter ((0 : ℝ) ^ 2), ψ x ^ 2 := by
         rw [← intervalIntegral.integral_const_mul]
         congr 1; funext x; ring
       rw [this, hψi] at hwi

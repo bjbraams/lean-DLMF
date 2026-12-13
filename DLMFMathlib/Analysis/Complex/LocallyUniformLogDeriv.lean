@@ -11,12 +11,10 @@ import Mathlib.Analysis.Complex.LocallyUniformLimit
 import TauCeti.Analysis.Contour.Argument.Principle
 
 /-!
-# Local uniform convergence of logarithmic derivatives
+# Principal parts of logarithmic derivatives
 
-A locally uniform limit of holomorphic functions has locally uniformly convergent
-logarithmic derivatives on any open set where the limit has no zeros. Mathlib supplies
-local uniform convergence of the derivatives and inversion away from zero. The theorem
-allows any index filter, including the trivial filter.
+Local uniform convergence of logarithmic derivatives is TauCeti's
+`TendstoLocallyUniformlyOn.logDeriv`.
 
 For a meromorphic germ of integer order, subtracting its logarithmic derivative's
 simple-pole principal part and filling the center by the punctured limit gives an
@@ -27,26 +25,6 @@ nonvanishing factor.
 public section
 open Set Filter
 open scoped Topology
-
-/-- Logarithmic derivatives converge locally uniformly wherever the holomorphic limit
-has no zeros. The index filter may be trivial. -/
-theorem TendstoLocallyUniformlyOn.logDeriv {ι : Type*} {l : Filter ι}
-    {U : Set ℂ} {F : ι → ℂ → ℂ} {f : ℂ → ℂ}
-    (hF : TendstoLocallyUniformlyOn F f l U)
-    (hhol : ∀ᶠ n in l, DifferentiableOn ℂ (F n) U) (hU : IsOpen U)
-    (hf0 : ∀ z ∈ U, f z ≠ 0) :
-    TendstoLocallyUniformlyOn (fun n z => logDeriv (F n) z)
-      (fun z => logDeriv f z) l U := by
-  rcases l.eq_or_neBot with rfl | hl
-  · intro u _ x _
-    exact ⟨Set.univ, Filter.univ_mem, by simp⟩
-  have hf := hF.differentiableOn hhol hU
-  have hdc : ContinuousOn (_root_.deriv f) U := by
-    intro z hz
-    exact ((hf.analyticOnNhd hU) z hz).deriv.continuousAt.continuousWithinAt
-  have h := (hF.deriv hhol hU).div₀ hF hdc hf.continuousOn hf0
-  simpa only [Pi.div_def, Function.comp_def, logDeriv_apply] using! h
-
 
 /-- Subtracting the order's principal part from a logarithmic derivative gives an analytic germ;
 filling the center by its punctured limit preserves that germ. -/

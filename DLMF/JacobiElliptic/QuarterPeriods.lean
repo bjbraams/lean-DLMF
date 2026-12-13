@@ -42,6 +42,8 @@ noncomputable section
 
 namespace DLMF.JacobiElliptic
 
+open DLMF.EllipticIntegrals.Real
+
 open DLMF.EllipticIntegrals (completeEllipticK completeEllipticKPrime)
 
 /-! ### Theta toolkit: nonvanishing of the theta constants and half-period shifts -/
@@ -334,8 +336,8 @@ theorem jacobiTau_im_pos {k : ℂ} (hk : k ∈ jacobiModulusDomain) : 0 < (jacob
 
 /-- For real `k` with `k² < 1` the complex integral `K(k)` is the real `K(m)`, `m = k²`. -/
 theorem completeEllipticK_ofReal {k : ℝ} (hk : k ^ 2 < 1) :
-    completeEllipticK k = (Real.completeEllipticKOfParameter (k ^ 2) : ℂ) := by
-  rw [completeEllipticK, Real.completeEllipticKOfParameter, ← intervalIntegral.integral_ofReal]
+    completeEllipticK k = (completeEllipticKOfParameter (k ^ 2) : ℂ) := by
+  rw [completeEllipticK, completeEllipticKOfParameter, ← intervalIntegral.integral_ofReal]
   refine intervalIntegral.integral_congr fun θ _ => ?_
   have hpos : 0 ≤ 1 - k ^ 2 * Real.sin θ ^ 2 := (TauCeti.one_sub_mul_sin_sq_pos hk θ).le
   rw [ofReal_cpow hpos]
@@ -344,8 +346,8 @@ theorem completeEllipticK_ofReal {k : ℝ} (hk : k ^ 2 < 1) :
 
 /-- For real `k` with `0 < k²` the complex `K'(k)` is the real `K(1 - m)`, `m = k²`. -/
 theorem completeEllipticKPrime_ofReal {k : ℝ} (hk : 0 < k ^ 2) :
-    completeEllipticKPrime k = (Real.completeEllipticKOfParameter (1 - k ^ 2) : ℂ) := by
-  rw [completeEllipticKPrime, Real.completeEllipticKOfParameter, ← intervalIntegral.integral_ofReal]
+    completeEllipticKPrime k = (completeEllipticKOfParameter (1 - k ^ 2) : ℂ) := by
+  rw [completeEllipticKPrime, completeEllipticKOfParameter, ← intervalIntegral.integral_ofReal]
   refine intervalIntegral.integral_congr fun θ _ => ?_
   have hpos : 0 ≤ 1 - (1 - k ^ 2) * Real.sin θ ^ 2 :=
     (TauCeti.one_sub_mul_sin_sq_pos (by linarith) θ).le

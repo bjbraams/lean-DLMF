@@ -1022,8 +1022,8 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
   prime-power divisibility of power sums and integer power differences.
 * `DLMFMathlib.Analysis.Complex.ContinuousPhase`:
   logarithmic-derivative integrals and continuous phase changes.
-* `DLMFMathlib.Analysis.Complex.LocallyUniformLogDeriv`: local uniform convergence of
-  logarithmic derivatives of holomorphic functions away from zeros of the limit.
+* `DLMFMathlib.Analysis.Complex.LocallyUniformLogDeriv`: the analytic remainder of a
+  logarithmic derivative after removing its simple-pole principal part.
 * `DLMFMathlib.Analysis.Complex.LogLimits`: principal-logarithm norm divergence and
   continuity of its totalized reciprocal at zero.
 * `DLMFMathlib.Analysis.Complex.PowerTaylorBounds`: uniform complex-power Taylor bounds
